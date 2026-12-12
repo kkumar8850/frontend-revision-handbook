@@ -1,0 +1,21 @@
+# Frontend Revision Handbook
+
+A free, visual course for revising frontend engineering, from HTML to React, Next.js and frontend system design: 10 modules, 132 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
+
+## How it's built
+
+The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
+
+On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
+
+1. runs `build.sh` to assemble the single-file app (`index.html`),
+2. runs `node gh_build.js` to split it into `app.js` / `app.css` and pre-render one page per lesson, module, quiz and flashcard set into `_site/` (good for SEO),
+3. fills in canonical URLs, writes `robots.txt` and `sitemap.xml`, and deploys `_site/` to GitHub Pages.
+
+Analytics: set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a Google Analytics 4 measurement ID such as `G-XXXXXXX`; the build adds the tag to every page.
+
+## Build locally
+
+```bash
+bash build.sh && node gh_build.js && npx serve _site
+```

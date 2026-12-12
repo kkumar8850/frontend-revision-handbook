@@ -1,0 +1,139 @@
+// Builds the GitHub Pages version: shared app.css / app.js and one pre-rendered page per route.
+const fs = require('fs'), path = require('path');
+const D = __dirname + '/', OUT = D + '_site/';
+const GA_ID = (process.env.GA_ID || '').trim();
+const GA = /^G-[A-Z0-9]+$/.test(GA_ID) ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>` : '';
+const html = fs.readFileSync(D + 'index.html', 'utf8');
+
+// 1. Split the artifact build into shared assets
+const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
+const appJs = html.slice(sStart + '<script>'.length, sEnd).trim() + '\n';
+const nonScript = html.slice(0, sStart) + html.slice(sEnd + 9);
+const css = [...nonScript.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n');
+const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScript.indexOf('<main class="main" id="main">', shellA);
+const shellNav = nonScript.slice(shellA, mainOpen);
+
+// 2. Load lesson data the same way the app does
+let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
+const eng = fs.readFileSync(D + 'engine.js', 'utf8');
+src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;';
+const TMP = require('os').tmpdir() + '/ghdata.js';
+fs.writeFileSync(TMP, src);
+delete require.cache[TMP];
+const M = require(TMP);
+M.forEach(m => { m.cards = m.secs.flatMap(x => (x.cards || []).map(c => ({ f: c[0], b: c[1], k: x.k, h: x.h }))); });
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const text = h => String(h || '').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(').trim();
+const clip = (s, n = 155) => { if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,.;:]$/, '') + '…'; };
+const SITE = 'Frontend Revision Handbook';
+
+function page({ id, title, desc, body, depth, ld }) {
+  const R = depth ? '../' : './';
+  const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
+  const nav = shellNav.replace('href="#home"', `href="${R}"`);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${canon}">
+<meta name="robots" content="index, follow">
+<meta name="route" content="${id}">
+<meta property="og:type" content="${id === 'home' ? 'website' : 'article'}">
+<meta property="og:site_name" content="${SITE}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canon}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1f4b">
+${GA}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${R}app.css">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+</head>
+<body>
+${nav}<main class="main" id="main">
+${body}
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="${R}app.js"></script>
+</body>
+</html>
+`;
+}
+const crumbsLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: '__SITE_URL__' + u })) });
+const write = (id, s) => { const f = id === 'home' ? OUT + 'index.html' : OUT + id + '/index.html'; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+const L = (R, id) => R + (id === 'home' ? '' : id + '/');
+const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}</span><b>${esc(a[2])}</b></a>` : ''}${b ? `<a href="${b[0]}" style="text-align:right"><span>${b[1]}</span><b>${esc(b[2])}</b></a>` : ''}</nav>`;
+
+// Home
+const total = M.reduce((a, m) => a + m.secs.length, 0);
+let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
+for (const m of M) {
+  home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
+  for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
+}
+home += '</div></section>';
+write('home', page({ id: 'home', title: SITE + ': learn HTML, CSS, JavaScript, React, Next.js and system design visually', desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
+  ld: { '@context': 'https://schema.org', '@type': 'Course', name: SITE, description: 'Free visual course for revising frontend engineering from HTML to React, Next.js and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead })) } }));
+const routes = ['home'];
+
+M.forEach((m, mi) => {
+  const R = '../';
+  // Module overview
+  let ov = `<header class="mhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><span>${m.n}. ${esc(m.title)}</span></nav><p class="mnum">Module ${m.n} of ${M.length}</p><h1>${esc(m.title)}</h1><p class="lead">${esc(m.lead)}</p></div></header><section class="band"><div class="wrap"><div class="ov">`;
+  m.groups.forEach(([gn, ls], gi) => { ov += `<div class="ovp"><p class="ovn">Part ${gi + 1}</p><h2 style="font-size:19px">${esc(gn)}</h2><ol>${ls.map(s => `<li><a href="${L(R, s.id)}"><span class="mono">${s.k}</span><span>${esc(s.h)}</span></a></li>`).join('')}</ol></div>`; });
+  ov += `<div class="ovp"><p class="ovn">Review</p><h2 style="font-size:19px">Flashcards and quiz</h2><ol>${m.cards.length ? `<li><a href="${L(R, 'cards-' + m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>` : ''}<li><a href="${L(R, 'quiz-' + m.id)}"><span class="mono">Q</span><span>${m.quiz.length} quiz questions</span></a></li></ol></div></div></div></section>`;
+  ov += pnav(M[mi - 1] ? [L(R, M[mi - 1].id), 'Previous module', M[mi - 1].title] : [R, 'Back to', 'Course home'], M[mi + 1] ? [L(R, M[mi + 1].id), 'Next module', M[mi + 1].title] : null);
+  write(m.id, page({ id: m.id, title: `${m.title} for frontend developers: ${m.secs.length} visual lessons · ${SITE}`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/']]) }));
+  routes.push(m.id);
+
+  // Lessons
+  m.secs.forEach((s, i) => {
+    const [gi, g] = (() => { const k = m.groups.findIndex(x => x[1].includes(s)); return [k, m.groups[k]]; })();
+    let b = `<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Part ${gi + 1}: ${esc(g[0])}</span></nav><p class="mnum">Lesson ${s.k}</p><h1>${esc(s.h)}</h1></div></header><section class="sec"><div class="wrap">`;
+    if (s.why) b += `<div class="why"><h2 class="lh">Why it matters</h2><div class="prose">${s.why}</div></div>`;
+    if (s.model) b += `<div class="model"><h2 class="lh">Mental model</h2><div class="prose">${s.model}</div></div>`;
+    b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
+    if (s.viz || s.play) b += `<p class="viz-s">This lesson includes an interactive visual${s.play ? ' and a live code playground' : ''}. They load with JavaScript.</p>`;
+    if (s.pitfalls) b += `<h2 class="lh">Common pitfalls</h2><div class="pits">${s.pitfalls.map(p => `<div class="pit"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>`;
+    if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map(q => `<details class="iq"><summary>${q[0]}</summary><div class="prose">${q[1]}</div></details>`).join('')}`;
+    if (s.take) b += `<div class="take"><h2 class="lh">Key takeaways</h2><ol>${s.take.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
+    b += '</div></section>';
+    const prev = m.secs[i - 1], next = m.secs[i + 1];
+    b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.k + ' ' + prev.h] : [L(R, m.id), 'Back to', m.title + ' overview'], next ? [L(R, next.id), 'Next lesson', next.k + ' ' + next.h] : [L(R, 'quiz-' + m.id), 'Module complete', 'Take the ' + m.title + ' quiz']);
+    const desc = clip(text(s.why || s.body));
+    write(s.id, page({ id: s.id, title: `${s.h} · ${m.title} · ${SITE}`, desc, body: b, depth: 1,
+      ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
+    routes.push(s.id);
+  });
+
+  // Quiz
+  let q = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>Quiz: ${esc(m.title)}</h1></div></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
+  q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>';
+  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} quiz: ${m.quiz.length} interview-style questions · ${SITE}`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} frontend interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
+  routes.push('quiz-' + m.id);
+
+  // Flashcards
+  if (m.cards.length) {
+    let c = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>Flashcards: ${esc(m.title)}</h1></div></header><section class="band"><div class="wrap"><dl>`;
+    c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>';
+    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} flashcards: ${m.cards.length} cards · ${SITE}`, desc: clip(`${m.cards.length} ${m.title} flashcards for frontend revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
+    routes.push('cards-' + m.id);
+  }
+});
+
+fs.mkdirSync(OUT, { recursive: true });
+fs.copyFileSync(D + '404.html', OUT + '404.html');
+fs.writeFileSync(OUT + '.nojekyll', '');
+fs.writeFileSync(OUT + 'app.css', css + '\n');
+fs.writeFileSync(OUT + 'app.js', appJs);
+fs.writeFileSync(OUT + 'routes.txt', routes.join('\n') + '\n');
+console.log('pages:', routes.length, 'app.js', appJs.length, 'app.css', css.length);
