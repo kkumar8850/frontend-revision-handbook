@@ -1,8 +1,10 @@
 // Builds the GitHub Pages version: shared app.css / app.js and one pre-rendered page per route.
 const fs = require('fs'), path = require('path');
 const D = __dirname + '/', OUT = D + '_site/';
-const GA_ID = (process.env.GA_ID || '').trim();
-const GA = /^G-[A-Z0-9]+$/.test(GA_ID) ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>` : '';
+const GA_ID = (process.env.GA_ID || 'GTM-WQ4LP96G').trim();   // Google tag for Google Analytics 4
+const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
+  ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>`
+  : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 
 // 1. Split the artifact build into shared assets

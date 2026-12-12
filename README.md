@@ -12,7 +12,7 @@ On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 2. runs `node gh_build.js` to split it into `app.js` / `app.css` and pre-render one page per lesson, module, quiz and flashcard set into `_site/` (good for SEO),
 3. fills in canonical URLs, writes `robots.txt` and `sitemap.xml`, and deploys `_site/` to GitHub Pages.
 
-Analytics: set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a Google Analytics 4 measurement ID such as `G-XXXXXXX`; the build adds the tag to every page.
+Analytics: every page includes the Google tag `GTM-WQ4LP96G` (Google Analytics 4). To use a different tag, set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a `GTM-…` or `G-…` ID.
 
 ## Build locally
 
