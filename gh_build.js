@@ -6,6 +6,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
   ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>`
   : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
+const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn SEO;')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -49,7 +50,17 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="__SITE_URL__og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="__SITE_URL__og.png">
+<link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${R}favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
 <meta name="theme-color" content="#0b1f4b">
 ${GA}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,8 +75,8 @@ ${nav}<main class="main" id="main">
 ${body}
 </main>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="${R}app.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script defer src="${R}app.js"></script>
 </body>
 </html>
 `;
@@ -77,24 +88,24 @@ const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}
 
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
-let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
+let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend interview revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
 for (const m of M) {
   home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
   for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
 }
 home += '</div></section>';
-write('home', page({ id: 'home', title: SITE + ': learn HTML, CSS, JavaScript, React, Next.js and system design visually', desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
-  ld: { '@context': 'https://schema.org', '@type': 'Course', name: SITE, description: 'Free visual course for revising frontend engineering from HTML to React, Next.js and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead })) } }));
+write('home', page({ id: 'home', title: SEO.home, desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['Interview Revision', 'interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to React, Next.js and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 
 M.forEach((m, mi) => {
   const R = '../';
   // Module overview
   let ov = `<header class="mhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><span>${m.n}. ${esc(m.title)}</span></nav><p class="mnum">Module ${m.n} of ${M.length}</p><h1>${esc(m.title)}</h1><p class="lead">${esc(m.lead)}</p></div></header><section class="band"><div class="wrap"><div class="ov">`;
-  m.groups.forEach(([gn, ls], gi) => { ov += `<div class="ovp"><p class="ovn">Part ${gi + 1}</p><h2 style="font-size:19px">${esc(gn)}</h2><ol>${ls.map(s => `<li><a href="${L(R, s.id)}"><span class="mono">${s.k}</span><span>${esc(s.h)}</span></a></li>`).join('')}</ol></div>`; });
+  m.groups.forEach(([gn, ls], gi) => { ov += `<div class="ovp"><p class="ovn">Part ${gi + 1}</p><h2 style="font-size:19px">${esc(gn)}</h2><ol>${ls.map(s => `<li><a href="${L(R, s.id)}"><span class="mono">${s.k}</span><span>${esc(s.h)}</span></a><p class="ovd">${esc(clip(text(s.why || s.body), 130))}</p></li>`).join('')}</ol></div>`; });
   ov += `<div class="ovp"><p class="ovn">Review</p><h2 style="font-size:19px">Flashcards and quiz</h2><ol>${m.cards.length ? `<li><a href="${L(R, 'cards-' + m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>` : ''}<li><a href="${L(R, 'quiz-' + m.id)}"><span class="mono">Q</span><span>${m.quiz.length} quiz questions</span></a></li></ol></div></div></div></section>`;
   ov += pnav(M[mi - 1] ? [L(R, M[mi - 1].id), 'Previous module', M[mi - 1].title] : [R, 'Back to', 'Course home'], M[mi + 1] ? [L(R, M[mi + 1].id), 'Next module', M[mi + 1].title] : null);
-  write(m.id, page({ id: m.id, title: `${m.title} for frontend developers: ${m.secs.length} visual lessons · ${SITE}`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/']]) }));
+  write(m.id, page({ id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} visual lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/']]) }));
   routes.push(m.id);
 
   // Lessons
@@ -112,7 +123,7 @@ M.forEach((m, mi) => {
     const prev = m.secs[i - 1], next = m.secs[i + 1];
     b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.k + ' ' + prev.h] : [L(R, m.id), 'Back to', m.title + ' overview'], next ? [L(R, next.id), 'Next lesson', next.k + ' ' + next.h] : [L(R, 'quiz-' + m.id), 'Module complete', 'Take the ' + m.title + ' quiz']);
     const desc = clip(text(s.why || s.body));
-    write(s.id, page({ id: s.id, title: `${s.h} · ${m.title} · ${SITE}`, desc, body: b, depth: 1,
+    write(s.id, page({ id: s.id, title: SEO[s.id] || `${s.h}: ${m.title} interview questions`, desc, body: b, depth: 1,
       ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
     routes.push(s.id);
   });
@@ -120,14 +131,14 @@ M.forEach((m, mi) => {
   // Quiz
   let q = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>Quiz: ${esc(m.title)}</h1></div></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
   q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>';
-  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} quiz: ${m.quiz.length} interview-style questions · ${SITE}`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} frontend interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
+  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} frontend interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 
   // Flashcards
   if (m.cards.length) {
     let c = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>Flashcards: ${esc(m.title)}</h1></div></header><section class="band"><div class="wrap"><dl>`;
     c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>';
-    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} flashcards: ${m.cards.length} cards · ${SITE}`, desc: clip(`${m.cards.length} ${m.title} flashcards for frontend revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
+    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for frontend revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
     routes.push('cards-' + m.id);
   }
 });
@@ -135,6 +146,7 @@ M.forEach((m, mi) => {
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync(D + '404.html', OUT + '404.html');
 fs.writeFileSync(OUT + '.nojekyll', '');
+for (const f of fs.readdirSync(D + 'assets')) fs.copyFileSync(D + 'assets/' + f, OUT + f);
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
 fs.writeFileSync(OUT + 'routes.txt', routes.join('\n') + '\n');
