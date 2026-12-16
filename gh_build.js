@@ -51,6 +51,10 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta property="og:url" content="${canon}">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="${R}favicon.ico" sizes="48x48">
+<link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
+<link rel="manifest" href="${R}site.webmanifest">
 ${GA}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,6 +138,7 @@ M.forEach((m, mi) => {
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync(D + '404.html', OUT + '404.html');
+for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);   // favicons and manifest live at the site root
 fs.writeFileSync(OUT + '.nojekyll', '');
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
