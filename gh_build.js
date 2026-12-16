@@ -32,6 +32,8 @@ const text = h => String(h || '').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>
 const clip = (s, n = 155) => { if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,.;:]$/, '') + '…'; };
 const SITE = 'Frontend Revision Handbook';
 
+// A content hash in the URL, so browsers never run a cached app.js with newer pages.
+const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 function page({ id, title, desc, body, depth, ld }) {
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
@@ -71,7 +73,7 @@ ${GA}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${R}app.css">
+<link rel="stylesheet" href="${R}app.css?v=${ver(css)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -81,7 +83,7 @@ ${footer(x => R + x + '/')}
 </main>
 </div>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script defer src="${R}app.js"></script>
+<script defer src="${R}app.js?v=${ver(appJs)}"></script>
 </body>
 </html>
 `;
