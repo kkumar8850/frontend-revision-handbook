@@ -36,14 +36,13 @@ jobs:
           BASE="${{ steps.pages.outputs.base_url }}"
           find _site -name '*.html' -exec sed -i "s#__SITE_URL__#${BASE}/#g" {} +
           printf 'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' "$BASE" > _site/robots.txt
-          TODAY="$(date -u +%F)"
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             while read -r r; do
               [ -z "$r" ] && continue
               if [ "$r" = "home" ]; then u="$BASE/"; else u="$BASE/$r/"; fi
-              echo "  <url><loc>$u</loc><lastmod>$TODAY</lastmod></url>"
+              echo "  <url><loc>$u</loc></url>"
             done < _site/routes.txt
             echo '</urlset>'
           } > _site/sitemap.xml

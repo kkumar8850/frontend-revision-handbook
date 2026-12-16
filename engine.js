@@ -41,7 +41,7 @@ function sideNav(cur){
 
 function home(){
   const done=M.filter(m=>SC[m.id]!=null).length,total=M.reduce((t,m)=>t+m.secs.length,0),first=M[0].secs[0];
-  return `<section class="landing"><h1>Frontend Revision Handbook</h1>
+  return `<section class="landing"><h1>Frontend Interview Revision Handbook</h1>
   <p class="lead">A visual, documentation-style course for revising frontend engineering, from how the browser parses HTML to Next.js and frontend system design interviews. ${total} lessons across ${M.length} modules, with animated visuals, live code playgrounds and quizzes.</p>
   <div class="hero-actions"><a class="cta" href="${H(first.id)}">Start with ${esc(first.h)}</a><button class="cta ghost" data-open-search>Search lessons <kbd>Ctrl K</kbd></button></div></section>
   <div class="mgrid">${M.map(m=>`<a class="mcard" style="--mc:${MC(m.id)}" href="${H(m.id)}"><span class="mn"><i>${m.n}</i>Module ${m.n}</span><h3>${esc(m.title)}</h3><p>${esc(m.meta)}</p><span class="mf"><span><b>${m.secs.length}</b> lessons</span><span><b>${m.groups.length}</b> parts</span><span>${SC[m.id]!=null?`Quiz best <b>${SC[m.id]}/${m.quiz.length}</b>`:`<b>${m.quiz.length}</b> quiz questions`}</span></span></a>`).join('')}</div>
@@ -51,6 +51,7 @@ function home(){
   <div><h3>Test your recall</h3><p>Check questions inside lessons, flashcards and a quiz per module. ${done?`You've completed ${done} of ${M.length} quizzes.`:'Your best scores are saved in this browser.'}</p>${done?'<p style="margin-top:12px"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</div>
   </div>`;
 }
+const oneLine=h=>{const t=String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([,.;:)])/g,'$1').trim();if(t.length<=130)return t;const c=t.slice(0,129);return c.slice(0,c.lastIndexOf(' ')).replace(/[,.;:]$/,'')+'…';};
 function modPage(m){
   const i=M.indexOf(m),prev=M[i-1],next=M[i+1],first=m.secs[0];
   return `<header class="mhead band"><div class="wrap">
@@ -58,7 +59,7 @@ function modPage(m){
   <div class="ctrls" style="margin-top:22px"><a class="cta" href="${H(first.id)}">Start with ${first.k} ${esc(first.h)}</a><a class="cta ghost" href="${H('quiz-'+m.id)}">Take the quiz (${m.quiz.length})</a></div>
   </div></header>
   <section class="band"><div class="wrap" style="max-width:1000px"><h2 style="font-size:clamp(24px,3vw,30px)">What this module covers</h2><p style="color:var(--mute);margin:6px 0 0">${m.secs.length} lessons in ${m.groups.length} parts. Each lesson is its own page with theory${m.secs.some(x=>x.viz)?' and, for most, a live visual':''}.</p>
-  <div class="ov">${m.groups.map(([gn,ls],gi)=>`<div class="ovp"><p class="ovn">Part ${gi+1}</p><h3>${esc(gn)}</h3><ol>${ls.map(x=>`<li><a href="${H(x.id)}"><span class="mono">${x.k}</span><span>${esc(x.h)}</span>${x.viz?'<em class="badge acc">visual</em>':''}</a></li>`).join('')}</ol></div>`).join('')}
+  <div class="ov">${m.groups.map(([gn,ls],gi)=>`<div class="ovp"><p class="ovn">Part ${gi+1}</p><h3>${esc(gn)}</h3><ol>${ls.map(x=>`<li><a href="${H(x.id)}"><span class="mono">${x.k}</span><span>${esc(x.h)}</span>${x.viz?'<em class="badge acc">visual</em>':''}</a><p class="ovd">${esc(oneLine(x.why||x.body))}</p></li>`).join('')}</ol></div>`).join('')}
   <div class="ovp"><p class="ovn">Review</p><h3>Flashcards and quiz</h3><ol>${m.cards.length?`<li><a href="${H('cards-'+m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>`:''}<li><a href="${H('quiz-'+m.id)}"><span class="mono">Q</span><span>${m.quiz.length} questions${SC[m.id]!=null?' · best '+SC[m.id]+'/'+m.quiz.length:''}</span></a></li></ol></div></div>
   </div></section>
   <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${H(prev.id)}"><span>Previous module</span><b>${prev.n}. ${esc(prev.title)}</b></a>`:'<a href="'+H('home')+'"><span>Back to</span><b>Route map</b></a>'}${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next module</span><b>${next.n}. ${esc(next.title)}</b></a>`:'<a href="'+H('home')+'" style="text-align:right"><span>Finished</span><b>Route map</b></a>'}</nav>`;
@@ -101,6 +102,7 @@ function quiz(m){
 }
 
 let ACTIVE=null;
+let FIRST_DONE=false;
 function route(){
   if(PATHMODE&&location.hash.length>1){const hid=location.hash.slice(1);if(hid==='home'||M.some(x=>x.id===hid||'quiz-'+x.id===hid||'cards-'+x.id===hid||x.secs.some(y=>y.id===hid))){history.replaceState(null,'',H(hid));}}
   const h=curId();
@@ -113,7 +115,7 @@ function route(){
     RENDERED=h;
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
     $('#main').innerHTML=!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:qz?quizPage(m):fc?cardsPage(m):modPage(m);
-    document.title=(les?les.h+' · ':qz?'Quiz · ':fc?'Flashcards · ':'')+(m?m.title+' · ':'')+'Frontend Revision Handbook';
+    if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=!m?(S.home||'Frontend Revision Handbook'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
     document.querySelectorAll('[data-viz]').forEach(el=>{const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class="viz-s">This visual could not load.</p>';console.error(err)}});
     if(qz)quiz(m);
     if(fc)mountCards(m);
