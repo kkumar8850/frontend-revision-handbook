@@ -4,7 +4,7 @@ A free, visual course for revising frontend engineering, from HTML to TypeScript
 
 ## How it's built
 
-The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
+Search titles for every page live in `seo.js`. The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
 
 On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 
