@@ -6,6 +6,7 @@ const NEWM=[
 {id:'rounds',title:'Coding and Behavioural Rounds',meta:'Algorithms, machine coding, STAR, lead rounds',lead:'The rest of the interview loop: Big-O, the coding patterns that come up most, trees and recursion, machine coding walkthroughs, behavioural answers with STAR, and senior and lead conversations.'}];
 NEWM.forEach(m=>M.push(Object.assign({n:0,secs:NEWL[m.id].map(s=>Object.assign({k:''},s)),quiz:NEWQ[m.id]},m)));
 NEWL.extras.forEach(s=>M.find(m=>m.id===(s.id.startsWith('br-')?'browser':'caching')).secs.push(Object.assign({k:''},s)));
+Object.entries(MOREQ).forEach(([id,qs])=>{const s=M.flatMap(m=>m.secs).find(s=>s.id===id);if(!s)throw new Error('content/questions: unknown lesson '+id);s.iq=(s.iq||[]).concat(qs);});
 const MORDER=['html','css','js','browser','security','storage','caching','typescript','react','nextjs','testing','tooling','sysdesign','rounds'];
 M.sort((a,b)=>MORDER.indexOf(a.id)-MORDER.indexOf(b.id));
 M.forEach((m,i)=>{m.n=i+1;});

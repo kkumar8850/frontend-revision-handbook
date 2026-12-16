@@ -23,6 +23,7 @@ The TypeScript, Testing, Tooling and Coding/Behavioural modules are written in M
 - A lesson starts with `@@ id | Title` (optionally `| viz=name`) and has the sections `#why`, `#model`, `#body`, `#pit`, `#iq`, `#take`, `#check` and `#cards`. `#play`, `#playhtml` and `#playcss` add a live playground.
 - In `#pit`, `#iq` and `#cards`, separate the two halves with ` :: `.
 - In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
+- More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.
 
 ## Build locally
