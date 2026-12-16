@@ -188,7 +188,7 @@ quiz:[
 {q:'Which service worker strategy fits a news feed that should show something instantly and update soon after?',o:['Cache only','Network only','Stale-while-revalidate','Cache first, never update'],a:2,e:'Serve the cached copy now and fetch a fresh one for the next view.'},
 {q:'After a deploy, some users get ChunkLoadError. Most likely cause?',o:['The CDN is down','The old HTML is cached and references chunk files that no longer exist','A service worker is missing','Too many requests'],a:1,e:'The HTML must revalidate (no-cache). Keep old chunks around for a while, or reload once on this error.'}]},
 
-{id:'react',n:8,title:'React',meta:'Render, reconcile, hooks, RSC',lead:'How React decides what to re-render and what to change in the DOM, how hooks really work, and where Server Components, Suspense and concurrent features fit in.',
+{id:'react',n:8,title:'React',meta:'Hooks, rendering, state, Suspense, React 19.3',lead:'How React decides what to re-render, how hooks really work, and how to use state libraries, routing, data fetching, Suspense and Server Components. Covers class components through React 19.3, with output questions and solved machine coding.',
 secs:[
 {id:'re-phases',k:'8.1',h:'Render and commit',viz:'phases',body:`
 <p>The core idea is <code>UI = f(state)</code>. An update goes through distinct phases:</p>

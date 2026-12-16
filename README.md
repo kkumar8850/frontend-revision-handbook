@@ -1,6 +1,6 @@
 # Frontend Revision Handbook
 
-A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, testing, tooling, frontend system design and interview rounds: 14 modules, 171 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
+A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, testing, tooling, frontend system design and interview rounds: 14 modules, 187 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -18,9 +18,9 @@ Logo and favicons: the files in `icons/` are copied to the site root. The header
 
 ## Adding a lesson
 
-The TypeScript, Testing, Tooling and Coding/Behavioural modules are written in Markdown in `content/`. `content_build.js` turns them into `ext_new.js` during the build, and `modules_new.js` sets the module order.
+The TypeScript, Testing, Tooling and Coding/Behavioural modules, and the newer React and Next.js lessons (`react-extra.md`, `next-extra.md`), are written in Markdown in `content/`. `content_build.js` turns them into `ext_new.js` during the build, and `modules_new.js` sets the module order.
 
-- A lesson starts with `@@ id | Title` (optionally `| viz=name`) and has the sections `#why`, `#model`, `#body`, `#pit`, `#iq`, `#take`, `#check` and `#cards`. `#play`, `#playhtml` and `#playcss` add a live playground.
+- A lesson starts with `@@ id | Title` (optionally `| viz=name`, and `| react=1` to load React in the playground) and has the sections `#why`, `#model`, `#body`, `#pit`, `#iq`, `#take`, `#check` and `#cards`. `#play`, `#playhtml` and `#playcss` add a live playground.
 - In `#pit`, `#iq` and `#cards`, separate the two halves with ` :: `.
 - In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.

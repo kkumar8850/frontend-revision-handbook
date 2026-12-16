@@ -117,7 +117,7 @@ What are the benefits of Server Components? :: Their code isn't sent to the brow
 @@ re-next
 How do you handle a 404 in the App Router? :: Call `notFound()` when data is missing, and it renders the nearest `not-found.tsx`. A `not-found.tsx` at the root also handles unknown addresses.
 How do you read search params? :: In a page, through the `searchParams` prop, which is a promise in recent versions. In a Client Component, with `useSearchParams`, wrapped in Suspense so the rest of the page can be static.
-What does generateStaticParams do? :: It lists the parameters of a dynamic route to build in advance. Others can be created on first request, or return 404 if `dynamicParams` is false.
+What does generateStaticParams do? :: It lists the parameters of a dynamic route to build in advance. Others can be created on first request, or return 404 if `dynamicParams` is false (a setting that Cache Components removes).
 @@ re-testing
 Why use userEvent instead of fireEvent? :: `userEvent` performs the full sequence a person causes, such as focus, key presses and input, and respects disabled elements. `fireEvent` sends a single event, so it can pass when the real interaction is broken.
 How do you test a component that uses context? :: Render it inside the real provider with test values, using a custom render helper. Mocking the context hook ties the test to the implementation.
@@ -129,7 +129,7 @@ How do you label an icon-only button? :: Give the button an `aria-label` or visu
 @@ re-security
 Why is <a href={userUrl}> risky? :: A `javascript:` URL runs code when clicked. Parse the URL and allow only `https:`, `http:` and `mailto:`. Newer React versions block `javascript:` URLs, but validate anyway.
 Can environment variables in React keep secrets? :: No. Values used in client code are written into the bundle. Only public settings belong there. Put secrets on a server.
-How do you pass server data into the page safely? :: Don't insert raw `JSON.stringify` output into a script tag, because `</script>` in the data ends it. Escape `<` as `<`, or use the framework's own serialisation.
+How do you pass server data into the page safely? :: Don't insert raw `JSON.stringify` output into a script tag, because `</script>` in the data ends it. Escape `<` as `\u003c`, or use the framework's own serialisation.
 @@ re-machine
 Build a countdown timer: what are the traps? :: Intervals drift and slow down in background tabs, so calculate the remaining time from a fixed end time. Clear the interval on unmount, stop at zero, and handle pause by storing the time left.
 Build tic-tac-toe: what state do you store? :: Only the moves (or an array of nine cells) and whose turn it is, and even the turn can be derived from the count. The winner is calculated. For undo, keep a history of boards.

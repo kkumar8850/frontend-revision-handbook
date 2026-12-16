@@ -232,15 +232,15 @@ ADD.caching=[
 ['ca-app',{id:'ca-next',h:'Caching in the Next.js App Router',body:`
 <div class="tbl"><table><thead><tr><th>Layer</th><th>Where</th><th>What</th><th>Invalidate with</th></tr></thead><tbody>
 <tr><td>Request memoisation</td><td>Server, one render</td><td>Identical <code>fetch</code> calls (and <code>React.cache</code> functions) deduplicated within a single request</td><td>Ends with the request</td></tr>
-<tr><td>Data Cache</td><td>Server, persistent</td><td>fetch results opted in with <code>cache: 'force-cache'</code> or <code>next: { revalidate: 60, tags: ['posts'] }</code></td><td><code>revalidateTag</code>, <code>revalidatePath</code>, a time interval</td></tr>
+<tr><td>Data Cache</td><td>Server, persistent</td><td>fetch results opted in with <code>cache: 'force-cache'</code> or <code>next: { revalidate: 60, tags: ['posts'] }</code></td><td><code>updateTag</code>, <code>revalidateTag</code>, <code>revalidatePath</code>, a time interval</td></tr>
 <tr><td>Full Route Cache</td><td>Server, at build or ISR</td><td>Rendered HTML and RSC payload for static routes</td><td>Revalidating its data, or a redeploy</td></tr>
 <tr><td>Router Cache</td><td>Client memory</td><td>RSC payloads of visited and prefetched routes, for instant back navigation</td><td><code>router.refresh()</code>, server actions that revalidate</td></tr>
 </tbody></table></div>
 <ul>
-<li>Next 15 made <code>fetch</code> and GET route handlers <b>uncached by default</b>; you opt in. The newer <code>'use cache'</code> directive with <code>cacheLife</code> and <code>cacheTag</code> caches whole functions or components.</li>
+<li>Next 15 made <code>fetch</code> and GET route handlers <b>uncached by default</b>; you opt in. The <code>'use cache'</code> directive with <code>cacheLife</code> and <code>cacheTag</code> caches whole functions or components. It's part of Cache Components, the recommended model since Next 16.4.</li>
 <li>Using <code>cookies()</code>, <code>headers()</code>, <code>searchParams</code> or <code>connection()</code> makes a route <b>dynamic</b>, rendered per request. Partial Prerendering serves a static shell plus streamed dynamic holes.</li>
 <li><b>ISR:</b> <code>export const revalidate = 3600</code> serves the static page, regenerates it in the background after an hour, and serves the new version from then on: stale-while-revalidate at the page level.</li>
-<li>After a mutation in a <b>server action</b>, call <code>revalidateTag('posts')</code> (or <code>updateTag</code>) so both the server caches and the client router cache refresh.</li>
+<li>After a mutation in a <b>server action</b>, call <code>updateTag('posts')</code> (Next 16), or <code>revalidateTag('posts', 'max')</code> if slightly old data is fine, so both the server caches and the client router cache refresh.</li>
 <li>If you're debugging stale data, check each layer in order: browser HTTP cache, router cache, data cache, CDN.</li>
 </ul>`}],
 ['ca-next',{id:'ca-memo',h:'Invalidation strategies and LRU caches',viz:'lru',body:`
@@ -427,7 +427,7 @@ function NewPost() {
 <tr><td><code>loading.tsx</code></td><td>An automatic Suspense fallback for the segment</td></tr>
 <tr><td><code>error.tsx</code> / <code>not-found.tsx</code></td><td>Error boundary / 404 UI</td></tr>
 <tr><td><code>route.ts</code></td><td>API endpoint (GET, POST handlers) using Web Request and Response</td></tr>
-<tr><td><code>middleware.ts</code></td><td>Runs before routing at the edge: auth redirects, rewrites, i18n, headers (renamed proxy.ts in Next 16)</td></tr>
+<tr><td><code>proxy.ts</code></td><td>Runs before routing: auth redirects, rewrites, i18n, headers (called <code>middleware.ts</code> before Next 16)</td></tr>
 <tr><td><code>[id]</code>, <code>[...slug]</code>, <code>[[...slug]]</code></td><td>Dynamic, catch-all and optional catch-all segments</td></tr>
 <tr><td><code>(group)</code></td><td>A route group that organises files without affecting the URL; allows different layouts</td></tr>
 <tr><td><code>@slot</code> / <code>(.)photo</code></td><td>Parallel routes / intercepting routes, used for modals with their own URL</td></tr>
@@ -436,7 +436,7 @@ function NewPost() {
 <li><b>Server actions</b> (<code>'use server'</code>) are async functions that run on the server, called from forms or client code. They're public POST endpoints, so always authenticate and validate inside them.</li>
 <li><b>Metadata:</b> export <code>metadata</code> or <code>generateMetadata</code> for title, OG tags and canonical. <code>generateStaticParams</code> pre-builds dynamic routes.</li>
 <li><b>Static vs dynamic:</b> a route is static unless it uses dynamic APIs (cookies, headers, searchParams) or uncached data. Check the build output.</li>
-<li><b>Runtimes:</b> Node.js (the full API) or Edge (fast cold starts, limited APIs).</li>
+<li><b>Runtime:</b> Node.js. The older Edge runtime is deprecated in Next 16.</li>
 <li><code>next/image</code> (responsive, lazy, AVIF/WebP), <code>next/font</code> (self-hosted, no layout shift), <code>next/script</code> (loading strategies), <code>next/link</code> (prefetching).</li>
 <li>Server-only code: <code>import 'server-only'</code> fails the build if a module leaks into client bundles.</li>
 </ul>`}],

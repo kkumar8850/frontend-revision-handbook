@@ -19,12 +19,12 @@ const PLANS=[
  ['Browser and performance',['br-nav','br-render','br-events','br-vitals']],
  ['TypeScript',['ts-basics','ts-narrowing','ts-generics','ts-utility']],
  ['React core',['re-keys','re-hooks','re-effects','re-rerender']],
- ['React in depth',['re-perf','re-statemgmt','re-concurrent','re-react19']],
- ['Next.js',['nx-rendering','nx-rsc','nx-cache','nx-actions']],
+ ['React in depth',['re-perf','re-redux','re-suspense','re-new']],
+ ['Next.js',['nx-rendering','nx-rsc','nx-cc','nx-actions']],
  ['Security, storage and caching',['sec-xss','sec-cors','st-where','ca-http']],
  ['Testing and tooling',['te-strategy','te-component','to-git','to-cicd']],
  ['System design',['sd-intro','sd-arch','sd-feed','sd-auto']],
- ['Machine coding and behavioural',['re-machine','ir-otp','ir-behaviour','ir-lead']]]},
+ ['Machine coding and behavioural',['re-solved','ir-otp','ir-behaviour','ir-lead']]]},
 {id:'all',tab:'From the start',note:'Every module in learning order. Each one builds on those before it.',days:null}];
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
