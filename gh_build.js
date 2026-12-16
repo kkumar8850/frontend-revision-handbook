@@ -6,7 +6,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
   ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>`
   : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
-const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn SEO;')();
+const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
 const { PAGES, PLANS, HGROUPS, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, HGROUPS, footer };')();
 
 // 1. Split the artifact build into shared assets
@@ -101,7 +101,7 @@ for (const m of M) {
   home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
   for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
 }
-home += '</div></section>';
+home += `<h2>Practise</h2><ul><li><a href="./mock-interview/">Mock interview</a></li>${M.map(m => `<li><a href="./questions-${m.id}/">${esc(m.title)} interview questions</a></li>`).join('')}</ul></div></section>`;
 write('home', page({ id: 'home', title: SEO.home, desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, TypeScript, React, Next.js, testing, tooling and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['Interview Revision', 'interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
@@ -115,7 +115,7 @@ M.forEach((m, mi) => {
   // Module overview
   let ov = `<header class="mhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><span>${m.n}. ${esc(m.title)}</span></nav><p class="mnum">Module ${m.n} of ${M.length}</p><h1>${esc(m.title)}</h1><p class="lead">${esc(m.lead)}</p></div></header><section class="band"><div class="wrap"><div class="ov">`;
   m.groups.forEach(([gn, ls], gi) => { ov += `<div class="ovp"><p class="ovn">Part ${gi + 1}</p><h2 style="font-size:19px">${esc(gn)}</h2><ol>${ls.map(s => `<li><a href="${L(R, s.id)}"><span class="mono">${s.k}</span><span>${esc(s.h)}</span></a><p class="ovd">${esc(clip(text(s.why || s.body), 130))}</p></li>`).join('')}</ol></div>`; });
-  ov += `<div class="ovp"><p class="ovn">Review</p><h2 style="font-size:19px">Flashcards and quiz</h2><ol>${m.cards.length ? `<li><a href="${L(R, 'cards-' + m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>` : ''}<li><a href="${L(R, 'quiz-' + m.id)}"><span class="mono">Q</span><span>${m.quiz.length} quiz questions</span></a></li></ol></div></div></div></section>`;
+  ov += `<div class="ovp"><p class="ovn">Review</p><h2 style="font-size:19px">Questions, flashcards and quiz</h2><ol><li><a href="${L(R, 'questions-' + m.id)}"><span class="mono">?</span><span>${m.secs.reduce((a, x) => a + x.iq.length, 0)} interview questions</span></a></li>${m.cards.length ? `<li><a href="${L(R, 'cards-' + m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>` : ''}<li><a href="${L(R, 'quiz-' + m.id)}"><span class="mono">Q</span><span>${m.quiz.length} quiz questions</span></a></li></ol></div></div></div></section>`;
   ov += pnav(M[mi - 1] ? [L(R, M[mi - 1].id), 'Previous module', M[mi - 1].title] : [R, 'Back to', 'Course home'], M[mi + 1] ? [L(R, M[mi + 1].id), 'Next module', M[mi + 1].title] : null);
   write(m.id, page({ id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} visual lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/']]) }));
   routes.push(m.id);
@@ -139,6 +139,12 @@ M.forEach((m, mi) => {
       ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
     routes.push(s.id);
   });
+
+  // All interview questions
+  const nq = m.secs.reduce((a, x) => a + x.iq.length, 0);
+  write('questions-' + m.id, page({ id: 'questions-' + m.id, title: SEO.__q(m, nq), desc: clip(`${nq} ${m.title} interview questions with model answers, grouped by topic: ${m.secs.map(s => s.h).join(', ')}.`), depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Interview questions', 'questions-' + m.id + '/']]),
+    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` }));
+  routes.push('questions-' + m.id);
 
   // Quiz
   let q = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>Quiz: ${esc(m.title)}</h1></div></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;

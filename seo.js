@@ -1,6 +1,7 @@
 // Search titles: what each page is called in Google results and the browser tab.
 // Keep each under about 60 characters and lead with the words people search for.
 // A page missing here falls back to "<lesson title>: <module> interview questions".
+const qTitle=(m,n)=>`${n} ${m.title} Interview Questions and Answers`;
 const SEO={
 home:'Frontend Interview Revision: HTML, CSS, JS, React, Next.js',
 html:'HTML Interview Questions and Visual Revision Notes',

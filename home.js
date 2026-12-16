@@ -13,9 +13,10 @@ function home(){
   const total=M.reduce((t,m)=>t+m.secs.length,0),qs=M.reduce((t,m)=>t+qCount(m),0),last=VIS.last&&findLesson(VIS.last);
   return `<section class="hero2"><div class="h-text"><h1>Revise frontend for your next interview</h1>
   <p class="lead">${total} visual lessons and ${qs.toLocaleString('en-IN')} interview questions with answers, from HTML to system design. Free, with no sign-up.</p>
-  <div class="hero-actions">${last?`<a class="cta" href="${H(last.s.id)}">Continue: ${esc(last.s.h)}</a><a class="cta ghost" href="#plans" data-go="plans">Revision plans</a>`:`<a class="cta" href="#plans" data-go="plans">Choose a revision plan</a><button class="cta ghost" data-open-search>Search lessons</button>`}</div></div>
+  <div class="hero-actions">${last?`<a class="cta" href="${H(last.s.id)}">Continue: ${esc(last.s.h)}</a><a class="cta ghost" href="#plans" data-go="plans">Revision plans</a>`:`<a class="cta" href="#plans" data-go="plans">Choose a revision plan</a><a class="cta ghost" href="${H('mock-interview')}">Try a mock interview</a>`}</div></div>
   <div class="pz" id="pz" aria-live="polite"></div></section>
   <section class="h-sec" id="plans"><h2>How much time do you have?</h2><div class="pl-tabs" role="group" aria-label="Revision plan">${PLANS.map(p=>`<button data-plan="${p.id}" aria-pressed="${p.id===VIS.plan}">${p.tab}</button>`).join('')}</div><div id="planbox"></div></section>
+  <section class="h-sec"><h2>Practise the questions</h2><p class="pl-note">Read every question for a topic, or start a <a href="${H('mock-interview')}">mock interview</a> that asks them in random order.</p><ul class="q-links">${M.map(m=>`<li><a href="${H('questions-'+m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)} <span>${qCount(m)}</span></a></li>`).join('')}</ul></section>
   <section class="h-sec"><h2>All modules</h2>${HGROUPS.map(([t,s,ids])=>`<div class="mg"><div class="mg-h"><h3>${t}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=M.find(x=>x.id===id);return `<li><a href="${H(id)}" style="--mc:${MC(id)}"><span class="mg-t">${esc(m.title)}</span><span class="mg-m">${esc(m.meta)}</span><span class="mg-n">${m.secs.length} lessons, ${qCount(m)} questions${SC[id]!=null?`<br>Quiz best ${SC[id]}/${m.quiz.length}`:''}</span></a></li>`}).join('')}</ul></div>`).join('')}
   ${Object.keys(SC).length?'<p style="margin:20px 0 0"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</section>`;
 }
@@ -30,4 +31,4 @@ function mountHome(){
   $('.pl-tabs').onclick=e=>{const b=e.target.closest('[data-plan]');if(b){VIS.plan=b.dataset.plan;saveVIS();plan();}};
   plan();
 }
-const infoPage=k=>`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div></div>`;
+const infoPage=k=>`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div>${k==='mock-interview'?'<div id="mock"></div>':''}</div>`;

@@ -32,6 +32,8 @@ const PUZZLES=[
 {q:'count is 0. What is it after one click?',code:"function onClick() {\n  setCount(count + 1);\n  setCount(count + 1);\n  setCount(count + 1);\n}",o:['0','1','3','It depends on timing'],a:1,e:'All three calls read the same snapshot, so each one sets 0 + 1. To add three, pass a function: setCount(c => c + 1).',l:'re-state',t:'state updates and batching'},
 {q:'What colour is the text?',code:"<div class=\"card\"><p class=\"note\">Hi</p></div>\n\np.note  { color: blue }\n.card p { color: red }",o:['Blue','Red','Black','Purple'],a:1,e:'Both selectors have one class and one element, so their specificity is equal. The later rule wins.',l:'css-cascade',t:'the cascade'}];
 const PAGES={
+'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practise real frontend interview questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
+<p>Get random interview questions one at a time. Answer out loud, compare with the model answer, and the ones you miss are saved so you can try them again.</p>`},
 about:{h:'About this handbook',title:'About the Frontend Revision Handbook',desc:'What the Frontend Revision Handbook is, why it exists, and how its lessons are written and checked.',html:`
 <p>The Frontend Revision Handbook is a free site for revising frontend engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
@@ -41,10 +43,10 @@ about:{h:'About this handbook',title:'About the Frontend Revision Handbook',desc
 privacy:{h:'Privacy',title:'Privacy · Frontend Revision Handbook',desc:'What the Frontend Revision Handbook stores in your browser, what Google Analytics collects, and how to opt out.',html:`
 <p>You can use this site without an account, and it never asks for your name or email. Last updated on 16 December 2026.</p>
 <h3>What stays in your browser</h3>
-<p>Your quiz scores, flashcard marks, theme, chosen plan and the lessons you’ve opened are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
+<p>Your quiz scores, flashcard marks, theme, chosen plan, the lessons you’ve opened and the mock interview questions you want to review are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
 <h3>Analytics</h3>
 <p>The site uses Google Analytics to see which lessons are read and what needs improving. It sets cookies and collects information such as the pages you open, your approximate location, and your device and browser type. Google processes this data under its <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
 <p>To opt out, block cookies for this site, use a content blocker, or install Google’s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>. Everything here still works.</p>
 <h3>Other services</h3>
 <p>The site is hosted on GitHub Pages, and loads fonts from Google Fonts and code libraries from cdnjs. Like any web server, these services receive your IP address when your browser asks them for a file.</p>`}};
-const footer=link=>`<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=link=>`<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
