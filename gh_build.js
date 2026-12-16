@@ -7,6 +7,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
   : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn SEO;')();
+const { PAGES, PLANS, HGROUPS, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, HGROUPS, footer };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -76,6 +77,7 @@ ${GA}
 <body>
 ${nav}<main class="main" id="main">
 ${body}
+${footer(x => R + x + '/')}
 </main>
 </div>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -91,7 +93,10 @@ const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}
 
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
-let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend interview revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, TypeScript, React, Next.js, testing, tooling and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
+const known = new Set(M.flatMap(m => [m.id, ...m.secs.map(x => x.id)]));
+for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...HGROUPS.flatMap(g => g[2])]) if (!known.has(id)) throw new Error('pages.js: unknown lesson or module ' + id);
+const totalQ = M.reduce((a, m) => a + m.secs.reduce((b, x) => b + (x.iq || []).length, 0), 0);
+let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Revise frontend for your next interview</h1><p class="lead">${total} visual lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers, from HTML to system design. Free, with no sign-up.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
 for (const m of M) {
   home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
   for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
@@ -100,6 +105,10 @@ home += '</div></section>';
 write('home', page({ id: 'home', title: SEO.home, desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, TypeScript, React, Next.js, testing, tooling and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['Interview Revision', 'interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
+for (const [id, p] of Object.entries(PAGES)) {
+  write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>` }));
+  routes.push(id);
+}
 
 M.forEach((m, mi) => {
   const R = '../';

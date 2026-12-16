@@ -43,18 +43,6 @@ function sideNav(cur){
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"><span>${x.k}</span>${esc(x.h)}</a></li>`).join('')).join('')}<li class="grp">Review</li>${m.cards.length?`<li><a class="qz" href="${H('cards-'+m.id)}" data-l="cards-${m.id}"><span>F</span>Flashcards · ${m.cards.length} cards</a></li>`:''}<li><a class="qz" href="${H('quiz-'+m.id)}" data-l="quiz-${m.id}"><span>Q</span>Quiz · ${m.quiz.length} questions</a></li></ul></li>`;}).join('');
 }
 
-function home(){
-  const done=M.filter(m=>SC[m.id]!=null).length,total=M.reduce((t,m)=>t+m.secs.length,0),first=M[0].secs[0];
-  return `<section class="landing"><h1>Frontend Interview Revision Handbook</h1>
-  <p class="lead">A visual, documentation-style course for revising frontend engineering, from how the browser parses HTML to TypeScript, React, Next.js, testing and frontend system design interviews. ${total} lessons across ${M.length} modules, with animated visuals, live code playgrounds and quizzes.</p>
-  <div class="hero-actions"><a class="cta" href="${H(first.id)}">Start with ${esc(first.h)}</a><button class="cta ghost" data-open-search>Search lessons <kbd>Ctrl K</kbd></button></div></section>
-  <div class="mgrid">${M.map(m=>`<a class="mcard" style="--mc:${MC(m.id)}" href="${H(m.id)}"><span class="mn"><i>${m.n}</i>Module ${m.n}</span><h3>${esc(m.title)}</h3><p>${esc(m.meta)}</p><span class="mf"><span><b>${m.secs.length}</b> lessons</span><span><b>${m.groups.length}</b> parts</span><span>${SC[m.id]!=null?`Quiz best <b>${SC[m.id]}/${m.quiz.length}</b>`:`<b>${m.quiz.length}</b> quiz questions`}</span></span></a>`).join('')}</div>
-  <div class="how">
-  <div><h3>Read like documentation</h3><p>Every lesson is written at senior-interview depth: why it matters, a mental model, the mechanism, pitfalls and interview answers.</p></div>
-  <div><h3>Operate the mechanism</h3><p>Animated D3 visuals and live playgrounds let you step through the event loop, the parser, caches and React renders.</p></div>
-  <div><h3>Test your recall</h3><p>Check questions inside lessons, flashcards and a quiz per module. ${done?`You've completed ${done} of ${M.length} quizzes.`:'Your best scores are saved in this browser.'}</p>${done?'<p style="margin-top:12px"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</div>
-  </div>`;
-}
 const oneLine=h=>{const t=String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([,.;:)])/g,'$1').trim();if(t.length<=130)return t;const c=t.slice(0,129);return c.slice(0,c.lastIndexOf(' ')).replace(/[,.;:]$/,'')+'…';};
 function modPage(m){
   const i=M.indexOf(m),prev=M[i-1],next=M[i+1],first=m.secs[0];
@@ -114,23 +102,24 @@ function route(){
   if(!m){m=M.find(x=>x.secs.some(y=>y.id===h));if(m)les=m.secs.find(y=>y.id===h);}
   if(!m){m=M.find(x=>'quiz-'+x.id===h);if(m)qz=true;}
   let fc=false;if(!m){m=M.find(x=>'cards-'+x.id===h&&x.cards.length);if(m)fc=true;}
-  if(!m&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
+  const info=!m&&PAGES[h]?h:null;
+  if(!m&&!info&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
   if(RENDERED!==h){
     RENDERED=h;
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
-    $('#main').innerHTML=!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:qz?quizPage(m):fc?cardsPage(m):modPage(m);
-    if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=!m?(S.home||'Frontend Revision Handbook'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
+    $('#main').innerHTML=(info?infoPage(info):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
+    if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:!m?(S.home||'Frontend Revision Handbook'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
     document.querySelectorAll('[data-viz]').forEach(el=>{const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class="viz-s">This visual could not load.</p>';console.error(err)}});
     if(qz)quiz(m);
     if(fc)mountCards(m);
-    if(les)mountLesson();
+    if(les)mountLesson();if(!m&&!info)mountHome();
     if(les)buildRail(les);enhanceCode();
     const r=$('#resetall');if(r)r.onclick=()=>{SC={};saveSC();RENDERED=null;route();};
     window.scrollTo(0,0);
   }
   ACTIVE=les?les.id:qz?'quiz-'+m.id:fc?'cards-'+m.id:null;
   if(m)OPEN.add(m.id);
-  sideNav(m?m.id:'home');
+  sideNav(m?m.id:info||'home');
   if(ACTIVE){const a=document.querySelector(`#route a[data-l="${ACTIVE}"]`);if(a){a.setAttribute('aria-current','page');const side=$('#side');if(window.innerWidth>900){const r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.top<sr.top+70||r.bottom>sr.bottom-20)side.scrollTop+=r.top-sr.top-sr.height/2;}}}
   closeMenu();
 }

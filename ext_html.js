@@ -190,7 +190,7 @@ why:`<p>Web Components let you build UI that works in React, Angular, Vue or pla
 model:`<p>A web component is a <b>sealed appliance with labelled sockets</b>. Inside (the shadow root) the wiring and styling are sealed off: outside CSS can't reach in and inside CSS can't leak out. The sockets are slots (where your content plugs in), attributes and properties (settings), CSS custom properties and <code>::part</code> (approved theming points), and events (signals coming out).</p>`,
 play:{title:'Define a custom element live',sub:'Change the name attribute or the CSS variable, or add another badge. Notice the outer h3 rule doesn’t affect the shadow content.',h:240,
 html:`<h3>Team</h3>
-<user-badge name="Kuldeep">Lead frontend</user-badge>
+<user-badge name="Ravi">Frontend</user-badge>
 <user-badge name="Asha" style="--accent:#0b7c88">Designer</user-badge>`,
 css:`h3, b { color: crimson; } /* won't reach inside the shadow root */`,
 js:`class UserBadge extends HTMLElement {
