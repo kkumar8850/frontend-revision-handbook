@@ -49,7 +49,12 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${SITE}: free visual lessons from HTML to React, Next.js and system design">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">

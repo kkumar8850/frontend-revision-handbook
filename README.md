@@ -14,7 +14,7 @@ On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 
 Analytics: every page includes the Google tag `GTM-WQ4LP96G` (Google Analytics 4). To use a different tag, set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a `GTM-…` or `G-…` ID.
 
-Logo and favicons: the files in `icons/` are copied to the site root. The header logo is the inline SVG in `part1.html`; keep it in step with `icons/favicon.svg`.
+Logo and favicons: the files in `icons/` are copied to the site root. The header logo is the inline SVG in `part1.html`; keep it in step with `icons/favicon.svg`. `icons/og-image.png` (1200×630) is the preview shown when a link is shared.
 
 ## Build locally
 
