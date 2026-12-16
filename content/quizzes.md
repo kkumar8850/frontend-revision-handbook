@@ -1,0 +1,44 @@
+@@ typescript
+JSON.parse returns any. What's the safest way to handle its result? || Cast it with as || *Treat it as unknown and validate it || Use a non-null assertion || Leave it as any :: Validation is the only step that checks the real data.
+Which declaration can be merged by declaring it twice? || type || *interface || const || enum member :: Interfaces with the same name in one scope merge.
+A switch assigns the value to never in its default branch. Why? || To make it faster || *To get a compile error when a new case isn't handled || To catch runtime errors || To satisfy ESLint :: An unhandled member isn't assignable to never.
+What is keyof { a: string; b: number }? || string | number || *'a' | 'b' || ['a', 'b'] || string :: keyof gives a union of the property names.
+Which type is inferred for x in: const x = { role: 'admin' }? || { role: 'admin' } || *{ role: string } || { readonly role: 'admin' } || any :: Property literals widen unless you add as const.
+Exclude<'a' | 'b' | never, 'a'> is… || 'a' || *'b' || never || 'b' | never :: 'a' is removed, and never disappears from any union.
+Which operator checks a config object and keeps its literal types? || as || ! || *satisfies || extends :: satisfies validates without widening.
+What does isolatedModules protect you from? || Circular imports || *Code that can't be transpiled one file at a time || Duplicate types || Slow builds :: Vite, SWC and Babel see only one file at a time.
+A function type with fewer parameters than expected is… || An error || *Assignable || Assignable only with any || A runtime error :: Extra arguments are ignored.
+Which is a real runtime check? || value as User || value satisfies User || *value instanceof Date || const v: User = value :: Only instanceof survives compilation.
+@@ testing
+Which failure is an end-to-end test best at finding? || A rounding error || *The login page can't reach the real API || A typo in a type || A missing key :: Only E2E runs the deployed parts together.
+Which query should you try first in Testing Library? || getByTestId || querySelector || *getByRole || getByText :: It matches how users and assistive technology find elements.
+getByText throws, but the text appears after a fetch. Use… || queryByText || *findByText || a longer timeout in getBy || setTimeout :: findBy waits for the element.
+Best way to test a 5-second polling interval? || Wait 5 seconds || Change the code to 5 ms || *Fake timers || Skip it :: Advance the clock instantly and deterministically.
+A test passes alone but fails in the full suite. The likely cause? || Slow CPU || *State shared between tests || A wrong matcher || Too many assertions :: Something leaks from another test.
+Why build visual baselines in CI's container? || It's cheaper || *Fonts and rendering differ between systems || Git needs it || To skip reviews :: The same environment gives the same pixels.
+What's wrong with waitForTimeout(2000)? || It's deprecated in CSS || *It's either too short or too long || It only works in Chrome || Nothing :: Wait for a condition instead.
+You fix a production bug. What should come with it? || A snapshot || *A test that failed before the fix || Higher coverage targets || A retry :: It proves the fix and stops the bug coming back.
+Which double is an in-memory database? || Spy || Stub || *Fake || Dummy :: It's a working, simplified version.
+axe reports no violations. The page is… || Fully accessible || *Free of detectable rule violations only || Ready for certification || Inaccessible :: Manual checks are still needed.
+@@ tooling
+What does git rebase do to your commits? || Deletes them || Merges them into one || *Recreates them on a new base || Moves them without changing ids :: New parents mean new commit ids.
+Safest way to undo a commit that others have pulled? || reset --hard || *revert || amend || push --force :: Revert adds a new commit.
+Which command fails if package.json and the lockfile disagree? || npm install || *npm ci || npm update || npm audit :: It installs exactly what's in the lockfile.
+A UI library should list React under… || dependencies || devDependencies || *peerDependencies || bundledDependencies :: The app then provides a single copy.
+Tree shaking relies on… || CommonJS || *Static ES module imports || Source maps || Minification :: Static structure shows what's unused.
+Optional chaining fails in an old browser. You need to… || Polyfill it || *Transpile it || Add a source map || Use a CDN :: It's syntax, not a missing function.
+Who enforces lint rules for certain? || The editor || Pre-commit hooks || *Required CI checks || Prettier :: The others can be skipped.
+After each release some users see "Failed to fetch dynamically imported module". Fix? || Disable code splitting || *Keep old chunks available for a while || Cache index.html longer || Remove hashes :: Open tabs still ask for the previous files.
+Which variable is safe to expose in a frontend bundle? || A database password || A payment secret key || *A publishable key restricted by domain || A signing secret :: Anything in the bundle is public.
+Errors jump just after a 5% canary. First step? || Continue to 50% || *Send traffic back to the old version || Add more logging || Wait a day :: Limit the damage, then investigate.
+@@ rounds
+Complexity of looking up a value in a Map? || *O(1) on average || O(log n) || O(n) || O(n²) :: It uses hashing.
+"Longest substring without repeating characters" uses… || A stack || *A sliding window || Binary search || Recursion :: It's the longest contiguous stretch with a condition.
+Which pattern checks matching brackets? || Queue || Two pointers || *Stack || Hash map only :: The most recent opening bracket must close first.
+Building a tree from rows with parentId in O(n) needs… || Sorting || Nested loops || *A Map from id to node || Recursion with filter :: Index once, then link once.
+Why not use type="number" for an OTP box? || It isn't supported on phones || *It drops leading zeros and accepts e || It blocks paste || It's slower :: Use a text input with inputmode numeric.
+Best state shape for an explorer with rename and move? || Nested arrays || *Nodes by id with child ids || The DOM || A string path list :: Each change touches only a few entries.
+What's the safest way to show user text in plain JavaScript? || innerHTML || *textContent || document.write || insertAdjacentHTML :: It's never parsed as HTML.
+In a STAR answer, most of the time goes to… || Situation || Task || *Action || Result :: They're assessing what you did.
+Asked about a failure, you should… || Say you have none || Blame the process || *Own a real one and say what changed || Change the subject :: Ownership and learning are what count.
+"Why did you choose that?" is best answered with… || It's popular || *The alternatives, the reason and the cost || The documentation link || My manager chose :: Trade-offs show judgement.

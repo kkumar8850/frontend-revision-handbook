@@ -1,6 +1,6 @@
 # Frontend Revision Handbook
 
-A free, visual course for revising frontend engineering, from HTML to React, Next.js and frontend system design: 10 modules, 132 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
+A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, testing, tooling, frontend system design and interview rounds: 14 modules, 171 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -15,6 +15,15 @@ On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 Analytics: every page includes the Google tag `GTM-WQ4LP96G` (Google Analytics 4). To use a different tag, set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a `GTM-…` or `G-…` ID.
 
 Logo and favicons: the files in `icons/` are copied to the site root. The header logo is the inline SVG in `part1.html`; keep it in step with `icons/favicon.svg`. `icons/og-image.png` (1200×630) is the preview shown when a link is shared.
+
+## Adding a lesson
+
+The TypeScript, Testing, Tooling and Coding/Behavioural modules are written in Markdown in `content/`. `content_build.js` turns them into `ext_new.js` during the build, and `modules_new.js` sets the module order.
+
+- A lesson starts with `@@ id | Title` (optionally `| viz=name`) and has the sections `#why`, `#model`, `#body`, `#pit`, `#iq`, `#take`, `#check` and `#cards`. `#play`, `#playhtml` and `#playcss` add a live playground.
+- In `#pit`, `#iq` and `#cards`, separate the two halves with ` :: `.
+- In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
+- Add the id to `GROUPS` in `engine.js` to place it in the menu.
 
 ## Build locally
 

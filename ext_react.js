@@ -174,13 +174,13 @@ check:[{q:'Rendering new Date().toLocaleTimeString() in a component causes…',o
 cards:[['Hydration','Attaching React to server-rendered HTML.'],['Common mismatch causes','Dates, random values, window checks, invalid nesting.'],['RSC vs SSR','RSC: server-only, no JS. SSR: HTML first, then hydrate.'],['Selective hydration','Boundaries hydrate independently, by priority.']]};
 
 EXTRE['re-next']={
-why:`<p>A quick recap of the App Router conventions from inside the React module. The full Next.js module (module 9) goes deeper into rendering, caching, Server Actions and deployment.</p>`,
+why:`<p>A quick recap of the App Router conventions from inside the React module. The full Next.js module (module 10) goes deeper into rendering, caching, Server Actions and deployment.</p>`,
 model:`<p>The app folder is a <b>tree of nested frames</b>: layouts are frames that stay on the wall while the picture inside (the page) changes.</p>`,
 pitfalls:[['Client components everywhere','"use client" at the page root throws away Server Component benefits.'],['Auth checks only in layouts','Layouts don’t re-run on child navigation; check access where data is read.'],['Assuming fetch is cached','From Next 15 it isn’t by default.']],
 iq:[['What does each special file in the App Router do?',`<p>page (route UI), layout (persistent wrapper), template (remounting wrapper), loading (Suspense fallback), error (error boundary), not-found (404), route (API handler), and middleware or proxy (runs before routing). Folders define segments; [param] and (group) folders add dynamic segments and organisation.</p>`],['Where should data fetching happen in the App Router?',`<p>In async Server Components close to where data is used, in parallel where possible, with Suspense boundaries for slow parts. Mutations go through Server Actions or route handlers followed by revalidation. Client fetching remains for interaction-driven or real-time data.</p>`]],
-take:['Special files map to React features: Suspense, error boundaries, layouts.','Server Components by default; client islands where needed.','See module 9 for the full Next.js deep dive.'],
+take:['Special files map to React features: Suspense, error boundaries, layouts.','Server Components by default; client islands where needed.','See module 10 for the full Next.js deep dive.'],
 check:[{q:'loading.tsx is implemented with…',o:['An error boundary','A Suspense boundary','useEffect','A template'],a:1,e:'It becomes the fallback of a Suspense boundary for the segment.'},{q:'Which file remounts on every navigation?',o:['layout','template','page','route'],a:1,e:'Templates create a new instance each navigation.'}],
-cards:[['loading.tsx is…','A Suspense fallback.'],['error.tsx is…','An error boundary (client component).'],['Persistent wrapper file','layout.tsx'],['Deep dive','Module 9: Next.js']]};
+cards:[['loading.tsx is…','A Suspense fallback.'],['error.tsx is…','An error boundary (client component).'],['Persistent wrapper file','layout.tsx'],['Deep dive','Module 10: Next.js']]};
 
 EXTRE['re-statemgmt']={
 why:`<p>"Which state management would you choose?" is asked in nearly every senior React interview. A strong answer classifies state first and then picks tools, instead of defaulting to Redux for everything.</p>`,

@@ -15,12 +15,16 @@ const GROUPS={
 html:[['Foundations',['html-head','html-parse','html-scripts']],['Accessibility',['html-a11y','html-a11yp','html-attrs']],['Images and media',['html-img','html-media']],['Forms and interactive elements',['html-forms','html-native','html-wc']],['SEO and links',['html-seo']]],
 css:[['Cascade and selectors',['css-cascade','css-selectors','css-values']],['Box model and layout',['css-box','css-display','css-stack','css-layout','css-recipes']],['Type and motion',['css-type','css-anim']],['Responsive and at scale',['css-modern','css-responsive','css-arch']]],
 js:[['Language core',['js-types','js-scope','js-funcs','js-this','js-objects','js-classes','js-values']],['Asynchronous JavaScript',['js-loop','js-async','js-asyncpat','js-iter']],['Robust code',['js-errors','js-modules','js-memory','js-meta']],['Patterns and interview practice',['js-patterns','js-impl','js-output']]],
-browser:[['Network',['br-nav','br-net']],['Rendering',['br-render','br-perf']],['DOM and browser APIs',['br-events','br-dom','br-apis']],['Performance and tooling',['br-vitals','br-bundle','br-workers','br-devtools']]],
+browser:[['Network',['br-nav','br-net','br-realtime']],['Rendering',['br-render','br-perf']],['DOM and browser APIs',['br-events','br-dom','br-apis','br-i18n']],['Performance and tooling',['br-vitals','br-bundle','br-workers','br-devtools']]],
 security:[['Injection and forgery',['sec-xss','sec-csrf']],['Origins, headers and transport',['sec-cors','sec-csp','sec-more','sec-tls']],['Third-party code',['sec-3p']],['Auth, data and checklist',['sec-auth','sec-privacy','sec-checklist']]],
 storage:[['Storage APIs',['st-overview','st-cookies','st-web','st-idb']],['Privacy and partitioning',['st-privacy']],['Architecture',['st-offline','st-where','st-live']]],
-caching:[['HTTP and CDN caching',['ca-layers','ca-http','ca-strategy','ca-cdn','ca-hints']],['Service workers',['ca-sw']],['Application caching',['ca-app','ca-next','ca-memo']]],
+caching:[['HTTP and CDN caching',['ca-layers','ca-http','ca-strategy','ca-cdn','ca-hints']],['Service workers',['ca-sw','ca-pwa']],['Application caching',['ca-app','ca-next','ca-memo']]],
 react:[['Fundamentals',['re-jsx','re-phases','re-state','re-keys']],['Hooks in depth',['re-hooks','re-effects','re-refs','re-context','re-morehooks','re-customhooks']],['Rendering and performance',['re-fiber','re-rerender','re-perf']],['Patterns and state',['re-patterns','re-statemgmt','re-ts']],['Async UI and React 19',['re-concurrent','re-errors','re-forms','re-data','re-react19']],['Server rendering',['re-rsc','re-next']],['Quality',['re-testing','re-a11y','re-security']],['Interview practice',['re-machine']]],
 nextjs:[['Foundations',['nx-intro','nx-routing','nx-rendering']],['Server and data',['nx-rsc','nx-data','nx-cache']],['Mutations and the server layer',['nx-actions','nx-handlers','nx-auth']],['Production',['nx-perf','nx-deploy','nx-pages']]],
+typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
+testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
+tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
+rounds:[['Algorithms for frontend',['ir-complexity','ir-patterns','ir-trees']],['Machine coding',['ir-otp','ir-explorer','ir-vanilla']],['Conversations',['ir-behaviour','ir-lead']]],
 sysdesign:[['The interview',['sd-intro','sd-req']],['Designing the client',['sd-arch','sd-api','sd-state','sd-perf']],['Case studies',['sd-feed','sd-auto','sd-chat','sd-grid']],['Beyond the core design',['sd-cross','sd-scale']]]};
 M.forEach(m=>{
   const g=(GROUPS[m.id]||[]).map(([n,ids])=>[n,ids.map(id=>m.secs.find(x=>x.id===id)).filter(Boolean)]);
@@ -29,7 +33,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',sysdesign:'#b5651d'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
@@ -42,7 +46,7 @@ function sideNav(cur){
 function home(){
   const done=M.filter(m=>SC[m.id]!=null).length,total=M.reduce((t,m)=>t+m.secs.length,0),first=M[0].secs[0];
   return `<section class="landing"><h1>Frontend Revision Handbook</h1>
-  <p class="lead">A visual, documentation-style course for revising frontend engineering, from how the browser parses HTML to Next.js and frontend system design interviews. ${total} lessons across ${M.length} modules, with animated visuals, live code playgrounds and quizzes.</p>
+  <p class="lead">A visual, documentation-style course for revising frontend engineering, from how the browser parses HTML to TypeScript, React, Next.js, testing and frontend system design. ${total} lessons across ${M.length} modules, with animated visuals, live code playgrounds and quizzes.</p>
   <div class="hero-actions"><a class="cta" href="${H(first.id)}">Start with ${esc(first.h)}</a><button class="cta ghost" data-open-search>Search lessons <kbd>Ctrl K</kbd></button></div></section>
   <div class="mgrid">${M.map(m=>`<a class="mcard" style="--mc:${MC(m.id)}" href="${H(m.id)}"><span class="mn"><i>${m.n}</i>Module ${m.n}</span><h3>${esc(m.title)}</h3><p>${esc(m.meta)}</p><span class="mf"><span><b>${m.secs.length}</b> lessons</span><span><b>${m.groups.length}</b> parts</span><span>${SC[m.id]!=null?`Quiz best <b>${SC[m.id]}/${m.quiz.length}</b>`:`<b>${m.quiz.length}</b> quiz questions`}</span></span></a>`).join('')}</div>
   <div class="how">

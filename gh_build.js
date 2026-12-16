@@ -16,7 +16,7 @@ const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScrip
 const shellNav = nonScript.slice(shellA, mainOpen);
 
 // 2. Load lesson data the same way the app does
-let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
+let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
 const eng = fs.readFileSync(D + 'engine.js', 'utf8');
 src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;';
 const TMP = require('os').tmpdir() + '/ghdata.js';
@@ -86,14 +86,14 @@ const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}
 
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
-let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
+let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Frontend revision handbook</h1><p class="lead">A free, visual course for revising frontend engineering: ${total} lessons across HTML, CSS, JavaScript, browser internals, security, storage, caching, TypeScript, React, Next.js, testing, tooling and frontend system design, with animated visuals, live code playgrounds, flashcards and quizzes.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
 for (const m of M) {
   home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
   for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
 }
 home += '</div></section>';
-write('home', page({ id: 'home', title: SITE + ': learn HTML, CSS, JavaScript, React, Next.js and system design visually', desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, React, Next.js and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
-  ld: { '@context': 'https://schema.org', '@type': 'Course', name: SITE, description: 'Free visual course for revising frontend engineering from HTML to React, Next.js and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead })) } }));
+write('home', page({ id: 'home', title: SITE + ': learn HTML, CSS, JavaScript, TypeScript, React, Next.js and system design visually', desc: `Free visual course to revise frontend engineering: HTML, CSS, JavaScript, browser internals, security, storage, caching, TypeScript, React, Next.js, testing, tooling and frontend system design. ${total} lessons with animations, playgrounds and quizzes.`, body: home, depth: 0,
+  ld: { '@context': 'https://schema.org', '@type': 'Course', name: SITE, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead })) } }));
 const routes = ['home'];
 
 M.forEach((m, mi) => {
