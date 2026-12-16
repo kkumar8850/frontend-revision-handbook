@@ -4,7 +4,7 @@ A free, visual course for revising frontend engineering, from HTML to React, Nex
 
 ## How it's built
 
-Search titles for every page live in `seo.js`, and the favicon and share image in `assets/`. The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
+Search titles for every page live in `seo.js`. The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
 
 On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 
@@ -13,6 +13,8 @@ On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 3. fills in canonical URLs, writes `robots.txt` and `sitemap.xml`, and deploys `_site/` to GitHub Pages.
 
 Analytics: every page includes the Google tag `GTM-WQ4LP96G` (Google Analytics 4). To use a different tag, set the repository variable `GA_ID` (Settings → Secrets and variables → Actions → Variables) to a `GTM-…` or `G-…` ID.
+
+Logo and favicons: the files in `icons/` are copied to the site root. The header logo is the inline SVG in `part1.html`; keep it in step with `icons/favicon.svg`. `icons/og-image.png` (1200×630) is the preview shown when a link is shared.
 
 ## Build locally
 

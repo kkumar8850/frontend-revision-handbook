@@ -50,18 +50,21 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta property="og:image" content="__SITE_URL__og.png">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${SITE}: free visual lessons from HTML to React, Next.js and system design">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="__SITE_URL__og.png">
-<link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
-<link rel="icon" href="${R}favicon-48.png" sizes="48x48" type="image/png">
-<link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
 <meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="${R}favicon.ico" sizes="48x48">
+<link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
+<link rel="manifest" href="${R}site.webmanifest">
 ${GA}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,8 +148,8 @@ M.forEach((m, mi) => {
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync(D + '404.html', OUT + '404.html');
+for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);   // favicons and manifest live at the site root
 fs.writeFileSync(OUT + '.nojekyll', '');
-for (const f of fs.readdirSync(D + 'assets')) fs.copyFileSync(D + 'assets/' + f, OUT + f);
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
 fs.writeFileSync(OUT + 'routes.txt', routes.join('\n') + '\n');
