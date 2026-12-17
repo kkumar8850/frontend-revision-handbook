@@ -22,6 +22,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # indexnow.js compares with the previous version
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -53,3 +55,9 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Tell search engines about changed pages (IndexNow)
+        continue-on-error: true
+        env:
+          BASE: ${{ steps.pages.outputs.base_url }}
+          BEFORE: ${{ github.event.before }}
+        run: node indexnow.js "$BASE" "${BEFORE:-HEAD}"

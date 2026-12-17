@@ -35,3 +35,7 @@ bash build.sh && node gh_build.js && npx serve _site
 ## Sitemap dates
 
 `lastmod.json` stores a content hash and date for every page. After changing content, run `bash build.sh && node gh_build.js` and commit the updated file with your change.
+
+## IndexNow
+
+After each deployment, `indexnow.js` tells Bing and other IndexNow search engines which pages changed, based on `lastmod.json`. The key is the 32-character `.txt` file in `icons/`. Keep it there. To send every page again: `node indexnow.js https://interviewrevision.in HEAD --all`.
