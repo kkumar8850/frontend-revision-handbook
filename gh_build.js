@@ -12,7 +12,9 @@ const { PAGES, PLANS, HGROUPS, footer } = new Function(fs.readFileSync(D + 'page
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
-const appJs = html.slice(sStart + '<script>'.length, sEnd).trim() + '\n';
+const fullJs = html.slice(sStart + '<script>'.length, sEnd).trim() + '\n';   // the single-file app's script, kept for reference
+// The site gets a smaller app.js: lesson text loads per module from data/, and d3 loads only on pages with visuals (see split.js).
+const appJs = require('./split.js')(D, OUT).app;
 const nonScript = html.slice(0, sStart) + html.slice(sEnd + 9);
 const css = [...nonScript.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n');
 const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScript.indexOf('<main class="main" id="main">', shellA);
@@ -88,7 +90,6 @@ ${body}
 ${footer(x => R + x + '/')}
 </main>
 </div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script defer src="${R}app.js?v=${ver(appJs)}"></script>
 </body>
 </html>
@@ -191,4 +192,4 @@ fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
 fs.writeFileSync(OUT + 'routes.txt', routes.map(r => r + ' ' + dates[r][1]).join('\n') + '\n');
 fs.writeFileSync(LM, '{\n' + Object.keys(dates).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(dates[k])).join(',\n') + '\n}\n');
-console.log('pages:', routes.length, 'app.js', appJs.length, 'app.css', css.length);
+console.log('pages:', routes.length, 'app.js', appJs.length, '(single file was ' + fullJs.length + ')', 'app.css', css.length);
