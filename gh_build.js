@@ -7,6 +7,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
   : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
+const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
 const { PAGES, PLANS, HGROUPS, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, HGROUPS, footer };')();
 
 // 1. Split the artifact build into shared assets
@@ -35,6 +36,7 @@ const SITE = 'Frontend Revision Handbook';
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 function page({ id, title, desc, body, depth, ld }) {
+  desc = DESC[id] || desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
   const nav = shellNav.replace('href="#home"', `href="${R}"`);
@@ -150,7 +152,7 @@ M.forEach((m, mi) => {
     const prev = m.secs[i - 1], next = m.secs[i + 1];
     b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.k + ' ' + prev.h] : [L(R, m.id), 'Back to', m.title + ' overview'], next ? [L(R, next.id), 'Next lesson', next.k + ' ' + next.h] : [L(R, 'quiz-' + m.id), 'Module complete', 'Take the ' + m.title + ' quiz']);
     b += rel(m, s.id);
-    const desc = clip(text(s.why || s.body));
+    const desc = DESC[s.id] || clip(text(s.why || s.body));
     write(s.id, page({ id: s.id, title: SEO[s.id] || `${s.h}: ${m.title} interview questions`, desc, body: b, depth: 1,
       ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
     routes.push(s.id);
