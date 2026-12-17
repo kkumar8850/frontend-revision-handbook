@@ -863,3 +863,185 @@ Bad news should come :: Early, and with options
 A review discussion after two rounds :: Talk, then write down the result
 Tests for old code that record what it does :: Characterisation tests
 When asked to skip safety checks :: Explain the risk in business terms and offer a faster safe option
+
+@@ sc-forms | Form input scenarios: blocking paste and handling script input
+#why
+"How do you stop users from pasting a password?" and "what if someone types a script into a text box?" sound like small coding questions. Both have a hidden second half. The first checks whether you question a requirement that harms users, and the second whether you know where XSS is really stopped.
+#model
+A form field is a **letterbox**. You can't control what people push through it, and making the slot smaller mostly annoys honest senders. What protects you is how you **open** the letters: treat each one as paper to read, never as instructions to follow.
+#body
+### 1. "Users must not paste into the password field"
+
+> "For security, please block pasting the password on our login form."
+
+**How to do it.** Cancel the event that inserts the text. `beforeinput` covers the keyboard shortcut, the context menu and drag and drop:
+
+```
+const blocked = new Set(['insertFromPaste', 'insertFromDrop']);
+
+password.addEventListener('beforeinput', e => {
+  if (!blocked.has(e.inputType)) return;
+  e.preventDefault();
+  hint.textContent = 'Please type your password.';       // never fail silently
+});
+```
+
+In React, the usual short version is:
+
+```
+<input
+  type="password"
+  autoComplete="current-password"
+  onPaste={e => { e.preventDefault(); setHint('Please type your password.'); }}
+  onDrop={e => e.preventDefault()}
+/>
+```
+
+**Why you should push back.** It's a convenience rule and not a security control: anyone can remove it in DevTools or send the request without your page. And it does harm:
+
+| Effect | Why it matters |
+|---|---|
+| Some password managers stop working | People choose short passwords they can type, and reuse them |
+| It goes against the NIST password guideline (SP 800-63B) | Password managers and autofill must be allowed, and paste should be |
+| It can fail WCAG 2.2, criterion 3.3.8 (level AA) | People who can't remember or retype a password are locked out, unless there's another way to log in |
+
+**What to offer instead.** Ask which problem the rule should solve:
+
+| The worry | A better answer |
+|---|---|
+| Bots trying stolen passwords | Rate limits, checks against leaked passwords, multi-factor login |
+| Typing mistakes | A "show password" button |
+| Passwords left in the clipboard | Support autofill with the right `autocomplete` values, or passkeys, so nobody needs to copy |
+
+**One place where it's more reasonable:** a "type your email again" or "type DELETE to confirm" field, because pasting defeats its purpose. Even there, a verification email works better.
+
+**Say:** "I can do it with `beforeinput` or `onPaste`. Before that, I'd like to know the reason, because it weakens security for people with password managers. If it's about bots, I'd suggest rate limits and a second factor."
+
+### 2. "A user typed a script into the text box"
+
+> "Someone entered `<script>alert(1)</script>` as their name. What should happen?"
+
+**The short answer:** store it as text, show it as text, and nothing runs. The danger isn't the input but the moment you **output** it as HTML.
+
+```
+el.textContent = name;                 // safe: shown as plain characters
+el.innerHTML = name;                   // unsafe: parsed as HTML
+
+<p>{name}</p>                                        // React: safe, values are escaped
+<p dangerouslySetInnerHTML={{ __html: name }} />     // React: unsafe
+```
+
+**A detail many people miss:** a `<script>` tag inserted with `innerHTML` doesn't run, so a quick test looks harmless. This does run:
+
+```
+<img src="x" onerror="alert(document.cookie)">
+```
+
+So removing the word "script" protects nobody.
+
+**Protection in layers:**
+
+1. **Output:** use `textContent` or your framework's normal binding. This is the main defence.
+2. **Validation on the server:** length, type and format, because requests can skip your form.
+3. **Parameterised queries** in the database. That's for SQL injection, which is a different problem.
+4. **A Content Security Policy**, so an injected script is blocked if something slips through.
+5. **`HttpOnly` cookies**, so a script can't read the session.
+
+**Say:** "I wouldn't reject or clean the text. I'd escape it wherever it's displayed, validate it on the server, and add a CSP as a safety net."
+
+### 3. "But users need bold text and links in comments"
+
+Now you have to output HTML, so **sanitise** it with a maintained library and a short list of allowed tags:
+
+```
+import DOMPurify from 'dompurify';
+
+const clean = DOMPurify.sanitize(comment, {
+  ALLOWED_TAGS: ['b', 'i', 'a', 'p', 'ul', 'li'],
+  ALLOWED_ATTR: ['href'],
+});
+```
+
+Sanitise just before output, or on the server on the way in **and** again on output if several apps show it. Don't change the HTML afterwards. Never write your own filter with regular expressions. Markdown isn't automatically safe either, because it may contain HTML.
+
+### 4. "The website field in the profile is attacked"
+
+> "A user saved `javascript:alert(1)` as their website."
+
+Escaping doesn't help here, because the value is a valid address that runs code when it's clicked. Check the protocol:
+
+```
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
+```
+
+React 19 blocks `javascript:` addresses in `href`, but check anyway, because the same data may be shown in an email or another app.
+
+### 5. "Customers named O'Brien can't register"
+
+> "Our form rejects apostrophes, to stop hackers."
+
+This is what happens when input is filtered instead of output being escaped. Real names contain apostrophes, hyphens, spaces and letters from every script. Comments about code contain `<` and `>`.
+
+**Fix:** accept the characters, limit the length, and escape on output. If names appear as `O&#39;Brien` or `&amp;lt;`, the text was escaped **before saving** and then again on display. Store the original and escape once, at the end.
+
+**And passwords:** never clean or change them. A password may contain `<script>`, and it's harmless, because you only hash it and never display it. If you remove characters silently, the user can't log in.
+#pit
+Blocking paste without a message :: The field seems broken. If you must block it, explain why next to the field.
+Removing script tags with a regular expression :: Attackers use `onerror`, `onload` and broken tags. Escape on output, or use a sanitiser.
+Validating only in the browser :: Anyone can send a request without your form. Repeat the checks on the server.
+Escaping before saving :: The text is wrong everywhere else, such as in emails and exports, and ends up escaped twice.
+#iq
+How do you stop a user from pasting into a password field? :: Cancel the `paste` and `drop` events, or `beforeinput` with the type `insertFromPaste`, and show a message. I'd also say that it isn't a security control, harms password managers, and goes against NIST advice, so I'd ask for the reason first.
+Why is blocking paste on a login form a bad idea? :: It pushes people to short, reused passwords, because long generated ones are hard to type. It can also fail WCAG 2.2 at level AA, and an attacker isn't affected, since they don't use the form.
+What happens if a user enters a script tag in a text input? :: Nothing, as long as it's displayed as text. It becomes XSS when the value is inserted as HTML, for example with `innerHTML` or `dangerouslySetInnerHTML`. Escape on output, validate on the server, and add a CSP.
+A script tag added through innerHTML doesn't run. Does that make innerHTML safe? :: No. The HTML standard stops those script tags, but event handler attributes such as `onerror` on an image still run. Use `textContent`, or sanitise first.
+Should you sanitise input before saving it? :: Usually not. Save what the user wrote and escape it for the place where it's shown, because HTML, URLs, CSV and emails need different handling. Rich text is the exception: there you keep only allowed tags.
+How do you safely show HTML that comes from users or a CMS? :: Run it through a maintained sanitiser such as DOMPurify with a list of allowed tags and attributes, check link protocols, and keep a CSP in place. Showing it in a sandboxed iframe is another option.
+How do you validate a URL that a user enters? :: Parse it with `new URL()` in a `try` block and allow only `http:` and `https:`. That stops `javascript:` and `data:` addresses, which escaping doesn't.
+How do you block paste but still let password managers work? :: Only cancel `paste`. Managers that fill fields directly set the value without a paste event, but those that rely on copy and paste will still fail, which is the reason to avoid it.
+How do you test that a form is safe against XSS? :: Enter harmless probes such as an image with `onerror` in every field, then look at all places where the value appears: pages, admin screens, emails and exports. Add a test that the value appears as text.
+#take
+- Blocking paste is easy, and usually the wrong requirement.
+- Ask what problem a rule should solve, then offer a better way.
+- Escape on output. Don't rely on filtering input.
+- Sanitise only when you must show HTML.
+- Check URL protocols, and never change passwords.
+#check
+Which of these runs code when assigned to innerHTML? || <script>alert(1)</script> || *<img src=x onerror=alert(1)> || <b>alert(1)</b> || Plain text :: Script tags inserted this way don't run, but event handlers do.
+Where should text from users be escaped? || When it's typed || Before it's saved || *When it's output || Never :: Each place where it's shown needs its own kind of escaping.
+Best reply to "block pasting passwords for security"? || Do it without comment || Refuse || *Ask for the reason, explain the harm, and offer rate limits or MFA || Disable the keyboard :: You can build it, but it makes passwords weaker.
+#cards
+Event type for a paste in `beforeinput` :: `insertFromPaste`
+Standard that says password managers must be allowed :: NIST SP 800-63B
+Show user text safely without a framework :: `textContent`
+Field where escaping isn't enough :: A URL: check the protocol
+#play Try both: block paste, and enter a script
+const $ = id => document.getElementById(id);
+
+// 1. Block paste and drop, with a message
+const blocked = new Set(['insertFromPaste', 'insertFromDrop']);
+$('pw').addEventListener('beforeinput', e => {
+  if (!$('block').checked || !blocked.has(e.inputType)) return;
+  e.preventDefault();
+  $('hint').textContent = 'Please type your password.';
+  console.log('blocked:', e.inputType);
+});
+
+// 2. The same text, shown in two ways
+$('show').onclick = () => {
+  $('safe').textContent = $('name').value;      // characters
+  $('unsafe').innerHTML = $('name').value;      // HTML: the image's onerror runs
+};
+#playhtml
+<p><label>Password <input id="pw" type="password"></label>
+<label><input id="block" type="checkbox" checked> Block paste</label></p>
+<p id="hint" role="status"></p>
+<p><label>Name <input id="name" size="46" value="&lt;img src=x onerror=&quot;console.log('the script ran!')&quot;&gt;"></label>
+<button id="show">Show it</button></p>
+<p>textContent: <span id="safe"></span></p>
+<p>innerHTML: <span id="unsafe"></span></p>
