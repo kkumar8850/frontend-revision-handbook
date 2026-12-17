@@ -24,6 +24,7 @@ nextjs:[['Foundations',['nx-intro','nx-routing','nx-navigation','nx-rendering']]
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
+scenarios:[['Start here',['sc-method']],['Technical situations',['sc-prod','sc-slow','sc-data','sc-react','sc-next','sc-ui']],['People and projects',['sc-team']]],
 rounds:[['Algorithms for frontend',['ir-complexity','ir-patterns','ir-trees']],['Machine coding',['ir-otp','ir-explorer','ir-vanilla']],['Conversations',['ir-behaviour','ir-lead']]],
 sysdesign:[['The interview',['sd-intro','sd-req']],['Designing the client',['sd-arch','sd-api','sd-state','sd-perf']],['Case studies',['sd-feed','sd-auto','sd-chat','sd-grid']],['Beyond the core design',['sd-cross','sd-scale']]]};
 M.forEach(m=>{
@@ -33,7 +34,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){

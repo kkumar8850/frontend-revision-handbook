@@ -4,7 +4,7 @@ const HGROUPS=[
 ['Core web','What every round starts with',['html','css','js','browser']],
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs']],
-['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds']]];
+['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]];
 const PLANS=[
 {id:'3d',tab:'3 days',note:'Only the topics that come up most. Read the interview questions in each lesson, and skip what you already know.',days:[
  ['JavaScript',['js-scope','js-this','js-loop','js-async','js-values','js-impl','js-output']],

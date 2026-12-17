@@ -42,3 +42,14 @@ What's the safest way to show user text in plain JavaScript? || innerHTML || *te
 In a STAR answer, most of the time goes to… || Situation || Task || *Action || Result :: They're assessing what you did.
 Asked about a failure, you should… || Say you have none || Blame the process || *Own a real one and say what changed || Change the subject :: Ownership and learning are what count.
 "Why did you choose that?" is best answered with… || It's popular || *The alternatives, the reason and the cost || The documentation link || My manager chose :: Trade-offs show judgement.
+@@ scenarios
+Errors start five minutes after your release. You should first… || Debug in production || *Roll back || Add logs || Email all users :: Protect users, then investigate.
+After a release, old tabs fail when they open a lazy page. Why? || The CDN is down || *They ask for a chunk file that no longer exists || React is outdated || Cookies expired :: The file names changed with the new build.
+What guarantees that a payment isn't charged twice? || Disabling the button || A loading spinner || *An idempotency key checked by the server || A confirm dialog :: Only the server can recognise repeats.
+Five requests receive 401 at the same moment. How many refresh calls should be made? || Five || *One || None || One per second :: All of them wait for the same refresh.
+A profile form shows the previous customer's values. Simplest fix? || Reload the page || useMemo || *key={customer.id} || A global store :: A new key resets the state.
+A birthday appears one day early in the USA. Why? || Leap years || *The date was read as midnight UTC || A wrong font || A slow API :: Local time there is still the evening before.
+One user sees another user's account page. First action? || Ask them to log out || *Turn off the shared cache or roll back || Write a test || Improve the design :: It's a privacy incident, so stop it first.
+A dashboard slows down during the day. What do you look for? || A bigger server || *Memory that grows, such as listeners without cleanup || More images || A new font :: Compare heap snapshots.
+z-index: 99999 doesn't bring a menu to the front. Why? || The number is too large || *A parent created its own stacking context || z-index needs flex || It needs !important :: It competes only inside that context.
+Search traffic fell after a migration. What do you check first? || The colours || *noindex, robots.txt and redirects || The React version || Social media :: These remove pages from search completely.

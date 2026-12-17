@@ -1,7 +1,7 @@
 // Search titles: what each page is called in Google results and the browser tab.
 // Keep each under about 60 characters and lead with the words people search for.
 // A page missing here falls back to "<lesson title>: <module> interview questions".
-const qTitle=(m,n)=>`${n} ${m.title} Interview Questions and Answers`;
+const qTitle=(m,n)=>`${n} ${m.id==='scenarios'?'Scenario-Based':m.title} Interview Questions and Answers`;
 const SEO={
 home:'Frontend Interview Revision: HTML, CSS, JS, React, Next.js',
 html:'HTML Interview Questions and Visual Revision Notes',
@@ -176,6 +176,15 @@ sysdesign:'Frontend System Design Interview: Visual Guide',
 'typescript':'TypeScript Interview Questions: Visual Revision Course',
 'testing':'Frontend Testing Interview Questions and Revision Notes',
 'tooling':'Git, npm, Bundlers and CI/CD Interview Questions',
+'scenarios':'Scenario-Based Frontend Interview Questions',
+'sc-method':'How to Answer Scenario-Based Interview Questions',
+'sc-prod':'Production Issue Scenarios for Frontend Interviews',
+'sc-slow':'Performance Scenarios: Slow Pages and Memory Leaks',
+'sc-data':'API Scenarios: Double Payment, Token Refresh, Dates',
+'sc-react':'Scenario-Based React Interview Questions and Answers',
+'sc-next':'Scenario-Based Next.js Interview Questions',
+'sc-ui':'CSS, Mobile and Accessibility Scenario Questions',
+'sc-team':'Situational Interview Questions for Developers',
 'rounds':'Frontend Coding and Behavioural Interview Rounds',
 'ts-why':'What TypeScript Does: Type Erasure, Structural Typing',
 'ts-basics':'TypeScript any vs unknown vs never Explained',
