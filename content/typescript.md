@@ -552,7 +552,7 @@ A generic used only in the return type :: A cast in disguise
 #why
 These operators let you derive types from one source of truth instead of copying them. They're the building blocks of `Partial`, `Pick` and `Record`, which you may be asked to write from scratch.
 #model
-Mapped types are **`Array.map` for object types**: go through every key and produce a new property for each. `keyof` gives you the list of keys, and `T[K]` reads the value at a key.
+Mapped types are `Array.map` **for object types**: go through every key and produce a new property for each. `keyof` gives you the list of keys, and `T[K]` reads the value at a key.
 #body
 ### Three operators
 

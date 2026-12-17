@@ -945,7 +945,7 @@ So removing the word "script" protects nobody.
 2. **Validation on the server:** length, type and format, because requests can skip your form.
 3. **Parameterised queries** in the database. That's for SQL injection, which is a different problem.
 4. **A Content Security Policy**, so an injected script is blocked if something slips through.
-5. **`HttpOnly` cookies**, so a script can't read the session.
+5. `HttpOnly` **cookies**, so a script can't read the session.
 
 **Say:** "I wouldn't reject or clean the text. I'd escape it wherever it's displayed, validate it on the server, and add a CSP as a safety net."
 
@@ -987,7 +987,7 @@ React 19 blocks `javascript:` addresses in `href`, but check anyway, because the
 
 This is what happens when input is filtered instead of output being escaped. Real names contain apostrophes, hyphens, spaces and letters from every script. Comments about code contain `<` and `>`.
 
-**Fix:** accept the characters, limit the length, and escape on output. If names appear as `O&#39;Brien` or `&amp;lt;`, the text was escaped **before saving** and then again on display. Store the original and escape once, at the end.
+**Fix:** accept the characters, limit the length, and escape on output. If names appear as `O&#39;Brien` on the screen, the text was escaped **before saving** and then again on display. Store the original and escape once, at the end.
 
 **And passwords:** never clean or change them. A password may contain `<script>`, and it's harmless, because you only hash it and never display it. If you remove characters silently, the user can't log in.
 #pit
