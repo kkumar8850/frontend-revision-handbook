@@ -1,19 +1,23 @@
 // Search titles: what each page is called in Google results and the browser tab.
 // Keep each under about 60 characters and lead with the words people search for.
 // A page missing here falls back to "<lesson title>: <module> interview questions".
-const qTitle=(m,n)=>`${n} ${m.id==='scenarios'?'Scenario-Based':m.title} Interview Questions and Answers`;
+// Module overview pages target "<topic> revision notes"; the questions page is the one that targets "<topic> interview questions",
+// so the two don't compete for the same search. QN gives the topic name searchers use where the module title differs.
+const QN={browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural',scenarios:'Scenario-Based Frontend'};
+const qName=m=>QN[m.id]||m.title;
+const qTitle=(m,n)=>`${n} ${qName(m)} Interview Questions and Answers`;
 const SEO={
 home:'Frontend Interview Revision: HTML, CSS, JS, React, Next.js',
-html:'HTML Interview Questions and Visual Revision Notes',
-css:'CSS Interview Questions and Visual Revision Notes',
-js:'JavaScript Interview Questions: Visual Revision Course',
-browser:'Browser Internals for Frontend Interviews',
-security:'Web Security Interview Questions for Frontend Devs',
-storage:'Browser Storage Interview Questions: Cookies to IndexedDB',
-caching:'Web Caching Interview Questions for Frontend Devs',
-react:'React Interview Questions: Visual Revision Course',
-nextjs:'Next.js Interview Questions: App Router Revision',
-sysdesign:'Frontend System Design Interview: Visual Guide',
+html:'HTML Revision Notes for Frontend Interviews',
+css:'CSS Revision Notes for Frontend Interviews',
+js:'JavaScript Revision Notes: Visual Lessons for Interviews',
+browser:'How Browsers Work: Revision Notes for Frontend Interviews',
+security:'Web Security Revision Notes for Frontend Developers',
+storage:'Browser Storage Revision Notes for Frontend Interviews',
+caching:'Web Caching Revision Notes for Frontend Interviews',
+react:'React Revision Notes: Visual Lessons for Interviews',
+nextjs:'Next.js Revision Notes: App Router Lessons for Interviews',
+sysdesign:'Frontend System Design Course: Lessons and Case Studies',
 
 'html-head':'HTML Head, Meta Tags and Document Structure Explained',
 'html-parse':'How the Browser Parses HTML into the DOM',
@@ -173,10 +177,10 @@ sysdesign:'Frontend System Design Interview: Visual Guide',
 'sd-cross':'Frontend System Design: i18n, a11y, Logging, Security',
 'sd-scale':'Micro-frontends, Monorepos and Design Systems',
 
-'typescript':'TypeScript Interview Questions: Visual Revision Course',
-'testing':'Frontend Testing Interview Questions and Revision Notes',
-'tooling':'Git, npm, Bundlers and CI/CD Interview Questions',
-'scenarios':'Scenario-Based Frontend Interview Questions',
+typescript:'TypeScript Revision Notes: Visual Lessons for Interviews',
+testing:'Frontend Testing Revision Notes: Unit, Component, E2E',
+tooling:'Git, npm, Bundlers and CI/CD: Revision Notes',
+scenarios:'Real-World Frontend Scenarios: Interview Prep Lessons',
 'sc-method':'How to Answer Scenario-Based Interview Questions',
 'sc-prod':'Production Issue Scenarios for Frontend Interviews',
 'sc-slow':'Performance Scenarios: Slow Pages and Memory Leaks',
@@ -186,7 +190,7 @@ sysdesign:'Frontend System Design Interview: Visual Guide',
 'sc-next':'Scenario-Based Next.js Interview Questions',
 'sc-ui':'CSS, Mobile and Accessibility Scenario Questions',
 'sc-team':'Situational Interview Questions for Developers',
-'rounds':'Frontend Coding and Behavioural Interview Rounds',
+rounds:'Frontend Coding and Behavioural Rounds: Prep Lessons',
 'ts-why':'What TypeScript Does: Type Erasure, Structural Typing',
 'ts-basics':'TypeScript any vs unknown vs never Explained',
 'ts-objects':'TypeScript interface vs type: Interview Questions',
