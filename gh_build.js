@@ -27,6 +27,10 @@ fs.writeFileSync(TMP, src);
 delete require.cache[TMP];
 const M = require(TMP);
 M.forEach(m => { m.cards = m.secs.flatMap(x => (x.cards || []).map(c => ({ f: c[0], b: c[1], k: x.k, h: x.h }))); });
+// {n} in a hand-written description becomes the live count for that page, so numbers never go stale.
+const COUNT = {};
+M.forEach(m => { COUNT[m.id] = m.secs.length; COUNT['questions-' + m.id] = m.secs.reduce((a, x) => a + x.iq.length, 0); COUNT['quiz-' + m.id] = m.quiz.length; COUNT['cards-' + m.id] = m.cards.length; });
+const fillN = (id, d) => { if (!d.includes('{n}')) return d; if (COUNT[id] == null) throw new Error('No count for {n} in description of ' + id); return d.replace(/\{n\}/g, COUNT[id]); };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = h => String(h || '').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(').trim();
@@ -36,7 +40,7 @@ const SITE = 'Frontend Revision Handbook';
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 function page({ id, title, desc, body, depth, ld }) {
-  desc = DESC[id] || desc;
+  desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
   const nav = shellNav.replace('href="#home"', `href="${R}"`);
