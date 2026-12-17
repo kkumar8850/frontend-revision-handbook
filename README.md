@@ -38,4 +38,4 @@ bash build.sh && node gh_build.js && npx serve _site
 
 ## IndexNow
 
-After each deployment, `indexnow.js` tells Bing and other IndexNow search engines which pages changed, based on `lastmod.json`. The key is the 32-character `.txt` file in `icons/`. Keep it there. To send every page again: `node indexnow.js https://interviewrevision.in HEAD --all`.
+After each deployment, `indexnow.js` tells Bing and other IndexNow search engines which pages changed, based on `lastmod.json`. The key is the 32-character `.txt` file in `icons/`. Keep it there. To send every page again, run the deploy workflow by hand.

@@ -22,10 +22,16 @@ console.log(urlList.length ? `IndexNow: ${urlList.length} pages\n${urlList.slice
     if (r && r.ok && (await r.text()).trim() === key) break;
     await new Promise(f => setTimeout(f, 5000));
   }
-  const r = await fetch('https://api.indexnow.org/indexnow', {
-    method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: new URL(base).host, key, keyLocation, urlList }),
-  });
-  console.log('Response:', r.status, await r.text());  // 200 or 202 means accepted
+  let r, text;
+  for (let i = 0; i < 8; i++) {                        // a new key takes a few minutes to be verified
+    r = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ host: new URL(base).host, key, keyLocation, urlList }),
+    });
+    text = await r.text();
+    console.log('Response:', r.status, text);          // 200 or 202 means accepted
+    if (r.ok || !/SiteVerificationNotCompleted/.test(text)) break;
+    await new Promise(f => setTimeout(f, 45000));
+  }
   if (!r.ok) process.exitCode = 1;
 })();
