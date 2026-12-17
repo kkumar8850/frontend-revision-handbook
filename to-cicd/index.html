@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD Pipeline for Frontend: Interview Questions</title>
+<meta name="description" content="Frontend CI/CD pipelines: what happens after you merge, continuous delivery vs deployment, chunk load errors after a release, rollbacks. With a visual.">
+<link rel="canonical" href="__SITE_URL__to-cicd/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="to-cicd">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="CI/CD Pipeline for Frontend: Interview Questions">
+<meta property="og:description" content="Frontend CI/CD pipelines: what happens after you merge, continuous delivery vs deployment, chunk load errors after a release, rollbacks. With a visual.">
+<meta property="og:url" content="__SITE_URL__to-cicd/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CI/CD Pipeline for Frontend: Interview Questions">
+<meta name="twitter:description" content="Frontend CI/CD pipelines: what happens after you merge, continuous delivery vs deployment, chunk load errors after a release, rollbacks. With a visual.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Tooling and Workflow","item":"__SITE_URL__tooling/"},{"@type":"ListItem","position":3,"name":"CI/CD pipelines for frontend","item":"__SITE_URL__to-cicd/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"CI/CD pipelines for frontend","description":"Frontend CI/CD pipelines: what happens after you merge, continuous delivery vs deployment, chunk load errors after a release, rollbacks. With a visual.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__to-cicd/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../tooling/">12. Tooling and Workflow</a><span>/</span><span>Part 3: Quality and delivery</span></nav><p class="mnum">Lesson 12.7</p><h1>CI/CD pipelines for frontend</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Walk me through what happens after you merge" is a favourite for senior roles. It shows whether you've looked after a product in production, or only written code for one.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A pipeline is an <b>airport security line for code</b>. Quick checks come first, so problems are found before the long queue. Only what passes every gate boards the plane, and the plane that takes off is the same one that was inspected.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p><b>Continuous integration:</b> every change is merged often and checked automatically. <b>Continuous delivery:</b> main can always be released. <b>Continuous deployment:</b> it's released automatically.</p>
+<pre><code>name: ci
+on:
+  pull_request:
+  push: { branches: [main] }
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true        # stop old runs when you push again
+
+permissions:
+  contents: read                  # least privilege
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test -- --run
+      - run: npm run build
+      - run: npx size-limit</code></pre>
+<h3>Making it fast</h3>
+<ul><li>Cache the package manager's store and the build cache.</li><li>Run lint, types and tests as parallel jobs.</li><li>Cancel outdated runs.</li><li>In a monorepo, run only what changed (Turborepo, Nx).</li><li>Split end-to-end tests across machines.</li></ul>
+<p>Aim for about ten minutes on a pull request.</p>
+<h3>Preview deployments</h3>
+<p>Each pull request gets its own URL. Designers and testers can try the change before it merges, and end-to-end tests have something real to run against.</p>
+<h3>Build once, promote everywhere</h3>
+<p>Build one set of files and move those same files from staging to production. Rebuilding for each environment means you release something you never tested. The difficulty is configuration: variables such as <code>VITE_API_URL</code> are written into the bundle at build time. Load environment settings at runtime (a small <code>config.json</code>, or values injected by the server) if you want a single build.</p>
+<h3>Deploying static files safely</h3>
+<ol><li>Upload the new hashed assets <b>first</b>, next to the old ones.</li><li>Then update <code>index.html</code>, which must not be cached for long.</li><li>Keep the old assets for a while, because open tabs will still ask for old chunks.</li></ol>
+<p>Skipping step 3 causes the familiar "Failed to fetch dynamically imported module" error after a release.</p>
+<h3>Secrets</h3>
+<p>Anything in the frontend bundle is public. Keep real secrets in the CI secret store, prefer short-lived OIDC credentials to stored cloud keys, never print them in logs, and pin third-party actions to a commit SHA.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Secrets in VITE_ or NEXT_PUBLIC_ variables</b><p>They're copied into the JavaScript that everyone downloads.</p></div><div class="pit"><b>Deleting old chunks on deploy</b><p>Users with an open tab get loading errors when they navigate.</p></div><div class="pit"><b>Caching index.html for a year</b><p>Users stay on the old version. Cache hashed assets for long and the HTML briefly.</p></div><div class="pit"><b>Optional checks</b><p>If tests may fail and the merge button still works, they will. Use branch protection.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>Describe your ideal frontend pipeline.</summary><div class="prose"><p>On a pull request: install from the lockfile, then lint, types, unit and integration tests in parallel, build, bundle-size check, preview deployment and a short end-to-end smoke test. After merge: deploy the same build to staging, then production gradually, watching errors and web vitals, with one-step rollback.</p></div></details><details class="iq"><summary>CI vs continuous delivery vs continuous deployment?</summary><div class="prose"><p>CI checks every change automatically. Continuous delivery keeps main releasable, with a person pressing the button. Continuous deployment releases each passing change with no manual step.</p></div></details><details class="iq"><summary>Users get chunk load errors after each release. Why?</summary><div class="prose"><p>They have the old page open and it asks for old chunk files that the deployment deleted. Keep previous assets for a period, and handle the error by offering a reload.</p></div></details><details class="iq"><summary>Can you hide an API key in a frontend app?</summary><div class="prose"><p>No. Anything sent to the browser can be read. Call the service through your own backend, or use a key that's meant to be public and is restricted by domain and quota.</p></div></details><details class="iq"><summary>How do you roll back a frontend deployment?</summary><div class="prose"><p>Keep earlier builds, so a rollback only points traffic to the previous one and clears the cache of the HTML. Check that the old frontend still works with the current API, since the backend may have moved on.</p></div></details><details class="iq"><summary>What is the difference between a container and a static deployment?</summary><div class="prose"><p>Static files go to a CDN with no server to run, which is cheap and quick. A container runs a Node server for server rendering or APIs, and needs scaling, health checks and monitoring.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Quick checks first, in parallel, with caching.</li><li>Build once and promote the same files.</li><li>Upload assets before HTML, and keep the old ones.</li><li>Frontend environment variables are public.</li><li>Protect main with required checks.</li></ol></div></div></section><nav class="pnav"><a href="../to-lint/"><span>Previous lesson</span><b>12.6 Linting, formatting and Git hooks</b></a><a href="../to-release/" style="text-align:right"><span>Next lesson</span><b>12.8 Releases, feature flags and production monitoring</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Tooling and Workflow</h2><ul><li><a href="../to-git/">How Git works: commits, branches, merge and rebase</a></li><li><a href="../to-gitteam/">Git in a team: undoing, conflicts and reviews</a></li><li><a href="../to-npm/">npm, versions and lockfiles</a></li><li><a href="../to-bundlers/">How bundlers work</a></li><li><a href="../to-transpile/">Transpiling, polyfills and source maps</a></li><li><a href="../to-lint/">Linting, formatting and Git hooks</a></li><li><a href="../to-release/">Releases, feature flags and production monitoring</a></li><li><a href="../questions-tooling/">Tooling and Workflow interview questions</a></li><li><a href="../quiz-tooling/">Tooling and Workflow quiz</a></li><li><a href="../cards-tooling/">Tooling and Workflow flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

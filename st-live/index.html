@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Browser Storage APIs Live: Interactive Demo</title>
+<meta name="description" content="Try the real browser storage APIs: inspect and clear storage, Clear-Site-Data, check your site's usage, and debug storage events. With a live visual.">
+<link rel="canonical" href="__SITE_URL__st-live/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="st-live">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="Try Browser Storage APIs Live: Interactive Demo">
+<meta property="og:description" content="Try the real browser storage APIs: inspect and clear storage, Clear-Site-Data, check your site's usage, and debug storage events. With a live visual.">
+<meta property="og:url" content="__SITE_URL__st-live/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Try Browser Storage APIs Live: Interactive Demo">
+<meta name="twitter:description" content="Try the real browser storage APIs: inspect and clear storage, Clear-Site-Data, check your site's usage, and debug storage events. With a live visual.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Storage","item":"__SITE_URL__storage/"},{"@type":"ListItem","position":3,"name":"Try the real storage APIs","item":"__SITE_URL__st-live/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Try the real storage APIs","description":"Try the real browser storage APIs: inspect and clear storage, Clear-Site-Data, check your site's usage, and debug storage events. With a live visual.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__st-live/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../storage/">6. Storage</a><span>/</span><span>Part 3: Architecture</span></nav><p class="mnum">Lesson 6.8</p><h1>Try the real storage APIs</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Seeing the real APIs behave (quota, events, persistence) makes the theory stick and helps you debug storage issues in DevTools' Application panel.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>This is the <b>lab session</b> after the lecture: poke the real storage APIs and watch the results.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<p>The panel below calls the real browser APIs on this page. Open DevTools → Application to watch the values change. Some browsers or embedded viewers block storage, and the demo reports that as an error, which is exactly the case your code must handle.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Testing only in one browser</b><p>Quotas and eviction differ between Chrome, Safari and Firefox.</p></div><div class="pit"><b>Forgetting private mode</b><p>Storage may be limited or cleared at the end of the session.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>How do you inspect and clear storage while debugging?</summary><div class="prose"><p>DevTools Application panel: view and edit cookies, local and session storage, IndexedDB and Cache Storage; check service workers; use "Clear site data" (or the Clear-Site-Data response header in production on logout).</p></div></details><details class="iq"><summary>What does the Clear-Site-Data header do?</summary><div class="prose"><p>A response header (for example Clear-Site-Data: "cache", "cookies", "storage") that tells the browser to wipe the origin's data, which is useful on logout to remove cached personal data.</p></div></details><details class="iq"><summary>How can you tell how much storage your site uses?</summary><div class="prose"><p><code>await navigator.storage.estimate()</code> returns approximate <code>usage</code> and <code>quota</code>. The Application panel in DevTools breaks it down by type.</p></div></details><details class="iq"><summary>Why can two tabs see different sessionStorage values?</summary><div class="prose"><p>Each tab has its own. A tab opened by duplicating or through a link with an opener may start with a copy, and after that they're independent.</p></div></details><details class="iq"><summary>How do you debug a storage event that never fires?</summary><div class="prose"><p>It fires only in <b>other</b> tabs of the same origin, and only if the value changed. The tab that wrote it doesn't receive it. Use <code>BroadcastChannel</code>, or update your own state directly.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Use the Application panel to inspect storage.</li><li>navigator.storage.estimate() shows quota.</li><li>Clear-Site-Data wipes an origin’s data on logout.</li></ol></div></div></section><nav class="pnav"><a href="../st-where/"><span>Previous lesson</span><b>6.7 Where state should live</b></a><a href="../quiz-storage/" style="text-align:right"><span>Module complete</span><b>Take the Storage quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Storage</h2><ul><li><a href="../st-overview/">The storage map</a></li><li><a href="../st-cookies/">Cookies in depth</a></li><li><a href="../st-web/">localStorage and sessionStorage</a></li><li><a href="../st-idb/">IndexedDB, Cache API, quotas</a></li><li><a href="../st-privacy/">Partitioning, third-party cookies and privacy</a></li><li><a href="../st-offline/">Offline-first and sync patterns</a></li><li><a href="../st-where/">Where state should live</a></li><li><a href="../questions-storage/">Storage interview questions</a></li><li><a href="../quiz-storage/">Storage quiz</a></li><li><a href="../cards-storage/">Storage flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

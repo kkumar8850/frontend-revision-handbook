@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Answer Scenario-Based Interview Questions</title>
+<meta name="description" content="How to answer &quot;what would you do if...&quot; frontend questions: handling unknown production issues, roll back vs fix forward, urgency and post-mortems.">
+<link rel="canonical" href="__SITE_URL__sc-method/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sc-method">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="How to Answer Scenario-Based Interview Questions">
+<meta property="og:description" content="How to answer &quot;what would you do if...&quot; frontend questions: handling unknown production issues, roll back vs fix forward, urgency and post-mortems.">
+<meta property="og:url" content="__SITE_URL__sc-method/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Answer Scenario-Based Interview Questions">
+<meta name="twitter:description" content="How to answer &quot;what would you do if...&quot; frontend questions: handling unknown production issues, roll back vs fix forward, urgency and post-mortems.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Real-World Scenarios","item":"__SITE_URL__scenarios/"},{"@type":"ListItem","position":3,"name":"How to answer \"what would you do if…\" questions","item":"__SITE_URL__sc-method/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"How to answer \"what would you do if…\" questions","description":"How to answer \"what would you do if...\" frontend questions: handling unknown production issues, roll back vs fix forward, urgency and post-mortems.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__sc-method/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../scenarios/">15. Real-World Scenarios</a><span>/</span><span>Part 1: Start here</span></nav><p class="mnum">Lesson 15.1</p><h1>How to answer &quot;what would you do if…&quot; questions</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>From about three years of experience, interviewers replace definitions with situations: "users say the page is blank, what do you do?" They aren't waiting for one magic cause. They want to see whether you narrow a problem down calmly, protect users first, and stop it from happening again.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think like a <b>doctor in an emergency room</b>. First stop the bleeding (roll back). Then ask questions and measure (who, since when, where). Only then name the illness and treat it. A doctor who prescribes medicine before asking a question loses your trust, and so does a candidate who answers "I'd add useMemo".</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Five steps that fit almost every scenario</h3>
+<div class="tbl"><table><thead><tr><th>Step</th><th>Ask yourself</th><th>Say something like</th></tr></thead><tbody><tr><td>1. Scope</td><td>Who is affected, since when, how badly?</td><td>"Is it everyone, or one browser, country or version?"</td></tr><tr><td>2. Protect</td><td>Can I reduce the harm right now?</td><td>"If it started with the release, I'd roll back first."</td></tr><tr><td>3. Isolate</td><td>What changed? Which layer is it: network, data, rendering, CSS?</td><td>"I'd compare a working case with a failing one."</td></tr><tr><td>4. Fix</td><td>What's the smallest correct change?</td><td>"The cause is X, so I'd change Y, and here's the trade-off."</td></tr><tr><td>5. Prevent</td><td>How do we find it earlier next time?</td><td>"I'd add a test, an alert or a lint rule."</td></tr></tbody></table></div>
+<h3>Questions that narrow things down quickly</h3>
+<ul><li><b>When did it start?</b> Compare with deployments, feature flags, backend releases and third-party changes.</li><li><b>Who sees it?</b> One user, one browser, one country, logged-in users only?</li><li><b>Can I reproduce it?</b> In a private window, with a slow network, with that user's kind of data?</li><li><b>What does the evidence say?</b> Error tracking, the Network panel, server logs, analytics.</li></ul>
+<h3>A weak and a strong answer</h3>
+<blockquote>"The dashboard is slow. What do you do?"</blockquote>
+<p><b>Weak:</b> "I'd use React.memo, useCallback and lazy loading."</p>
+<p><b>Strong:</b> "First I'd find out what slow means: loading, or reacting to clicks? For all users, or those with a lot of data? Then I'd record a performance profile. If the main thread is busy, I look at what's rendering. If it's waiting, I look at the requests. Suppose it's a table with 5,000 rows: I'd virtualise it, confirm the gain with the same recording, and add a test with large data."</p>
+<p>The strong answer <b>measures before fixing</b>, states an assumption, and ends with proof.</p>
+<h3>When you don't know the cause</h3>
+<p>Say so, and continue with how you'd find out: "I haven't seen this one. I'd start by checking whether the response is wrong or the rendering is, because that halves the search." That earns more than a guess.</p>
+<h3>Use your own experience</h3>
+<p>If you've lived through something similar, tell it in a minute: situation, what you did, result. Don't invent one. Follow-up questions expose made-up stories quickly.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Jumping to a solution</b><p>Naming a fix before asking a question shows guessing. Start with the scope.</p></div><div class="pit"><b>Debugging while users suffer</b><p>If a release broke something important, roll back first and investigate afterwards.</p></div><div class="pit"><b>Listing every possible cause</b><p>Pick the most likely two and say how you'd tell them apart.</p></div><div class="pit"><b>Stopping at the fix</b><p>Add how you'd verify it and how you'd prevent it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>How do you approach a production issue you've never seen before?</summary><div class="prose"><p>Find out who is affected and since when, reduce the harm with a rollback or a flag, compare a working case with a failing one to find the layer, make the smallest fix, verify it, and add a test or an alert.</p></div></details><details class="iq"><summary>Should you roll back or fix forward?</summary><div class="prose"><p>Roll back when the problem started with the release and the rollback is safe. Fix forward when the old version can't work any more, for example after a data migration, or when the fix is tiny and well understood.</p></div></details><details class="iq"><summary>The interviewer gives very little information. What do you do?</summary><div class="prose"><p>Ask two or three questions that split the problem: everyone or some users, since when, and is the data or the display wrong. Then state your assumption and continue.</p></div></details><details class="iq"><summary>How do you decide how urgent a bug is?</summary><div class="prose"><p>By how many people it affects, how bad it is for them (money, data, access), and whether there's a workaround. A typo for everyone can wait, and a payment failure for 1% can't.</p></div></details><details class="iq"><summary>What goes into a good post-mortem?</summary><div class="prose"><p>A timeline, the impact, the cause, why it wasn't caught, and a few actions with owners. It describes the system and not who was to blame, so people keep reporting problems honestly.</p></div></details><details class="iq"><summary>How do you communicate during an incident?</summary><div class="prose"><p>Say early what's known, who's affected, what you're doing and when the next update comes. Short and regular beats detailed and late, and one person should coordinate.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Scope, protect, isolate, fix, prevent.</li><li>Ask what changed and who is affected.</li><li>Measure before and after.</li><li>Roll back first if a release broke it.</li><li>Finish with prevention.</li></ol></div></div></section><nav class="pnav"><a href="../scenarios/"><span>Back to</span><b>Real-World Scenarios overview</b></a><a href="../sc-prod/" style="text-align:right"><span>Next lesson</span><b>15.2 Production incidents: blank pages, broken releases and &quot;works on my machine&quot;</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Real-World Scenarios</h2><ul><li><a href="../sc-prod/">Production incidents: blank pages, broken releases and &quot;works on my machine&quot;</a></li><li><a href="../sc-slow/">Performance complaints: slow pages, laggy typing and memory leaks</a></li><li><a href="../sc-data/">Data and API problems: double payments, stale data and expired tokens</a></li><li><a href="../sc-forms/">Form input scenarios: blocking paste and handling script input</a></li><li><a href="../sc-react/">React bugs from real projects</a></li><li><a href="../sc-next/">Next.js problems in production</a></li><li><a href="../sc-ui/">Layout, mobile and accessibility complaints</a></li><li><a href="../sc-team/">Situations at work: deadlines, reviews, legacy code and conflict</a></li><li><a href="../questions-scenarios/">Real-World Scenarios interview questions</a></li><li><a href="../quiz-scenarios/">Real-World Scenarios quiz</a></li><li><a href="../cards-scenarios/">Real-World Scenarios flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

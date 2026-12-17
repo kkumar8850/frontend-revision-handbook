@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Context API Interview Questions</title>
+<meta name="description" content="React Context interview questions: Context vs Redux or Zustand, stopping unnecessary re-renders, missing providers, and avoiding deeply nested providers.">
+<link rel="canonical" href="__SITE_URL__re-context/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-context">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="React Context API Interview Questions">
+<meta property="og:description" content="React Context interview questions: Context vs Redux or Zustand, stopping unnecessary re-renders, missing providers, and avoiding deeply nested providers.">
+<meta property="og:url" content="__SITE_URL__re-context/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React Context API Interview Questions">
+<meta name="twitter:description" content="React Context interview questions: Context vs Redux or Zustand, stopping unnecessary re-renders, missing providers, and avoiding deeply nested providers.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"React","item":"__SITE_URL__react/"},{"@type":"ListItem","position":3,"name":"Context in depth","item":"__SITE_URL__re-context/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Context in depth","description":"React Context interview questions: Context vs Redux or Zustand, stopping unnecessary re-renders, missing providers, and avoiding deeply nested providers.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__re-context/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../react/">9. React</a><span>/</span><span>Part 2: Hooks in depth</span></nav><p class="mnum">Lesson 9.9</p><h1>Context in depth</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Context is built in and used everywhere, but it's also a common cause of app-wide re-renders. Interviews ask when to use it, how it differs from Redux, and how to prevent consumers from re-rendering unnecessarily.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Context is a <b>building-wide intercom</b>. Anyone can tune in without running wires through every room (prop drilling), but every time someone speaks, everyone listening stops to hear it, even if the message isn't for them.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>const ThemeCtx = createContext('light');                 // default used without a provider
+
+function App() {
+  const [theme, setTheme] = useState('light');
+  const value = useMemo(() =&gt; ({ theme, setTheme }), [theme]);   // stable identity
+  return &lt;ThemeCtx value={value}&gt;&lt;Page /&gt;&lt;/ThemeCtx&gt;;          // React 19: context as provider
+}
+
+function Button() {
+  const { theme } = use(ThemeCtx);                       // or useContext(ThemeCtx)
+  return &lt;button className={theme}&gt;Save&lt;/button&gt;;
+}
+
+// Guarded hook for required providers
+function useCart() {
+  const ctx = useContext(CartCtx);
+  if (!ctx) throw new Error('useCart must be used inside &lt;CartProvider&gt;');
+  return ctx;
+}</code></pre>
+<ul>
+<li>Context solves <b>prop drilling</b> for values many components need: theme, locale, the current user, feature flags, compound component state.</li>
+<li><b>Every consumer re-renders when the value changes identity.</b> There are no selectors, and memo on an intermediate component doesn't block it.</li>
+<li><b>Split contexts</b> by how often they change and who reads them: <code>CartStateCtx</code> and <code>CartDispatchCtx</code> (dispatch never changes, so components that only dispatch don't re-render).</li>
+<li><b>Context + useReducer</b> is a capable built-in store for medium-sized features.</li>
+<li><b>Defaults:</b> the default value is used only when there's no provider above. Use <code>null</code> plus a guarded hook to catch missing providers.</li>
+<li><b>use(Ctx)</b> (React 19) can be called inside conditions and loops, unlike useContext.</li>
+<li><b>When not to use context:</b> high-frequency values (mouse position, form input on every keystroke, real-time prices). Use local state, composition (pass children), or a store with selectors.</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Inline value objects</b><p>value={{ user, login }} creates a new object every render.</p></div><div class="pit"><b>One giant AppContext</b><p>A change to any field re-renders every consumer of any field.</p></div><div class="pit"><b>Using context to avoid two levels of props</b><p>Simple prop passing or composition is clearer for shallow trees.</p></div><div class="pit"><b>Missing provider silently using the default</b><p>Use null defaults and a guarded hook that throws.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>Context vs Redux (or Zustand)?</summary><div class="prose"><p>Context is a dependency-injection mechanism: it passes a value down the tree and re-renders all consumers when it changes. Redux and Zustand are state stores with subscriptions and selectors, so components re-render only when their selected slice changes, plus middleware and devtools. Use context for low-frequency values or wiring; a store for frequently changing shared state.</p></div></details><details class="iq"><summary>How do you prevent unnecessary re-renders from context?</summary><div class="prose"><p>Memoise the provider value; split state and dispatch (or setters) into separate contexts; split unrelated values into separate contexts; keep high-frequency state local; pass static parts as children; or switch to a store with selectors or useSyncExternalStore.</p></div></details><details class="iq"><summary>Does React.memo stop a context consumer from re-rendering?</summary><div class="prose"><p>No. memo only compares props. A component that reads a context re-renders when that context's value changes, regardless of memo. Only components that don't read the context are shielded.</p></div></details><details class="iq"><summary>What happens if there is no Provider above the component?</summary><div class="prose"><p><code>useContext</code> returns the default value passed to <code>createContext</code>. Many teams use <code>null</code> as the default and a custom hook that throws a clear error.</p></div></details><details class="iq"><summary>Can you nest providers of the same context?</summary><div class="prose"><p>Yes, and the nearest one wins. That's useful for themes or form sections where one part of the tree needs different values.</p></div></details><details class="iq"><summary>How do you avoid deeply nested providers?</summary><div class="prose"><p>Combine them in one <code>AppProviders</code> component, put each provider only around the part that needs it, and move frequently changing state to a store.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Context removes prop drilling for widely needed values.</li><li>All consumers re-render when the value identity changes.</li><li>Memoise values and split contexts by update frequency.</li><li>Guarded hooks catch missing providers.</li><li>Use a store with selectors for high-frequency shared state.</li></ol></div></div></section><nav class="pnav"><a href="../re-refs/"><span>Previous lesson</span><b>9.8 Refs, DOM access and portals</b></a><a href="../re-morehooks/" style="text-align:right"><span>Next lesson</span><b>9.10 Hooks reference</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-class/">Class components and lifecycle methods</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-query/">TanStack Query in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-new/">What's new: React 19.2 and 19.3</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-output/">Predict the output: React snippets</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../re-solved/">Solved machine coding: search, infinite scroll and modal</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

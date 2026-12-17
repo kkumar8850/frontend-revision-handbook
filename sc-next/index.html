@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario-Based Next.js Interview Questions</title>
+<meta name="description" content="Scenario-based Next.js interview questions with answers: one user seeing another's cached data, missing env variables, stale CMS pages, and slow builds.">
+<link rel="canonical" href="__SITE_URL__sc-next/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sc-next">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="Scenario-Based Next.js Interview Questions">
+<meta property="og:description" content="Scenario-based Next.js interview questions with answers: one user seeing another's cached data, missing env variables, stale CMS pages, and slow builds.">
+<meta property="og:url" content="__SITE_URL__sc-next/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scenario-Based Next.js Interview Questions">
+<meta name="twitter:description" content="Scenario-based Next.js interview questions with answers: one user seeing another's cached data, missing env variables, stale CMS pages, and slow builds.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Real-World Scenarios","item":"__SITE_URL__scenarios/"},{"@type":"ListItem","position":3,"name":"Next.js problems in production","item":"__SITE_URL__sc-next/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Next.js problems in production","description":"Scenario-based Next.js interview questions with answers: one user seeing another's cached data, missing env variables, stale CMS pages, and slow builds.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__sc-next/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../scenarios/">15. Real-World Scenarios</a><span>/</span><span>Part 2: Technical situations</span></nav><p class="mnum">Lesson 15.7</p><h1>Next.js problems in production</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Next.js bugs often appear only after deployment, because caching, prerendering and serverless behave differently from <code>next dev</code>. Some of them are serious: showing one customer's data to another is the kind of story interviewers remember.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A Next.js app has <b>several photocopiers between the author and the reader</b>: build output, server cache, CDN and the browser. When someone reads an old or a wrong page, the question is always the same: which copier made this copy, and who told it to?</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>1. A customer sees another customer's name</h3>
+<blockquote>"I logged in and the page greeted me as someone else."</blockquote>
+<p><b>Treat it as a security incident:</b> switch off the shared cache for those pages or roll back, clear the CDN, find out how many people were affected, and tell whoever is responsible for privacy.</p>
+<p><b>Usual causes:</b></p>
+<ul><li>A personal page got <code>Cache-Control: public</code> and the CDN stored it.</li><li>Personal data was cached without the user in the key.</li><li>User data was kept in a variable at the top of a module, which all requests on that server share:</li></ul>
+<pre><code>let currentUser;                                  // shared between ALL visitors
+export async function getUser() {
+  currentUser ??= await loadUserFromCookie();     // the second visitor gets the first one's user
+  return currentUser;
+}</code></pre>
+<p><b>Fix:</b> use React's <code>cache()</code> to share a value within one request, mark personal responses <code>private, no-store</code>, and write a test that logs in as two users.</p>
+<h3>2. It works in development, but the value is undefined in production</h3>
+<blockquote>"<code>NEXT_PUBLIC_API_URL</code> is set on the server, but the browser gets undefined."</blockquote>
+<p><b>Cause:</b> <code>NEXT_PUBLIC_</code> values are written into the JavaScript at <b>build</b> time. Setting them when the container starts is too late. Variables without the prefix are never sent to the browser at all.</p>
+<p><b>Fix:</b> provide them during the build, or read settings on the server at request time and pass them down. This also explains why one Docker image can't easily be used for both staging and production.</p>
+<h3>3. The editor updated the page, but the old one is still live</h3>
+<blockquote>"I fixed the price in the CMS an hour ago."</blockquote>
+<p><b>Work from the outside in:</b> private window (browser cache), response headers (CDN), server cache, CMS API. <b>Fix:</b> a webhook from the CMS that calls <code>revalidateTag('product-42', 'max')</code>, plus a sensible lifetime as a safety net. With several servers, make sure they share a cache. Otherwise one shows the new page and another the old, and it seems to change at random.</p>
+<h3>4. The build takes 40 minutes</h3>
+<blockquote>"We can't release a hotfix before lunch."</blockquote>
+<p><b>Cause:</b> thousands of pages are generated during the build, each with its own request to the CMS.</p>
+<p><b>Fix:</b> prerender the most visited pages and create the others on the first visit. Load shared data once, keep the build cache in CI, and move type checks and tests into parallel jobs. For real emergencies, use instant rollback or a feature flag, which need no build.</p>
+<h3>5. Search traffic fell after the move to Next.js</h3>
+<blockquote>"We launched the new site two weeks ago, and visits from Google are down 40%."</blockquote>
+<p><b>Check, in this order:</b></p>
+<ol><li><code>noindex</code> or a <code>robots.txt</code> block left over from staging.</li><li>Old addresses without a permanent redirect (301 or 308).</li><li>Canonical tags pointing to the wrong domain.</li><li>Missing titles, headings, text or structured data that the old pages had.</li><li>Content that appears only after a click or a client-side request.</li><li>Slower pages.</li></ol>
+<p>Search Console shows which pages dropped out and why. Some movement after a migration is normal, but missing redirects don't repair themselves.</p>
+<h3>6. Database errors appear as soon as traffic grows</h3>
+<blockquote>"Too many connections."</blockquote>
+<p><b>Cause:</b> every serverless instance opens its own connections, and hot reload in development does the same. <b>Fix:</b> a connection pooler, a small pool per instance, one shared client per process, and more caching, so fewer pages reach the database at all.</p>
+<h3>7. "Hydration failed", but only for some users</h3>
+<p><b>Cause:</b> the server and the browser rendered different text: a time or number in another time zone or language, a value from <code>localStorage</code>, or an extension. <b>Fix:</b> format on the server with a fixed time zone and locale, or render that small part only in the browser, with a placeholder of the same size.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Testing caching in next dev</b><p>It behaves differently there. Use a production build.</p></div><div class="pit"><b>Keeping request data in module variables</b><p>They're shared by all visitors of that server process.</p></div><div class="pit"><b>Making the page dynamic to fix stale data</b><p>It works, but you lose the speed. Refresh by tag instead.</p></div><div class="pit"><b>Launching a new site without a redirect list</b><p>Export all old addresses first, and test each one.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>One user sees another user's data on a cached page. What do you do first?</summary><div class="prose"><p>Stop it: disable caching for those pages or roll back, and clear the CDN. Then find the cause, usually public cache headers, a cache key without the user, or a module variable. Report it as a privacy incident.</p></div></details><details class="iq"><summary>An environment variable is undefined in the browser, but correct on the server. Why?</summary><div class="prose"><p>It lacks the <code>NEXT_PUBLIC_</code> prefix, or it has the prefix but wasn't set during the build, when the value is inserted into the JavaScript.</p></div></details><details class="iq"><summary>After a CMS change, some visitors see the new page and others the old. Why?</summary><div class="prose"><p>Several servers or CDN locations have separate caches, and only some were refreshed. Use a shared cache, refresh by tag, and clear the CDN as well.</p></div></details><details class="iq"><summary>How do you reduce a very long build?</summary><div class="prose"><p>Prerender only popular pages, generate others on demand, fetch shared data once, keep caches between builds, run checks in parallel, and find the slowest step from the build log before changing anything.</p></div></details><details class="iq"><summary>Organic traffic fell after your migration. What do you check?</summary><div class="prose"><p>Leftover <code>noindex</code> or <code>robots.txt</code> rules, redirects from old addresses, canonical tags, missing content or metadata, and speed. Search Console shows which pages were affected and the reason.</p></div></details><details class="iq"><summary>Your Server Action runs twice. Why could that be?</summary><div class="prose"><p>The user clicked twice, the browser or a proxy retried, or the form is submitted by two handlers. Disable the button with <code>useFormStatus</code>, and make the action safe to repeat with a key or a unique constraint.</p></div></details><details class="iq"><summary>Your Next.js bill tripled. Where do you look?</summary><div class="prose"><p>At which routes and functions grew. Typical causes are pages that became dynamic, missing caching, prefetching of hundreds of links, bots, and image optimisation of too many sizes. Cache what's shared and limit the rest.</p></div></details><details class="iq"><summary>The site must survive a TV advert with 50 times the traffic. How do you prepare?</summary><div class="prose"><p>Serve the landing page from the CDN, keep personal parts small and separate, protect the API and database with limits, load test in advance, freeze risky releases, and prepare a simple static fallback.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Another user's data on screen is a security incident.</li><li><code>NEXT_PUBLIC_</code> values are fixed at build time.</li><li>Find stale data from the browser inwards.</li><li>Prerender popular pages, not all of them.</li><li>Redirects decide whether a migration keeps its traffic.</li></ol></div></div></section><nav class="pnav"><a href="../sc-react/"><span>Previous lesson</span><b>15.6 React bugs from real projects</b></a><a href="../sc-ui/" style="text-align:right"><span>Next lesson</span><b>15.8 Layout, mobile and accessibility complaints</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Real-World Scenarios</h2><ul><li><a href="../sc-method/">How to answer &quot;what would you do if…&quot; questions</a></li><li><a href="../sc-prod/">Production incidents: blank pages, broken releases and &quot;works on my machine&quot;</a></li><li><a href="../sc-slow/">Performance complaints: slow pages, laggy typing and memory leaks</a></li><li><a href="../sc-data/">Data and API problems: double payments, stale data and expired tokens</a></li><li><a href="../sc-forms/">Form input scenarios: blocking paste and handling script input</a></li><li><a href="../sc-react/">React bugs from real projects</a></li><li><a href="../sc-ui/">Layout, mobile and accessibility complaints</a></li><li><a href="../sc-team/">Situations at work: deadlines, reviews, legacy code and conflict</a></li><li><a href="../questions-scenarios/">Real-World Scenarios interview questions</a></li><li><a href="../quiz-scenarios/">Real-World Scenarios quiz</a></li><li><a href="../cards-scenarios/">Real-World Scenarios flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

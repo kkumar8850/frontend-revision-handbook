@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS, Mobile and Accessibility Scenario Questions</title>
+<meta name="description" content="UI and mobile scenarios: z-index that won't work, long text breaking layouts, mis-tapped buttons, 200 a11y issues, RTL support and horizontal scrolling.">
+<link rel="canonical" href="__SITE_URL__sc-ui/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sc-ui">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="CSS, Mobile and Accessibility Scenario Questions">
+<meta property="og:description" content="UI and mobile scenarios: z-index that won't work, long text breaking layouts, mis-tapped buttons, 200 a11y issues, RTL support and horizontal scrolling.">
+<meta property="og:url" content="__SITE_URL__sc-ui/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CSS, Mobile and Accessibility Scenario Questions">
+<meta name="twitter:description" content="UI and mobile scenarios: z-index that won't work, long text breaking layouts, mis-tapped buttons, 200 a11y issues, RTL support and horizontal scrolling.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Real-World Scenarios","item":"__SITE_URL__scenarios/"},{"@type":"ListItem","position":3,"name":"Layout, mobile and accessibility complaints","item":"__SITE_URL__sc-ui/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Layout, mobile and accessibility complaints","description":"UI and mobile scenarios: z-index that won't work, long text breaking layouts, mis-tapped buttons, 200 a11y issues, RTL support and horizontal scrolling.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__sc-ui/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../scenarios/">15. Real-World Scenarios</a><span>/</span><span>Part 2: Technical situations</span></nav><p class="mnum">Lesson 15.8</p><h1>Layout, mobile and accessibility complaints</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Interface bugs arrive as screenshots with the words "it looks broken". They're quick to fix if you recognise the pattern and slow if you try CSS properties at random. Accessibility complaints can also be a legal matter, so companies take them seriously.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A layout is a <b>suitcase packed for one trip</b>. It closes perfectly with the designer's content: short names, three cards, one language. Then a real traveller adds a winter coat (long German words, 300 items, huge text). Good CSS is a suitcase that stretches.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>1. The design breaks with real content</h3>
+<blockquote>"It looked perfect in the design. With real customers, names overlap the price."</blockquote>
+<p><b>Cause:</b> flex and grid items don't shrink below the width of their content, because their minimum size is <code>auto</code>.</p>
+<pre><code>.row   { display: flex; gap: 12px; }
+.name  { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.price { flex-shrink: 0; }</code></pre>
+<p><b>Prevent:</b> test each component with a very long word, empty content, one item, 100 items and text at 200%. German or Tamil labels can be much longer than English ones, so avoid fixed widths on buttons.</p>
+<h3>2. The dropdown hides behind the header</h3>
+<blockquote>"I set z-index: 99999 and it still doesn't work."</blockquote>
+<p><b>Cause:</b> <code>z-index</code> only competes inside its <b>stacking context</b>. A parent with <code>transform</code>, <code>opacity</code> below 1, <code>filter</code> or its own <code>z-index</code> creates one, and the child can't get out of it. If the menu is cut off rather than covered, look for <code>overflow: hidden</code> on a parent.</p>
+<p><b>Fix:</b> put it in the top layer with <code>popover</code> or <code>&lt;dialog&gt;</code>, or use a portal to <code>body</code>. Agree on a few named z-index levels for the project.</p>
+<h3>3. The page jumps while loading</h3>
+<blockquote>"I wanted to tap Cancel, and an advert pushed Buy under my finger."</blockquote>
+<p><b>Find it:</b> the Performance panel marks layout shifts and the elements that moved. <b>Fix:</b> <code>width</code> and <code>height</code> on images, reserved space for ads and banners, skeletons with the final size, and fonts with similar metrics. Notices should cover content or use space that's already there, not push everything down.</p>
+<h3>4. The keyboard covers the input on a phone</h3>
+<blockquote>"When I write a comment, I can't see what I'm typing."</blockquote>
+<p><b>Cause:</b> the on-screen keyboard makes the <b>visual</b> viewport smaller, but elements with <code>position: fixed</code> and <code>100vh</code> often don't react.</p>
+<p><b>Fix:</b> avoid a fixed footer around inputs, use <code>dvh</code> units, and for chat screens follow the <code>visualViewport</code> resize event. Chrome also supports <code>interactive-widget=resizes-content</code> in the viewport tag. Test on a real phone, because desktop emulation has no keyboard.</p>
+<h3>5. A blind customer can't complete the checkout</h3>
+<blockquote>"My screen reader says 'button' for everything, and after clicking Continue, nothing happens."</blockquote>
+<p><b>Try it yourself:</b> use only the keyboard, then a screen reader. <b>Typical findings and fixes:</b></p>
+<div class="tbl"><table><thead><tr><th>Finding</th><th>Fix</th></tr></thead><tbody><tr><td>Icon buttons without a name</td><td>Visible text or <code>aria-label</code></td></tr><tr><td><code>div</code> with a click handler</td><td>A real <code>button</code></td></tr><tr><td>Errors shown only in red</td><td>Text linked to the field with <code>aria-describedby</code></td></tr><tr><td>Focus lost after a step</td><td>Move focus to the new heading or the first error</td></tr><tr><td>Changes not announced</td><td>A <code>role="status"</code> area</td></tr></tbody></table></div>
+<p><b>Say:</b> "I'd fix this customer's path first, thank them and ask them to check it. Then I'd add automated checks, which find only part of the problems, and a keyboard test to our definition of done."</p>
+<h3>6. Dark mode flashes white</h3>
+<blockquote>"Every time I open a page, it's white for a moment."</blockquote>
+<p><b>Cause:</b> the theme is applied by JavaScript after the first paint. <b>Fix:</b> set it with a tiny inline script in the <code>&lt;head&gt;</code> before the styles are used, or read a cookie on the server. Set <code>color-scheme</code>, so scrollbars and form fields match too.</p>
+<h3>7. The designer says it isn't pixel-perfect</h3>
+<blockquote>"The spacing is off by 2 pixels on my screen."</blockquote>
+<p>Compare in the same browser, zoom and font. Use design tokens, so both sides work with the same values. Agree on what matters: consistent spacing and alignment do, identical text rendering on every system isn't possible. If a design can't work with long text or small screens, show it and suggest an alternative early.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Raising z-index until it works</b><p>The next component needs a higher number. Find the stacking context.</p></div><div class="pit"><b>Testing with perfect content</b><p>Real names are long, missing or in another script.</p></div><div class="pit"><b>Checking mobile only in DevTools</b><p>It has no keyboard, no toolbar and a much faster CPU.</p></div><div class="pit"><b>Adding aria-label to a div</b><p>It still can't be focused or pressed. Use a button.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>z-index: 9999 has no effect. What's your next step?</summary><div class="prose"><p>Look for a parent that creates a stacking context, such as one with <code>transform</code>, <code>opacity</code>, <code>filter</code> or a <code>z-index</code>. Move the element into the top layer or a portal, or fix the order of the parents.</p></div></details><details class="iq"><summary>A long email address breaks your card layout. How do you fix it?</summary><div class="prose"><p>Allow the flex item to shrink with <code>min-width: 0</code>, then either let it wrap with <code>overflow-wrap: anywhere</code> or cut it with an ellipsis and offer the full text. Then test other extreme content.</p></div></details><details class="iq"><summary>Users on phones tap the wrong button. What could be the reasons?</summary><div class="prose"><p>Layout shifts during loading, targets that are too small or too close, or a fixed bar covering content. Reserve space, make targets at least 24 by 24 CSS pixels (better 44 or more), and leave gaps.</p></div></details><details class="iq"><summary>An accessibility audit found 200 problems. Where do you start?</summary><div class="prose"><p>With whatever blocks people from important tasks, such as login and checkout. Then fix shared components, because one fix removes many findings. Add checks in CI so that no new ones appear.</p></div></details><details class="iq"><summary>The site must support Arabic next quarter. What do you plan?</summary><div class="prose"><p>Set <code>dir="rtl"</code> and <code>lang</code>, replace left and right with logical properties, mirror directional icons, load suitable fonts, format numbers and dates with <code>Intl</code>, and test long and mixed-direction text early.</p></div></details><details class="iq"><summary>Horizontal scrolling appears on mobile. How do you find the cause?</summary><div class="prose"><p>Look for an element wider than the screen: in DevTools, or by giving everything an outline. Usual causes are fixed widths, <code>100vw</code> with a scrollbar, long words, tables and negative margins.</p></div></details><details class="iq"><summary>A customer has set large text, and your page falls apart. What's wrong?</summary><div class="prose"><p>Sizes in <code>px</code> and fixed heights. Use <code>rem</code> for text, let containers grow with <code>min-height</code>, and test at 200% zoom, which WCAG requires.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Test with long, empty and many items.</li><li><code>min-width: 0</code> lets flex items shrink.</li><li>z-index works only inside its stacking context.</li><li>Reserve space for everything that loads late.</li><li>Use the keyboard and a real phone.</li></ol></div></div></section><nav class="pnav"><a href="../sc-next/"><span>Previous lesson</span><b>15.7 Next.js problems in production</b></a><a href="../sc-team/" style="text-align:right"><span>Next lesson</span><b>15.9 Situations at work: deadlines, reviews, legacy code and conflict</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Real-World Scenarios</h2><ul><li><a href="../sc-method/">How to answer &quot;what would you do if…&quot; questions</a></li><li><a href="../sc-prod/">Production incidents: blank pages, broken releases and &quot;works on my machine&quot;</a></li><li><a href="../sc-slow/">Performance complaints: slow pages, laggy typing and memory leaks</a></li><li><a href="../sc-data/">Data and API problems: double payments, stale data and expired tokens</a></li><li><a href="../sc-forms/">Form input scenarios: blocking paste and handling script input</a></li><li><a href="../sc-react/">React bugs from real projects</a></li><li><a href="../sc-next/">Next.js problems in production</a></li><li><a href="../sc-team/">Situations at work: deadlines, reviews, legacy code and conflict</a></li><li><a href="../questions-scenarios/">Real-World Scenarios interview questions</a></li><li><a href="../quiz-scenarios/">Real-World Scenarios quiz</a></li><li><a href="../cards-scenarios/">Real-World Scenarios flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

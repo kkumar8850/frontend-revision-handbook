@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Caching Headers: Cache-Control, ETag Explained</title>
+<meta name="description" content="HTTP caching headers: no-cache vs no-store vs max-age=0, ETag vs Last-Modified, stale-while-revalidate, Vary and s-maxage. Answers with a visual.">
+<link rel="canonical" href="__SITE_URL__ca-http/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ca-http">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="HTTP Caching Headers: Cache-Control, ETag Explained">
+<meta property="og:description" content="HTTP caching headers: no-cache vs no-store vs max-age=0, ETag vs Last-Modified, stale-while-revalidate, Vary and s-maxage. Answers with a visual.">
+<meta property="og:url" content="__SITE_URL__ca-http/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTTP Caching Headers: Cache-Control, ETag Explained">
+<meta name="twitter:description" content="HTTP caching headers: no-cache vs no-store vs max-age=0, ETag vs Last-Modified, stale-while-revalidate, Vary and s-maxage. Answers with a visual.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Caching","item":"__SITE_URL__caching/"},{"@type":"ListItem","position":3,"name":"HTTP caching headers","item":"__SITE_URL__ca-http/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"HTTP caching headers","description":"HTTP caching headers: no-cache vs no-store vs max-age=0, ETag vs Last-Modified, stale-while-revalidate, Vary and s-maxage. Answers with a visual.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__ca-http/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../caching/">7. Caching</a><span>/</span><span>Part 1: HTTP and CDN caching</span></nav><p class="mnum">Lesson 7.2</p><h1>HTTP caching headers</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>HTTP caching headers are the highest-leverage performance tool you have. Interviewers ask no-cache vs no-store, max-age vs s-maxage, ETags, and stale-while-revalidate.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Cache-Control is the <b>"best before" label</b> on a response: how long it's fresh (max-age), who may keep it (public or private), whether to check with the shop before using it (no-cache), and whether it can be served slightly past its date while a fresh one is fetched (stale-while-revalidate).</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<div class="tbl"><table><thead><tr><th>Directive</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>max-age=N</code></td><td>Fresh for N seconds. Served from cache without any request.</td></tr>
+<tr><td><code>s-maxage=N</code></td><td>Same, but only for shared caches such as CDNs.</td></tr>
+<tr><td><code>no-cache</code></td><td>May be stored, but must be <b>revalidated</b> before every use. It doesn’t mean "don’t cache".</td></tr>
+<tr><td><code>no-store</code></td><td>Never stored anywhere. Use it for sensitive data.</td></tr>
+<tr><td><code>private</code> / <code>public</code></td><td>private means browser only, never a CDN. Use it for personalised responses.</td></tr>
+<tr><td><code>immutable</code></td><td>Never revalidate while fresh, even when the user reloads.</td></tr>
+<tr><td><code>stale-while-revalidate=N</code></td><td>Serve the stale copy for up to N more seconds while fetching a fresh one in the background.</td></tr>
+</tbody></table></div>
+<p><b>Revalidation:</b> the server sends a validator, either <code>ETag: "abc"</code> or <code>Last-Modified</code>. Once the copy is stale, the browser asks again with <code>If-None-Match: "abc"</code>. If nothing changed, the server replies <b>304 Not Modified</b> with no body: one round trip, almost no bytes.</p>
+<p><code>Vary: Accept-Encoding</code> (or <code>Accept-Language</code>, <code>Cookie</code>) tells caches to store separate copies per value of that header. <code>Vary: Cookie</code> on a CDN effectively turns caching off.</p>
+<p>Without any Cache-Control, browsers apply <b>heuristic caching</b> of about 10% of the time since Last-Modified. That’s a common source of "users see the old version" bugs.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>no-cache meaning "don’t cache"</b><p>It means "revalidate before use"; no-store means don’t store.</p></div><div class="pit"><b>Long max-age on unhashed files</b><p>Users keep old versions; only hashed filenames get immutable caching.</p></div><div class="pit"><b>Missing validators</b><p>Without ETag or Last-Modified, revalidation can’t return 304.</p></div><div class="pit"><b>Caching HTML aggressively</b><p>HTML references hashed assets; keep it short-lived or revalidated.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>no-cache vs no-store vs max-age=0?</summary><div class="prose"><p>no-store: don't keep the response anywhere. no-cache: you may store it but must revalidate with the server before every use (cheap 304 if unchanged). max-age=0 makes it immediately stale, which usually leads to revalidation, but must-revalidate is needed to forbid serving stale on errors.</p></div></details><details class="iq"><summary>How does conditional revalidation work?</summary><div class="prose"><p>The server sends a validator: ETag (content fingerprint) or Last-Modified. When the cached copy is stale, the browser sends If-None-Match (or If-Modified-Since). If unchanged, the server replies 304 Not Modified with no body, and the cached copy is reused with refreshed freshness.</p></div></details><details class="iq"><summary>What does stale-while-revalidate do?</summary><div class="prose"><p>Cache-Control: max-age=60, stale-while-revalidate=300 lets caches serve a stale response for up to 300s after it expires while fetching a fresh one in the background, so users rarely wait. stale-if-error similarly serves stale content when the origin fails.</p></div></details><details class="iq"><summary>What is the Vary header for?</summary><div class="prose"><p>It tells caches which request headers change the response, such as <code>Accept-Encoding</code> or <code>Origin</code>. Without it, one user could receive a version meant for another. Varying on something like <code>User-Agent</code> makes caching almost useless.</p></div></details><details class="iq"><summary>ETag vs Last-Modified?</summary><div class="prose"><p>An ETag identifies the content exactly, and the browser sends it back in <code>If-None-Match</code>. <code>Last-Modified</code> is a date with one-second precision. If both are present, the ETag wins.</p></div></details><details class="iq"><summary>What do private, public and s-maxage mean?</summary><div class="prose"><p><code>private</code> allows only the user's browser to store it. <code>public</code> allows shared caches too. <code>s-maxage</code> sets a separate lifetime for shared caches such as a CDN, and overrides <code>max-age</code> there.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Hashed assets: public, max-age=31536000, immutable.</li><li>HTML: no-cache (revalidate) or short max-age.</li><li>no-cache = revalidate; no-store = never store.</li><li>ETag + If-None-Match gives cheap 304s.</li><li>s-maxage targets shared caches; SWR hides latency.</li></ol></div></div></section><nav class="pnav"><a href="../ca-layers/"><span>Previous lesson</span><b>7.1 The cache layers</b></a><a href="../ca-strategy/" style="text-align:right"><span>Next lesson</span><b>7.3 A production caching recipe</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Caching</h2><ul><li><a href="../ca-layers/">The cache layers</a></li><li><a href="../ca-strategy/">A production caching recipe</a></li><li><a href="../ca-cdn/">CDNs in depth</a></li><li><a href="../ca-hints/">Prefetching and speculative loading</a></li><li><a href="../ca-sw/">Service worker strategies</a></li><li><a href="../ca-pwa/">Progressive Web Apps</a></li><li><a href="../ca-app/">Application-level caching</a></li><li><a href="../ca-next/">Caching in the Next.js App Router</a></li><li><a href="../ca-memo/">Invalidation strategies and LRU caches</a></li><li><a href="../questions-caching/">Caching interview questions</a></li><li><a href="../quiz-caching/">Caching quiz</a></li><li><a href="../cards-caching/">Caching flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next.js Pages Router: getServerSideProps and More</title>
+<meta name="description" content="Next.js Pages Router interview questions: getStaticProps vs getServerSideProps, getStaticPaths fallback, _app and _document, and moving to the App Router.">
+<link rel="canonical" href="__SITE_URL__nx-pages/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nx-pages">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="Next.js Pages Router: getServerSideProps and More">
+<meta property="og:description" content="Next.js Pages Router interview questions: getStaticProps vs getServerSideProps, getStaticPaths fallback, _app and _document, and moving to the App Router.">
+<meta property="og:url" content="__SITE_URL__nx-pages/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Pages Router: getServerSideProps and More">
+<meta name="twitter:description" content="Next.js Pages Router interview questions: getStaticProps vs getServerSideProps, getStaticPaths fallback, _app and _document, and moving to the App Router.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Next.js","item":"__SITE_URL__nextjs/"},{"@type":"ListItem","position":3,"name":"Pages Router essentials","item":"__SITE_URL__nx-pages/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Pages Router essentials","description":"Next.js Pages Router interview questions: getStaticProps vs getServerSideProps, getStaticPaths fallback, _app and _document, and moving to the App Router.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__nx-pages/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../nextjs/">10. Next.js</a><span>/</span><span>Part 4: Production</span></nav><p class="mnum">Lesson 10.18</p><h1>Pages Router essentials</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Plenty of companies maintain large Pages Router codebases, and interviewers ask getStaticProps vs getServerSideProps, fallback modes and migration strategies to see whether you can work with existing systems, not only greenfield ones.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The Pages Router is a <b>per-page recipe card</b>: each page file says up front how its data is prepared (at build, on a schedule, or per order). The App Router moved that decision into each component, so preparation can happen at any level of the tree.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Many production apps still run on the Pages Router, and interviews often ask about it.</p>
+<div class="tbl"><table><thead><tr><th>Function</th><th>Runs</th><th>Use for</th></tr></thead><tbody>
+<tr><td><code>getStaticProps</code></td><td>At build time (and on revalidation)</td><td>Static pages; return <code>revalidate: N</code> for ISR; <code>notFound</code> or <code>redirect</code></td></tr>
+<tr><td><code>getStaticPaths</code></td><td>At build time</td><td>Which dynamic paths to prebuild; <code>fallback: false | true | 'blocking'</code></td></tr>
+<tr><td><code>getServerSideProps</code></td><td>On every request</td><td>Per-request data, access to req, res and cookies</td></tr>
+<tr><td><code>pages/api/*</code></td><td>Per request</td><td>API routes with (req, res) handlers</td></tr>
+</tbody></table></div>
+<pre><code>// pages/products/[id].tsx
+export async function getStaticPaths() {
+  const ids = await getPopularProductIds();
+  return { paths: ids.map(id =&gt; ({ params: { id } })), fallback: 'blocking' };
+}
+export async function getStaticProps({ params }) {
+  const product = await getProduct(params.id);
+  if (!product) return { notFound: true };
+  return { props: { product }, revalidate: 60 };   // ISR
+}
+export default function Product({ product }) { return &lt;h1&gt;{product.name}&lt;/h1&gt;; }</code></pre>
+<ul>
+<li><b>fallback modes:</b> <code>false</code> returns 404 for unlisted paths; <code>true</code> serves a fallback UI immediately (check <code>router.isFallback</code>) then fills in; <code>'blocking'</code> server-renders on first request like SSR, then caches.</li>
+<li><b>_app.tsx</b> wraps every page (global layout, providers, global CSS); <b>_document.tsx</b> customises the html and body markup (server-only, no event handlers).</li>
+<li><b>Client data:</b> pages are Client Components; use SWR or TanStack Query for client fetching. <code>next/router</code> provides <code>useRouter</code> with query, push and events.</li>
+<li><b>Migration to the App Router</b> can be incremental: both directories can coexist, and routes move one at a time. getServerSideProps becomes an async Server Component; getStaticProps with revalidate becomes cached fetches with revalidate; _app becomes the root layout plus a providers component.</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Heavy getServerSideProps on every page</b><p>Turns everything into per-request rendering and slows TTFB. Prefer static generation with ISR where possible.</p></div><div class="pit"><b>fallback: true without a fallback UI</b><p>Users see a broken page with undefined props. Check router.isFallback.</p></div><div class="pit"><b>Large props payloads</b><p>Everything returned in props is serialised into the HTML as __NEXT_DATA__, inflating the page.</p></div><div class="pit"><b>Event handlers in _document</b><p>_document only renders on the server; interactive logic belongs in _app or pages.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>getStaticProps vs getServerSideProps?</summary><div class="prose"><p>getStaticProps runs at build time (and during ISR revalidation); the output is cached HTML and JSON: fast and cheap, potentially stale. getServerSideProps runs on every request with access to cookies and headers: fresh and personalised, but slower and more expensive. Choose static with revalidate unless you need request data.</p></div></details><details class="iq"><summary>Explain getStaticPaths fallback options.</summary><div class="prose"><p>false: only prebuilt paths exist, others are 404. true: unbuilt paths serve a fallback version of the page immediately (router.isFallback), then the data loads and the page is cached. "blocking": unbuilt paths are server-rendered on first request (no fallback UI), then cached for later visitors.</p></div></details><details class="iq"><summary>How would you migrate a Pages Router app to the App Router?</summary><div class="prose"><p>Incrementally: create app/ alongside pages/, move the root layout and providers first, migrate low-risk routes one at a time (getServerSideProps becomes an async Server Component; getStaticProps with revalidate becomes cached fetches; API routes become route handlers), replace next/router with next/navigation, convert interactive parts to Client Components, and test caching and SEO per route.</p></div></details><details class="iq"><summary>What are _app and _document for?</summary><div class="prose"><p><code>_app</code> wraps every page and keeps shared layout, providers and global CSS. <code>_document</code> customises the HTML shell, is rendered only on the server, and can't contain event handlers.</p></div></details><details class="iq"><summary>What does getServerSideProps cost?</summary><div class="prose"><p>It runs on every request, so the page waits for it and normally can't be served from a CDN. Use it for personal or always-fresh data. Otherwise choose static generation with revalidation.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>getStaticProps: build time (plus revalidate for ISR).</li><li>getServerSideProps: every request.</li><li>getStaticPaths fallback: false, true or "blocking".</li><li>_app wraps pages; _document customises the HTML shell.</li><li>Pages and App Routers can coexist during migration.</li></ol></div></div></section><nav class="pnav"><a href="../nx-upgrade/"><span>Previous lesson</span><b>10.17 Next.js versions: what changed from 13 to 16</b></a><a href="../nx-build/" style="text-align:right"><span>Next lesson</span><b>10.19 Build it: a product list with search, filters and pagination</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Next.js</h2><ul><li><a href="../nx-intro/">What Next.js adds to React</a></li><li><a href="../nx-routing/">Routing, layouts and navigation</a></li><li><a href="../nx-navigation/">How navigation, prefetching and the RSC payload work</a></li><li><a href="../nx-rendering/">Rendering strategies: static, dynamic, ISR, streaming, PPR</a></li><li><a href="../nx-rsc/">Server and Client Components in practice</a></li><li><a href="../nx-data/">Data fetching patterns</a></li><li><a href="../nx-cache/">Caching and revalidation</a></li><li><a href="../nx-cc/">Cache Components and 'use cache'</a></li><li><a href="../nx-actions/">Server Actions and mutations</a></li><li><a href="../nx-handlers/">Route handlers and proxy (formerly middleware)</a></li><li><a href="../nx-errors/">Error handling in the App Router</a></li><li><a href="../nx-auth/">Authentication and authorisation</a></li><li><a href="../nx-security/">Security in Next.js apps</a></li><li><a href="../nx-perf/">Optimisation, metadata and SEO</a></li><li><a href="../nx-testing/">Testing and debugging Next.js apps</a></li><li><a href="../nx-deploy/">Deployment, runtimes and configuration</a></li><li><a href="../nx-upgrade/">Next.js versions: what changed from 13 to 16</a></li><li><a href="../nx-build/">Build it: a product list with search, filters and pagination</a></li><li><a href="../nx-case/">Case study: choosing rendering for an online shop</a></li><li><a href="../questions-nextjs/">Next.js interview questions</a></li><li><a href="../quiz-nextjs/">Next.js quiz</a></li><li><a href="../cards-nextjs/">Next.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

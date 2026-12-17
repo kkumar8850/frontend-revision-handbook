@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Objects, Arrays, Map and Set Explained</title>
+<meta name="description" content="JavaScript objects and arrays: which methods mutate, Map vs Object, deep cloning, freeze vs seal, and updating nested state immutably. With a playground.">
+<link rel="canonical" href="__SITE_URL__js-objects/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="js-objects">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="JavaScript Objects, Arrays, Map and Set Explained">
+<meta property="og:description" content="JavaScript objects and arrays: which methods mutate, Map vs Object, deep cloning, freeze vs seal, and updating nested state immutably. With a playground.">
+<meta property="og:url" content="__SITE_URL__js-objects/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JavaScript Objects, Arrays, Map and Set Explained">
+<meta name="twitter:description" content="JavaScript objects and arrays: which methods mutate, Map vs Object, deep cloning, freeze vs seal, and updating nested state immutably. With a playground.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"__SITE_URL__js/"},{"@type":"ListItem","position":3,"name":"Objects, arrays and collections","item":"__SITE_URL__js-objects/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Objects, arrays and collections","description":"JavaScript objects and arrays: which methods mutate, Map vs Object, deep cloning, freeze vs seal, and updating nested state immutably. With a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__js-objects/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../js/">3. JavaScript</a><span>/</span><span>Part 1: Language core</span></nav><p class="mnum">Lesson 3.5</p><h1>Objects, arrays and collections</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Immutability, copying and collection choice are behind most state bugs in React and Redux, and behind performance problems in large lists. Interviewers ask about mutation vs non-mutation array methods, Map vs Object, freezing, and how to update nested state correctly.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Variables don't hold objects; they hold <b>addresses</b>. Copying a variable copies the address, so two names point at the same house. Mutating changes the house everyone points at; creating a new object builds a new house with a new address, which is exactly the signal React uses to decide that something changed.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<ul>
+<li><b>Property descriptors:</b> each property has <code>value</code>, <code>writable</code>, <code>enumerable</code> and <code>configurable</code> flags, or <code>get</code>/<code>set</code> accessors. Set them with <code>Object.defineProperty</code>.</li>
+<li><code>Object.freeze</code> stops all changes; <code>seal</code> stops adding and removing properties but allows edits; <code>preventExtensions</code> only stops adding. All of them are <b>shallow</b>: nested objects can still change.</li>
+<li><b>Property order:</b> integer-like keys come first in ascending order, then string keys in insertion order, then symbols.</li>
+<li><code>for...in</code> walks enumerable string keys, <b>including inherited ones</b>. <code>Object.keys</code>, <code>values</code> and <code>entries</code> return own keys only.</li>
+</ul>
+<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th></tr></thead><tbody>
+<tr><td>Key types</td><td>strings and symbols</td><td>anything, including objects</td></tr>
+<tr><td>Order</td><td>the rules above</td><td>insertion order</td></tr>
+<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td></tr>
+<tr><td>Frequent add and delete</td><td>slower</td><td>optimised for it</td></tr>
+<tr><td>JSON</td><td>native</td><td>needs conversion</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>Set</code> holds unique values: <code>[...new Set(arr)]</code> dedupes. Newer set methods include <code>union</code>, <code>intersection</code> and <code>difference</code>.</li>
+<li><code>WeakMap</code> and <code>WeakSet</code> keys must be objects and are held weakly. They're not iterable. Use them for metadata about DOM nodes or objects without causing leaks.</li>
+<li><b>Mutating array methods:</b> <code>push</code>, <code>pop</code>, <code>shift</code>, <code>unshift</code>, <code>splice</code>, <code>sort</code>, <code>reverse</code>, <code>fill</code>. In React state, use the non-mutating versions: <code>toSorted</code>, <code>toReversed</code>, <code>toSpliced</code>, <code>with(i, v)</code>, or spread, map and filter.</li>
+<li><code>sort()</code> with no comparator compares <b>strings</b>: <code>[10, 9, 1].sort()</code> gives <code>[1, 10, 9]</code>. Use <code>(a, b) =&gt; a - b</code>. Sort is stable since ES2019.</li>
+<li>Also useful: <code>reduce</code>, <code>flatMap</code>, <code>find</code>/<code>findLast</code>, <code>some</code>/<code>every</code>, <code>at(-1)</code>, <code>Array.from({length: n}, (_, i) =&gt; i)</code>, <code>Object.groupBy(items, x =&gt; x.type)</code>.</li>
+<li>Destructuring with defaults and renaming: <code>const { data: user = null, ...rest } = res;</code>. Optional chaining: <code>user?.address?.city</code>, <code>fn?.()</code>, <code>arr?.[0]</code>.</li>
+</ul></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Mutating state then setting it</b><p><code>state.items.push(x); setItems(state.items)</code> keeps the same reference, so React skips the render.</p></div><div class="pit"><b>Default sort</b><p><code>[10, 9, 1].sort()</code> compares strings: <code>[1, 10, 9]</code>. Always pass a comparator for numbers.</p></div><div class="pit"><b>JSON deep copy</b><p><code>JSON.parse(JSON.stringify(x))</code> drops undefined, functions and symbols, turns Dates into strings, Map and Set into {}, and throws on cycles. Use <code>structuredClone</code>.</p></div><div class="pit"><b>Objects as hash maps</b><p>Keys are strings only, and inherited keys like "constructor" can collide. Use <code>Map</code>, or <code>Object.create(null)</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>Which array methods mutate and which return new arrays?</summary><div class="prose"><p>Mutating: push, pop, shift, unshift, splice, sort, reverse, fill, copyWithin. Non-mutating: map, filter, reduce, slice, concat, flat, flatMap, and the ES2023 copies toSorted, toReversed, toSpliced and with(index, value). In React state, use the non-mutating ones.</p></div></details><details class="iq"><summary>Map vs Object: when would you choose each?</summary><div class="prose"><p>Use Map when keys aren't strings (objects, DOM nodes), when you add and delete often, need insertion order and size, or need no prototype collisions. Use plain objects for fixed-shape records, JSON serialisation and destructuring. WeakMap holds object keys weakly, which suits caching metadata without leaks.</p></div></details><details class="iq"><summary>How do you deep clone an object? What are the trade-offs?</summary><div class="prose"><p><code>structuredClone(obj)</code> handles nested objects, arrays, Dates, Maps, Sets, typed arrays and cycles, but not functions, DOM nodes or class prototypes (instances become plain objects). JSON round-tripping loses many types. Libraries like lodash cloneDeep handle more cases. Often the better answer is to avoid deep cloning and copy only the path you update.</p></div></details><details class="iq"><summary>Object.freeze vs Object.seal vs const.</summary><div class="prose"><p><code>const</code> prevents reassigning the variable, but the object stays mutable. <code>Object.seal</code> prevents adding or removing properties but allows changing values. <code>Object.freeze</code> prevents all changes to own properties. Both seal and freeze are shallow. In strict mode, violating them throws; otherwise it fails silently.</p></div></details><details class="iq"><summary>How do you update a deeply nested value immutably?</summary><div class="prose"><p>Copy each level along the path: <code>{ ...s, user: { ...s.user, address: { ...s.user.address, city: "Pune" } } }</code>. For complex state, use Immer (<code>produce(s, d =&gt; { d.user.address.city = "Pune" })</code>), or normalise the state so it isn't deeply nested.</p></div></details><details class="iq"><summary>slice vs splice?</summary><div class="prose"><p><code>slice(start, end)</code> returns a copy and leaves the array alone. <code>splice(start, count, ...items)</code> changes the array in place and returns what was removed. <code>toSpliced</code> is the version that doesn't mutate.</p></div></details><details class="iq"><summary>How do you remove duplicates from an array?</summary><div class="prose"><p>For primitives, <code>[...new Set(arr)]</code>. For objects, use a Map by key: <code>[...new Map(arr.map(o =&gt; [o.id, o])).values()]</code>, which keeps the last of each id.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Know which array methods mutate; prefer toSorted, toReversed, with and spread in state.</li><li>Spread and Object.assign copy one level only.</li><li>structuredClone for deep copies; JSON round-trips lose types.</li><li>Map for dynamic keyed collections; WeakMap for metadata without leaks.</li><li>freeze and seal are shallow; const only stops reassignment.</li></ol></div></div></section><nav class="pnav"><a href="../js-this/"><span>Previous lesson</span><b>3.4 this and prototypes</b></a><a href="../js-classes/" style="text-align:right"><span>Next lesson</span><b>3.6 Classes and OOP</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in JavaScript</h2><ul><li><a href="../js-types/">Types and coercion</a></li><li><a href="../js-scope/">Execution context, scope and closures</a></li><li><a href="../js-funcs/">Functions in depth</a></li><li><a href="../js-this/">this and prototypes</a></li><li><a href="../js-classes/">Classes and OOP</a></li><li><a href="../js-values/">Values, references and copying</a></li><li><a href="../js-loop/">The event loop</a></li><li><a href="../js-async/">Promises and async/await</a></li><li><a href="../js-asyncpat/">Async patterns in production</a></li><li><a href="../js-iter/">Iterators and generators</a></li><li><a href="../js-errors/">Error handling</a></li><li><a href="../js-modules/">Modules: ESM, CommonJS and bundling</a></li><li><a href="../js-memory/">Memory management and garbage collection</a></li><li><a href="../js-meta/">Proxy, Symbols and modern syntax</a></li><li><a href="../js-patterns/">Design patterns in JavaScript</a></li><li><a href="../js-impl/">Classic implementations</a></li><li><a href="../js-output/">Predict the output: interview snippets</a></li><li><a href="../questions-js/">JavaScript interview questions</a></li><li><a href="../quiz-js/">JavaScript quiz</a></li><li><a href="../cards-js/">JavaScript flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

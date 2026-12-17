@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preload, Prefetch and Preconnect Resource Hints</title>
+<meta name="description" content="preload vs prefetch vs preconnect: the Speculation Rules API, fetchpriority, modulepreload, Early Hints and when preloading makes pages slower.">
+<link rel="canonical" href="__SITE_URL__ca-hints/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ca-hints">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="Preload, Prefetch and Preconnect Resource Hints">
+<meta property="og:description" content="preload vs prefetch vs preconnect: the Speculation Rules API, fetchpriority, modulepreload, Early Hints and when preloading makes pages slower.">
+<meta property="og:url" content="__SITE_URL__ca-hints/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preload, Prefetch and Preconnect Resource Hints">
+<meta name="twitter:description" content="preload vs prefetch vs preconnect: the Speculation Rules API, fetchpriority, modulepreload, Early Hints and when preloading makes pages slower.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Caching","item":"__SITE_URL__caching/"},{"@type":"ListItem","position":3,"name":"Prefetching and speculative loading","item":"__SITE_URL__ca-hints/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Prefetching and speculative loading","description":"preload vs prefetch vs preconnect: the Speculation Rules API, fetchpriority, modulepreload, Early Hints and when preloading makes pages slower.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__ca-hints/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../caching/">7. Caching</a><span>/</span><span>Part 1: HTTP and CDN caching</span></nav><p class="mnum">Lesson 7.5</p><h1>Prefetching and speculative loading</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Resource hints and speculative loading make navigations feel instant. Interviewers ask the difference between preload, prefetch and preconnect, and about the Speculation Rules API.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Hints are <b>telling a waiter in advance</b>: preconnect is "we'll order from that kitchen", preload is "bring this now, we definitely need it", prefetch is "we might want dessert later", and prerender is "start cooking the next course".</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<div class="tbl"><table><thead><tr><th>Hint</th><th>Does</th><th>Use when</th></tr></thead><tbody>
+<tr><td><code>dns-prefetch</code></td><td>DNS lookup only</td><td>Many third-party hosts; cheap</td></tr>
+<tr><td><code>preconnect</code></td><td>DNS + TCP + TLS</td><td>2–4 critical origins (API, CDN, fonts). Too many waste sockets.</td></tr>
+<tr><td><code>preload</code></td><td>High-priority fetch for the current page</td><td>Fonts, the LCP image, critical CSS or JS found late. Unused preloads trigger console warnings.</td></tr>
+<tr><td><code>modulepreload</code></td><td>Fetch and parse an ES module and its dependencies</td><td>Chunks needed for the current route</td></tr>
+<tr><td><code>prefetch</code></td><td>Low-priority fetch into the HTTP cache for a <b>future</b> navigation</td><td>Likely next pages and chunks</td></tr>
+<tr><td>Speculation Rules: <code>prerender</code></td><td>Renders the whole next page in a hidden tab</td><td>Very likely next clicks: navigation becomes instant</td></tr>
+<tr><td>103 Early Hints</td><td>The server sends preload and preconnect hints before the HTML is ready</td><td>Slow server rendering; CDNs support it</td></tr>
+</tbody></table></div>
+<pre><code>&lt;script type="speculationrules"&gt;
+{ "prerender": [{ "where": { "href_matches": "/products/*" }, "eagerness": "moderate" }] }
+&lt;/script&gt;</code></pre>
+<ul>
+<li>Next.js <code>&lt;Link&gt;</code> prefetches routes in the viewport (in production), so navigation feels instant. Prefetch on hover or intent for heavy routes. Respect <code>navigator.connection.saveData</code>.</li>
+<li>HTTP/2 Server Push was removed from Chrome. Early Hints and preload replaced it.</li>
+<li>The <b>bfcache</b> is the ultimate cache for back and forward navigation. Keep pages eligible: no <code>unload</code> handlers, no <code>no-store</code> on HTML unless necessary, and close connections on <code>pagehide</code>.</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Preloading too much</b><p>Competes with critical resources and wastes bandwidth.</p></div><div class="pit"><b>Preloads never used</b><p>The console warns; each costs bandwidth.</p></div><div class="pit"><b>Prerendering pages with side effects</b><p>Analytics or state changes may fire; check document.prerendering.</p></div><div class="pit"><b>Too many preconnects</b><p>Each opens a connection; limit to a few critical origins.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>preload vs prefetch vs preconnect?</summary><div class="prose"><p>preload: fetch a resource needed for the current page with high priority (LCP image, critical font), with an as attribute. prefetch: low-priority fetch of a resource likely needed for a future navigation. preconnect: set up DNS, TCP and TLS to an origin early; dns-prefetch only resolves DNS.</p></div></details><details class="iq"><summary>What is the Speculation Rules API?</summary><div class="prose"><p>A JSON script (type="speculationrules") that tells the browser which URLs to prefetch or prerender, by list or by document rules matching links, with eagerness levels (immediate, eager, moderate on hover, conservative on pointerdown). Prerendered pages load instantly when navigated to. It's supported in Chromium.</p></div></details><details class="iq"><summary>What does fetchpriority do?</summary><div class="prose"><p>It hints the relative priority of a resource: fetchpriority="high" on the LCP image, "low" on non-critical images or scripts. It adjusts the browser's default prioritisation without changing when the resource is discovered.</p></div></details><details class="iq"><summary>When can preload make things worse?</summary><div class="prose"><p>When you preload too much or the wrong files, they compete with what's really critical. A preload that isn't used within a few seconds causes a console warning. Fonts need <code>crossorigin</code>, or they download twice.</p></div></details><details class="iq"><summary>What is modulepreload?</summary><div class="prose"><p>It fetches a JavaScript module and prepares it early, and may include its dependencies. It avoids the chain in which each import is discovered only after the previous file has loaded.</p></div></details><details class="iq"><summary>What are Early Hints?</summary><div class="prose"><p>A <code>103</code> response sent before the real one, while the server is still working. It carries <code>preload</code> or <code>preconnect</code> links, so the browser can start fetching CSS and fonts sooner.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>preload: needed now; prefetch: maybe later.</li><li>preconnect to a few critical origins.</li><li>fetchpriority="high" for the LCP image.</li><li>Speculation Rules can prerender likely next pages.</li><li>Measure; over-hinting hurts.</li></ol></div></div></section><nav class="pnav"><a href="../ca-cdn/"><span>Previous lesson</span><b>7.4 CDNs in depth</b></a><a href="../ca-sw/" style="text-align:right"><span>Next lesson</span><b>7.6 Service worker strategies</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Caching</h2><ul><li><a href="../ca-layers/">The cache layers</a></li><li><a href="../ca-http/">HTTP caching headers</a></li><li><a href="../ca-strategy/">A production caching recipe</a></li><li><a href="../ca-cdn/">CDNs in depth</a></li><li><a href="../ca-sw/">Service worker strategies</a></li><li><a href="../ca-pwa/">Progressive Web Apps</a></li><li><a href="../ca-app/">Application-level caching</a></li><li><a href="../ca-next/">Caching in the Next.js App Router</a></li><li><a href="../ca-memo/">Invalidation strategies and LRU caches</a></li><li><a href="../questions-caching/">Caching interview questions</a></li><li><a href="../quiz-caching/">Caching quiz</a></li><li><a href="../cards-caching/">Caching flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

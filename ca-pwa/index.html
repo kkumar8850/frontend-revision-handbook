@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive Web Apps: Manifest, Install and Offline</title>
+<meta name="description" content="Progressive Web Apps: what makes a site installable, shipping updates, offline form submissions, manifest display modes, and PWA vs native app.">
+<link rel="canonical" href="__SITE_URL__ca-pwa/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ca-pwa">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="Progressive Web Apps: Manifest, Install and Offline">
+<meta property="og:description" content="Progressive Web Apps: what makes a site installable, shipping updates, offline form submissions, manifest display modes, and PWA vs native app.">
+<meta property="og:url" content="__SITE_URL__ca-pwa/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Progressive Web Apps: Manifest, Install and Offline">
+<meta name="twitter:description" content="Progressive Web Apps: what makes a site installable, shipping updates, offline form submissions, manifest display modes, and PWA vs native app.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Caching","item":"__SITE_URL__caching/"},{"@type":"ListItem","position":3,"name":"Progressive Web Apps","item":"__SITE_URL__ca-pwa/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Progressive Web Apps","description":"Progressive Web Apps: what makes a site installable, shipping updates, offline form submissions, manifest display modes, and PWA vs native app.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__ca-pwa/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../caching/">7. Caching</a><span>/</span><span>Part 2: Service workers</span></nav><p class="mnum">Lesson 7.7</p><h1>Progressive Web Apps</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>A PWA can be installed, work offline and send notifications from a single web codebase. Interviewers ask what makes a site installable, how updates work, and when you'd choose a PWA over a native app.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A PWA is a <b>website with a packed bag</b>. The manifest is its passport (name, icon, how to open). The service worker is the bag: what it needs to keep going when there's no network. Without either, it's still a website and still works.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The parts</h3>
+<ol><li><b>HTTPS</b> (localhost is allowed in development).</li><li><b>A web app manifest</b> that describes the app.</li><li><b>A service worker</b> for offline support and push. Chrome no longer needs one to offer installation, but the app isn't much use offline without it.</li></ol>
+<pre><code>{
+  "name": "Frontend Revision Handbook",
+  "short_name": "Revision",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}</code></pre>
+<p>A maskable icon keeps its content in the central safe zone, so Android can crop it to any shape.</p>
+<h3>Installing</h3>
+<pre><code>let promptEvent;
+window.addEventListener('beforeinstallprompt', e =&gt; {
+  e.preventDefault();          // keep the prompt for a better moment
+  promptEvent = e;
+  installButton.hidden = false;
+});
+installButton.onclick = async () =&gt; {
+  promptEvent.prompt();
+  const { outcome } = await promptEvent.userChoice;   // 'accepted' or 'dismissed'
+};</code></pre>
+<p>Only Chromium browsers fire this event. On iPhone and iPad, people install from the Share menu, so show a short instruction there. Ask after someone has found the app useful, not on the first visit.</p>
+<h3>Offline</h3>
+<div class="tbl"><table><thead><tr><th>Content</th><th>Strategy</th></tr></thead><tbody><tr><td>App shell: HTML, CSS, JavaScript</td><td>Precache</td></tr><tr><td>Articles, catalogue</td><td>Stale-while-revalidate</td></tr><tr><td>Account balance, stock levels</td><td>Network first</td></tr><tr><td>Anything missing offline</td><td>A friendly offline page</td></tr></tbody></table></div>
+<p>The lesson on service worker strategies explains each of these. For changes made offline, save them in IndexedDB and send them later. Background Sync can do this in Chromium. Elsewhere, try again when the app opens or comes back online.</p>
+<h3>Updates</h3>
+<p>A new service worker waits until every old tab is closed. The usual solution is a message: "A new version is available. Reload". When the user agrees, tell the waiting worker to <code>skipWaiting()</code>, and reload on <code>controllerchange</code>. Activating it without asking can leave an old page running with new files.</p>
+<h3>Push notifications</h3>
+<p>Ask for permission only after a clear action, such as "Notify me when it's back in stock". If someone blocks you, you can't ask again. iOS supports web push from version 16.4, for apps added to the home screen.</p>
+<h3>PWA or native?</h3>
+<div class="tbl"><table><thead><tr><th>Choose a PWA</th><th>Choose native or React Native</th></tr></thead><tbody><tr><td>Reach and search traffic matter</td><td>You need deep device access</td></tr><tr><td>One team, one codebase</td><td>Heavy graphics, or a lot of background work</td></tr><tr><td>Content, shopping, internal tools</td><td>App store presence is essential</td></tr><tr><td>Updates must go out immediately</td><td>The best platform feel is a selling point</td></tr></tbody></table></div>
+<p>iOS limits storage, background work and some device APIs for web apps, so check your must-have features there first.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Asking for notifications on page load</b><p>Most people refuse, and you can't ask again.</p></div><div class="pit"><b>Caching index.html forever</b><p>Users get stuck on an old version. Plan the update flow before launch.</p></div><div class="pit"><b>Calling navigator.onLine proof of a connection</b><p>It only says there's a network. Check with a real request.</p></div><div class="pit"><b>A missing maskable icon</b><p>Android puts your logo in a white circle.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>What makes a web app installable?</summary><div class="prose"><p>HTTPS and a valid manifest with a name, icons (192 and 512 pixels), a start URL and a suitable display mode. Browsers may also look at engagement. A service worker is no longer required by Chrome for installation, but offline support needs one.</p></div></details><details class="iq"><summary>How do you ship an update to a PWA?</summary><div class="prose"><p>The browser finds a changed service worker and installs it in the waiting state. Show an update message. When the user accepts, call <code>skipWaiting</code>, and reload once the new worker takes control. Precached files are versioned, so old caches are deleted on activate.</p></div></details><details class="iq"><summary>PWA or native app: how do you decide?</summary><div class="prose"><p>By features, audience and cost. A PWA gives reach, instant updates and one codebase. Native gives deeper device access, background work and store presence. Check iOS limits against the must-have features.</p></div></details><details class="iq"><summary>How do you handle form submissions made offline?</summary><div class="prose"><p>Save them in IndexedDB with a unique id, show them as pending, and send them when the connection returns, through Background Sync or on the next open. The server uses the id to ignore duplicates.</p></div></details><details class="iq"><summary>What does the display setting in a manifest change?</summary><div class="prose"><p><code>standalone</code> opens the app in its own window without browser controls. <code>minimal-ui</code> keeps a few, <code>fullscreen</code> hides everything, and <code>browser</code> opens a normal tab. In standalone mode, provide your own back navigation.</p></div></details><details class="iq"><summary>How do you find out whether your app is running as an installed PWA?</summary><div class="prose"><p>Check <code>matchMedia('(display-mode: standalone)').matches</code>, and <code>navigator.standalone</code> on iOS. Use it to hide the install button and to measure usage.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>HTTPS, manifest and service worker.</li><li>Ask for installation and notifications at a useful moment.</li><li>Tell users about updates instead of forcing them.</li><li>Choose a caching strategy for each kind of content.</li><li>Check iOS limits early.</li></ol></div></div></section><nav class="pnav"><a href="../ca-sw/"><span>Previous lesson</span><b>7.6 Service worker strategies</b></a><a href="../ca-app/" style="text-align:right"><span>Next lesson</span><b>7.8 Application-level caching</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Caching</h2><ul><li><a href="../ca-layers/">The cache layers</a></li><li><a href="../ca-http/">HTTP caching headers</a></li><li><a href="../ca-strategy/">A production caching recipe</a></li><li><a href="../ca-cdn/">CDNs in depth</a></li><li><a href="../ca-hints/">Prefetching and speculative loading</a></li><li><a href="../ca-sw/">Service worker strategies</a></li><li><a href="../ca-app/">Application-level caching</a></li><li><a href="../ca-next/">Caching in the Next.js App Router</a></li><li><a href="../ca-memo/">Invalidation strategies and LRU caches</a></li><li><a href="../questions-caching/">Caching interview questions</a></li><li><a href="../quiz-caching/">Caching quiz</a></li><li><a href="../cards-caching/">Caching flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

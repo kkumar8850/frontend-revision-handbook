@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Forms and Native Validation Interview Questions</title>
+<meta name="description" content="Native HTML forms: built-in validation, attributes for mobile input, readonly vs disabled, button types and linking errors to inputs. With a playground.">
+<link rel="canonical" href="__SITE_URL__html-forms/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="html-forms">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="HTML Forms and Native Validation Interview Questions">
+<meta property="og:description" content="Native HTML forms: built-in validation, attributes for mobile input, readonly vs disabled, button types and linking errors to inputs. With a playground.">
+<meta property="og:url" content="__SITE_URL__html-forms/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTML Forms and Native Validation Interview Questions">
+<meta name="twitter:description" content="Native HTML forms: built-in validation, attributes for mobile input, readonly vs disabled, button types and linking errors to inputs. With a playground.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"HTML","item":"__SITE_URL__html/"},{"@type":"ListItem","position":3,"name":"Forms the platform already handles","item":"__SITE_URL__html-forms/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Forms the platform already handles","description":"Native HTML forms: built-in validation, attributes for mobile input, readonly vs disabled, button types and linking errors to inputs. With a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__html-forms/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../html/">1. HTML</a><span>/</span><span>Part 4: Forms and interactive elements</span></nav><p class="mnum">Lesson 1.9</p><h1>Forms the platform already handles</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Forms are where users give you money, data and trust: sign-up, checkout, KYC, search. Native form features handle validation, mobile keyboards, autofill, password managers and accessibility for free, and they work before your JavaScript loads. Teams that re-implement them in JS usually ship worse versions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A native form is a <b>smart paper form</b>. Each field knows what kind of answer it expects (<code>type</code>), whether it's required, and what the right answer looks like. The form won't be handed in until it's filled correctly. When it is handed in, every named field is gathered into one envelope (<code>FormData</code>) and posted. You only take over the parts the paper form can't do.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<pre><code>&lt;form action="/signup" method="post"&gt;
+  &lt;label for="email"&gt;Work email&lt;/label&gt;
+  &lt;input id="email" name="email" type="email" required
+         autocomplete="email" aria-describedby="email-hint"&gt;
+  &lt;p id="email-hint"&gt;We’ll send a verification link.&lt;/p&gt;
+  &lt;button&gt;Create account&lt;/button&gt;  &lt;!-- type defaults to submit --&gt;
+&lt;/form&gt;</code></pre>
+<ul>
+<li><code>type</code> controls the mobile keyboard, built-in validation and autofill. Tokens such as <code>one-time-code</code>, <code>new-password</code> and <code>email</code> feed password managers and SMS code autofill.</li>
+<li>The Constraint Validation API covers <code>validity</code>, <code>setCustomValidity()</code>, <code>checkValidity()</code>, <code>reportValidity()</code> and the <code>:user-invalid</code> selector.</li>
+<li><b>Easy bugs:</b> a button inside a form submits by default, so give other buttons <code>type="button"</code>. Pressing Enter in a single-field form submits it. Disabled fields are left out of <code>FormData</code>; use <code>readonly</code> if the value should still be sent.</li>
+<li><code>name</code> attributes plus <code>FormData</code> make forms work without client state. React 19 actions and Next.js server actions build on this for progressive enhancement.</li>
+</ul></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Placeholder as label</b><p>Placeholders vanish on typing, have low contrast and aren’t reliable names. Always use a visible label.</p></div><div class="pit"><b>type="number" for codes</b><p>PINs, OTPs and card numbers lose leading zeros and gain spinners. Use <code>inputmode="numeric"</code> with <code>autocomplete="one-time-code"</code>.</p></div><div class="pit"><b>Disabling paste and autofill</b><p>Blocking paste in password fields breaks password managers and hurts security.</p></div><div class="pit"><b>Errors shown only in colour</b><p>Pair red borders with text linked by <code>aria-describedby</code>, and move focus to the first error.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>How does native form validation work, and how do you customise it?</summary><div class="prose"><p>Constraint attributes (<code>required</code>, <code>type</code>, <code>pattern</code>, <code>min</code>, <code>max</code>, <code>minlength</code>, <code>maxlength</code>, <code>step</code>) set the field's <code>validity</code> flags (valueMissing, typeMismatch, patternMismatch…). On submit the browser blocks submission and shows a bubble. Customise with <code>setCustomValidity('msg')</code> (clear it with an empty string), turn off the bubbles with <code>novalidate</code> while still using <code>checkValidity()</code> and <code>validationMessage</code>, and style with <code>:user-invalid</code>, which only applies after interaction.</p></div></details><details class="iq"><summary>Controlled vs uncontrolled forms in React: which and why?</summary><div class="prose"><p>Controlled inputs keep the value in React state: easy dynamic UI and validation per keystroke, but every keystroke re-renders. Uncontrolled inputs let the DOM hold the value, read on submit through refs or <code>FormData</code>: fewer re-renders, progressive enhancement. React Hook Form is uncontrolled internally. React 19 form actions embrace FormData. Choose controlled when the UI must react instantly to input, such as live formatting or dependent fields.</p></div></details><details class="iq"><summary>What attributes improve mobile form UX?</summary><div class="prose"><p><code>type</code> (email, tel, url) and <code>inputmode</code> for the keyboard, <code>autocomplete</code> tokens (email, given-name, postal-code, cc-number, one-time-code, new-password) for autofill, <code>enterkeyhint</code> (next, go, search), <code>autocapitalize</code> and <code>spellcheck="false"</code> for usernames, and labels large enough to tap.</p></div></details><details class="iq"><summary>What is the difference between readonly and disabled?</summary><div class="prose"><p><code>readonly</code> fields can be focused, and their value is submitted. <code>disabled</code> fields can't be focused, are skipped by the form data, and are often hard to read. <code>readonly</code> works only on text-like inputs.</p></div></details><details class="iq"><summary>Why must a button inside a form have a type?</summary><div class="prose"><p>The default is <code>submit</code>, so a "Show password" button without a type submits the form. Use <code>type="button"</code> for anything that isn't a submit.</p></div></details><details class="iq"><summary>How do you associate an error message with an input?</summary><div class="prose"><p>Point <code>aria-describedby</code> at the message's id and set <code>aria-invalid="true"</code>. On submit, move focus to the first invalid field or to an error summary. Don't rely on colour alone.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Use real labels, correct types and autocomplete tokens.</li><li>Native validation plus setCustomValidity covers most needs.</li><li>Buttons in forms submit by default; set type="button" otherwise.</li><li>FormData plus name attributes gives forms that work without JS state.</li><li>Errors need text, programmatic association and focus management.</li></ol></div></div></section><nav class="pnav"><a href="../html-media/"><span>Previous lesson</span><b>1.8 Media, embeds and graphics</b></a><a href="../html-native/" style="text-align:right"><span>Next lesson</span><b>1.10 Native interactive elements</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in HTML</h2><ul><li><a href="../html-head/">Document structure and the head</a></li><li><a href="../html-parse/">From bytes to DOM</a></li><li><a href="../html-scripts/">Scripts and the parser</a></li><li><a href="../html-a11y/">Semantics and the accessibility tree</a></li><li><a href="../html-a11yp/">Accessibility in practice</a></li><li><a href="../html-attrs/">Global attributes worth knowing</a></li><li><a href="../html-img/">Responsive images</a></li><li><a href="../html-media/">Media, embeds and graphics</a></li><li><a href="../html-native/">Native interactive elements</a></li><li><a href="../html-wc/">Web Components</a></li><li><a href="../html-seo/">Links, SEO and rel attributes</a></li><li><a href="../questions-html/">HTML interview questions</a></li><li><a href="../quiz-html/">HTML quiz</a></li><li><a href="../cards-html/">HTML flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

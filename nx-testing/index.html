@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Test and Debug Next.js Apps</title>
+<meta name="description" content="How to test and debug Next.js apps: testing Server Components and Server Actions, slow TTFB, hydration errors, and why E2E tests need a production build.">
+<link rel="canonical" href="__SITE_URL__nx-testing/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nx-testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="How to Test and Debug Next.js Apps">
+<meta property="og:description" content="How to test and debug Next.js apps: testing Server Components and Server Actions, slow TTFB, hydration errors, and why E2E tests need a production build.">
+<meta property="og:url" content="__SITE_URL__nx-testing/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Test and Debug Next.js Apps">
+<meta name="twitter:description" content="How to test and debug Next.js apps: testing Server Components and Server Actions, slow TTFB, hydration errors, and why E2E tests need a production build.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Next.js","item":"__SITE_URL__nextjs/"},{"@type":"ListItem","position":3,"name":"Testing and debugging Next.js apps","item":"__SITE_URL__nx-testing/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Testing and debugging Next.js apps","description":"How to test and debug Next.js apps: testing Server Components and Server Actions, slow TTFB, hydration errors, and why E2E tests need a production build.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__nx-testing/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../nextjs/">10. Next.js</a><span>/</span><span>Part 4: Production</span></nav><p class="mnum">Lesson 10.15</p><h1>Testing and debugging Next.js apps</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Async Server Components don't fit the usual component tests, which makes "how do you test a Next.js app?" a real question. Teams also want to know how you find out why a page is slow or stale.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Test a Next.js app like a <b>restaurant</b>: taste the sauces separately (data functions and actions), check the tables and service (Client Components), and eat a full meal as a guest (end-to-end). Interviewing the chef while he's cooking (rendering an async Server Component in jsdom) tells you little.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>What to test, and how</h3>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Tool</th><th>Notes</th></tr></thead><tbody><tr><td>Data functions, validation, permissions</td><td>Vitest</td><td>Plain functions, the easiest and most valuable</td></tr><tr><td>Server Actions</td><td>Vitest</td><td>Call them as functions, with session, database and <code>next/cache</code> mocked</td></tr><tr><td>Client Components</td><td>Vitest with Testing Library</td><td>As in any React app</td></tr><tr><td>Synchronous Server Components</td><td>The same</td><td>They're ordinary functions</td></tr><tr><td><b>Async</b> Server Components</td><td>Playwright</td><td>Component test tools don't fully support them</td></tr><tr><td>Routing, caching, streaming, proxy</td><td>Playwright on a production build</td><td><code>next dev</code> behaves differently</td></tr></tbody></table></div>
+<h3>Testing a Server Action</h3>
+<pre><code>import { vi, it, expect } from 'vitest';
+vi.mock('next/cache', () =&gt; ({ updateTag: vi.fn() }));
+vi.mock('@/lib/dal', () =&gt; ({ verifySession: vi.fn().mockResolvedValue({ userId: 'u1' }) }));
+vi.mock('@/lib/db', () =&gt; ({ db: { todo: { create: vi.fn() } } }));
+
+it('rejects an empty title and saves nothing', async () =&gt; {
+  const form = new FormData();
+  form.set('title', '');
+  const result = await addTodo({ error: null }, form);
+  expect(result.error).toMatch(/title/i);
+  expect(db.todo.create).not.toHaveBeenCalled();
+});</code></pre>
+<p><code>redirect()</code> throws. To test it, mock <code>next/navigation</code> so that it throws an error you can recognise, as the real one does. A mock that does nothing lets code run on that would never run in the real app.</p>
+<p>Put logic into plain functions and keep actions thin: parse, check permission, call, revalidate.</p>
+<h3>End-to-end tests</h3>
+<pre><code>// playwright.config.ts
+webServer: { command: 'npm run build &amp;&amp; npm run start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI }</code></pre>
+<p>Playwright can intercept requests from the <b>browser</b>, but not the ones your server makes. For those, use a test database or a fake API that the server is configured to call.</p>
+<p>Worth covering: login and redirect, a form with and without errors, a 404, the page after a mutation, and a key page with JavaScript disabled.</p>
+<h3>Debugging slow pages</h3>
+<ol><li><b>Measure where:</b> look at time to first byte, then at what's painted late.</li><li><b>High first byte:</b> something is awaited before the first Suspense boundary. Look for requests one after another, and use <code>Promise.all</code> or Suspense.</li><li><b>Server timings:</b> switch on <code>logging: { fetches: { fullUrl: true } }</code> to see each <code>fetch</code>, its time and whether it came from the cache.</li><li><b>Heavy JavaScript:</b> run the bundle analyser and look for <code>'use client'</code> placed too high.</li><li><b>Slow clicks:</b> check that each route has something to show immediately.</li></ol>
+<h3>Debugging stale data</h3>
+<p>Work from the browser towards the source: hard refresh (browser and router cache), then the build output (is the route static?), then cache tags and lifetimes, then the CDN. Reproduce it with <code>next build &amp;&amp; next start</code>, because development doesn't cache in the same way.</p>
+<h3>Debugging hydration errors</h3>
+<p>Read the difference React prints. Usual causes are dates and random values, <code>window</code> checks in render, invalid nesting (a <code>div</code> inside a <code>p</code>), and browser extensions. Try a private window first, to rule out extensions.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>End-to-end tests against next dev</b><p>No prefetching, different caching and slow first loads. Test a production build.</p></div><div class="pit"><b>Mocking redirect to do nothing</b><p>The code after it runs, unlike in reality. Make the mock throw.</p></div><div class="pit"><b>Trying to render async Server Components in jsdom</b><p>Test their data functions directly and the page end to end.</p></div><div class="pit"><b>Mocking server requests with page.route</b><p>It only sees browser requests.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>How do you test Server Components?</summary><div class="prose"><p>Synchronous ones like ordinary components. For async ones, I test their data functions separately and cover the rendered page with Playwright, since component test tools don't fully support them.</p></div></details><details class="iq"><summary>How do you test a Server Action?</summary><div class="prose"><p>Call it with <code>FormData</code> like any function, with session, database and cache functions mocked. Test missing login, invalid input, missing permission and the successful case.</p></div></details><details class="iq"><summary>A page has a slow time to first byte. How do you investigate?</summary><div class="prose"><p>Find what's awaited before the first Suspense boundary, check whether requests run one after another, look at <code>fetch</code> logs and database timings, then run them in parallel, cache shared data or stream the slow part.</p></div></details><details class="iq"><summary>Why do end-to-end tests need a production build?</summary><div class="prose"><p>Caching, prefetching, static generation and error pages behave differently in development. A test can pass there and hide a production bug.</p></div></details><details class="iq"><summary>How do you find the cause of a hydration error?</summary><div class="prose"><p>Read the printed difference, check for time, random values, browser-only conditions and invalid HTML, and test without extensions. Then make the first client render match the server.</p></div></details><details class="iq"><summary>How do you keep Server Actions easy to test?</summary><div class="prose"><p>Keep them thin. Validation, permission checks and business rules live in plain functions with their own unit tests, and the action only connects them.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Plain functions hold the logic and get unit tests.</li><li>Async Server Components are tested end to end.</li><li>Run Playwright on a production build.</li><li>Slow first byte means work before the first boundary.</li><li>Check caches from the browser inwards.</li></ol></div></div></section><nav class="pnav"><a href="../nx-perf/"><span>Previous lesson</span><b>10.14 Optimisation, metadata and SEO</b></a><a href="../nx-deploy/" style="text-align:right"><span>Next lesson</span><b>10.16 Deployment, runtimes and configuration</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Next.js</h2><ul><li><a href="../nx-intro/">What Next.js adds to React</a></li><li><a href="../nx-routing/">Routing, layouts and navigation</a></li><li><a href="../nx-navigation/">How navigation, prefetching and the RSC payload work</a></li><li><a href="../nx-rendering/">Rendering strategies: static, dynamic, ISR, streaming, PPR</a></li><li><a href="../nx-rsc/">Server and Client Components in practice</a></li><li><a href="../nx-data/">Data fetching patterns</a></li><li><a href="../nx-cache/">Caching and revalidation</a></li><li><a href="../nx-cc/">Cache Components and 'use cache'</a></li><li><a href="../nx-actions/">Server Actions and mutations</a></li><li><a href="../nx-handlers/">Route handlers and proxy (formerly middleware)</a></li><li><a href="../nx-errors/">Error handling in the App Router</a></li><li><a href="../nx-auth/">Authentication and authorisation</a></li><li><a href="../nx-security/">Security in Next.js apps</a></li><li><a href="../nx-perf/">Optimisation, metadata and SEO</a></li><li><a href="../nx-deploy/">Deployment, runtimes and configuration</a></li><li><a href="../nx-upgrade/">Next.js versions: what changed from 13 to 16</a></li><li><a href="../nx-pages/">Pages Router essentials</a></li><li><a href="../nx-build/">Build it: a product list with search, filters and pagination</a></li><li><a href="../nx-case/">Case study: choosing rendering for an online shop</a></li><li><a href="../questions-nextjs/">Next.js interview questions</a></li><li><a href="../quiz-nextjs/">Next.js quiz</a></li><li><a href="../cards-nextjs/">Next.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

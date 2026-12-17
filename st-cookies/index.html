@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Cookies: HttpOnly, Secure, SameSite Explained</title>
+<meta name="description" content="Cookie attributes explained: HttpOnly, Secure, SameSite, Domain and Path, the __Host- prefix, partitioned cookies and session cookies. With a visual.">
+<link rel="canonical" href="__SITE_URL__st-cookies/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="st-cookies">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="HTTP Cookies: HttpOnly, Secure, SameSite Explained">
+<meta property="og:description" content="Cookie attributes explained: HttpOnly, Secure, SameSite, Domain and Path, the __Host- prefix, partitioned cookies and session cookies. With a visual.">
+<meta property="og:url" content="__SITE_URL__st-cookies/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTTP Cookies: HttpOnly, Secure, SameSite Explained">
+<meta name="twitter:description" content="Cookie attributes explained: HttpOnly, Secure, SameSite, Domain and Path, the __Host- prefix, partitioned cookies and session cookies. With a visual.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Storage","item":"__SITE_URL__storage/"},{"@type":"ListItem","position":3,"name":"Cookies in depth","item":"__SITE_URL__st-cookies/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Cookies in depth","description":"Cookie attributes explained: HttpOnly, Secure, SameSite, Domain and Path, the __Host- prefix, partitioned cookies and session cookies. With a visual.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__st-cookies/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../storage/">6. Storage</a><span>/</span><span>Part 1: Storage APIs</span></nav><p class="mnum">Lesson 6.2</p><h1>Cookies in depth</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Cookies carry sessions, so their attributes decide your security against XSS and CSRF and whether cross-site flows work. Interviewers ask about each attribute and about domain and path scoping.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A cookie is a <b>visitor badge</b> issued by the server. Its attributes are the rules printed on it: which buildings it opens (Domain, Path), when it expires, whether it's only valid on secure doors (Secure), whether it can be read by hand (HttpOnly), and whether visitors from other sites can use it (SameSite).</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<p>The server sets a cookie with <code>Set-Cookie</code>, and the browser sends it back automatically in a <code>Cookie</code> header on matching requests. That automatic sending is why cookies suit sessions, and also why they’re the CSRF vector.</p>
+<ul>
+<li><code>Domain</code>: leave it out for a host-only cookie (the safest choice). <code>Domain=example.com</code> shares the cookie with every subdomain.</li>
+<li><code>Path</code> narrows which URLs receive it. It is not a security boundary.</li>
+<li><code>Expires</code> or <code>Max-Age</code> make it persistent; without either it’s a session cookie. Safari caps cookies written by JavaScript at 7 days.</li>
+<li><code>Secure</code> sends it only over HTTPS. <code>HttpOnly</code> hides it from JS. <code>SameSite</code> controls cross-site sending.</li>
+<li><code>Partitioned</code> (CHIPS) gives a third-party embed its own cookie jar per top-level site, as third-party cookies are being phased out.</li>
+<li>Prefixes: <code>__Host-</code> requires Secure, Path=/ and no Domain, which locks the cookie to the exact host.</li>
+<li>Every cookie travels with every matching request, images included. Keep them small and serve static assets from a cookieless domain or CDN.</li>
+</ul></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Setting Domain unnecessarily</b><p>Domain=example.com shares the cookie with every subdomain.</p></div><div class="pit"><b>Session cookies readable by JS</b><p>Always set HttpOnly for session identifiers.</p></div><div class="pit"><b>Huge cookies</b><p>They’re sent on every request to the domain, including static assets.</p></div><div class="pit"><b>Assuming Expires is exact</b><p>Browsers may cap lifetimes (for example 400 days, shorter for script-set cookies in some browsers).</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>Explain the cookie attributes.</summary><div class="prose"><p>Expires/Max-Age (lifetime; without them it's a session cookie), Domain (omitting it makes it host-only; setting it includes subdomains), Path (URL path prefix), Secure (HTTPS only), HttpOnly (not readable by JavaScript), SameSite (Strict, Lax, None for cross-site sending), Partitioned (CHIPS: separate jar per top-level site for embeds). Prefixes __Host- and __Secure- enforce safe settings.</p></div></details><details class="iq"><summary>What does the __Host- prefix guarantee?</summary><div class="prose"><p>The cookie must be Secure, set from an HTTPS page, have Path=/ and no Domain attribute, so it's locked to the exact host. This prevents subdomains from overwriting or injecting it.</p></div></details><details class="iq"><summary>What are partitioned cookies (CHIPS)?</summary><div class="prose"><p>Cookies with the Partitioned attribute are stored in a separate jar per top-level site, so an embedded widget (a chat or map) can keep state on each site without enabling cross-site tracking. They're part of the move away from third-party cookies.</p></div></details><details class="iq"><summary>What happens if you don't set Expires or Max-Age?</summary><div class="prose"><p>It becomes a session cookie and is removed when the browser closes, although session restore can keep it longer. If both are set, <code>Max-Age</code> wins.</p></div></details><details class="iq"><summary>How do cookies affect performance?</summary><div class="prose"><p>They're sent with every matching request, including images on the same domain. Keep them small, set a narrow <code>Path</code>, and serve static files from a domain without cookies if they're large.</p></div></details><details class="iq"><summary>Can JavaScript delete an HttpOnly cookie?</summary><div class="prose"><p>No, it can't see it. The server removes it by sending the same cookie name, path and domain with an expiry in the past, which is why logout needs a request.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Session cookies: HttpOnly, Secure, SameSite.</li><li>Omit Domain for host-only cookies.</li><li>__Host- prefix locks a cookie to one host.</li><li>Keep cookies small; they ride every request.</li><li>Partitioned cookies support embeds without tracking.</li></ol></div></div></section><nav class="pnav"><a href="../st-overview/"><span>Previous lesson</span><b>6.1 The storage map</b></a><a href="../st-web/" style="text-align:right"><span>Next lesson</span><b>6.3 localStorage and sessionStorage</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Storage</h2><ul><li><a href="../st-overview/">The storage map</a></li><li><a href="../st-web/">localStorage and sessionStorage</a></li><li><a href="../st-idb/">IndexedDB, Cache API, quotas</a></li><li><a href="../st-privacy/">Partitioning, third-party cookies and privacy</a></li><li><a href="../st-offline/">Offline-first and sync patterns</a></li><li><a href="../st-where/">Where state should live</a></li><li><a href="../st-live/">Try the real storage APIs</a></li><li><a href="../questions-storage/">Storage interview questions</a></li><li><a href="../quiz-storage/">Storage quiz</a></li><li><a href="../cards-storage/">Storage flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>

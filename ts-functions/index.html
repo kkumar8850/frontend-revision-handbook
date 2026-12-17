@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript Function Types, Overloads and Callbacks</title>
+<meta name="description" content="Typing functions in TypeScript: overloads vs unions, callback parameters, void return types, contravariance and async return types, with a playground.">
+<link rel="canonical" href="__SITE_URL__ts-functions/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ts-functions">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:title" content="TypeScript Function Types, Overloads and Callbacks">
+<meta property="og:description" content="Typing functions in TypeScript: overloads vs unions, callback parameters, void return types, contravariance and async return types, with a playground.">
+<meta property="og:url" content="__SITE_URL__ts-functions/">
+<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TypeScript Function Types, Overloads and Callbacks">
+<meta name="twitter:description" content="Typing functions in TypeScript: overloads vs unions, callback parameters, void return types, contravariance and async return types, with a playground.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"TypeScript","item":"__SITE_URL__typescript/"},{"@type":"ListItem","position":3,"name":"Typing functions, overloads and callbacks","item":"__SITE_URL__ts-functions/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Typing functions, overloads and callbacks","description":"Typing functions in TypeScript: overloads vs unions, callback parameters, void return types, contravariance and async return types, with a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Frontend Revision Handbook","url":"__SITE_URL__"},"url":"__SITE_URL__ts-functions/"}]</script>
+</head>
+<body>
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../typescript/">8. TypeScript</a><span>/</span><span>Part 1: Foundations</span></nav><p class="mnum">Lesson 8.5</p><h1>Typing functions, overloads and callbacks</h1></div></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Functions are where types pay off most, since every call is checked. Interviewers use them to test optional parameters, overloads, callback typing and the surprising rule that a <code>void</code> callback may return a value.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A function type is a <b>power socket</b>. The parameters are the holes and the return type is what flows out. A plug with fewer pins still fits (a callback can ignore arguments), but one that needs more pins than the socket offers doesn't.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>type Compare&lt;T&gt; = (a: T, b: T) =&gt; number;
+
+function greet(name: string, title?: string) {}      // title: string | undefined
+function page(n = 1, ...tags: string[]) {}           // defaults are inferred; rest is an array
+const onSave = async (id: string): Promise&lt;void&gt; =&gt; {};</code></pre>
+<h3>Callbacks may take fewer parameters</h3>
+<pre><code>[1, 2, 3].map(n =&gt; n * 2);      // map passes (value, index, array); using only one is fine
+
+['1', '2', '3'].map(parseInt);  // [1, NaN, NaN]: it compiles, because index fits the radix parameter</code></pre>
+<h3>void callbacks may return something</h3>
+<p><code>void</code> in a callback type means "the result will be ignored", so a function that returns a value is accepted. That's why <code>items.forEach(x =&gt; list.push(x))</code> compiles.</p>
+<h3>Overloads</h3>
+<p>Use overloads when the return type depends on the arguments in a way a union can't show. Callers see only the overload signatures, not the implementation signature.</p>
+<pre><code>function find(id: string): User | undefined;
+function find(ids: string[]): User[];
+function find(arg: string | string[]): User | User[] | undefined {
+  return Array.isArray(arg) ? users.filter(u =&gt; arg.includes(u.id)) : users.find(u =&gt; u.id === arg);
+}</code></pre>
+<p>Try a union parameter or a generic first. Overloads are more work to maintain, and the compiler checks the body only loosely against them.</p>
+<h3>Parameters and assignability</h3>
+<p>A handler for <code>Animal</code> can stand in where a handler for <code>Dog</code> is expected, because it can deal with any dog. The reverse isn't safe. This is <b>contravariance</b>: parameter types go the opposite way from return types.</p>
+<pre><code>type Handler&lt;T&gt; = (x: T) =&gt; void;
+declare let onAnimal: Handler&lt;Animal&gt;;
+declare let onDog: Handler&lt;Dog&gt;;
+
+onDog = onAnimal;    // fine
+onAnimal = onDog;    // Error under strictFunctionTypes</code></pre>
+<h3>Typing this</h3>
+<pre><code>function toggle(this: HTMLButtonElement) { this.disabled = !this.disabled; }</code></pre>
+<p>The <code>this</code> parameter is erased. It only tells the compiler how the function has to be called.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Making callback parameters optional</b><p><code>cb: (err?: Error) =&gt; void</code> forces every caller to handle undefined. Make a parameter optional only if you sometimes call without it.</p></div><div class="pit"><b>Calling with the implementation signature</b><p>It isn't visible to callers. Add another overload if you need that form.</p></div><div class="pit"><b>Missing return types on exported functions</b><p>An accidental change in the body changes your public API. Annotate what you export.</p></div><div class="pit"><b>Method syntax is looser</b><p><code>{ on(x: Dog): void }</code> is checked bivariantly, while <code>{ on: (x: Dog) =&gt; void }</code> gets the strict check.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary>When would you use overloads instead of a union parameter?</summary><div class="prose"><p>When the return type depends on which argument type was passed. If the return type is the same either way, a union is simpler. A generic with a conditional return type is the third option.</p></div></details><details class="iq"><summary>Why can I pass a function with fewer parameters as a callback?</summary><div class="prose"><p>The extra arguments are simply ignored at runtime, so it's safe. A function that needs more parameters than the caller provides isn't safe and is rejected.</p></div></details><details class="iq"><summary>What is contravariance?</summary><div class="prose"><p>For function parameters, assignability is reversed. A function accepting a wider type can replace one accepting a narrower type. Return types are covariant, so they follow the normal direction.</p></div></details><details class="iq"><summary>What does a void return type mean for a callback?</summary><div class="prose"><p>That the caller will ignore the result. Functions returning a value are still assignable. A function declaration explicitly annotated <code>: void</code> can't return a value, though.</p></div></details><details class="iq"><summary>How do you type a function that accepts either a value or an updater?</summary><div class="prose"><p><code>type SetState&lt;T&gt; = (next: T | ((prev: T) =&gt; T)) =&gt; void</code>. Inside, check <code>typeof next === 'function'</code>. If T itself can be a function, the check can't tell them apart, which is also a limit of <code>useState</code>.</p></div></details><details class="iq"><summary>How do you type an async function's return value?</summary><div class="prose"><p>As <code>Promise&lt;T&gt;</code>. <code>async</code> functions always return a promise, so <code>: User</code> is an error. To get T from an existing function, use <code>Awaited&lt;ReturnType&lt;typeof fn&gt;&gt;</code>.</p></div></details><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Callbacks can ignore parameters but can't demand extra ones.</li><li><code>void</code> in a callback type means the result is ignored.</li><li>Prefer unions or generics, and use overloads when the return type varies.</li><li>Parameters are contravariant under <code>strictFunctionTypes</code>.</li><li>Annotate return types on exported functions.</li></ol></div></div></section><nav class="pnav"><a href="../ts-narrowing/"><span>Previous lesson</span><b>8.4 Narrowing and discriminated unions</b></a><a href="../ts-generics/" style="text-align:right"><span>Next lesson</span><b>8.6 Generics and constraints</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in TypeScript</h2><ul><li><a href="../ts-why/">What TypeScript does (and doesn't do)</a></li><li><a href="../ts-basics/">Everyday types, any, unknown and never</a></li><li><a href="../ts-objects/">Interfaces, type aliases and object types</a></li><li><a href="../ts-narrowing/">Narrowing and discriminated unions</a></li><li><a href="../ts-generics/">Generics and constraints</a></li><li><a href="../ts-mapped/">keyof, typeof, indexed access and mapped types</a></li><li><a href="../ts-conditional/">Conditional types, infer and template literals</a></li><li><a href="../ts-utility/">Utility types and typical type challenges</a></li><li><a href="../ts-boundaries/">Safe boundaries: validation, satisfies and branded types</a></li><li><a href="../ts-config/">tsconfig, strict mode and declaration files</a></li><li><a href="../ts-practice/">TypeScript interview practice</a></li><li><a href="../questions-typescript/">TypeScript interview questions</a></li><li><a href="../quiz-typescript/">TypeScript quiz</a></li><li><a href="../cards-typescript/">TypeScript flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=49cee73412"></script>
+</body>
+</html>
