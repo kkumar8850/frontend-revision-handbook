@@ -89,9 +89,22 @@ ${footer(x => R + x + '/')}
 `;
 }
 const crumbsLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: '__SITE_URL__' + u })) });
-const write = (id, s) => { const f = id === 'home' ? OUT + 'index.html' : OUT + id + '/index.html'; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+// Sitemap dates: lastmod.json keeps a hash of each page's content, and the date moves only when that content changes.
+// Run the build and commit lastmod.json together with content changes.
+const LM = D + 'lastmod.json', lastmod = fs.existsSync(LM) ? JSON.parse(fs.readFileSync(LM, 'utf8')) : {}, today = process.env.LASTMOD || new Date().toISOString().slice(0, 10), dates = {};
+const stamp = (id, s) => {
+  const h = ver((s.match(/<title>.*?<\/title>/) || [''])[0] + s.slice(s.indexOf('<main'), s.indexOf('</main>')).replace(/<!--rel-->[\s\S]*?<!--\/rel-->/, ''));
+  dates[id] = lastmod[id] && lastmod[id][0] === h ? lastmod[id] : [h, today];
+};
+const write = (id, s) => { stamp(id, s); const f = id === 'home' ? OUT + 'index.html' : OUT + id + '/index.html'; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 const L = (R, id) => R + (id === 'home' ? '' : id + '/');
 const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}</span><b>${esc(a[2])}</b></a>` : ''}${b ? `<a href="${b[0]}" style="text-align:right"><span>${b[1]}</span><b>${esc(b[2])}</b></a>` : ''}</nav>`;
+
+// Links to the rest of the module, so every page can be reached without JavaScript. The app replaces this with its sidebar.
+const rel = (m, cur) => {
+  const li = (id, t) => id === cur ? '' : `<li><a href="../${id}/">${esc(t)}</a></li>`;
+  return `<!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in ${esc(m.title)}</h2><ul>${m.secs.map(s => li(s.id, s.h)).join('')}${li('questions-' + m.id, m.title + ' interview questions')}${li('quiz-' + m.id, m.title + ' quiz')}${m.cards.length ? li('cards-' + m.id, m.title + ' flashcards') : ''}</ul></nav><!--/rel-->`;
+};
 
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
@@ -136,6 +149,7 @@ M.forEach((m, mi) => {
     b += '</div></section>';
     const prev = m.secs[i - 1], next = m.secs[i + 1];
     b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.k + ' ' + prev.h] : [L(R, m.id), 'Back to', m.title + ' overview'], next ? [L(R, next.id), 'Next lesson', next.k + ' ' + next.h] : [L(R, 'quiz-' + m.id), 'Module complete', 'Take the ' + m.title + ' quiz']);
+    b += rel(m, s.id);
     const desc = clip(text(s.why || s.body));
     write(s.id, page({ id: s.id, title: SEO[s.id] || `${s.h}: ${m.title} interview questions`, desc, body: b, depth: 1,
       ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
@@ -145,19 +159,19 @@ M.forEach((m, mi) => {
   // All interview questions
   const nq = m.secs.reduce((a, x) => a + x.iq.length, 0);
   write('questions-' + m.id, page({ id: 'questions-' + m.id, title: SEO.__q(m, nq), desc: clip(`${nq} ${m.title} interview questions with model answers, grouped by topic: ${m.secs.map(s => s.h).join(', ')}.`), depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Interview questions', 'questions-' + m.id + '/']]),
-    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` }));
+    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` + rel(m, 'questions-' + m.id) }));
   routes.push('questions-' + m.id);
 
   // Quiz
   let q = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>Quiz: ${esc(m.title)}</h1></div></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
-  q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>';
+  q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
   write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} frontend interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 
   // Flashcards
   if (m.cards.length) {
     let c = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>Flashcards: ${esc(m.title)}</h1></div></header><section class="band"><div class="wrap"><dl>`;
-    c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>';
+    c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>' + rel(m, 'cards-' + m.id);
     write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for frontend revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
     routes.push('cards-' + m.id);
   }
@@ -169,5 +183,6 @@ for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, O
 fs.writeFileSync(OUT + '.nojekyll', '');
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
-fs.writeFileSync(OUT + 'routes.txt', routes.join('\n') + '\n');
+fs.writeFileSync(OUT + 'routes.txt', routes.map(r => r + ' ' + dates[r][1]).join('\n') + '\n');
+fs.writeFileSync(LM, '{\n' + Object.keys(dates).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(dates[k])).join(',\n') + '\n}\n');
 console.log('pages:', routes.length, 'app.js', appJs.length, 'app.css', css.length);

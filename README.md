@@ -31,3 +31,7 @@ The TypeScript, Testing, Tooling and Coding/Behavioural modules, and the newer R
 ```bash
 bash build.sh && node gh_build.js && npx serve _site
 ```
+
+## Sitemap dates
+
+`lastmod.json` stores a content hash and date for every page. After changing content, run `bash build.sh && node gh_build.js` and commit the updated file with your change.

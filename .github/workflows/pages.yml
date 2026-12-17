@@ -39,10 +39,10 @@ jobs:
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            while read -r r; do
+            while read -r r d; do
               [ -z "$r" ] && continue
               if [ "$r" = "home" ]; then u="$BASE/"; else u="$BASE/$r/"; fi
-              echo "  <url><loc>$u</loc></url>"
+              echo "  <url><loc>$u</loc><lastmod>$d</lastmod></url>"
             done < _site/routes.txt
             echo '</urlset>'
           } > _site/sitemap.xml
