@@ -45,7 +45,7 @@ function page({ id, title, desc, body, depth, ld }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
-  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace(/href="#(frontend|plans|practise)"/g, `href="${id === 'home' ? '' : R}#$1"`);
+  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace(/href="#(frontend|backend|plans|practise)"/g, `href="${id === 'home' ? '' : R}#$1"`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,8 +124,8 @@ for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' +
 let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {}, plan: '3d' });
 // Every lesson as a plain link, for readers and crawlers without JavaScript
 home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
-write('home', page({ id: 'home', title: SEO.home, desc: `Free frontend interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers on HTML, CSS, JavaScript, React, Next.js, TypeScript and system design.`, body: home, depth: 0,
-  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
+write('home', page({ id: 'home', title: SEO.home, desc: `Free frontend and backend interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers on HTML, CSS, JavaScript, React, Next.js, Node.js, Python and system design.`, body: home, depth: 0,
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend and backend engineering: HTML to React, Next.js and system design, Node.js and Python.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
   write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>` }));
@@ -169,7 +169,7 @@ M.forEach((m, mi) => {
   // Quiz
   let q = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>${esc(m.title)} quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
   q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
-  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} frontend interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
+  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 
   // Flashcards

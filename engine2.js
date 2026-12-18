@@ -48,9 +48,61 @@ function timePlayer(body,o){
 }
 
 let PGN=0;
+// Python playground. Python (Pyodide) runs in a worker, so a slow or endless program can be stopped and can't freeze the page.
+const PYV='314.0.8';let PYW=null,PYRUN=null;
+function pyWorker(){
+  if(PYW)return PYW;
+  const src=`import {loadPyodide} from 'https://cdn.jsdelivr.net/npm/pyodide@${PYV}/pyodide.mjs';
+const say=(t,a)=>postMessage({t,a});let n=0,size=0;
+const out=t=>{const d=new TextDecoder();return{write(b){const s=d.decode(b,{stream:true});if(s&&size<60000&&n<4000){n++;size+=s.length;say(t,s);if(size>=60000||n>=4000)say('error','\\nToo much output. The rest is hidden.\\n');}return b.length}}};
+let py;try{py=await loadPyodide();say('ready')}catch(e){say('fail',String(e))}
+onmessage=async e=>{
+  n=size=0;
+  py.setStdout(out('log'));py.setStderr(out('error'));
+  const ns=py.globals.get('dict')();ns.set('__name__','__main__');
+  try{await py.runPythonAsync(e.data,{globals:ns,filename:'main.py'});}
+  catch(x){const m=String(x.message||x);if(/Errno 29/.test(m))say('error','input() has no keyboard here. Put the value in the code instead.\\n');else if(!/\\nSystemExit/.test(m)){const i=m.indexOf('File "main.py"');say('error',i<0?m:'Traceback (most recent call last):\\n  '+m.slice(i));}}
+  py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');say('done');ns.destroy();
+};`;
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  const w=new Worker(url,{type:'module'});PYW={w,ready:false};
+  w.onmessage=e=>{const d=e.data;if(d.t==='ready'){PYW.ready=true;}if(PYRUN)PYRUN(d);};
+  w.onerror=e=>{e.preventDefault();if(PYRUN&&!(PYW&&PYW.ready))PYRUN({t:'fail',a:e.message});};
+  return PYW;
+}
+const pyStop=()=>{if(PYW){PYW.w.terminate();PYW=null;}};
+function pyground(body,spec){
+  body.innerHTML=`<p class="viz-t">${esc(spec.title||'Run it yourself')}</p><p class="viz-s">Real Python, running in your browser. The first run downloads about 6 MB.</p>
+  <div class="pg pyg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.py</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn pri" data-a="run">Run</button></div><textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Python code"></textarea></div>
+  <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output</div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to see the output.</pre></div></div></div>`;
+  const ta=body.querySelector('textarea'),log=body.querySelector('.pg-log'),btn=body.querySelector('[data-a=run]');ta.value=spec.py;ta.rows=Math.min(26,spec.py.split('\n').length+1);
+  let busy=false,timer=0;
+  let buf=[],bt=0; // collect output and add it in batches, so a chatty program doesn't slow the page
+  const flush=()=>{clearTimeout(bt);bt=0;const f=document.createDocumentFragment();for(const[t,c]of buf){const s=document.createElement('span');if(c)s.className=c;s.textContent=t;f.append(s);}buf=[];log.append(f);log.scrollTop=log.scrollHeight;};
+  const put=(t,c)=>{const l=buf[buf.length-1];if(l&&l[1]===c)l[0]+=t;else buf.push([t,c]);if(!bt)bt=setTimeout(flush,40);};
+  const end=()=>{flush();busy=false;clearTimeout(timer);PYRUN=null;btn.textContent='Run';};
+  const run=()=>{
+    if(busy){pyStop();end();put('\nStopped.','pgl error');return;}
+    if(PYRUN){pyStop();PYRUN({t:'done'});}
+    busy=true;btn.textContent='Stop';log.textContent='';const p=pyWorker();
+    const go=()=>{log.textContent='';p.w.postMessage(ta.value);timer=setTimeout(()=>{if(busy){pyStop();end();put('\nStopped after 20 seconds.','pgl error');}},20000);};
+    PYRUN=d=>{if(!log.isConnected){end();return;}
+      if(d.t==='ready')go();else if(d.t==='log')put(d.a);else if(d.t==='error')put(d.a,'pgl error');
+      else if(d.t==='done'){end();if(!log.textContent)put('The program finished without printing anything.');}
+      else if(d.t==='fail'){pyStop();end();log.textContent='Python could not be loaded. Check your connection and try again.';console.error(d.a);}};
+    if(p.ready)go();else log.textContent='Loading Python. This happens only once per visit.';
+  };
+  btn.onclick=run;body.querySelector('[data-a=reset]').onclick=()=>{ta.value=spec.py;ta.focus();};
+  ta.onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy)run();}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');}
+    else if(e.key==='Enter'){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),pad=line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':'');if(pad){e.preventDefault();ta.setRangeText('\n'+pad,ta.selectionStart,ta.selectionEnd,'end');}}
+  };
+}
 window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pg)return;const out=document.querySelector(`[data-pgout="${d.pg}"]`);if(!out)return;const fr=document.querySelector(`iframe[data-pg="${d.pg}"]`);if(fr&&e.source!==fr.contentWindow)return;
   const row=document.createElement('div');row.className='pgl '+(d.t||'log');row.textContent=(Array.isArray(d.a)?d.a:[String(d.a)]).join(' ');out.appendChild(row);out.scrollTop=out.scrollHeight;});
 function playground(body,spec){
+  if(spec.py)return pyground(body,spec);
   const id='pg'+(++PGN);const tabs=['html','css','js'].filter(k=>spec[k]!=null);
   const cur={html:spec.html||'',css:spec.css||'',js:spec.js||''};const thin=!!spec.js&&(spec.html||'').replace(/<script[^>]*><\/script>/g,'').trim().length<60,quiet=thin&&!spec.css&&!/document\b|\bbody\b|alert\(|getElementById/.test(spec.js);let tab=spec.tab&&tabs.includes(spec.tab)?spec.tab:thin?'js':tabs[0];
   body.innerHTML=`<p class="viz-t">${esc(spec.title||'Live playground')}</p><p class="viz-s">${esc(spec.sub||'Edit the code. The preview re-runs as you type.')}</p>

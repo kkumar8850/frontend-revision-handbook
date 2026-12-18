@@ -23,6 +23,8 @@ react:[['Fundamentals',['re-jsx','re-phases','re-state','re-keys','re-class']],[
 nextjs:[['Foundations',['nx-intro','nx-routing','nx-navigation','nx-rendering']],['Server and data',['nx-rsc','nx-data','nx-cache','nx-cc']],['Mutations and the server layer',['nx-actions','nx-handlers','nx-errors','nx-auth','nx-security']],['Production',['nx-perf','nx-testing','nx-deploy','nx-upgrade','nx-pages']],['Interview practice',['nx-build','nx-case']]],
 angular:[['Components and templates',['ng-basics','ng-comm','ng-directives','ng-templates','ng-styling','ng-lifecycle']],['How Angular updates',['ng-signals','ng-cd','ng-interop']],['Services and data',['ng-di','ng-rxjs','ng-http']],['Building apps',['ng-cli','ng-routing','ng-forms','ng-dynforms','ng-state','ng-cdk']],['Production and older apps',['ng-perf','ng-security','ng-testing','ng-arch','ng-upgrade']],['Interview practice',['ng-output','ng-machine']]],
 vue:[['Fundamentals',['vu-basics','vu-reactivity','vu-computed','vu-forms']],['Components',['vu-comm','vu-slots','vu-lifecycle','vu-composables','vu-directives','vu-transition']],['App architecture',['vu-router','vu-pinia','vu-query','vu-async','vu-arch']],['Production and older apps',['vu-perf','vu-render','vu-nuxt','vu-security','vu-testing','vu-options']],['Interview practice',['vu-output','vu-machine']]],
+nodejs:[['How Node works',['nd-arch','nd-loop','nd-modules']],['Async and scale',['nd-async','nd-streams','nd-scale']],['Building APIs',['nd-express','nd-rest','nd-auth','nd-db','nd-cache']],['Production',['nd-security','nd-testing','nd-prod']],['Interview practice',['nd-output','nd-machine']]],
+python:[['Language core',['py-basics','py-collections','py-functions','py-errors']],['Going deeper',['py-oop','py-decorators','py-iter','py-typing']],['How Python runs',['py-memory','py-gil','py-async']],['Backend with Python',['py-web','py-db','py-testing','py-prod']],['Interview practice',['py-output','py-machine']]],
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
@@ -36,7 +38,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
@@ -45,7 +47,7 @@ function sideNav(cur){
   const mod=m=>{const op=OPEN.has(m.id),c=m.id===cur,link=(id,t,n)=>`<li><a class="qz" href="${H(id)}" data-l="${id}">${t}<em>${n}</em></a></li>`;
     return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot"></span><span class="rname">${esc(m.title)}</span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"${VIS.ids.includes(x.id)?' class="seen"':''}>${esc(x.h)}${VIS.ids.includes(x.id)?'<span class="vh"> (opened)</span>':''}</a></li>`).join('')).join('')}<li class="grp">Practise</li>${link('questions-'+m.id,'Interview questions',qCount(m))}${m.cards.length?link('cards-'+m.id,'Flashcards',m.cards.length):''}${link('quiz-'+m.id,'Quiz',SC[m.id]!=null?SC[m.id]+'/'+m.quiz.length:m.quiz.length)}</ul></li>`;};
-  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''}>Mock interview</a></li>`+list.map(t=>(TRACKS.length>1?`<li class="s-sub">${esc(t.title)}</li>`:'')+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('');
+  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''}>Mock interview</a></li>`+list.map(t=>(TRACKS.length>1?`<li class="s-sub">${esc(t.title)}</li>`:'')+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(ts.length&&TRACKS.length>1?`<li class="s-other"><span>Other subjects</span>${TRACKS.filter(t=>!ts.includes(t)).map(t=>`<a href="${H('home')}" data-go="${t.id}">${esc(t.title)}</a>`).join('')}</li>`:'');
 }
 const modPage=m=>moduleHTML(homeX(),m);
 function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi,m.groups[gi]];}
@@ -69,7 +71,7 @@ function qText(q){
 }
 const pageHead=(m,last,h1,lead)=>`<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${esc(m.title)}</a><span>/</span><span>${last}</span></nav><h1>${h1}</h1><p class="lead">${lead}</p></header>`;
 function quizPage(m){
-  const next=M[M.indexOf(m)+1];
+  const next=trackMods(M,m).next;
   return pageHead(m,'Quiz',esc(m.title)+' quiz',m.quiz.length+' questions, with an explanation after each answer. Your best score is saved.')+`
   <section class="quiz" id="quiz-${m.id}"><div id="qbox"></div></section>
   <nav class="pnav" aria-label="Quiz navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a>${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next topic</span><b>${esc(next.title)}</b></a>`:`<a href="${H('home')}" style="text-align:right"><span>Back to</span><b>Home</b></a>`}</nav>`;
@@ -141,7 +143,7 @@ document.addEventListener('click',e=>{
   if(l&&l.getAttribute('href')===H(curId())){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});closeMenu();}
 });
 
-document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const to=()=>{const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:RM()?'auto':'smooth'});return t;};if(!to()&&a.closest('.tnav')){goTo('home');setTimeout(to,80);}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const to=()=>{const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:RM()?'auto':'smooth'});return t;};if(!to()&&a.closest('.tnav,.s-other')){goTo('home');setTimeout(to,80);}});
 
 function hd(el,t,s){el.innerHTML=`<p class="viz-t">${t}</p><p class="viz-s">${s}</p>`;const b=document.createElement('div');el.appendChild(b);return b;}
 function segs(parent,label,opts,cur,on){

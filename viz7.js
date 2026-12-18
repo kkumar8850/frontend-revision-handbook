@@ -205,3 +205,54 @@ VIZ.vureact=el=>{
     {ok:['k'],off:['h'],tag:{k:'rendered once',h:'not touched'},cap:'In the next microtask the Counter renders once. The Header never read count, so Vue leaves it alone.'},
     {edges:base.concat([['n','h']]),bad:['k'],tag:{k:'holds a copy'},cap:'If the Counter had used <code>const { count } = state</code>, it would hold a plain number. There would be no link, and no update.'}]});
 };
+
+// Backend: the Node.js loop, Express middleware, and Python's GIL.
+VIZ.ndloop=el=>{
+  const b=hd(el,'Animated: one round of the event loop','Four phases in a fixed order. Two small queues are emptied after every callback.');
+  const N={m:['script',0.1,0.1],q:['nextTick + promises',0.7,0.1],t:['timers',0.1,0.85],p:['poll',0.37,0.85],c:['check',0.64,0.85],x:['close',0.92,0.85]},E=[['m','t'],['t','p'],['p','c'],['c','x']];
+  flowViz(b,{h:220,N,E,states:[
+    {cur:['m'],tag:{m:'sync'},cap:'First the whole script runs. Timers, promises and <code>setImmediate</code> only <b>sign up</b> here.'},
+    {cur:['q'],ok:['m'],tag:{q:'nextTick, promise'},edges:[['m','q'],...E],hot:[['m','q']],cap:'The script is done, so Node empties both queues: every <code>nextTick</code>, then every promise callback.'},
+    {cur:['t'],hot:[['m','t']],tag:{t:'timeout'},cap:'The loop starts. The <b>timers</b> phase runs callbacks that are due. If the 1 ms hasn’t passed yet, the timer waits for the next round.'},
+    {cur:['p'],hot:[['t','p']],tag:{p:'file, socket'},cap:'<b>Poll</b> runs the callbacks of finished I/O. With nothing else to do, Node waits here and uses no CPU.'},
+    {cur:['q'],tag:{q:'after each callback'},edges:[...E,['p','q']],hot:[['p','q']],cap:'After <b>every single callback</b>, the two queues are emptied again before the loop goes on.'},
+    {cur:['c'],hot:[['p','c']],tag:{c:'immediate'},cap:'<b>Check</b> comes right after poll. That’s why <code>setImmediate</code> beats <code>setTimeout(0)</code> when both start inside an I/O callback.'},
+    {cur:['x'],hot:[['c','x']],edges:E,cap:'Close events run last. If there’s still a timer, a socket or a request open, another round starts. If not, the process ends.'},
+    {bad:['p'],off:['c','x','t'],tag:{p:'busy for 300 ms'},cap:'One slow callback <b>stops everything</b>. No timer fires and no other request is answered until it returns.'}]});
+};
+VIZ.ndmw=el=>{
+  const b=hd(el,'Animated: a request through the middleware','Each function answers, calls next(), or throws. Order is everything.');
+  const N={j:['json',0.06,0.12],l:['log',0.35,0.12],a:['auth',0.62,0.12],r:['route',0.93,0.12],e:['error handler',0.3,0.88],s:['response',0.93,0.88]},E=[['j','l'],['l','a'],['a','r']];
+  const ok=[...E,['r','s']];
+  flowViz(b,{h:230,N,E,states:[
+    {cur:['j'],off:['e','s'],tag:{j:'next()'},cap:'The request arrives. <code>express.json()</code> reads the body into <code>req.body</code> and calls <b>next()</b>.'},
+    {ok:['j'],cur:['l'],off:['e','s'],hot:[['j','l']],tag:{l:'next()'},cap:'The logger notes the start time and passes the request on. It writes its line later, when the response finishes.'},
+    {ok:['j','l'],cur:['a'],off:['e','s'],hot:[['l','a']],tag:{a:'next()'},cap:'The auth middleware checks the token and puts the user on <code>req.user</code>.'},
+    {ok:['j','l','a'],cur:['r','s'],off:['e'],edges:ok,hot:[['a','r'],['r','s']],tag:{s:'200'},cap:'The route answers with <code>res.json()</code>. It doesn’t call next(), so nothing after it runs.'},
+    {ok:['j','l'],bad:['a'],cur:['s'],off:['r','e'],edges:[...E,['a','s']],hot:[['a','s']],tag:{a:'no token',s:'401'},cap:'Without a token, auth answers itself. The route <b>never runs</b>. This only works because auth was registered first.'},
+    {ok:['j','l','a','e'],bad:['r'],cur:['s'],edges:[...E,['r','e'],['e','s']],hot:[['r','e'],['e','s']],tag:{r:'throws 404',s:'404'},cap:'When a route throws, Express <b>skips</b> to the handler with four parameters. It turns the error into one clean response.'},
+    {ok:['j'],bad:['l'],off:['a','r','e','s'],tag:{l:'forgot next()'},cap:'A middleware that neither answers nor calls <code>next()</code> leaves the request <b>hanging</b> until the client gives up.'}]});
+};
+VIZ.pygil=el=>{
+  const b=hd(el,'Animated: who holds the GIL','Two pieces of work, A and B. Each needs 4 seconds. Where does the time go?');
+  const run='var(--acc)',R=(a,z)=>[a,z,'run'],W_=(a,z)=>[a,z,'io'],Q=(a,z)=>[a,z,'wait'];
+  const S=[
+    {rows:[['A',[R(0,4)]],['B',[Q(0,4),R(4,8)]]],end:8,cap:'<b>One thread, calculations.</b> A runs, then B. Together they take 8 seconds.'},
+    {rows:[['A',[R(0,1),Q(1,2),R(2,3),Q(3,4),R(4,5),Q(5,6),R(6,7)]],['B',[Q(0,1),R(1,2),Q(2,3),R(3,4),Q(4,5),R(5,6),Q(6,7),R(7,8)]]],end:8,cap:'<b>Two threads, calculations.</b> Only the thread with the GIL runs, so they take turns. Still 8 seconds, plus a little for switching.'},
+    {rows:[['A',[R(0,.4),W_(.4,3.6),R(3.6,4)]],['B',[Q(0,.4),R(.4,.8),W_(.8,4),R(4,4.4)]]],end:4.4,cap:'<b>Two threads, waiting for the network.</b> A thread gives up the GIL while it waits. Both waits overlap: about 4 seconds.'},
+    {rows:[['A',[R(0,4)]],['B',[R(0,4)]]],end:4,cap:'<b>Two processes, calculations.</b> Each has its own interpreter and its own GIL. 4 seconds on two cores.'},
+    {rows:[['A',[R(0,4)]],['B',[R(0,4)]]],end:4,cap:'<b>The free-threaded build.</b> There’s no GIL, so two threads calculate at the same time. Your own locks matter more than ever.'}];
+  const fill={run,io:'color-mix(in srgb, var(--ok) 30%, var(--panel))',wait:'transparent'},name={run:'runs Python',io:'waits for I/O',wait:'waits for the GIL'},short={run:'runs',io:'waits for I/O',wait:'waits for GIL'};
+  stepPlayer(b,{h:210,states:S,render:(svg,s,d,W)=>{
+    const x0=34,X=t=>x0+t/8.4*(W-x0-12),Y=i=>26+i*52;
+    svg.selectAll('text.r').data(s.rows).join('text').attr('class','r').attr('x',8).attr('y',(r,i)=>Y(i)+24).attr('font-weight',700).attr('font-size',15).attr('fill','var(--ink)').text(r=>r[0]);
+    const seg=s.rows.flatMap((r,i)=>r[1].map((g,j)=>({i,j,g})));
+    svg.selectAll('rect.g').data(seg,q=>q.i+'-'+q.j).join(en=>en.append('rect').attr('class','g').attr('height',36).attr('rx',5).attr('x',q=>X(q.g[0])).attr('width',0)).attr('y',q=>Y(q.i)).transition().duration(d).attr('x',q=>X(q.g[0])+1).attr('width',q=>Math.max(2,X(q.g[1])-X(q.g[0])-2)).attr('fill',q=>fill[q.g[2]]).attr('stroke',q=>q.g[2]==='run'?run:q.g[2]==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',q=>q.g[2]==='wait'?'4 4':null);
+    const y=136;
+    svg.selectAll('line.ax').data([0]).join('line').attr('class','ax').attr('x1',x0).attr('x2',W-12).attr('y1',y).attr('y2',y).attr('stroke','var(--line2)');
+    svg.selectAll('text.tk').data([0,2,4,6,8]).join('text').attr('class','tk').attr('x',X).attr('y',y+17).attr('text-anchor',t=>t?'middle':'start').attr('font-size',12).attr('fill','var(--mute)').text(t=>t+' s');
+    svg.selectAll('line.end').data([s.end]).join('line').attr('class','end').attr('y1',18).attr('y2',y).attr('stroke','var(--ink)').attr('stroke-width',2).transition().duration(d).attr('x1',X).attr('x2',X);
+    const ks=['run','io','wait'],lw=W<430?(W-12)/3:140,lg=svg.selectAll('g.lg').data(ks).join(en=>{const g=en.append('g').attr('class','lg');g.append('rect').attr('width',12).attr('height',12).attr('rx',3);g.append('text').attr('x',17).attr('y',10.5).attr('font-size',W<430?11:12.5).attr('fill','var(--mute)');return g;});
+    lg.attr('transform',(k,i)=>`translate(${8+i*lw},${y+36})`);lg.select('rect').attr('fill',k=>fill[k]).attr('stroke',k=>k==='run'?run:k==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',k=>k==='wait'?'3 2':null);lg.select('text').text(k=>(W<430?short:name)[k]);
+  }});
+};

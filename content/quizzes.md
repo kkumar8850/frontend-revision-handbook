@@ -91,3 +91,43 @@ A user leaves a page open during a release and clicks a lazy route. The import f
 What should an optimistic update always have? || A spinner || A second request first || *A way to restore the old data || A watcher :: The request can fail.
 A custom directive adds a document listener in mounted. Where do you remove it? || updated || *beforeUnmount || created || It's automatic :: Vue doesn't know about listeners you add yourself.
 Which list animation needs a stable key to look right? || v-show || Transition with mode || *Moves in a TransitionGroup || Suspense :: Vue matches old and new positions by key.
+
+@@ nodejs
+Which of these runs first after the script finishes? || setImmediate || setTimeout(fn, 0) || *process.nextTick || A resolved promise's then :: The nextTick queue is emptied before the promise queue, in CommonJS files and in callbacks.
+Inside an fs.readFile callback you start setTimeout(0) and setImmediate. Which runs first? || setTimeout || *setImmediate || It's random || Whichever was written first :: The check phase comes right after poll. Timers wait for the next round.
+What uses libuv's thread pool? || Every network socket || *fs calls, dns.lookup and crypto.scrypt || setTimeout || All promises :: Sockets are handled by the operating system without pool threads.
+An endpoint resizes images and all other requests become slow. What helps? || More async functions || Promise.all || *Worker threads or a separate job queue || A bigger connection pool :: Calculations block the event loop. async alone doesn't move them anywhere.
+What does stream.pipeline do that pipe doesn't? || Compresses the data || *Forwards errors and closes every stream || Reads faster || Ignores backpressure :: With pipe, an error in one stream can leave the others open.
+write() returns false. What does it mean? || The write failed || The stream is closed || *The buffer is full, wait for drain || The data was empty :: That's backpressure. The data was accepted, but you should pause.
+A middleware doesn't answer and doesn't call next(). What happens? || Express answers 500 || Express answers 404 || The next one runs anyway || *The request hangs :: Nothing moves the request on.
+How does Express recognise an error handler? || By its name || *By its four parameters || By app.error() || By its position alone :: (err, req, res, next). Leave one out, and it's normal middleware.
+Which status code fits a signed-in user who isn't allowed to do this? || 400 || 401 || *403 || 409 :: 401 means you haven't proved who you are.
+A client retries POST /payments after a timeout. How do you avoid charging twice? || Use PUT || Answer faster || *Store an idempotency key with the result || Disable retries :: The second request with the same key gets the first answer.
+How should passwords be stored? || Encrypted with AES || SHA-256 with a salt || *With a slow hash such as argon2id or scrypt || In a JWT :: A fast hash lets an attacker try billions of guesses per second.
+A user with a 1-hour JWT is blocked. When do they lose access without extra work? || Immediately || *When the token expires || At the next restart || Never :: A JWT stays valid until it expires, unless you check a list on each request.
+The code loads 50 orders, then each order's customer in a loop. What is this called? || A deadlock || A cache stampede || *The N+1 problem || Backpressure :: Use a join, or load all customers with one query.
+await a(); await b(); are independent and take 1 second each. How do you make it 1 second? || Use then || *await Promise.all([a(), b()]) || Use nextTick || Put them in a try :: Start both, then wait for both.
+What does items.forEach(async i => await save(i)) do? || Saves one after another || *Starts all saves and doesn't wait || Saves only the first || Throws an error :: forEach ignores the returned promises. Use for...of or Promise.all.
+In CommonJS, exports = { add } exports… || *nothing new || add || add as default || an error :: It only changes the local variable. Assign to module.exports.
+What should happen on SIGTERM? || process.exit(0) at once || Nothing || Restart the server || *Stop taking requests, finish the open ones, close the database, exit :: That's a graceful shutdown, so a deploy loses no requests.
+Two server processes each keep a rate limit in memory. What's wrong? || Nothing || *Each counts only its own requests || The limit is shared || Memory is copied :: Keep the counter in a shared store such as Redis.
+
+@@ python
+def f(x, items=[]): items.append(x); return items. What does the second call f(2) return after f(1)? || [2] || *[1, 2] || [1] || An error :: The default list is created once, when the function is defined.
+What does is compare? || Values || Types || *Whether it's the same object || Hashes :: Use == for values and is for None.
+Which of these can be a dictionary key? || [1, 2] || {1, 2} || *(1, 2) || {'a': 1} :: Keys must be hashable. A tuple of numbers is.
+[f() for f in [lambda: i for i in range(3)]] gives… || [0, 1, 2] || *[2, 2, 2] || [0, 0, 0] || An error :: The lambdas look up i when they're called. Bind it with lambda i=i: i.
+Which is the best way to keep the order and remove duplicates? || list(set(items)) || sorted(set(items)) || *list(dict.fromkeys(items)) || items.unique() :: Dicts keep insertion order. Sets don't.
+What does a function with yield return when you call it? || The first value || A list || None || *A generator, before any of its code runs :: The body starts at the first next().
+Why use functools.wraps in a decorator? || It makes calls faster || *It keeps the function's name and docstring || It allows arguments || It caches results :: Without it, every decorated function is called wrapper.
+Four threads do pure calculations in standard Python on 4 cores. They take… || a quarter of the time || *about as long as one thread || half the time || no CPU :: The GIL lets one thread run Python code at a time. Use processes.
+What do threads speed up in standard Python? || Loops over numbers || *Waiting for the network or files || Sorting || Regular expressions :: A thread releases the GIL while it waits for I/O.
+time.sleep(5) is called inside an async endpoint. What happens? || Only that request waits || *Every request on that event loop waits || It raises an error || Python makes it async :: Use await asyncio.sleep, or move blocking work to a thread.
+In FastAPI, where does a plain def endpoint run? || On the event loop || *In a thread pool || In a new process || In Celery :: So blocking calls are fine there, and not in async def.
+A request body doesn't match the Pydantic model. What does FastAPI answer? || 400 || 404 || *422 || 500 :: The response lists each wrong field.
+Book.objects.all() and then book.author.name in a loop. What fixes the many queries? || *select_related('author') || prefetch_related('author__all') || order_by('author') || iterator() :: author is a foreign key, so one join is enough.
+Where should you patch a function in a test? || Where it's defined || *Where it's used || In conftest.py || In sys.modules :: from x import send creates a new name in your module. Patch that one.
+What does with guarantee? || No exceptions happen || *The cleanup runs, also after an exception || The code runs faster || The variable is deleted :: __exit__ is always called.
+Do type hints stop a wrong type at runtime? || Yes, always || Only for classes || *No, unless a tool such as Pydantic checks || Only in Python 3.14 and later :: mypy or Pyright checks them before the program runs.
+What does {1: 'a', True: 'b'} contain? || Two entries || *One entry: {1: 'b'} || One entry: {True: 'b'} || An error :: 1 == True with the same hash. The first key stays and the last value wins.
+What makes a with_for_update() query useful? || It's faster || It skips the cache || *It locks the row, so two buyers can't take the last ticket || It creates an index :: The lock lasts until the transaction ends.

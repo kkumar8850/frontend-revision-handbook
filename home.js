@@ -12,6 +12,7 @@ function mountHome(){
   const draw=()=>{box.innerHTML=puzzleHTML(homeX(),PUZZLES[i],pick);};
   box.onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled){pick=+b.dataset.k;draw();const n=box.querySelector('.pz-f a');if(n)n.focus({preventScroll:true});return;}
     if(e.target.closest('[data-next]')){i=(i+1)%PUZZLES.length;pick=null;draw();box.querySelector('[data-k]').focus({preventScroll:true});}};
-  $('.pl-tabs').onclick=e=>{const b=e.target.closest('[data-plan]');if(!b)return;VIS.plan=b.dataset.plan;saveVIS();pb.innerHTML=planHTML(homeX(),PLANS.find(x=>x.id===VIS.plan));document.querySelectorAll('[data-plan]').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+  const pt=$('#pltabs');pt.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.ptrack?PLANS.find(x=>planTrack(x)===b.dataset.ptrack):PLANS.find(x=>x.id===b.dataset.plan);
+    VIS.plan=p.id;saveVIS();pt.innerHTML=planTabs(p);pb.innerHTML=planHTML(homeX(),p);pt.querySelector(b.dataset.ptrack?`[data-ptrack="${b.dataset.ptrack}"]`:`[data-plan="${p.id}"]`).focus();};
 }
 const infoPage=k=>`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div>${k==='mock-interview'?'<div id="mock"></div>':''}</div>`;

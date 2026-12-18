@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, Angular, Vue, testing, tooling, frontend system design and interview rounds: 17 modules, 244 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
+A free, visual course for revising frontend and backend engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python: 19 modules, 277 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 
