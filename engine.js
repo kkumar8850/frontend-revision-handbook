@@ -38,7 +38,7 @@ const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
-  const home=`<li class="mod${cur==='home'?' cur':''}"><div class="mrow"><a class="mlink" href="${H('home')}"${cur==='home'?' aria-current="page"':''}><span class="dot" style="--mc:var(--ink)">0</span><span><span class="rname">Introduction</span><span class="rmeta">Course overview</span></span></a></div></li>`;
+  const home=`<li class="mod${cur==='home'?' cur':''}"><div class="mrow"><a class="mlink" href="${H('home')}"${cur==='home'?' aria-current="page"':''}><span class="dot" style="--mc:var(--ink)">0</span><span><span class="rname">Home</span><span class="rmeta">All topics and revision plans</span></span></a></div></li>`;
   $('#route').innerHTML=home+M.map(m=>{const op=OPEN.has(m.id),c=m.id===cur;
     return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot${SC[m.id]!=null?' done':''}">${m.n}</span><span><span class="rname">${esc(m.title)}</span><span class="rmeta">${m.secs.length} lessons${SC[m.id]!=null?' · quiz '+SC[m.id]+'/'+m.quiz.length:''}</span></span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"><span>${x.k}</span>${esc(x.h)}</a></li>`).join('')).join('')}<li class="grp">Review</li><li><a class="qz" href="${H('questions-'+m.id)}" data-l="questions-${m.id}"><span>?</span>Interview questions · ${qCount(m)}</a></li>${m.cards.length?`<li><a class="qz" href="${H('cards-'+m.id)}" data-l="cards-${m.id}"><span>F</span>Flashcards · ${m.cards.length} cards</a></li>`:''}<li><a class="qz" href="${H('quiz-'+m.id)}" data-l="quiz-${m.id}"><span>Q</span>Quiz · ${m.quiz.length} questions</a></li></ul></li>`;}).join('');
@@ -107,7 +107,7 @@ function route(){
   const info=!m&&PAGES[h]?h:null;
   if(!m&&!info&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
   if(RENDERED!==h){
-    RENDERED=h;
+    RENDERED=h;document.body.dataset.page=h==='home'?'home':'';
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
     $('#main').innerHTML=(info?infoPage(info):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
     if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:!m?(S.home||'Interview Revision'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):iqp?qTitle(m,qCount(m)):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;

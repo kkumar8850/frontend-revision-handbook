@@ -1,10 +1,13 @@
 // Homepage content (plans, module groups, sample questions), the About and Privacy pages, and the footer.
 // Used by the app (engine.js) and by the pre-rendered pages (gh_build.js).
-const HGROUPS=[
+// Subjects on the homepage. To add one: create its modules, then add an entry here with its module groups.
+// From the second subject on, the hero also shows a row of subject links.
+const TRACKS=[
+{id:'frontend',title:'Frontend',lead:'From the first HTML tag to system design, in the order interviews tend to go deeper.',groups:[
 ['Core web','What every round starts with',['html','css','js','browser']],
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs']],
-['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]];
+['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]}];
 const PLANS=[
 {id:'3d',tab:'3 days',note:'Only the topics that come up most. Read the interview questions in each lesson, and skip what you already know.',days:[
  ['JavaScript',['js-scope','js-this','js-loop','js-async','js-values','js-impl','js-output']],
@@ -49,4 +52,32 @@ privacy:{h:'Privacy',title:'Privacy · Interview Revision',desc:'What Interview 
 <p>To opt out, block cookies for this site, use a content blocker, or install Google’s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>. Everything here still works.</p>
 <h3>Other services</h3>
 <p>The site is hosted on GitHub Pages, and loads fonts from Google Fonts and code libraries from cdnjs. Like any web server, these services receive your IP address when your browser asks them for a file.</p>`}};
+
+// Homepage templates, shared by the app and the pre-rendered page, so nothing moves when the app starts.
+// x: {M, H (id to link), MC (module colour), esc, vis (opened lesson ids), last (lesson to continue), sc (quiz scores), plan}
+const hCount=m=>m.secs.reduce((t,s)=>t+(s.iq||[]).length,0);
+const hFind=(x,id)=>{for(const m of x.M){const s=m.secs.find(y=>y.id===id);if(s)return{m,s};}return null;};
+function puzzleHTML(x,p,pick){const e=x.esc;
+  return `<p class="pz-q">${e(p.q)}</p><pre class="nocopy"><code>${e(p.code)}</code></pre><div class="pz-o">${p.o.map((o,k)=>`<button data-k="${k}"${pick!=null?' disabled':''} class="${pick==null?'':k===p.a?'right':k===pick?'wrong':''}">${e(o)}</button>`).join('')}</div>${pick==null?'':`<p class="pz-e"><b>${pick===p.a?'Correct.':'Not quite. The answer is '+e(p.o[p.a])+'.'}</b> ${e(p.e)}</p>`}<div class="pz-f">${pick==null?'<span>A typical interview question. Pick an answer.</span>':`<a href="${x.H(p.l)}">Read about ${e(p.t)}</a>`}<button data-next>${pick==null?'Skip':'Next question'}</button></div>`;}
+function planHTML(x,p){const note=`<p class="pl-note">${p.note}</p>`;
+  if(!p.days)return note+`<ol class="pl-mods">${x.M.map(m=>{const n=m.secs.filter(s=>x.vis.includes(s.id)).length;return `<li><a href="${x.H(m.secs[0].id)}" style="--mc:${x.MC(m.id)}"><b>${x.esc(m.title)}</b><span>${n?n+' of '+m.secs.length+' opened':m.secs.length+' lessons'}</span></a></li>`}).join('')}</ol>`;
+  return note+`<ol class="pl-days${p.days.length>3?' many':''}">${p.days.map(([t,ids],i)=>`<li><h3><span>Day ${i+1}</span>${x.esc(t)}</h3><ul>${ids.map(id=>{const f=hFind(x,id),o=x.vis.includes(id);return f?`<li><a href="${x.H(id)}" style="--mc:${x.MC(f.m.id)}"${o?' class="seen"':''}>${x.esc(f.s.h)}${o?'<span class="vh"> (opened)</span>':''}</a></li>`:''}).join('')}</ul></li>`).join('')}</ol>`;}
+function trackHTML(x,t){const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id)),n=ms.reduce((a,m)=>a+m.secs.length,0),q=ms.reduce((a,m)=>a+hCount(m),0),o=ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0);
+  return `<section class="h-sec subj" id="${t.id}"><div class="tk-h"><h2>${x.esc(t.title)}</h2><p>${x.esc(t.lead)}</p><p class="tk-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${ms.length} modules, ${n} lessons, ${q.toLocaleString('en-IN')} questions`}</p></div>
+  ${t.groups.map(([g,s,ids])=>`<div class="tg"><div class="tg-h"><h3>${g}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=x.M.find(y=>y.id===id);return `<li style="--mc:${x.MC(id)}"><span class="lcells" aria-hidden="true">${m.secs.map(y=>`<i${x.vis.includes(y.id)?' class="on"':''}></i>`).join('')}</span><h4><a href="${x.H(id)}">${x.esc(m.title)}</a></h4><p>${x.esc(m.meta)}</p><p class="tl"><a href="${x.H(id)}" aria-label="${x.esc(m.title)}: ${m.secs.length} lessons">${m.secs.length} lessons</a><a href="${x.H('questions-'+id)}" aria-label="${x.esc(m.title)}: ${hCount(m)} questions">${hCount(m)} questions</a>${x.sc[id]!=null?`<span>Quiz best ${x.sc[id]}/${m.quiz.length}</span>`:''}</p></li>`}).join('')}</ul></div>`).join('')}</section>`;}
+function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last),plan=PLANS.find(p=>p.id===x.plan)||PLANS[0];
+  return `<section class="hero3"><div class="h3-in"><div class="h-text"><h1>Revise for your next interview</h1>
+  <p class="lead">${total} visual lessons and ${qs.toLocaleString('en-IN')} interview questions with answers, covering ${TRACKS.length>1?TRACKS.map(t=>t.title.toLowerCase()).join(', '):'frontend from HTML to system design'}. Free, with no sign-up.</p>
+  <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#plans" data-go="plans">Choose a revision plan</a>`}<a class="cta ghost" href="${x.H('mock-interview')}">Try a mock interview</a></div>
+  ${TRACKS.length>1?`<nav class="tk-nav" aria-label="Subjects">${TRACKS.map(t=>`<a href="#${t.id}" data-go="${t.id}">${x.esc(t.title)}</a>`).join('')}</nav>`:''}</div>
+  <div class="pz" id="pz" aria-live="polite">${puzzleHTML(x,PUZZLES[0],null)}</div></div>
+  <div class="mspec" aria-hidden="true">${x.M.map(m=>`<i style="flex:${m.secs.length};background:${x.MC(m.id)}"></i>`).join('')}</div></section>
+  ${TRACKS.map(t=>trackHTML(x,t)).join('')}
+  <section class="h-band" id="plans"><div class="h-sec"><h2>How much time do you have?</h2><div class="pl-tabs" role="group" aria-label="Revision plan">${PLANS.map(p=>`<button data-plan="${p.id}" aria-pressed="${p===plan}">${p.tab}</button>`).join('')}</div><div id="planbox">${planHTML(x,plan)}</div></div></section>
+  <section class="h-sec" id="practise"><h2>Practise like it’s the real thing</h2><ul class="pr">
+  <li><h3><a href="${x.H('mock-interview')}">Mock interview</a></h3><p>Random questions, one at a time. Answer out loud, compare with a model answer, and repeat the ones you missed.</p></li>
+  <li><h3><a href="${x.H('scenarios')}">Real-world scenarios</a></h3><p>A blank page after a release, a customer charged twice, a deadline that doesn’t fit. Explain what you’d do.</p></li>
+  <li><h3><a href="${x.H('js-output')}">Predict the output</a></h3><p>Short snippets that test what you really know, for <a href="${x.H('js-output')}">JavaScript</a> and <a href="${x.H('re-output')}">React</a>.</p></li></ul>
+  ${Object.keys(x.sc).length?'<p style="margin:28px 0 0"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</section>`;}
+
 const footer=link=>`<footer class="foot"><p>Interview Revision. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;

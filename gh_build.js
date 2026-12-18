@@ -8,7 +8,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, HGROUPS, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, HGROUPS, footer };')();
+const { PAGES, PLANS, TRACKS, homeHTML, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, footer };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -23,7 +23,7 @@ const shellNav = nonScript.slice(shellA, mainOpen);
 // 2. Load lesson data the same way the app does
 let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
 const eng = fs.readFileSync(D + 'engine.js', 'utf8');
-src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;';
+src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;module.exports.MC=MC;';
 const TMP = require('os').tmpdir() + '/ghdata.js';
 fs.writeFileSync(TMP, src);
 delete require.cache[TMP];
@@ -84,7 +84,7 @@ ${GA}
 <link rel="stylesheet" href="${R}app.css?v=${ver(css)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
-<body>
+<body data-page="${id === 'home' ? 'home' : ''}">
 ${nav}<main class="main" id="main">
 ${body}
 ${footer(x => R + x + '/')}
@@ -116,14 +116,13 @@ const rel = (m, cur) => {
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
 const known = new Set(M.flatMap(m => [m.id, ...m.secs.map(x => x.id)]));
-for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...HGROUPS.flatMap(g => g[2])]) if (!known.has(id)) throw new Error('pages.js: unknown lesson or module ' + id);
+for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...TRACKS.flatMap(t => t.groups.flatMap(g => g[2]))]) if (!known.has(id)) throw new Error('pages.js: unknown lesson or module ' + id);
 const totalQ = M.reduce((a, m) => a + m.secs.reduce((b, x) => b + (x.iq || []).length, 0), 0);
-let home = `<section class="hero band"><div class="wrap" style="max-width:1100px"><h1>Revise frontend for your next interview</h1><p class="lead">${total} visual lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers, from HTML to system design. Free, with no sign-up.</p></div></section><section class="band"><div class="wrap" style="max-width:1100px">`;
-for (const m of M) {
-  home += `<h2><a href="${L('./', m.id)}">${m.n}. ${esc(m.title)}</a></h2><p>${esc(m.lead)}</p>`;
-  for (const [gn, ls] of m.groups) home += `<h3>${esc(gn)}</h3><ul>${ls.map(s => `<li><a href="${L('./', s.id)}">${s.k} ${esc(s.h)}</a></li>`).join('')}</ul>`;
-}
-home += `<h2>Practise</h2><ul><li><a href="./mock-interview/">Mock interview</a></li>${M.map(m => `<li><a href="./questions-${m.id}/">${esc(m.title)} interview questions</a></li>`).join('')}</ul></div></section>`;
+const inTrack = new Set(TRACKS.flatMap(t => t.groups.flatMap(g => g[2])));
+for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' + m.id + ' is in no subject, so it would be missing from the homepage');
+let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {}, plan: '3d' });
+// Every lesson as a plain link, for readers and crawlers without JavaScript
+home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
 write('home', page({ id: 'home', title: SEO.home, desc: `Free frontend interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers on HTML, CSS, JavaScript, React, Next.js, TypeScript and system design.`, body: home, depth: 0,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
