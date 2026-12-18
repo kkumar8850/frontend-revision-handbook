@@ -1,4 +1,4 @@
-# Frontend Revision Handbook
+# Interview Revision
 
 A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, testing, tooling, frontend system design and interview rounds: 15 modules, 196 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
 

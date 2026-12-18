@@ -37,7 +37,7 @@ const fillN = (id, d) => { if (!d.includes('{n}')) return d; if (COUNT[id] == nu
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = h => String(h || '').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(').trim();
 const clip = (s, n = 155) => { if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,.;:]$/, '') + '…'; };
-const SITE = 'Frontend Revision Handbook';
+const SITE = 'Interview Revision';
 
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
@@ -61,7 +61,7 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -70,7 +70,7 @@ function page({ id, title, desc, body, depth, ld }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="__SITE_URL__og-image.png">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=2">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
@@ -100,7 +100,7 @@ const crumbsLd = items => ({ '@context': 'https://schema.org', '@type': 'Breadcr
 // Run the build and commit lastmod.json together with content changes.
 const LM = D + 'lastmod.json', lastmod = fs.existsSync(LM) ? JSON.parse(fs.readFileSync(LM, 'utf8')) : {}, today = process.env.LASTMOD || new Date().toISOString().slice(0, 10), dates = {};
 const stamp = (id, s) => {
-  const h = ver((s.match(/<title>.*?<\/title>/) || [''])[0] + s.slice(s.indexOf('<main'), s.indexOf('</main>')).replace(/<!--rel-->[\s\S]*?<!--\/rel-->/, ''));
+  const h = ver((s.match(/<title>.*?<\/title>/) || [''])[0] + s.slice(s.indexOf('<main'), s.indexOf('</main>')).replace(/<!--rel-->[\s\S]*?<!--\/rel-->|<footer[\s\S]*/g, ''));
   dates[id] = lastmod[id] && lastmod[id][0] === h ? lastmod[id] : [h, today];
 };
 const write = (id, s) => { stamp(id, s); const f = id === 'home' ? OUT + 'index.html' : OUT + id + '/index.html'; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -125,7 +125,7 @@ for (const m of M) {
 }
 home += `<h2>Practise</h2><ul><li><a href="./mock-interview/">Mock interview</a></li>${M.map(m => `<li><a href="./questions-${m.id}/">${esc(m.title)} interview questions</a></li>`).join('')}</ul></div></section>`;
 write('home', page({ id: 'home', title: SEO.home, desc: `Free frontend interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers on HTML, CSS, JavaScript, React, Next.js, TypeScript and system design.`, body: home, depth: 0,
-  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['Interview Revision', 'interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend engineering from HTML to TypeScript, React, Next.js, testing and frontend system design.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
   write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>` }));

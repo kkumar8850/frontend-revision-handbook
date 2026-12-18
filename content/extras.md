@@ -229,7 +229,7 @@ A PWA is a **website with a packed bag**. The manifest is its passport (name, ic
 
 ```
 {
-  "name": "Frontend Revision Handbook",
+  "name": "Interview Revision",
   "short_name": "Revision",
   "id": "/",
   "start_url": "/?source=pwa",
