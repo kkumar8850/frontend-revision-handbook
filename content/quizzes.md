@@ -66,6 +66,12 @@ What must every @for block have? || @empty || $index || *track || An async pipe 
 Which code is safest for a chart library in an app with SSR? || The constructor || ngOnInit || *afterNextRender || A resolver :: It runs only in the browser, after rendering.
 inject() throws NG0203. The most likely reason? || The service has no methods || *It was called in an event handler || OnPush is on || Two modules import it :: inject() needs an injection context.
 What does hydration do? || Compresses HTML || Draws the page again in the browser || *Reuses the server's DOM and adds listeners || Caches API calls on disk :: Without it the HTML would be thrown away and rebuilt.
+A component must render a template many times, each with different data. Use… || ng-content || *ng-template with ngTemplateOutlet || ng-container || innerHTML :: Projected content is rendered once.
+A parent's CSS doesn't reach inside a child component. Why? || The CSS loaded late || OnPush blocks it || *Emulated view encapsulation || The child has no selector :: Styles apply to the component's own template.
+[innerHTML] is bound to text that contains a script tag. Angular… || runs it || *removes it || throws || shows it as text :: The value is sanitised.
+Which identity should rows of a FormArray be tracked by? || $index || *The control itself || The value || Nothing :: Index mixes up rows after a removal.
+A signal is set three times in a row. A subscriber to toObservable(signal) receives… || three values || *the last value || nothing || the first value :: It emits through an effect that runs afterwards.
+console.log('A'); of(1).subscribe(log); console.log('B') prints… || A, B, 1 || *A, 1, B || 1, A, B || A, B :: of sends its value during subscribe.
 @@ vue
 const { count } = reactive({ count: 0 }) is shown in a template and never updates. Why? || reactive is async || *count is a copied number || Templates can't read numbers || It needs nextTick :: Use toRefs or a ref.
 Which tool derives a value and caches it? || watch || watchEffect || *computed || a method :: It recalculates only when a dependency changes.
@@ -79,3 +85,9 @@ Which hook runs only in the browser with the DOM ready? || setup || *onMounted |
 A dialog is cut off by a parent's overflow: hidden. Use… || KeepAlive || Suspense || *Teleport || v-show :: It renders the DOM elsewhere, such as in the body.
 A list component should let its parent design each row. Use… || v-html || an event || *a scoped slot || provide :: The child passes the row to the parent's markup.
 Vite built the app, but a wrong prop type was missed. What finds it? || Vitest || *vue-tsc || Prettier || Pinia :: Vite removes types without checking them.
+A watcher on n, and n.value++ runs twice in one function. The callback runs… || twice || *once, with the last value || never || before the next line :: Changes are batched.
+Which of these does Vue NOT make safe? || {{ text }} || :title="text" || *:href="url" || :alt="text" :: The protocol isn't checked, so javascript: links work.
+A user leaves a page open during a release and clicks a lazy route. The import fails because… || the token expired || *the old chunk was removed || Pinia was reset || the route has no name :: File names changed with the new build.
+What should an optimistic update always have? || A spinner || A second request first || *A way to restore the old data || A watcher :: The request can fail.
+A custom directive adds a document listener in mounted. Where do you remove it? || updated || *beforeUnmount || created || It's automatic :: Vue doesn't know about listeners you add yourself.
+Which list animation needs a stable key to look right? || v-show || Transition with mode || *Moves in a TransitionGroup || Suspense :: Vue matches old and new positions by key.

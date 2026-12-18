@@ -18,6 +18,7 @@ function md(lines) {
     const li = /^(-|\d+\.) /;
     if (li.test(l)) { const t = l[0] === '-' ? 'ul' : 'ol', it = []; while (i < lines.length && li.test(lines[i])) it.push(lines[i++].replace(li, '')); o.push(`<${t}>${it.map(x => `<li>${inline(x)}</li>`).join('')}</${t}>`); continue; }
     if (l.startsWith('> ')) { o.push(`<blockquote>${inline(l.slice(2))}</blockquote>`); i++; continue; }
+    if (l.startsWith('?> ')) { o.push(`<details class="ans"><summary>Show the answer</summary><p>${inline(l.slice(3))}</p></details>`); i++; continue; }
     const p = []; while (i < lines.length && lines[i].trim() && !/^(```|### |\||- |\d+\. |> )/.test(lines[i])) p.push(lines[i++]);
     o.push(`<p>${inline(p.join(' '))}</p>`);
   }

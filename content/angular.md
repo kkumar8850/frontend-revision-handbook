@@ -1356,3 +1356,1045 @@ Which is true about AngularJS? || It's the JavaScript build of Angular || *It's 
 Upgrade command :: `ng update @angular/core@N @angular/cli@N`
 AOT stands for… :: Ahead-of-time: templates are compiled during the build
 Why module-based apps were harder to split :: A component's dependencies were hidden in its module
+
+@@ ng-cli | The CLI, project structure and builds
+#why
+"What happens when you run `ng build`?" and "walk me through your project" are common warm-up questions. They show whether you've only written components or also looked after a real application.
+#model
+The CLI is a **prefabricated kitchen**. Pipes, wiring and cupboards are fitted to a plan that every Angular cook knows. You can move things, but a new colleague finds the cutlery on the first day.
+#body
+### From main.ts to the screen
+
+```
+import { ApplicationConfig, Component, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter, RouterOutlet } from '@angular/router';
+
+@Component({ selector: 'app-root', imports: [RouterOutlet], template: '<router-outlet />' })
+export class App {}
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter([]), provideHttpClient()],
+};
+
+bootstrapApplication(App, appConfig).catch(err => console.error(err));
+```
+
+1. The browser loads `index.html`, which contains `<app-root>`.
+2. `main.ts` calls `bootstrapApplication` with the root component and the app's providers.
+3. Angular creates the application injector, finds `<app-root>` and renders the component there.
+
+### Files worth knowing
+
+| File | Holds |
+|---|---|
+| `angular.json` | Projects, build options, budgets, configurations |
+| `app.config.ts` | Application-wide providers |
+| `app.routes.ts` | Top-level routes |
+| `tsconfig.json` | TypeScript and `strictTemplates` |
+| `proxy.conf.json` | Sends `/api` to a backend during development |
+
+### What ng build does
+
+The build uses esbuild, and `ng serve` uses Vite. A production build:
+
+- compiles templates to JavaScript ahead of time (AOT) and reports type errors in them
+- removes unused code and minifies the rest
+- makes a separate file for every lazy route and `@defer` block
+- adds a hash to file names, so they can be cached for a long time
+- fails if a **budget** is exceeded
+
+### Environments
+
+`ng generate environments` creates one file per environment, and the build swaps them with `fileReplacements`. These values are fixed **at build time**. To use one build in several environments, load a small `config.json` at startup with `provideAppInitializer`.
+
+### Everyday commands
+
+`ng generate component orders`, `ng test`, `ng update`, `ng add @angular/material`, and `ng build --stats-json` to see what's in the bundle.
+#pit
+Secrets in environment files :: They end up in the JavaScript that everyone downloads. Keep secrets on the server.
+Raising the budget when the build fails :: First find what grew. It's often one import of a large library.
+A slow app initialiser :: Nothing is shown until it finishes. Load only what the first screen needs.
+Comparing sizes with a development build :: It isn't optimised. Measure the production build.
+#iq
+How does an Angular application start? :: The browser loads `index.html` and the main script. `bootstrapApplication` creates the injector from the config, then renders the root component into its selector, and the router loads the first page.
+What does a production build do differently? :: It compiles templates ahead of time, removes unused code, minifies, splits lazy parts into chunks, adds hashes to file names and checks budgets.
+What are budgets? :: Size limits in `angular.json` for the first load or for component styles. The build warns or fails when they're exceeded, so a large dependency is noticed in the pull request.
+How do you use different API URLs per environment? :: Environment files replaced at build time are the simple way. When the same build must move from staging to production, I load a config file at startup and provide it through an InjectionToken.
+What is `provideAppInitializer` for? :: Running code before the app renders, such as loading configuration or restoring a session. It can return a promise, and Angular waits for it.
+How would you find out why the bundle is large? :: Build with `--stats-json` and open the result in a bundle analyser. Then look for large libraries, duplicate versions, and lazy code that's also imported directly.
+#take
+- `bootstrapApplication` takes the root component and its providers.
+- Production builds use AOT, splitting, hashing and budgets.
+- Environment values are fixed at build time and visible to everyone.
+- Use runtime configuration for one build in many environments.
+- Analyse the bundle before you optimise it.
+#check
+One Docker image must run in staging and production with different API URLs. Best approach? || environment.prod.ts || Two builds || *Load a config file at startup || Put both URLs in the code :: The image stays the same and only the file differs.
+Which files get a content hash in production? || Only images || *The generated JavaScript and CSS files || angular.json || None :: It makes long-term caching safe.
+#cards
+Where app-wide providers go :: `app.config.ts`
+Run code before the first render :: `provideAppInitializer()`
+Size limits for a build :: Budgets in `angular.json`
+
+@@ ng-templates | ng-template, ng-container and dynamic components
+#why
+Interviewers like the trio `ng-template`, `ng-container` and `ng-content` because the names are so similar. After that comes a design question: how do you render a component you only know at runtime?
+#model
+`ng-template` is a **recipe card**: nothing is cooked until somebody uses it. `ng-container` is a **transparent bag**: it holds things together and leaves no trace on the table. `ng-content` is an **empty plate** for food the guest brings.
+#body
+| | Renders by itself | Leaves an element in the DOM |
+|---|---|---|
+| `<ng-template>` | No | No |
+| `<ng-container>` | Yes, its children | No |
+| `<ng-content>` | The parent's content | No |
+
+### Passing a template to a component
+
+A list that lets its user decide what a row looks like:
+
+```
+import { Component, contentChild, input, TemplateRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+
+@Component({
+  selector: 'app-list',
+  imports: [NgTemplateOutlet],
+  template: `
+    <ul>
+      @for (item of items(); track item.id) {
+        <li>
+          <ng-container [ngTemplateOutlet]="row()" [ngTemplateOutletContext]="{ $implicit: item, index: $index }" />
+        </li>
+      }
+    </ul>
+  `,
+})
+export class List<T extends { id: number }> {
+  items = input.required<T[]>();
+  row = contentChild.required<TemplateRef<{ $implicit: T; index: number }>>(TemplateRef);
+}
+```
+
+```
+<app-list [items]="users()">
+  <ng-template let-user let-i="index">{{ i + 1 }}. {{ user.name }}</ng-template>
+</app-list>
+```
+
+`let-user` without a value receives `$implicit`. `let-i="index"` receives the property called `index`. `ng-content` couldn't do this, because it renders its content **once**. A template can be rendered many times, each with its own data.
+
+### Choosing a component at runtime
+
+```
+import { Component, computed, input, Type } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+
+@Component({ selector: 'app-sales', template: `Sales for {{ range() }}` })
+export class SalesWidget { range = input('today'); }
+
+@Component({ selector: 'app-stock', template: `Stock for {{ range() }}` })
+export class StockWidget { range = input('today'); }
+
+const WIDGETS: Record<string, Type<unknown>> = { sales: SalesWidget, stock: StockWidget };
+
+@Component({
+  selector: 'app-widget',
+  imports: [NgComponentOutlet],
+  template: `<ng-container *ngComponentOutlet="type(); inputs: { range: range() }" />`,
+})
+export class Widget {
+  kind = input.required<string>();
+  range = input('today');
+  type = computed(() => WIDGETS[this.kind()] ?? null);
+}
+```
+
+When you need the instance, for example for a toast service, use `viewContainerRef.createComponent(Toast, { bindings: [inputBinding('text', this.text)] })`. It returns a reference, and you must destroy it yourself unless its container is destroyed.
+#pit
+Expecting content in `ng-template` to appear :: It's only a definition. Something has to render it.
+Wrapping elements in extra divs for a condition :: They can break grids and tables. Use a block such as `@if`, or `ng-container`.
+Changing inputs by setting fields on a created component :: Use `setInput` or `inputBinding`, so Angular notices the change.
+One large `@switch` with twenty components :: They all land in the same bundle. Use a map with dynamic imports.
+#iq
+`ng-template` vs `ng-container` vs `ng-content`? :: `ng-template` defines markup that renders only when asked. `ng-container` groups elements without adding one to the DOM. `ng-content` marks where the parent's content goes.
+How do you pass a template to a component? :: The parent writes an `ng-template` with `let-` variables. The component finds it with `contentChild(TemplateRef)` and renders it with `ngTemplateOutlet` and a context object.
+When do you use a template instead of `ng-content`? :: When the content must repeat, needs data from the component, or should be created only when shown. Projected content is created once by the parent.
+How do you create components dynamically? :: `NgComponentOutlet` in a template when the type comes from data. `ViewContainerRef.createComponent` in code when I need the reference. Both accept inputs.
+How would you lazy load a dynamically chosen component? :: Map each key to a function that returns an `import()`, await it, and pass the resulting class to the outlet. Show a placeholder while it loads.
+What is `$implicit`? :: The default value of a template context. It's what `let-item` receives when you don't name a property.
+#take
+- `ng-template` is a definition, not output.
+- `ng-container` groups without adding an element.
+- Use templates when content repeats or needs data.
+- `NgComponentOutlet` renders a type you pick at runtime.
+- Pass inputs with `setInput` or bindings.
+#check
+A table needs a custom cell for each of 50 rows, with the row's data. Use… || ng-content || *ng-template with ngTemplateOutlet || ng-container || innerHTML :: ng-content renders once and can't receive data.
+What does <ng-template><p>Hi</p></ng-template> show on its own? || Hi || An empty p || *Nothing || An error :: It's only a definition.
+#cards
+Default template variable :: `$implicit`, read with `let-x`
+Group without a DOM element :: `<ng-container>`
+Render a component class from data :: `NgComponentOutlet`
+
+@@ ng-styling | Styles, encapsulation and animations
+#why
+"Why doesn't my CSS apply to the child component?" happens to everyone who uses Angular, so it's a fair question. Interviewers also check that you know the old animations package is on its way out.
+#model
+Every component lives in a flat with **its own paint**. Emulated encapsulation writes the flat number on every brush, so the paint never reaches the neighbours. Shadow DOM builds a real wall.
+#body
+### View encapsulation
+
+| Mode | How it works | Use |
+|---|---|---|
+| `Emulated` (default) | Adds generated attributes to elements and selectors | Almost always |
+| `ShadowDom` | A real shadow root | Widgets for other people's pages |
+| `None` | Styles become global | Rarely, for theming a wrapper |
+
+Emulated styles apply to elements in **this component's template**. They don't reach inside child components or content added with `innerHTML`.
+
+### Styling from the right place
+
+```
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-badge',
+  template: `<ng-content />`,
+  host: { '[class.urgent]': 'urgent()', '[style.--size.px]': 'size()' },
+  styles: `
+    :host { display: inline-block; font-size: var(--size); padding: 4px 8px; background: var(--badge-bg, #eee); }
+    :host(.urgent) { background: #b42318; color: #fff; }
+  `,
+})
+export class Badge {
+  urgent = input(false);
+  size = input(14);
+}
+```
+
+- `:host` is the component's own element. It's `display: inline` unless you change it.
+- **CSS variables** pass through encapsulation, so they're the best way to let a parent theme a child.
+- `::ng-deep` also gets through, but it's deprecated and turns the rule global.
+
+### Class and style bindings
+
+`[class.active]="isActive()"`, `[class]="{ active: isActive(), big: size() > 20 }"` and `[style.width.%]="progress()"`. They do everything `ngClass` and `ngStyle` did.
+
+### Animations
+
+`@angular/animations` has been deprecated since Angular 20.2. Use normal CSS, with two helpers for entering and leaving:
+
+```
+@if (open()) {
+  <div class="panel" animate.enter="slide-in" animate.leave="slide-out">…</div>
+}
+```
+
+`animate.enter` adds the class when the element is created. `animate.leave` adds its class and keeps the element in the DOM **until the animation ends**. Add a `prefers-reduced-motion` rule for people who don't want movement.
+#pit
+Styling a child component's inner elements from the parent :: Encapsulation stops it. Offer an input or a CSS variable.
+A component that ignores its width :: The host is inline. Set `:host { display: block }`.
+`ViewEncapsulation.None` to fix one rule :: All its styles become global and stay after the component is gone.
+Building class names as strings :: `'btn btn-' + type()` hides typos. Use class bindings.
+#iq
+What is view encapsulation? :: How Angular keeps a component's styles to itself. By default it's emulated with generated attributes. `ShadowDom` uses the browser's shadow DOM, and `None` makes the styles global.
+How do you style a child component from its parent? :: Through something the child offers: an input, a host class or CSS variables. `::ng-deep` works but is deprecated and makes the rule global.
+What does `:host` do? :: It selects the component's own element. `:host(.active)` matches when the host has a class, and `:host-context(.dark)` when an ancestor does.
+How do you animate an element that's being removed? :: With `animate.leave`. Angular adds the class and waits for the animation to finish before it removes the element.
+`ngClass` vs class binding? :: They do the same job. Class bindings are built in, need no import and are the recommended style. There's a schematic for the change.
+How would you add a dark theme? :: Define colours as CSS variables on the root and change them with a class or `prefers-color-scheme`. Components only use the variables, so they don't need to know about themes.
+#take
+- Styles apply to the component's own template only.
+- Offer CSS variables for theming.
+- Hosts are inline by default.
+- Avoid `::ng-deep` and `None`.
+- Animate with CSS, `animate.enter` and `animate.leave`.
+#check
+A parent wants to change the background inside a shared button component. Cleanest way? || ::ng-deep || *A CSS variable the button reads || ViewEncapsulation.None || !important :: Variables pass through encapsulation.
+app-card ignores width: 300px. Why? || OnPush || *The host element is inline || Shadow DOM || Missing import :: Set :host { display: block }.
+#cards
+Default encapsulation :: Emulated, with generated attributes
+Keep an element until its exit animation ends :: `animate.leave`
+Crosses encapsulation safely :: CSS variables
+
+@@ ng-interop | Signals and RxJS together
+#why
+Most real codebases have both, so "how would you move this service to signals?" is a realistic exercise. It also shows whether you know what each tool is good at.
+#model
+RxJS is the **river**: things flow past, and you can dam, filter or join them. A signal is the **lake** at the end: at any moment you can see how full it is. `toSignal` is where the river meets the lake.
+#body
+### Converting
+
+```
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { debounceTime, fromEvent, map } from 'rxjs';
+
+@Component({ selector: 'app-toolbar', template: `{{ tab() }} {{ width() }}` })
+export class Toolbar {
+  tab = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map(q => q.get('tab') ?? 'all')), {
+    initialValue: 'all',
+  });
+  width = signal(0);
+  query = signal('');
+  slowQuery = toSignal(toObservable(this.query).pipe(debounceTime(300)), { initialValue: '' });
+
+  constructor() {
+    fromEvent(window, 'resize')
+      .pipe(debounceTime(100), takeUntilDestroyed())
+      .subscribe(() => this.width.set(window.innerWidth));
+  }
+}
+```
+
+| | `toSignal` | `toObservable` |
+|---|---|---|
+| Subscribes | At once, and once | When somebody subscribes |
+| Cleans up | When the context is destroyed | The same |
+| First value | `undefined`, `initialValue`, or `requireSync: true` for a BehaviorSubject | The current value, a moment later |
+| Catch | An error is thrown when the signal is **read** | Quick changes are merged: only the last value arrives |
+
+Call both where `inject()` works. `toSignal` in a method would subscribe again on every call.
+
+### resource for async data
+
+```
+import { Component, inject, input, resource } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { HttpClient } from '@angular/common/http';
+
+@Component({ selector: 'app-order', template: `{{ order.value()?.status }} {{ invoice.status() }}` })
+export class OrderView {
+  private http = inject(HttpClient);
+  id = input.required<string>();
+
+  order = rxResource({
+    params: () => this.id(),
+    stream: ({ params: id }) => this.http.get<{ status: string }>(`/api/orders/${id}`),
+  });
+
+  invoice = resource({
+    params: () => (this.order.hasValue() ? this.id() : undefined),
+    loader: ({ params: id, abortSignal }) =>
+      fetch(`/api/invoices/${id}`, { signal: abortSignal }).then(r => r.blob()),
+  });
+}
+```
+
+`params` is tracked like a `computed`. While it returns `undefined`, nothing loads, so here the invoice waits for the order. Signals read **inside the loader aren't tracked**.
+
+### Moving a BehaviorSubject service to signals
+
+1. Replace the private `BehaviorSubject` with a private `signal`.
+2. Expose `asReadonly()`, and turn `map` and `combineLatest` into `computed`.
+3. Keep `user$ = toObservable(this.user)` until the last consumer has moved.
+4. Leave streams that depend on time, such as debounce, websockets and retry, in RxJS.
+#pit
+`toSignal` inside a method or a template getter :: Every call creates a subscription. Make it a field.
+Expecting `toObservable` to emit every change :: Three quick `set` calls give one emission. Use a Subject when every event matters.
+Reading signals in a resource loader :: They aren't tracked. Put them in `params`.
+Converting everything to signals :: Debounce, retry and cancellation are harder without operators.
+#iq
+How do you use an observable in a signal-based component? :: With `toSignal` as a field. It subscribes once, gives the latest value as a signal and unsubscribes when the component is destroyed. I set an `initialValue` so the type doesn't include undefined.
+When does RxJS still make sense? :: For events over time: debounce, cancelling, retry with delay, websockets and combining several streams. For state and derived values, signals are simpler.
+What does `resource` do? :: It connects async loading to signals. `params` says what to load, the loader does it, and the result is available as `value`, `status`, `error` and `isLoading`. When the params change, the old request is aborted.
+`resource` vs `rxResource` vs `httpResource`? :: They share one interface. `resource` takes a function returning a promise, `rxResource` takes an observable, and `httpResource` takes a URL or request and uses HttpClient with its interceptors.
+What happens if the source of `toSignal` fails? :: The signal throws the error when it's read, often in a template. Handle it in the pipe with `catchError`, or use a resource, which has an error state.
+How would you move a BehaviorSubject store to signals? :: One service at a time: a private signal, public read-only and computed signals, and a `toObservable` version for old consumers until they've moved.
+#take
+- `toSignal` belongs in a field.
+- `toObservable` merges quick changes.
+- Resource params are tracked, and loaders aren't.
+- Return `undefined` from params to wait.
+- Signals for state, RxJS for time.
+#check
+count.set(1); count.set(2); count.set(3) run in one handler. A subscriber to toObservable(count) gets… || 1, 2, 3 || *only 3 || nothing || 1 and 3 :: It emits through an effect, after the writes.
+A resource must wait until a user is selected. How? || Throw in the loader || *Return undefined from params || Use effect || requireSync :: The loader doesn't run then.
+#cards
+toSignal for a BehaviorSubject without undefined :: `requireSync: true`
+Observable-based resource :: `rxResource({ params, stream })`
+Cancel a fetch in a resource loader :: Pass the `abortSignal`
+
+@@ ng-dynforms | Dynamic forms and custom controls
+#why
+Machine coding rounds love forms: "add and remove rows", "show this field only if…", "build our own rating input". All of them test whether you know the forms API beyond `formControlName`.
+#model
+A form is a **tree with the same shape as your data**: groups are branches, controls are leaves, and an array is a branch that can grow. Keep the shapes the same and dynamic forms stay simple.
+#body
+### Rows that can be added and removed
+
+```
+import { Component, inject } from '@angular/core';
+import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+type Line = FormGroup<{ name: FormControl<string>; qty: FormControl<number> }>;
+
+@Component({
+  selector: 'app-invoice',
+  imports: [ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div formArrayName="lines">
+        @for (line of lines.controls; track line; let i = $index) {
+          <fieldset [formGroupName]="i">
+            <legend>Item {{ i + 1 }}</legend>
+            <input formControlName="name" aria-label="Name" />
+            <input formControlName="qty" type="number" aria-label="Quantity" />
+            <button type="button" (click)="lines.removeAt(i)">Remove</button>
+          </fieldset>
+        }
+      </div>
+      <button type="button" (click)="lines.push(newLine())">Add item</button>
+      <button>Save</button>
+    </form>
+  `,
+})
+export class Invoice {
+  private fb = inject(NonNullableFormBuilder);
+  form = this.fb.group({ lines: this.fb.array<Line>([], Validators.minLength(1)) });
+
+  get lines(): FormArray<Line> {
+    return this.form.controls.lines;
+  }
+  newLine(): Line {
+    return this.fb.group({ name: ['', Validators.required], qty: [1, Validators.min(1)] });
+  }
+  save() {
+    if (this.form.invalid) return this.form.markAllAsTouched();
+    console.log(this.form.getRawValue());
+  }
+}
+```
+
+`track line` uses the control itself as the identity. Tracking by index would move focus and text to the wrong row after a removal.
+
+### Conditional fields
+
+In Reactive Forms, **disable** a control that doesn't apply. A disabled control is left out of validation and out of `value`. In Signal Forms, the schema says it directly:
+
+```
+import { Component, signal } from '@angular/core';
+import { applyEach, applyWhen, form, FormField, hidden, min, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-checkout',
+  imports: [FormField],
+  template: `
+    <label><input type="checkbox" [formField]="f.gift" /> This is a gift</label>
+    @if (!f.message().hidden()) {
+      <label>Message <textarea [formField]="f.message"></textarea></label>
+    }
+    @for (item of f.items; track item) {
+      <input type="number" aria-label="Quantity" [formField]="item.qty" />
+    }
+  `,
+})
+export class Checkout {
+  model = signal({ gift: false, message: '', items: [{ qty: 1 }] });
+  f = form(this.model, p => {
+    hidden(p.message, ctx => !ctx.valueOf(p.gift));
+    applyWhen(p, ctx => ctx.value().gift, gift => required(gift.message, { message: 'Write a message' }));
+    applyEach(p.items, item => min(item.qty, 1));
+  });
+}
+```
+
+### Your own control
+
+For Reactive Forms, implement `ControlValueAccessor`:
+
+```
+import { Component, forwardRef, signal } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+@Component({
+  selector: 'app-stars',
+  template: `
+    @for (n of [1, 2, 3, 4, 5]; track n) {
+      <button type="button" [disabled]="off()" [attr.aria-pressed]="n <= value()" (click)="pick(n)" (blur)="touched()">
+        {{ n }}
+      </button>
+    }
+  `,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => Stars), multi: true }],
+})
+export class Stars implements ControlValueAccessor {
+  value = signal(0);
+  off = signal(false);
+  changed: (n: number) => void = () => {};
+  touched: () => void = () => {};
+
+  writeValue(n: number | null) { this.value.set(n ?? 0); }
+  registerOnChange(fn: (n: number) => void) { this.changed = fn; }
+  registerOnTouched(fn: () => void) { this.touched = fn; }
+  setDisabledState(off: boolean) { this.off.set(off); }
+
+  pick(n: number) {
+    this.value.set(n);
+    this.changed(n);
+  }
+}
+```
+
+With Signal Forms, `value = model(0)` in a component that implements `FormValueControl<number>` replaces all of that.
+#pit
+`track $index` in a form array :: Removing a row mixes up focus and values. Track the control.
+Hiding a field with `@if` only :: The control still exists and can keep the form invalid. Disable it too.
+Calling `onChange` in `writeValue` :: `writeValue` comes from the form, so reporting it back can loop.
+Building controls in the template :: Build them in the class, where they're typed and testable.
+#iq
+How do you build a form with rows that can be added? :: A `FormArray` of `FormGroup`s. `push` and `removeAt` change it, the template loops over `controls`, and each row is tracked by its control.
+How do you validate a field only in some cases? :: Disable the control when it doesn't apply, since disabled controls aren't validated. Otherwise add or remove validators and call `updateValueAndValidity()`. Signal Forms have `applyWhen`.
+How does ControlValueAccessor work? :: Angular calls `writeValue` when the form's value changes. It gives the component two callbacks, one for new values and one for touched. `setDisabledState` is called when the control is enabled or disabled.
+How would you build a form from a JSON description? :: Turn each field description into a control with its validators, keyed by name, then loop over the descriptions and choose an input by type. Keep the list of allowed types fixed, and validate again on the server.
+Why use `useExisting` with `forwardRef` for a custom control? :: `useExisting` gives the form the same component instance instead of creating a second one. `forwardRef` is needed because the class isn't defined yet when the decorator runs.
+How do you warn about leaving a half-filled form? :: Check `form.dirty` in a `canDeactivate` guard and show a dialog. Mark the form as pristine after saving.
+#take
+- Give the form the same shape as the data.
+- Use `FormArray` for rows and track the control.
+- Disable controls that don't apply.
+- ControlValueAccessor has four methods and one provider.
+- Signal Forms describe conditions in the schema.
+#check
+A hidden required field stops the form from submitting. Best fix? || Remove the validator from the code || *Disable the control while it's hidden || Use ng-deep || Set its value to a space :: Disabled controls aren't validated.
+In a custom control, when do you call the registered change function? || In writeValue || *When the user changes the value || In ngOnInit || On every render :: writeValue is the other direction.
+#cards
+Provider for a custom control :: `NG_VALUE_ACCESSOR` with `multi: true`
+Add a row to a form array :: `lines.push(newLine())`
+Condition in Signal Forms :: `applyWhen` or `hidden`
+
+@@ ng-security | Security in Angular apps
+#why
+Angular protects against most XSS by default, so the interview question is: what does it do, and how do developers switch it off by accident? Tokens and CSRF usually follow.
+#model
+Angular is a **careful receptionist**. Anything you hand over is treated as a message to be read out, never as an order. `bypassSecurityTrust…` is you telling the receptionist, "Let this person through, I vouch for them."
+#body
+### What Angular does for you
+
+| You write | Angular does |
+|---|---|
+| `{{ value }}` | Shows it as text, so HTML isn't run |
+| `[innerHTML]="html"` | **Sanitises**: removes scripts, event handlers and risky elements |
+| `[href]="url"` | Turns `javascript:` links into harmless ones |
+| `[src]` on an iframe or script | Throws, unless you've marked the URL as trusted |
+
+### Where it can go wrong
+
+```
+import { Component, computed, inject, input } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+
+@Component({
+  selector: 'app-video',
+  template: `<iframe [src]="src()" title="Lesson video" allowfullscreen></iframe>`,
+})
+export class Video {
+  private sanitizer = inject(DomSanitizer);
+  videoId = input.required<string>();
+  src = computed(() => {
+    const id = this.videoId();
+    if (!/^[\w-]{11}$/.test(id)) throw new Error('Invalid video id');
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}`);
+  });
+}
+```
+
+Bypass the sanitiser only for a value you've **built or checked yourself**, as here: a fixed address and a strict pattern for the id. Never pass on something a user or an API gave you.
+
+The other ways around the protection are `nativeElement.innerHTML = …`, and templates created on the server from user input.
+
+### CSRF
+
+If your session is in a cookie, another site can make the browser send it. `HttpClient` helps: for POST, PUT, PATCH and DELETE to your own origin, it copies the `XSRF-TOKEN` cookie into an `X-XSRF-TOKEN` header. The server must set the cookie **and** compare the two. `SameSite` cookies add a second layer.
+
+### Tokens
+
+| Stored in | XSS can read it | CSRF risk |
+|---|---|---|
+| `localStorage` | Yes | No |
+| `HttpOnly` cookie | No | Yes, so add protection |
+| Memory only | Harder | No, but lost on refresh |
+
+A common choice is an `HttpOnly`, `Secure`, `SameSite` cookie for the session, or for the refresh token, with the access token kept in memory.
+
+### Content Security Policy
+
+CSP limits where scripts may come from, so injected ones don't run. Angular adds inline styles, so it needs a nonce: put `ngCspNonce` on the root element, or use the `autoCsp` build option.
+#pit
+A pipe called `safeHtml` that bypasses the sanitiser :: It makes an XSS hole that can be reused everywhere. Let `[innerHTML]` sanitise.
+Trusting guards :: They only hide pages. Check permissions on the server.
+Adding the token to every request :: Third parties receive it too. Check the URL first.
+API keys in the bundle :: Everything in the browser is public. Call such APIs from your server.
+#iq
+How does Angular prevent XSS? :: It treats bound values as untrusted. Interpolation shows text, `innerHTML` is sanitised, dangerous URLs are neutralised, and script or iframe sources need an explicit decision.
+When is `bypassSecurityTrustHtml` acceptable? :: When the content comes from a source I control completely, and preferably has been cleaned on the server too. I keep it in one reviewed place. For user content, never.
+How does Angular help against CSRF? :: HttpClient reads the `XSRF-TOKEN` cookie and sends its value in a header for changing requests to the same origin. Another site can't read the cookie, so it can't create the header. The server has to check it.
+Where would you store a JWT? :: Preferably not where JavaScript can read it: an `HttpOnly`, `Secure`, `SameSite` cookie. If the API needs a bearer token, I keep a short-lived one in memory and refresh it with the cookie.
+How do you show rich text written by users? :: Sanitise it on the server with an allowlist when saving, bind it with `[innerHTML]` so Angular sanitises again, and add a CSP.
+How do you hide features by role? :: Show or hide with `@if` and guards for the experience, based on permissions from the server. The API checks each request, because anyone can change the client.
+#take
+- Bindings are safe by default, and bypassing isn't.
+- Check or build a value before trusting it.
+- CSRF protection needs the server.
+- Keep tokens away from JavaScript when you can.
+- Add CSP as a second layer.
+#check
+A comment containing <img src=x onerror=alert(1)> is bound with [innerHTML]. What happens? || The alert runs || *The image is kept and onerror is removed || Angular throws || The text is shown as code :: The sanitiser strips event handlers.
+HttpClient's XSRF header is sent on… || every request || GET requests || *changing requests to your own origin || requests to any API :: It would leak or be useless elsewhere.
+#cards
+Cookie and header for CSRF :: `XSRF-TOKEN` and `X-XSRF-TOKEN`
+What [innerHTML] removes :: Scripts, event handlers and unsafe elements
+CSP support attribute :: `ngCspNonce`
+
+@@ ng-arch | Structuring a large Angular app
+#why
+For senior and lead roles, the question is how you'd organise an app for five teams. Interviewers listen for boundaries: who may import what, and how you'd enforce it.
+#model
+A city with **districts**. Each has its own shops and streets, main roads connect them, and you don't walk through someone's living room to reach the station. A feature's public file is its front door.
+#body
+### Group by feature
+
+```
+src/app/
+  core/         one per app: auth, layout, interceptors
+  shared/ui/    buttons, dialogs: no business logic
+  orders/
+    data/       order.api.ts, order.store.ts
+    feature/    order-list, order-detail
+    ui/         order-status-badge
+    orders.routes.ts
+  catalog/
+    …
+```
+
+Folders by type, such as `components/`, `services/` and `pipes/`, work for a small app. In a large one, a single change then touches five folders.
+
+### Two kinds of components
+
+| | Container | Presentational |
+|---|---|---|
+| Knows about | Stores, the router, APIs | Only its inputs |
+| Sends changes through | Service methods | Outputs |
+| Reuse | Low | High |
+| Tests | Integration | Simple, or a story in Storybook |
+
+It's a guide, not a law. A small feature doesn't need the split.
+
+### Rules for imports
+
+- Features don't import each other. Shared needs go into `shared` or a data library.
+- `ui` never imports `feature` or `data`.
+- Other parts use only what a feature exports on purpose.
+
+Rules that aren't checked are soon forgotten. Use ESLint import rules, Sheriff, or the module boundary rule in **Nx**.
+
+### Monorepo or micro frontends
+
+| | Monorepo with libraries | Micro frontends |
+|---|---|---|
+| Deploy | Together, or per app | Each team separately |
+| Shared versions | One | Must be coordinated |
+| Cost | Build tooling | Runtime complexity, duplicate code, harder testing |
+
+Choose micro frontends when **teams must release independently** and can't coordinate. With Angular that's usually Native Federation or Module Federation, loaded per route. Otherwise lazy routes and clear library boundaries give most of the benefit.
+
+### Keep the first load small
+
+Every feature has its own routes file loaded with `loadChildren`, and its services are provided in those routes. Then the code, and its state, exist only when the feature is open.
+#pit
+One `SharedModule` or barrel with everything :: A single import pulls in all of it and creates cycles. Export small pieces.
+A feature that imports from another feature's folder :: The two can no longer be changed or loaded separately.
+Micro frontends for a team of six :: You pay the cost without needing the independence.
+A `utils` folder that keeps growing :: Put helpers next to the feature that uses them until a second one needs them.
+#iq
+How would you structure a large Angular app? :: By feature, each with its routes, data, feature and UI parts. Shared UI has no business logic. Features are lazy loaded and don't import each other, and a lint rule enforces that.
+Container vs presentational components? :: Containers get data from stores and pass it down. Presentational ones have only inputs and outputs, so they're easy to reuse and test. I split when it helps, not everywhere.
+When would you choose micro frontends? :: When several teams need to release independently and the organisation can carry the cost: a shared shell, version alignment and extra testing. For one or two teams a modular monolith is simpler.
+What does Nx add? :: Generators, a graph of dependencies, boundary rules between libraries, caching, and running tests only for what a change affects.
+How do you avoid circular dependencies? :: Let dependencies point one way: feature to data to shared. If two parts need each other, I extract the common piece. A lint rule catches new cycles.
+How would you introduce structure to a messy app? :: Start with the area that changes most. Move it into a feature folder with a public file, add a lint rule for that boundary, then go on to the next. No large rewrite.
+#take
+- Organise by feature, not by file type.
+- Dependencies point in one direction.
+- Enforce boundaries with tools.
+- Micro frontends solve a team problem, not a code problem.
+- Provide feature services in the feature's routes.
+#check
+Orders needs a price formatter that lives in the catalog feature. Best move? || Import it from catalog || *Move it to a shared library || Copy it || Put it in app.config :: Features shouldn't depend on each other.
+Which is a good reason for micro frontends? || Faster rendering || Smaller bundles || *Teams that must deploy independently || Using signals :: They usually add weight and complexity.
+#cards
+Direction of dependencies :: Feature to data to shared, never back
+Enforces library boundaries in a monorepo :: Nx
+Where feature-only services are provided :: In the feature's route `providers`
+
+@@ ng-cdk | Accessible UI with the CDK and Angular Aria
+#why
+"Build a modal" and "make this dropdown accessible" are popular tasks. Knowing which parts Angular already gives you saves time, and knowing why they're needed is what gets you the job.
+#model
+The CDK is a **box of tested car parts** without paint: brakes, steering, seat belts. You choose the colour. Building your own brakes is possible, and it's rarely a good idea.
+#body
+### Three layers
+
+| Package | Gives you | Looks |
+|---|---|---|
+| `@angular/aria` | Accessible patterns as directives: tabs, menu, listbox, combobox, tree, grid, accordion, toolbar | None |
+| `@angular/cdk` | Overlays, dialogs, focus, drag and drop, virtual scrolling | None |
+| `@angular/material` | Finished components | Material Design |
+
+Angular Aria is stable since Angular 22. It handles roles, states, keyboard use and focus. You write the HTML and CSS.
+
+```
+import { Component } from '@angular/core';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+
+@Component({
+  selector: 'app-product-tabs',
+  imports: [Tabs, TabList, Tab, TabPanel, TabContent],
+  template: `
+    <div ngTabs>
+      <div ngTabList selectedTab="details" aria-label="Product">
+        <button ngTab value="details">Details</button>
+        <button ngTab value="reviews">Reviews</button>
+      </div>
+      <div ngTabPanel value="details"><ng-template ngTabContent>Size and weight</ng-template></div>
+      <div ngTabPanel value="reviews"><ng-template ngTabContent>Four stars</ng-template></div>
+    </div>
+  `,
+})
+export class ProductTabs {}
+```
+
+### A dialog
+
+```
+import { Component, inject } from '@angular/core';
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+
+@Component({
+  selector: 'app-confirm',
+  template: `
+    <h2 id="confirm-title">Delete {{ data.name }}?</h2>
+    <p>You can’t undo this.</p>
+    <button type="button" (click)="ref.close(false)">Keep it</button>
+    <button type="button" (click)="ref.close(true)">Delete</button>
+  `,
+})
+export class Confirm {
+  ref = inject<DialogRef<boolean>>(DialogRef);
+  data = inject<{ name: string }>(DIALOG_DATA);
+}
+
+@Component({ selector: 'app-files', template: `<button type="button" (click)="remove()">Delete file</button>` })
+export class Files {
+  private dialog = inject(Dialog);
+  remove() {
+    this.dialog
+      .open<boolean>(Confirm, { data: { name: 'report.pdf' }, ariaLabelledBy: 'confirm-title' })
+      .closed.subscribe(ok => console.log(ok ? 'delete' : 'keep'));
+  }
+}
+```
+
+The CDK dialog does what people forget: it moves focus in, **keeps it inside**, closes with Escape, stops background scrolling, and returns focus to the button afterwards.
+
+### Small helpers
+
+- `LiveAnnouncer.announce('3 results')` tells screen readers about a change on the page.
+- `cdkTrapFocus` keeps focus inside an element.
+- `FocusMonitor` tells you whether focus came from the keyboard or the mouse.
+- `cdk-virtual-scroll-viewport` shows only the visible rows.
+
+### After a route change
+
+The browser doesn't announce a new page in a single-page app. Give each route a `title`, then move focus to the main heading when navigation ends.
+#pit
+A clickable div as a button :: No keyboard, no role, no focus. Use `<button>`.
+`role="menu"` for a list of links :: That role promises arrow-key behaviour. A `nav` with links is enough.
+A dialog without a name :: Screen readers only say "dialog". Point `aria-labelledby` to its heading.
+Removing the focus outline :: Keyboard users lose their place. Style `:focus-visible` instead.
+#iq
+What is the Angular CDK? :: A set of behaviours without styling: overlays, dialogs, focus management, drag and drop, virtual scrolling. Angular Material is built on it, and it's the base for your own design system.
+CDK vs Angular Aria vs Material? :: Aria gives accessible patterns such as tabs and menus as directives. The CDK gives lower-level behaviour such as overlays. Material gives finished components with a design.
+What must an accessible modal do? :: Have the dialog role and a name, take focus when it opens, keep it inside, close with Escape, make the background inert and return focus to where it was.
+How do you make a single-page app accessible on navigation? :: Set the page title per route, move focus to the new page's heading or main region, and offer a skip link.
+How do you test accessibility? :: Automated checks with axe in unit or end-to-end tests, then by hand: use only the keyboard, and try a screen reader on the main flows. Tools find only part of the problems.
+How would you build a design system on Angular? :: Native elements first, then Aria and CDK for behaviour, CSS variables for design tokens, and Storybook with accessibility checks. Wrap them in components with small, stable APIs.
+#take
+- Start with native elements.
+- Aria for patterns, the CDK for behaviour, Material for a finished look.
+- A modal has to manage focus.
+- Announce changes people can't see.
+- Test with a keyboard.
+#check
+Your design team wants custom-looking tabs with correct keyboard behaviour. Use… || Material with overrides || *Angular Aria tabs || Divs with click handlers || role="tab" only :: Behaviour without styles is what Aria offers.
+What should happen to focus when a dialog closes? || It goes to body || It goes to the first link || *It returns to the element that opened it || Nothing :: Otherwise keyboard users start from the top.
+#cards
+Tell a screen reader about a change :: `LiveAnnouncer`
+Keep focus inside an element :: `cdkTrapFocus`
+Accessible patterns without styles :: `@angular/aria`
+
+@@ ng-output | Predict the output: Angular and RxJS
+#why
+Short "what does this log?" snippets are quick to ask and hard to fake. They test whether you know when a `computed` runs, when an effect runs and in which order hooks fire.
+#model
+Read the code like a **train timetable**: what leaves now, what waits for the next train, and what never leaves because nobody bought a ticket.
+#body
+Say your answer aloud before you open each one.
+
+### 1. A computed that's read twice
+
+```
+const n = signal(1);
+const double = computed(() => { console.log('run'); return n() * 2; });
+
+n.set(2);
+n.set(3);
+console.log('read');
+double();
+double();
+```
+
+?> **Logs:** `read`, `run`. Nothing runs until the first read, and the second read uses the cached value.
+
+### 2. An effect and two writes
+
+```
+constructor() {
+  const n = signal(0);
+  effect(() => console.log('effect', n()));
+  n.set(1);
+  n.set(2);
+  console.log('end');
+}
+```
+
+?> **Logs:** `end`, `effect 2`. The effect is scheduled, so it runs after the constructor and sees only the last value.
+
+### 3. Parent and child hooks
+
+Parent and Child both log in their constructor, `ngOnInit` and `ngAfterViewInit`. The parent's template contains the child.
+
+?> **Logs:** `parent constructor`, `child constructor`, `parent init`, `child init`, `child view`, `parent view`. A parent's view is ready only when its children's views are.
+
+### 4. Is an observable asynchronous?
+
+```
+console.log('A');
+of(1, 2).subscribe(v => console.log(v));
+from(Promise.resolve(3)).subscribe(v => console.log(v));
+console.log('B');
+```
+
+?> **Logs:** `A`, `1`, `2`, `B`, `3`. `of` sends its values immediately. Only the promise waits for a microtask.
+
+### 5. Subject or BehaviorSubject
+
+```
+const s = new Subject<number>();
+const b = new BehaviorSubject<number>(0);
+s.next(1);
+b.next(1);
+s.subscribe(v => console.log('s', v));
+b.subscribe(v => console.log('b', v));
+s.next(2);
+```
+
+?> **Logs:** `b 1`, `s 2`. The Subject's first value came before anybody listened.
+
+### 6. switchMap with quick values
+
+```
+from([1, 2, 3]).pipe(
+  switchMap(v => of(v).pipe(delay(10))),
+).subscribe(v => console.log(v));
+```
+
+?> **Logs:** `3`. Each new value cancels the one before. With `mergeMap` it would be `1`, `2`, `3`.
+
+### 7. combineLatest
+
+```
+combineLatest([of(1, 2), of('x', 'y')]).subscribe(v => console.log(v));
+```
+
+?> **Logs:** `[2, 'x']`, `[2, 'y']`. The first source finishes before the second starts, so its `1` is already gone.
+
+### 8. A mutated signal
+
+```
+items = signal(['a']);
+add() {
+  this.items().push('b');
+  console.log(this.items().length);
+}
+```
+
+?> **Logs:** `2`, but the screen still shows one item. The array changed and the signal was never told.
+#play Try the RxJS ones yourself
+const { of, from, Subject, BehaviorSubject, combineLatest, switchMap, mergeMap, delay } = rxjs;
+
+console.log('A');
+of(1, 2).subscribe(v => console.log(v));
+from(Promise.resolve(3)).subscribe(v => console.log('promise', v));
+console.log('B');
+
+const b = new BehaviorSubject(0);
+b.next(1);
+b.subscribe(v => console.log('behavior', v));
+
+combineLatest([of(1, 2), of('x', 'y')]).subscribe(v => console.log('latest', JSON.stringify(v)));
+
+// Change switchMap to mergeMap
+from([1, 2, 3]).pipe(switchMap(v => of(v).pipe(delay(10)))).subscribe(v => console.log('inner', v));
+#playhtml
+<script src="https://cdnjs.cloudflare.com/ajax/libs/rxjs/7.8.1/rxjs.umd.min.js"></script>
+#pit
+Saying "observables are async" :: They can be either. `of` and `from([…])` send synchronously.
+Expecting an effect right after `set` :: It's scheduled and runs later, once.
+Counting on `computed` to run :: If nobody reads it, its function never runs.
+Answering without a reason :: Interviewers want to hear why. Say the rule first, then the result.
+#iq
+When does an effect run for the first time? :: Not where it's created. Angular schedules it, so the rest of the constructor runs first. After that it runs once for each batch of changes.
+Why does the child's view hook run before the parent's? :: The parent's view includes the child, so it's complete only after the child's view is.
+How many times does a `computed` run if three dependencies change? :: At most once, at the next read. Changes only mark it as out of date.
+Are observables synchronous or asynchronous? :: It depends on the source. `of(1)` sends during `subscribe`. Timers, HTTP and promises send later.
+What does `combineLatest` log if one source never emits? :: Nothing. It waits until every source has sent at least one value. `startWith` gives a source an initial value.
+Why does the last value win with `switchMap`? :: Each new outer value unsubscribes from the previous inner observable, so only the latest can still send.
+#take
+- `computed` runs when read, at most once per change.
+- Effects run after the current code, with the latest values.
+- Children's views are ready before the parent's.
+- `of` is synchronous, and promises aren't.
+- Mutation changes data but notifies nobody.
+#check
+A computed has a console.log inside and nothing reads it. After its signal changes five times, how many logs? || 5 || 1 || *0 || 6 :: Lazy means no reader, no run.
+of(1).subscribe(() => log('x')); log('y') gives… || y, x || *x, y || only y || It depends :: of sends synchronously.
+#cards
+Order of view hooks :: Child first, then parent
+First value a late BehaviorSubject subscriber gets :: The current one
+combineLatest starts when… :: Every source has emitted once
+
+@@ ng-machine | Machine coding: a searchable table
+#why
+Angular machine coding rounds usually give you 45 to 60 minutes for a small screen with data. A table with search, sorting and pages is the most common one, and it maps neatly to signals.
+#model
+Think of a **water filter with stages**: all rows go in at the top, then search, then sort, then the page. Each stage only knows the one before it, so you can test and explain them one at a time.
+#body
+### Before you type
+
+Ask a few things: how many rows, does the server or the browser do the filtering, and should the state be in the URL? Then say your plan: a few signals for what the user controls, and a chain of `computed` for the rest.
+
+### The solution
+
+```
+import { Component, computed, input, linkedSignal, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+interface Product { id: number; name: string; price: number }
+type Column = 'name' | 'price';
+
+@Component({
+  selector: 'app-product-table',
+  imports: [CurrencyPipe],
+  template: `
+    <label>Search <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" /></label>
+    <p role="status">{{ sorted().length }} products</p>
+
+    <table>
+      <thead>
+        <tr>
+          @for (c of columns; track c) {
+            <th [attr.aria-sort]="sort().by === c ? (sort().up ? 'ascending' : 'descending') : null">
+              <button type="button" (click)="sortBy(c)">{{ c }}</button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of rows(); track p.id) {
+          <tr><td>{{ p.name }}</td><td>{{ p.price | currency: 'INR' }}</td></tr>
+        } @empty {
+          <tr><td colspan="2">No products match “{{ query() }}”.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">Previous</button>
+    Page {{ page() }} of {{ pages() }}
+    <button type="button" [disabled]="page() === pages()" (click)="page.set(page() + 1)">Next</button>
+  `,
+})
+export class ProductTable {
+  products = input.required<Product[]>();
+  pageSize = input(10);
+
+  readonly columns: Column[] = ['name', 'price'];
+  query = signal('');
+  sort = signal<{ by: Column; up: boolean }>({ by: 'name', up: true });
+
+  filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    return q ? this.products().filter(p => p.name.toLowerCase().includes(q)) : this.products();
+  });
+  sorted = computed(() => {
+    const { by, up } = this.sort();
+    const dir = up ? 1 : -1;
+    return this.filtered().toSorted((a, b) =>
+      dir * (by === 'price' ? a.price - b.price : a.name.localeCompare(b.name)),
+    );
+  });
+  pages = computed(() => Math.max(1, Math.ceil(this.sorted().length / this.pageSize())));
+  page = linkedSignal({ source: this.sorted, computation: () => 1 });
+  rows = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.sorted().slice(start, start + this.pageSize());
+  });
+
+  sortBy(by: Column) {
+    this.sort.update(s => ({ by, up: s.by === by ? !s.up : true }));
+  }
+}
+```
+
+### Why it scores well
+
+- **Nothing is stored twice.** Only the query, the sort and the page are state.
+- **The page resets by itself.** `linkedSignal` goes back to page 1 whenever the filtered or sorted list changes. Forgetting this is the most common bug in this task.
+- **No input is changed.** `toSorted` returns a new array. `sort()` would reorder the parent's data.
+- **It's accessible.** Real buttons, `aria-sort`, and a status message with the number of results.
+
+### If there's time
+
+Put the state in query params, debounce the search if the server filters, add a loading and an error state, use virtual scrolling for thousands of rows, and write one test: search for something on page 3 and expect page 1.
+
+### Other tasks to practise
+
+A typeahead with `switchMap`, a nested comment tree with a recursive component, a star rating with `ControlValueAccessor`, a multi-step form, and a countdown timer that cleans up.
+#pit
+Keeping `filteredProducts` as a separate signal set by hand :: It gets out of step. Derive it.
+`this.products().sort()` :: It changes the parent's array.
+Staying on page 5 after a search :: The table looks empty. Reset the page.
+Writing silently for 40 minutes :: Explain what you're doing, and get a basic version working early.
+#iq
+How would you approach a machine coding task? :: Clarify for two minutes, list the state and what can be derived, get the simplest version working, then add features in order of value. I talk through decisions and leave time for edge cases.
+Client-side or server-side filtering? :: Client-side for a few hundred rows that are already loaded. For large or changing data, the server filters, sorts and pages, and the component sends those as query params.
+How do you keep table state in the URL? :: Read the query params as inputs with `withComponentInputBinding` and update them with `router.navigate` and `queryParamsHandling: 'merge'`. Refresh, back and sharing then work.
+How do you make the search fast with 10,000 rows? :: Debounce the input, filter in a `computed` so it runs only when needed, and render only the visible rows with pages or virtual scrolling. Rendering is usually slower than filtering.
+How would you make the table reusable? :: Columns as an input with a key, a label and an optional cell template, a generic row type, and outputs for row actions. Data loading stays outside.
+What would you test? :: That searching resets the page, that sorting twice reverses the order, the empty state, and that the last page shows the remaining rows.
+#take
+- List the state, then derive everything else.
+- Filter, sort, then slice.
+- Reset the page when the list changes.
+- Never sort an input in place.
+- Get it working first, then improve it aloud.
+#check
+After searching, the table is empty although there are 3 matches. Why? || Sorting failed || *The page number is still from the longer list || track is wrong || The pipe threw :: Page 4 of a one-page list has no rows.
+Which values should be writable state in this task? || filtered, sorted, rows || *query, sort and page || pages and rows || All of them :: The rest can be calculated.
+#cards
+Order of the pipeline :: Filter, sort, page
+Reset page when the list changes :: `linkedSignal` with the list as its source
+Sort without changing the original :: `toSorted()`

@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, Angular, Vue, testing, tooling, frontend system design and interview rounds: 17 modules, 224 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
+A free, visual course for revising frontend engineering, from HTML to TypeScript, React, Next.js, Angular, Vue, testing, tooling, frontend system design and interview rounds: 17 modules, 244 lessons, animated D3 visuals, live code playgrounds, interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -22,6 +22,7 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 
 - A lesson starts with `@@ id | Title` (optionally `| viz=name`, and `| react=1` or `| vue=1` to load React or Vue in the playground) and has the sections `#why`, `#model`, `#body`, `#pit`, `#iq`, `#take`, `#check` and `#cards`. `#play`, `#playhtml` and `#playcss` add a live playground.
 - In `#pit`, `#iq` and `#cards`, separate the two halves with ` :: `.
+- In `#body`, a line starting with `?> ` is an answer hidden behind a button.
 - In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.

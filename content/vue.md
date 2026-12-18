@@ -1155,3 +1155,1153 @@ A method written as save: () => this.user is broken because… || methods can't 
 Vue 2 end of life :: 31 December 2023
 Migration build package :: `@vue/compat`
 Replacement for .sync :: `v-model:propName`
+
+@@ vu-forms | Forms, validation and accessibility
+#why
+Almost every Vue job involves forms, and the task is often "build a sign-up form with validation". Interviewers watch when errors appear, what happens on submit, and whether the form works with a keyboard and a screen reader.
+#model
+A good form is a **helpful clerk**. They let you finish writing before pointing at a mistake, tell you exactly which box to fix, and don't hand back an empty form because one line was wrong.
+#body
+### v-model on each control
+
+| Control | Value |
+|---|---|
+| Text, textarea | A string |
+| One checkbox | A boolean |
+| Several checkboxes with one `v-model` | An array of their values |
+| Radio buttons | The chosen `value` |
+| `<select multiple>` | An array |
+
+Modifiers: `.trim`, `.number`, and `.lazy`, which updates on `change` instead of every key.
+
+### A form with a schema
+
+```
+<script setup lang="ts">
+import { computed, nextTick, reactive, ref, useId } from 'vue'
+import { z } from 'zod'
+
+const schema = z.object({
+  email: z.email('Enter a valid email'),
+  password: z.string().min(12, 'Use at least 12 characters'),
+})
+type Field = keyof z.infer<typeof schema>
+
+const id = useId()
+const form = reactive({ email: '', password: '' })
+const touched = reactive<Record<Field, boolean>>({ email: false, password: false })
+const sending = ref(false)
+const serverError = ref('')
+const el = ref<HTMLFormElement>()
+
+const errors = computed(() => {
+  const result = schema.safeParse(form)
+  return result.success ? {} : z.flattenError(result.error).fieldErrors
+})
+const shown = (f: Field) => (touched[f] ? errors.value[f]?.[0] : undefined)
+
+async function submit() {
+  touched.email = touched.password = true
+  if (Object.keys(errors.value).length) {
+    await nextTick()
+    el.value?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
+    return
+  }
+  sending.value = true
+  serverError.value = ''
+  try {
+    const res = await fetch('/api/signup', { method: 'POST', body: JSON.stringify(form) })
+    if (!res.ok) serverError.value = 'We couldn’t create the account. Try again.'
+  } finally {
+    sending.value = false
+  }
+}
+</script>
+
+<template>
+  <form ref="el" novalidate @submit.prevent="submit">
+    <label :for="id + 'e'">Email</label>
+    <input :id="id + 'e'" v-model.trim="form.email" type="email" autocomplete="email"
+      :aria-invalid="!!shown('email')" :aria-describedby="id + 'ee'" @blur="touched.email = true">
+    <p :id="id + 'ee'">{{ shown('email') }}</p>
+
+    <label :for="id + 'p'">Password</label>
+    <input :id="id + 'p'" v-model="form.password" type="password" autocomplete="new-password"
+      :aria-invalid="!!shown('password')" :aria-describedby="id + 'pe'" @blur="touched.password = true">
+    <p :id="id + 'pe'">{{ shown('password') }}</p>
+
+    <p v-if="serverError" role="alert">{{ serverError }}</p>
+    <button :disabled="sending">{{ sending ? 'Creating account' : 'Create account' }}</button>
+  </form>
+</template>
+```
+
+The errors are a **`computed`**, so they can't get out of step with the values. What changes is only whether they're **shown**: after the user leaves a field, or after submit.
+
+### Libraries
+
+VeeValidate, FormKit and TanStack Form handle touched state, field arrays and async rules. They pay off with many forms. For one or two, the pattern above is enough.
+
+### useId
+
+`useId()` (Vue 3.5) creates ids that are unique and the same on server and client, so labels work even if the form appears twice on a page.
+#pit
+Errors while the user is still typing the first time :: Wait for blur or submit.
+Disabling the button until the form is valid :: People can't find out what's missing. Let them submit and show the errors.
+Clearing the form after a failed request :: Keep what they typed.
+Only validating in the browser :: The server must check everything again.
+#iq
+How does `v-model` work with checkboxes? :: A single checkbox binds to a boolean. Several with the same array add and remove their `value`. `true-value` and `false-value` change what a single one stores.
+How would you validate a form in Vue? :: A schema, such as Zod, checked in a `computed` that gives errors per field. I show an error once the field was touched or the form submitted. The server validates again with the same rules.
+When should errors appear? :: When the user leaves a field or submits, not on the first key. Once an error is visible, it should disappear as soon as the value is right.
+How do you make form errors accessible? :: Connect the message with `aria-describedby`, set `aria-invalid`, and move focus to the first wrong field after submit. Colour alone isn't enough.
+How do you avoid double submits? :: Disable the button while sending, and make the server safe against repeats with an idempotency key for payments.
+How would you handle a form with changing rows? :: An array of objects with stable ids in the form state, `v-for` keyed by id, and a schema with an array. Never key by index, because removing a row would mix up the inputs.
+#take
+- Derive errors, and store only what was touched.
+- Show errors on blur or submit.
+- Move focus to the first error.
+- Connect messages with `aria-describedby`.
+- Validate on the server too.
+#check
+Three checkboxes share v-model="tags", where tags is []. Ticking two gives… || true || *an array with two values || an object || the last value :: Vue adds and removes the values.
+Where should the list of errors live? || In a ref set by a watcher || *In a computed || In the template || In localStorage :: It's derived from the values.
+#cards
+Update on change instead of input :: `v-model.lazy`
+Unique id, safe with SSR :: `useId()`
+Connects an error to its input :: `aria-describedby`
+
+@@ vu-directives | Custom directives and plugins | vue=1
+#why
+"Write a `v-click-outside`" is a favourite short exercise. It tests DOM access, cleanup and whether you know when a directive is the right tool and when a composable is better.
+#model
+A directive is a **clip-on tool** for an element: it needs something to clip on to. A plugin is **installing something in the whole building**, like a new intercom.
+#body
+```
+<script setup lang="ts">
+import { ref, type Directive } from 'vue'
+
+type Handler = (e: Event) => void
+const handlers = new WeakMap<HTMLElement, Handler>()
+
+const vClickOutside: Directive<HTMLElement, Handler> = {
+  mounted(el, binding) {
+    const listener = (e: Event) => {
+      if (!el.contains(e.target as Node)) binding.value(e)
+    }
+    handlers.set(el, listener)
+    document.addEventListener('pointerdown', listener)
+  },
+  beforeUnmount(el) {
+    document.removeEventListener('pointerdown', handlers.get(el)!)
+  },
+}
+
+const open = ref(true)
+</script>
+
+<template>
+  <div v-if="open" v-click-outside="() => (open = false)">Menu</div>
+</template>
+```
+
+In `<script setup>`, any variable named `vSomething` can be used as `v-something`.
+
+### What a directive receives
+
+| | Example for `v-tip:top.slow="text"` |
+|---|---|
+| `el` | The element |
+| `binding.value` | The content of `text` |
+| `binding.oldValue` | The previous value, in update hooks |
+| `binding.arg` | `'top'` |
+| `binding.modifiers` | `{ slow: true }` |
+
+The hooks have the same names as component hooks: `created`, `beforeMount`, `mounted`, `beforeUpdate`, `updated`, `beforeUnmount`, `unmounted`. A plain function is short for `mounted` and `updated` together.
+
+### Directive, composable or component?
+
+- **Directive:** small DOM behaviour on any element, such as focus, click outside or lazy images.
+- **Composable:** state or logic, even if it touches the DOM through a template ref.
+- **Component:** anything with markup.
+
+### Plugins
+
+```
+import type { App, InjectionKey } from 'vue'
+import { inject } from 'vue'
+
+type Translate = (key: string) => string
+const KEY: InjectionKey<Translate> = Symbol('i18n')
+
+export const i18n = {
+  install(app: App, options: { messages: Record<string, string> }) {
+    const t: Translate = key => options.messages[key] ?? key
+    app.provide(KEY, t)
+    app.config.globalProperties.$t = t
+  },
+}
+
+export function useI18n(): Translate {
+  const t = inject(KEY)
+  if (!t) throw new Error('Call app.use(i18n) first')
+  return t
+}
+```
+
+`app.use(i18n, { messages })` calls `install`. A plugin can provide values, register components and directives, and add global properties. Prefer `provide` with a composable to global properties: the types work, and you can see where it comes from.
+#play A few directives to play with
+const { createApp, ref } = Vue;
+
+const vFocus = { mounted: el => el.focus() };
+
+const vTip = {
+  mounted(el, { value, arg = 'top', modifiers }) {
+    el.title = value;
+    console.log('mounted', { value, arg, modifiers });
+  },
+  updated(el, { value, oldValue }) {
+    if (value === oldValue) return;        // this also runs when the parent re-renders
+    el.title = value;
+    console.log('changed from', oldValue, 'to', value);
+  },
+};
+
+createApp({
+  directives: { focus: vFocus, tip: vTip },
+  setup() { return { text: ref('Save your work'), clicks: ref(0) }; },
+}).mount('#app');
+#playhtml
+<div id="app">
+  <input v-focus v-model="text" aria-label="Tooltip text">
+  <button v-tip:bottom.slow="text">Hover over me</button>
+  <button @click="clicks++">Re-render ({{ clicks }})</button>
+</div>
+#pit
+Adding listeners without removing them :: They outlive the element. Clean up in `beforeUnmount`.
+Doing work in `updated` every time :: It runs whenever the parent re-renders. Compare `value` with `oldValue`.
+Directives on components :: They go to the root element, and don't work with several roots. Use them on native elements.
+Using a directive to show data :: It bypasses rendering and is skipped on the server. Use a component.
+#iq
+How do you write a custom directive? :: An object with hooks such as `mounted` and `beforeUnmount`, which receive the element and a binding with the value, argument and modifiers. In `<script setup>`, name it `vName`.
+When would you use a directive instead of a composable? :: For small behaviour attached to an element in the template, where the user only writes `v-focus`. If it returns state or needs several parts, a composable is better.
+How would you build `v-click-outside`? :: In `mounted`, add a document listener that calls the handler if the element doesn't contain the target. Remove it in `beforeUnmount`.
+What is a Vue plugin? :: An object with an `install(app, options)` function, used with `app.use()`. It sets things up for the whole app: router, store, translations.
+`globalProperties` vs `provide`? :: Global properties are available in every template as `$x` but are hard to type and invisible in `<script setup>`. `provide` with a composable is typed and explicit.
+Do directives run on the server? :: Their DOM hooks don't. If a directive must add attributes during SSR, it can define `getSSRProps`.
+#take
+- Directives are for small DOM behaviour.
+- Clean up in `beforeUnmount`.
+- Compare values in `updated`.
+- `vName` in script setup becomes `v-name`.
+- Plugins set up the app, and `provide` is better than global properties.
+#check
+A directive adds a scroll listener to window in mounted. What's missing? || nextTick || *Removing it in beforeUnmount || A key || defineExpose :: Otherwise it leaks.
+v-tip:left="msg": what is 'left'? || A modifier || The value || *The argument || The hook :: Modifiers come after a dot.
+#cards
+Short function form of a directive runs in… :: `mounted` and `updated`
+Register a plugin :: `app.use(plugin, options)`
+Directive attributes during SSR :: `getSSRProps`
+
+@@ vu-async | Async components, Suspense and errors
+#why
+Interviewers ask what your app does when things go wrong: a component file that doesn't load after a deploy, or a child that throws. Many candidates have only thought about the happy path.
+#model
+Ordering **furniture online**. A lazy component arrives when needed. The loading state is the delivery message, and the error state is what you do when the van breaks down. Without one, there's just an empty room.
+#body
+### Lazy components with all states
+
+```
+import { defineAsyncComponent } from 'vue'
+import Spinner from './Spinner.vue'
+import LoadError from './LoadError.vue'
+
+export const Chart = defineAsyncComponent({
+  loader: () => import('./Chart.vue'),
+  loadingComponent: Spinner,
+  delay: 200,          // don't flash the spinner for fast loads
+  errorComponent: LoadError,
+  timeout: 10_000,
+  onError(error, retry, fail, attempts) {
+    if (attempts <= 2) setTimeout(retry, 500 * attempts)
+    else fail()
+  },
+})
+```
+
+Use it for things most users don't see at once: charts, editors, dialogs. Each one becomes its own file.
+
+### Suspense
+
+`<Suspense>` waits for async children, meaning components with a top-level `await` in `<script setup>` or async components, and shows one fallback for all of them.
+
+```
+<Suspense>
+  <Dashboard />
+  <template #fallback><p>Loading the dashboard</p></template>
+</Suspense>
+```
+
+It's still **experimental**, and it doesn't catch errors. Nuxt uses it inside its pages.
+
+### Catching errors
+
+| Level | Tool | Catches |
+|---|---|---|
+| One request | `try` and `catch` | What you expect to fail |
+| A part of the page | `onErrorCaptured` | Errors from descendants |
+| The app | `app.config.errorHandler` | Everything Vue sees that's left |
+| The browser | `error` and `unhandledrejection` events | Errors outside Vue |
+
+Vue has no error boundary component, but you can write one:
+
+```
+<script setup lang="ts">
+import { onErrorCaptured, ref } from 'vue'
+
+const error = ref<Error | null>(null)
+onErrorCaptured(e => {
+  error.value = e
+  return false          // handled here: don't pass it on
+})
+</script>
+
+<template>
+  <div v-if="error" role="alert">
+    <p>This part of the page didn’t load.</p>
+    <button type="button" @click="error = null">Try again</button>
+  </div>
+  <slot v-else />
+</template>
+```
+
+It catches errors in rendering, lifecycle hooks, watchers, and event handlers, including async ones. It **doesn't** catch an error in a `setTimeout` or in a promise that you neither awaited nor returned.
+
+### After a deploy
+
+Someone with yesterday's page open clicks a link, and the old chunk no longer exists. Vite sends a `vite:preloadError` event. Reload the page **once**, and keep the previous build's files on the server for a while.
+#pit
+No `errorComponent` :: A failed download leaves an empty space.
+Returning `false` without reporting :: The error is hidden from your monitoring. Send it first.
+Creating async components inside a render function or `setup` of a list item :: Each call makes a new component, so it's mounted again every time. Define them at module level.
+Reloading on every chunk error :: A missing file causes an endless loop. Remember that you've tried.
+#iq
+How do you lazy load a component? :: `defineAsyncComponent(() => import('./X.vue'))`. The options add a loading and an error component, a delay, a timeout and retries.
+How do you handle errors globally? :: `app.config.errorHandler` for errors in Vue code, plus `unhandledrejection` for the rest. Both report to a tool such as Sentry with the component and the release.
+How would you build an error boundary? :: A component with a slot and `onErrorCaptured`. On an error it stores it, reports it, returns false to stop it going further, and shows a message with a retry button.
+What errors does `onErrorCaptured` miss? :: Errors in its own component, in timers, in native listeners added by hand, and in promises nobody awaited or returned.
+What is Suspense for? :: One loading state for several async children, instead of many spinners. It's still experimental, so I'd use it knowingly or through Nuxt.
+What happens to lazy routes after a new release? :: Old chunks may be gone, so the import fails. I handle `vite:preloadError` or the router's `onError`, reload once, and keep old files for some time.
+#take
+- Give lazy components a loading and an error state.
+- A delay stops the spinner from flashing.
+- `onErrorCaptured` builds an error boundary.
+- Report errors before you hide them.
+- Plan for missing chunks after a release.
+#check
+Which error does onErrorCaptured in a parent NOT catch? || A child's render error || A child's failed watcher || *A throw inside setTimeout in a child || An error in a child's click handler :: The timer runs outside Vue's handling.
+A spinner flashes for 50 ms each time. Set… || timeout || *delay || attempts || suspensible :: The loading component then appears only for slow loads.
+#cards
+Stop an error from going further up :: Return `false` from `onErrorCaptured`
+App-wide error hook :: `app.config.errorHandler`
+Vite event for a failed chunk :: `vite:preloadError`
+
+@@ vu-transition | Transitions and animations | vue=1
+#why
+Transitions are one of Vue's nicest features and easy to get slightly wrong. You may be asked which classes Vue adds, or how to animate a list when items move.
+#model
+A **stage exit**. Without a transition the actor vanishes. With one, Vue says "start walking", waits until the actor has left, and only then removes them.
+#body
+### The six classes
+
+`<Transition name="fade">` adds classes at the right moment:
+
+| | Start | During | End |
+|---|---|---|---|
+| Entering | `fade-enter-from` | `fade-enter-active` | `fade-enter-to` |
+| Leaving | `fade-leave-from` | `fade-leave-active` | `fade-leave-to` |
+
+```
+.fade-enter-active, .fade-leave-active { transition: opacity .2s, transform .2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(6px); }
+```
+
+Put the `transition` on the `-active` classes and the hidden look on `enter-from` and `leave-to`. Vue listens for the end of the transition and then removes the element.
+
+### What triggers it
+
+`v-if`, `v-show`, a changed `<component :is>`, or a changed `key`. The key is useful: `<Transition><p :key="message">{{ message }}</p></Transition>` animates every new message.
+
+`mode="out-in"` lets the old element leave before the new one enters. Without a mode, both are on the page at the same time.
+
+### Lists
+
+`<TransitionGroup>` works for several elements. Each needs a key. It adds `-move` classes, so items slide to their new places:
+
+```
+.list-move, .list-enter-active, .list-leave-active { transition: all .3s; }
+.list-enter-from, .list-leave-to { opacity: 0; transform: translateX(20px); }
+.list-leave-active { position: absolute; }
+```
+
+The last line takes leaving items out of the layout, so the others can move at once. For moving, Vue uses the **FLIP** method: it notes the old place, lets the layout change, then animates from the old place with `transform`.
+
+### Performance and comfort
+
+Animate `transform` and `opacity`. `height`, `top` and `width` make the browser lay out the page on each frame. Respect `prefers-reduced-motion`.
+
+### Page transitions
+
+```
+<RouterView v-slot="{ Component, route }">
+  <Transition name="fade" mode="out-in">
+    <component :is="Component" :key="route.path" />
+  </Transition>
+</RouterView>
+```
+#play Add, remove and shuffle
+const { createApp, ref } = Vue;
+
+createApp({
+  setup() {
+    let next = 5;
+    const items = ref([1, 2, 3, 4]);
+    return {
+      items,
+      add: () => items.value.splice(Math.floor(Math.random() * (items.value.length + 1)), 0, next++),
+      remove: n => { items.value = items.value.filter(x => x !== n); },
+      shuffle: () => { items.value = [...items.value].sort(() => Math.random() - 0.5); },
+    };
+  },
+}).mount('#app');
+#playhtml
+<div id="app">
+  <button @click="add">Add</button> <button @click="shuffle">Shuffle</button>
+  <transition-group name="list" tag="div" class="row">
+    <button v-for="n in items" :key="n" class="chip" @click="remove(n)">{{ n }}</button>
+  </transition-group>
+</div>
+#playcss
+.row { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #35a06f; color: #fff; cursor: pointer; }
+.list-move, .list-enter-active, .list-leave-active { transition: all .35s; }
+.list-enter-from, .list-leave-to { opacity: 0; transform: scale(.4); }
+.list-leave-active { position: absolute; }
+@media (prefers-reduced-motion: reduce) { .list-move, .list-enter-active, .list-leave-active { transition: none; } }
+#pit
+Index as key in a TransitionGroup :: Vue can't tell which item moved, so the wrong ones animate.
+Two root elements in `<Transition>` :: It accepts one at a time. Use `v-if` and `v-else` with keys, or a wrapper.
+Forgetting `position: absolute` on leaving items :: The others wait and then jump.
+Animating height :: It's not smooth on long pages. Use `transform`, or a grid row from `0fr` to `1fr`.
+#iq
+How does `<Transition>` work? :: When its child is inserted or removed, Vue adds enter or leave classes for the start, the active phase and the end. On leaving, it waits for the CSS to finish before removing the element.
+`Transition` vs `TransitionGroup`? :: Transition handles one element at a time. TransitionGroup handles keyed lists, supports move animations and can render a wrapper with `tag`.
+What does `mode="out-in"` do? :: The old element finishes leaving before the new one enters. It's the usual choice for tabs and pages.
+How do list items animate to a new place? :: With the FLIP method: Vue measures old and new positions, moves items back with a transform, then removes the transform with the `-move` class's transition.
+Can you use JavaScript animations? :: Yes, through hooks such as `@enter="(el, done) => …"`, calling `done` at the end. Set `:css="false"` so Vue doesn't look for CSS transitions.
+How do you keep animations smooth and accessible? :: Animate only transform and opacity, keep them short, and switch them off for people who prefer reduced motion.
+#take
+- `-active` holds the transition, `-from` and `-to` the states.
+- A changed key starts a transition.
+- Lists need TransitionGroup and stable keys.
+- Leaving items should be `position: absolute`.
+- Respect reduced motion.
+#check
+A message changes its text, but the Transition does nothing. Fix… || mode="out-in" || *Bind :key to the message || Use v-show || Add appear :: Vue sees the same element unless the key changes.
+Which class holds the transition property while entering? || enter-from || *enter-active || enter-to || move :: It's present during the whole phase.
+#cards
+Old element leaves first :: `mode="out-in"`
+Class for moving list items :: `name-move`
+Animate on the first render too :: `appear`
+
+@@ vu-query | Server data: caching, races and optimistic updates
+#why
+"Why not just put the API response in Pinia?" is a good senior question. Server data gets old, is shared by many screens and can fail, and each of those needs a plan.
+#model
+Server data is **milk, not honey**. It goes off. A cache needs a date on every carton and a rule for when to buy a new one. Pinia keeps honey well.
+#body
+### What you'd have to build yourself
+
+One copy for all components, no duplicate requests, loading and error states, refetching when data is old, retries, ignoring old responses, and updating after a change. TanStack Query does these.
+
+```
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+interface Todo { id: number; title: string; done: boolean }
+const api = async <T>(url: string, init?: RequestInit): Promise<T> => {
+  const res = await fetch(url, init)
+  if (!res.ok) throw new Error(`Request failed with ${res.status}`)
+  return res.json()
+}
+
+const client = useQueryClient()
+const page = ref(1)
+const key = computed(() => ['todos', page.value])
+
+const { data, isPending, error, refetch } = useQuery({
+  queryKey: key,
+  queryFn: ({ signal }) => api<Todo[]>(`/api/todos?page=${page.value}`, { signal }),
+  staleTime: 30_000,
+  placeholderData: keepPreviousData,
+})
+
+const toggle = useMutation({
+  mutationFn: (t: Todo) =>
+    api<Todo>(`/api/todos/${t.id}`, { method: 'PATCH', body: JSON.stringify({ done: !t.done }) }),
+  onMutate: async t => {
+    const k = key.value
+    await client.cancelQueries({ queryKey: k })
+    const before = client.getQueryData<Todo[]>(k)
+    client.setQueryData<Todo[]>(k, list => list?.map(x => (x.id === t.id ? { ...x, done: !x.done } : x)))
+    return { k, before }
+  },
+  onError: (_e, _t, ctx) => ctx && client.setQueryData(ctx.k, ctx.before),
+  onSettled: () => client.invalidateQueries({ queryKey: ['todos'] }),
+})
+</script>
+
+<template>
+  <p v-if="isPending">Loading tasks</p>
+  <p v-else-if="error" role="alert">The tasks didn’t load. <button @click="refetch()">Try again</button></p>
+  <ul v-else>
+    <li v-for="t in data" :key="t.id">
+      <label><input type="checkbox" :checked="t.done" @change="toggle.mutate(t)"> {{ t.title }}</label>
+    </li>
+  </ul>
+  <button @click="page++">Next page</button>
+</template>
+```
+
+### Ideas to explain
+
+- **The key is the identity.** Two components with the same key share one request and one result. Everything the request depends on belongs in the key.
+- **Stale isn't deleted.** Old data is shown at once and refreshed in the background.
+- **Invalidate after a change**, so every screen that uses the data is updated.
+- **Optimistic update:** change the cache first, remember the old value, put it back on failure. Good for likes and checkboxes, bad for payments.
+
+### Which tool for which data
+
+| Data | Tool |
+|---|---|
+| Server lists and details | TanStack Query, Pinia Colada, or Nuxt's `useFetch` |
+| Session, cart, preferences | Pinia |
+| Filters and page | The URL |
+| An open menu | A `ref` |
+
+### Writing it by hand
+
+For a single request, a composable with an AbortController is fine. Remember three things: cancel the old request, handle the error, and don't show old data for a new id.
+#pit
+A plain value in the query key :: `['user', props.id]` in setup never changes. Use a `computed` or a getter.
+Copying query data into Pinia :: Two copies, and one will be old. Read from the cache.
+A `queryFn` that doesn't throw :: `fetch` doesn't reject on a 500. Check `res.ok`.
+Optimistic updates without a way back :: The screen shows something that never happened.
+#iq
+Why not keep server data in Pinia? :: You can, but then you write caching, refetching, deduplication and error handling yourself. A query library does that. Pinia stays for state the client owns.
+How do you prevent race conditions? :: Cancel the previous request with an AbortController, or ignore results that don't match the latest input. With query keys, each response is stored under its own key, so an old one can't replace a new one.
+What is an optimistic update? :: You show the result before the server confirms it. Save the previous data, change the cache, and restore it if the request fails. Then refetch to be sure.
+What does `staleTime` mean? :: How long data counts as fresh. While it's fresh, no refetch happens on mount or focus. After that the old data is shown and refreshed in the background.
+How do you implement infinite scrolling? :: `useInfiniteQuery` with a cursor, an IntersectionObserver near the end of the list that loads the next page, virtual scrolling for long lists, and a button as a fallback.
+How do you refresh a list after adding an item? :: Invalidate its key, so it's fetched again, or write the server's response into the cache if the order is clear.
+#take
+- Server data needs a cache with rules, not a store.
+- Put everything the request depends on into the key.
+- Show old data, refresh in the background.
+- Invalidate after changes.
+- Optimistic updates need a way back.
+#check
+Two components call useQuery with the same key at the same time. How many requests? || 2 || *1 || 0 || One per render :: They share it.
+Where is an optimistic update a bad idea? || A like button || A checkbox || *A bank transfer || Reordering a list :: A wrong result there misleads people about money.
+#cards
+Refetch everything under a key :: `invalidateQueries({ queryKey })`
+Time before data counts as old :: `staleTime`
+Keep the old page while loading the next :: `placeholderData: keepPreviousData`
+
+@@ vu-render | Render functions, JSX and generic components
+#why
+Templates cover nearly everything, so this is a depth question: what does a template compile to, and when would you write a render function yourself? People who maintain component libraries are asked it often.
+#model
+A template is a **form with boxes to tick**: quick, clear, and the office knows where to look. A render function is a **handwritten letter**: you can say anything, but somebody has to read every word.
+#body
+### What a template becomes
+
+```
+<p class="note" :title="tip">Hi {{ name }}</p>
+```
+
+is compiled to something like:
+
+```
+createElementVNode("p", { class: "note", title: tip }, "Hi " + toDisplayString(name), 9, ["title"])
+```
+
+The `9` is a **patch flag**: only the text and the listed props can change, so Vue skips everything else. The compiler can add that because a template has a fixed structure.
+
+### A render function
+
+```
+import { defineComponent, h } from 'vue'
+
+export const Heading = defineComponent({
+  props: { level: { type: Number, default: 2 } },
+  setup(props, { slots }) {
+    return () => h(`h${props.level}`, { class: 'heading' }, slots.default?.())
+  },
+})
+```
+
+`setup` returns a **function**. It runs again for each render, while `setup` itself runs once. Read props inside the function, or they won't update.
+
+`h(type, props, children)`: listeners are props such as `onClick`, and slots for a component are passed as functions: `h(Card, null, { default: () => 'Hi' })`.
+
+### When it's worth it
+
+- The tag or structure comes from data, such as a heading level or a tree from a CMS.
+- A component changes its slot content, for example adding props to each child.
+- Very small wrapper components, as plain functions.
+
+Otherwise use a template. It's easier to read, and the compiler makes it faster. Often `<component :is="'h' + level">` is all you need.
+
+### JSX
+
+JSX works with `@vitejs/plugin-vue-jsx`. It's Vue, not React: `class` and not `className`, and setup still runs only once. Refs need `.value`, because only templates unwrap them.
+
+### Generic components
+
+```
+<script setup lang="ts" generic="T, K extends string | number">
+const props = defineProps<{ options: T[]; getKey: (o: T) => K; getLabel: (o: T) => string }>()
+const selected = defineModel<T>()
+
+function pick(e: Event) {
+  const index = (e.target as HTMLSelectElement).selectedIndex
+  selected.value = props.options[index]
+}
+</script>
+
+<template>
+  <select @change="pick">
+    <option v-for="o in options" :key="getKey(o)" :selected="o === selected">{{ getLabel(o) }}</option>
+  </select>
+</template>
+```
+
+The type flows through: if `options` is `User[]`, then `v-model` is a `User`.
+#pit
+Reading `props.x` in setup, outside the returned function :: You get the first value only.
+Returning a vnode instead of a function from setup :: It never updates. Return `() => h(…)`.
+Passing slots as an array to a component :: Vue warns and can't optimise. Pass functions.
+JSX for everyday components :: You lose patch flags and scoped-style convenience for nothing.
+#iq
+What does a Vue template compile to? :: A render function that returns virtual DOM nodes, with static parts hoisted and patch flags on dynamic ones. With a build step this happens ahead of time, so the compiler isn't shipped.
+When would you write a render function? :: When the structure depends on data in a way templates express badly, or in library code that works on slots. For normal UI I use templates.
+Template vs JSX in Vue? :: Templates are optimised by the compiler and easier to scan. JSX has the full power of JavaScript. Both can be used in one project, but templates are the convention.
+What is `h`? :: The function that creates a virtual node from a type, props and children. Templates and JSX end up as calls to it or a similar one.
+What is a functional component? :: A plain function from props to vnodes, without state or lifecycle. In Vue 3 its speed advantage is small, so it's mainly a short way to write tiny wrappers.
+How do you type a reusable select or table? :: With the `generic` attribute on `<script setup>`. Props, emits, `defineModel` and slots can all use the type parameter.
+#take
+- Templates compile to optimised render functions.
+- `setup` returns a render function, not a vnode.
+- Read props inside the render function.
+- Use render functions only when the structure is dynamic.
+- `generic` gives typed reusable components.
+#check
+setup(props) { const t = 'h' + props.level; return () => h(t) } doesn't react to a new level. Why? || h is cached || *props.level was read once in setup || Slots are missing || It needs a key :: Move it into the returned function.
+Why are templates usually faster than hand-written render functions? || They skip the virtual DOM || *The compiler marks what can change || They run on the server || They're cached by the browser :: Patch flags limit the comparison.
+#cards
+Arguments of h :: Type, props, children
+Type parameter on script setup :: `generic="T"`
+A click listener in h :: `onClick` in the props object
+
+@@ vu-security | Security in Vue apps
+#why
+Vue escapes text, and that's where many answers stop. The follow-ups are about what it **doesn't** protect: `v-html`, links, server-rendered templates and tokens.
+#model
+Vue is a **postal service that seals every letter** you send through the normal counter. `v-html` is the side door with no check. Links are addresses: Vue delivers them without asking where they lead.
+#body
+### What Vue does and doesn't do
+
+| You write | Safe? |
+|---|---|
+| `{{ text }}` | Yes, escaped |
+| `:title="text"` | Yes, escaped |
+| `v-html="html"` | **No**, inserted as it is |
+| `:href="url"` | **No**, `javascript:` links work |
+| `:style="userObject"` | No, it can cover the page to trick clicks |
+| A template built from user input | **No**, it can run any code |
+
+Angular and React have some protection for links. Vue leaves them to you.
+
+```
+<script setup lang="ts">
+import { computed } from 'vue'
+
+const props = defineProps<{ href: string }>()
+
+const safe = computed(() => {
+  try {
+    const url = new URL(props.href, 'https://example.com')
+    return ['https:', 'http:', 'mailto:'].includes(url.protocol) ? props.href : undefined
+  } catch {
+    return undefined
+  }
+})
+</script>
+
+<template>
+  <a :href="safe" rel="noopener noreferrer"><slot /></a>
+</template>
+```
+
+Use an **allowlist** of protocols. Blocking only `javascript:` misses variations.
+
+### Rich text
+
+1. Clean it on the server with an allowlist when it's saved.
+2. Clean it again before showing it, for example with DOMPurify: `v-html="DOMPurify.sanitize(html)"`.
+3. Add a Content Security Policy, so anything that slips through doesn't run.
+
+### Templates are code
+
+Mounting Vue on HTML that the server created from user input is dangerous. If a user's name is `{{ constructor.constructor('alert(1)')() }}`, Vue runs it. Use `v-pre` on such parts, or don't mix server templates with Vue on the same element.
+
+### Sessions and requests
+
+- Prefer an `HttpOnly`, `Secure`, `SameSite` cookie for sessions. Scripts can't read it.
+- With cookies, protect changing requests against CSRF with a token and `SameSite`.
+- `VITE_` variables and Nuxt's `runtimeConfig.public` are in the bundle. Never put secrets there.
+- Route guards hide pages. The API decides who may see data.
+
+### State from the server
+
+With SSR, state is written into the page. `JSON.stringify` inside a `<script>` isn't safe, because a text containing `</script>` closes it. Use `devalue` or `serialize-javascript`. Nuxt does this for you.
+#pit
+A `<RichText>` component that uses `v-html` without cleaning :: Everyone who uses it inherits the hole. Clean inside the component.
+Trusting links from an API :: The API may store what another user typed.
+Tokens in localStorage because it's easy :: One XSS and they're gone.
+Thinking the ESLint rule is enough :: `vue/no-v-html` warns, and then someone disables it. Review each case.
+#iq
+How does Vue protect against XSS? :: It escapes interpolation and attribute bindings. It doesn't protect `v-html`, URLs, or templates made from user input, so those need care.
+How would you show HTML from a rich text editor? :: Sanitise with an allowlist on the server and again with DOMPurify before `v-html`, and add a CSP as a second layer.
+Is `:href` safe in Vue? :: Attribute values are escaped, but the protocol isn't checked, so `javascript:` runs on click. I parse the URL and allow only http, https and mailto.
+Where do you store auth tokens? :: In an `HttpOnly` cookie if possible, so scripts can't read it, with CSRF protection. If the API needs a bearer token, a short-lived one in memory.
+Can environment variables hold secrets in a Vue app? :: Not in the client. Anything with the `VITE_` prefix is put into the JavaScript. Secrets stay on a server that calls the API for you.
+What is template injection? :: When user input becomes part of a Vue template, the expressions in it run. It happens with server-rendered pages that Vue mounts on. Use `v-pre`, or pass the data as props.
+#take
+- Interpolation is safe. `v-html`, links and templates aren't.
+- Allow known protocols.
+- Sanitise on the server and before display.
+- Nothing in the bundle is secret.
+- The API enforces permissions.
+#check
+A profile has :href="user.website". An attacker sets it to javascript:alert(1). Vue… || removes it || escapes it || *renders it, and it runs on click || throws :: Check the protocol yourself.
+Which value is safe to put in VITE_SOMETHING? || A database password || A private API key || *The public API base URL || A signing secret :: It's visible to everyone.
+#cards
+Library to clean HTML :: DOMPurify
+Skip compiling a part of the page :: `v-pre`
+Prefix that makes a variable public in Vite :: `VITE_`
+
+@@ vu-arch | Structuring a large Vue app
+#why
+For lead roles the question is how you'd keep a Vue codebase healthy with several teams. Vue gives you more freedom than Angular, so the structure has to come from you.
+#model
+A **shared kitchen** works if every shelf has a label and the rules are on the door. Without labels it works for two people and fails for ten.
+#body
+### By feature
+
+```
+src/
+  app/            main.ts, router, plugins
+  shared/
+    ui/           BaseButton, BaseDialog
+    composables/  useDebounce
+  features/
+    orders/
+      index.ts        what others may use
+      routes.ts
+      api.ts
+      useOrders.ts
+      components/
+    catalog/
+```
+
+A feature exports a few things from `index.ts`, and the rest is private. Features don't import from each other's folders. Check it with an ESLint import rule, so nobody has to remember it.
+
+### Layers inside a feature
+
+| Layer | Job | Knows about |
+|---|---|---|
+| `api.ts` | Requests and checking the response | The backend |
+| `useOrders.ts` | State and logic | `api.ts` |
+| Page component | Connects logic and UI | The composable |
+| UI components | Show props, emit events | Nothing else |
+
+If the backend changes, you edit one file. If the design changes, the logic stays.
+
+### A design system
+
+- **Base components** wrap native elements: `BaseButton` and `BaseInput`, with slots and fallthrough attributes rather than fifty props.
+- **Tokens** as CSS variables, so a theme is a set of values.
+- **Headless libraries**, such as Reka UI or Headless UI, for menus, comboboxes and dialogs: accessible behaviour without a look.
+- **Storybook or Histoire** to show and test them.
+
+### Conventions worth writing down
+
+Composition API with `<script setup>`, component names of two words or more, typed props and emits, Pinia only for client state, and tests next to the code. Put as many as you can into ESLint and TypeScript, so reviews are about design.
+
+### Monorepo or micro frontends
+
+A monorepo with pnpm workspaces lets several apps share `ui` and `utils` packages. Micro frontends, for example with Module Federation, let teams release on their own. They cost duplicate dependencies, a shared shell and harder testing. Start with the first unless teams truly can't release together.
+#pit
+Global registration of every component :: You can't see where a component comes from, and unused ones stay in the bundle. Import them.
+A `BaseTable` with 40 props :: Each new case adds another. Offer slots and small parts.
+One `index.ts` that exports the whole app :: It creates import cycles and slows down the dev server.
+Sharing code too early :: Two similar components may grow apart. Wait for the third use.
+#iq
+How would you structure a large Vue app? :: By feature, with a public `index.ts` for each, layers for API, composables and components, and shared UI without business logic. Lint rules enforce the boundaries, and each feature's routes are lazy loaded.
+How do you design a reusable component? :: A small API: typed props for data, events for changes, slots for markup, and `$attrs` passed to the right element. I build it from real uses and document it in Storybook.
+How do you keep API changes from spreading? :: One module per feature talks to the backend, validates the response and maps it to the app's own types. Components never see the raw response.
+What would you put in a shared UI library? :: Base inputs, buttons, dialogs, layout parts and tokens. No API calls and no store. It's versioned, with visual and accessibility tests.
+How do you keep code consistent across teams? :: TypeScript strict mode, ESLint with the Vue plugin, formatting on commit, generators for new features, and short written decisions for the rest.
+How would you improve a messy codebase? :: Pick the area that changes most, define its boundary, move its code, and add a lint rule so it stays clean. Repeat with the next one, alongside feature work.
+#take
+- Group by feature, with one public file each.
+- Keep API, logic and UI in separate layers.
+- Slots instead of ever more props.
+- Let tools enforce the rules.
+- Choose micro frontends only for independent releases.
+#check
+A shared BaseCard needs an optional footer with buttons. Best API? || A footerHtml prop || *A footer slot || Five button props || A store :: Slots let the user decide the markup.
+Which file should change when the API renames a field? || Every component || The store and all pages || *The feature's api.ts || The router :: It maps the response to your own types.
+#cards
+Public entry of a feature :: Its `index.ts`
+Behaviour without styling :: Headless components, such as Reka UI
+Component names should have… :: At least two words, so they never clash with HTML
+
+@@ vu-output | Predict the output: Vue reactivity | vue=1
+#why
+Short reactivity snippets come up in phone screens and online tests. They all rest on a few rules: updates are batched, `computed` is lazy, and a copy isn't reactive.
+#model
+Vue is a **waiter who takes the whole table's order** before walking to the kitchen. If you change your mind twice before he leaves, the kitchen only hears the last version.
+#body
+Say your answer aloud before you open each one. Each snippet runs inside `setup`.
+
+### 1. Two changes, one watcher
+
+```
+const n = ref(0)
+watch(n, v => console.log('watch', v))
+n.value++
+n.value++
+console.log('end')
+```
+
+?> **Logs:** `end`, `watch 2`. The watcher waits for the current code to finish and runs once.
+
+### 2. There and back
+
+```
+const n = ref(0)
+watch(n, () => console.log('changed'))
+n.value = 5
+n.value = 0
+```
+
+?> **Logs:** nothing. When the watcher runs, the value is the same as before.
+
+### 3. A lazy computed
+
+```
+const n = ref(1)
+const double = computed(() => { console.log('run'); return n.value * 2 })
+n.value = 2
+console.log('read')
+double.value
+double.value
+```
+
+?> **Logs:** `read`, `run`. It runs on the first read, and the second uses the cache.
+
+### 4. watchEffect with a condition
+
+```
+const on = ref(false), n = ref(0)
+watchEffect(() => console.log(on.value ? n.value : 'off'))
+n.value = 1
+await nextTick()
+on.value = true
+await nextTick()
+n.value = 2
+```
+
+?> **Logs:** `off`, `1`, `2`. While `on` is false, `n` isn't read, so changing it does nothing.
+
+### 5. The order of updates
+
+`n` is used in the template. After mounting, a click handler runs:
+
+```
+n.value++
+nextTick(() => console.log('nextTick'))
+console.log('handler')
+```
+
+The component also has `watch(n, () => console.log('watch'))` and `onUpdated(() => console.log('updated'))`.
+
+?> **Logs:** `handler`, `watch`, `updated`, `nextTick`. Watchers run before the component updates.
+
+### 6. Same or not?
+
+```
+const raw = { n: 1 }
+const a = reactive(raw)
+console.log(a === raw)
+console.log(reactive(raw) === a)
+console.log(ref(raw).value === a)
+```
+
+?> **Logs:** `false`, `true`, `true`. There's one proxy per object, and `ref` uses the same one.
+
+### 7. Refs inside reactive
+
+```
+const n = ref(1)
+const obj = reactive({ n })
+const list = reactive([n])
+console.log(obj.n)
+console.log(list[0].value)
+```
+
+?> **Logs:** `1`, `1`. Refs are unwrapped as properties of a reactive **object**, not as items of an **array**, which still need `.value`.
+
+### 8. Destructured
+
+```
+const state = reactive({ n: 1 })
+let { n } = state
+n++
+console.log(state.n, n)
+```
+
+?> **Logs:** `1 2`. `n` is a separate number.
+#play Check them yourself
+const { createApp, ref, reactive, computed, watch, watchEffect, nextTick, onMounted, onUpdated } = Vue;
+
+createApp({
+  setup() {
+    const n = ref(0);
+    watch(n, v => console.log('watch', v));
+    onUpdated(() => console.log('updated'));
+
+    onMounted(async () => {
+      n.value++;
+      n.value++;
+      nextTick(() => console.log('nextTick'));
+      console.log('handler');
+
+      await nextTick();
+      console.log('---');
+      const raw = { n: 1 };
+      const a = reactive(raw);
+      console.log(a === raw, reactive(raw) === a, ref(raw).value === a);
+
+      const lazy = computed(() => { console.log('computed runs'); return n.value * 2; });
+      console.log('before the read');
+      lazy.value; lazy.value;
+    });
+    return { n };
+  },
+}).mount('#app');
+#playhtml
+<p id="app">n is {{ n }}</p>
+#pit
+Expecting a watcher to run immediately :: It's queued. Use `flush: 'sync'` only for debugging.
+Forgetting that `watchEffect` runs at once :: It logs before the next line of setup.
+Comparing proxies with originals :: `===` is false. Compare ids.
+Answering too quickly :: Say which rule applies, then the result.
+#iq
+Why does the watcher run only once after two changes? :: Vue queues it and runs the queue in a microtask. A job that's already in the queue isn't added again, and it sees the last value.
+In which order do a watcher, the DOM update and `nextTick` run? :: Watchers first, then the component updates, then `onUpdated` and watchers with `flush: 'post'`, and finally the `nextTick` callback.
+When does `watchEffect` run for the first time? :: Immediately, during setup. `watch` waits for a change unless you pass `immediate: true`.
+Why doesn't a watcher fire when the value returns to the original? :: Before calling you, Vue compares the new value with the old one. They're equal, so there's nothing to report.
+When are refs unwrapped automatically? :: In templates, when they're top-level, and as properties of a reactive object. Not in arrays or Maps, and not in plain objects.
+Does a `computed` run if nothing uses it? :: No. It runs on the first read and again only when it's read after a dependency changed.
+#take
+- Changes are batched into one run.
+- Watch, update, updated hook, then nextTick.
+- `computed` runs only when read.
+- `watchEffect` runs at once and tracks only what it read.
+- Refs in arrays aren't unwrapped.
+#check
+A watcher on n: n.value goes 1, 2, 1 in one function, starting from 1. How many calls? || 3 || 2 || 1 || *0 :: The final value equals the old one.
+const list = reactive([ref(5)]). What gives 5? || list[0] || *list[0].value || list.value[0] || list[0]() :: Array items aren't unwrapped.
+#cards
+Runs first, watch or DOM update? :: The watcher, unless `flush: 'post'`
+reactive(raw) called twice gives… :: The same proxy
+watchEffect first runs… :: Immediately, during setup
+
+@@ vu-machine | Machine coding: an autocomplete | vue=1
+#why
+An autocomplete is the classic Vue machine coding task because it looks small and hides a lot: debounce, race conditions, keyboard control and accessibility. A working, well-explained 80% beats an unfinished 100%.
+#model
+Build it like a **sandwich**: first the bread (input and list), then the filling (loading data), then the sauce (keyboard, empty and error states). You can serve it after any layer.
+#body
+### Before you type
+
+Ask: is the data local or from an API? Must the user choose from the list, or is free text fine? Then name the state: `query`, `items`, `active`, `open` and `status`.
+
+### The solution
+
+```
+<script setup lang="ts">
+import { onWatcherCleanup, ref, useId, watch } from 'vue'
+
+const { search, label } = defineProps<{
+  label: string
+  search: (q: string, signal: AbortSignal) => Promise<string[]>
+}>()
+const emit = defineEmits<{ select: [item: string] }>()
+
+const id = useId()
+const query = ref('')
+const items = ref<string[]>([])
+const active = ref(-1)
+const open = ref(false)
+const status = ref<'idle' | 'loading' | 'error'>('idle')
+let chosen = ''
+
+watch(query, q => {
+  if (q === chosen) return
+  active.value = -1
+  if (q.trim().length < 2) {
+    open.value = false
+    return
+  }
+  const controller = new AbortController()
+  const timer = setTimeout(async () => {
+    status.value = 'loading'
+    open.value = true
+    try {
+      const found = await search(q.trim(), controller.signal)
+      if (controller.signal.aborted) return
+      items.value = found
+      status.value = 'idle'
+    } catch {
+      if (!controller.signal.aborted) status.value = 'error'
+    }
+  }, 250)
+  onWatcherCleanup(() => {
+    clearTimeout(timer)
+    controller.abort()
+  })
+})
+
+function choose(item: string) {
+  chosen = query.value = item
+  open.value = false
+  emit('select', item)
+}
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') open.value = false
+  if (!open.value || !items.value.length) return
+  const n = items.value.length
+  if (e.key === 'ArrowDown') active.value = (active.value + 1) % n
+  else if (e.key === 'ArrowUp') active.value = (active.value - 1 + n) % n
+  else if (e.key === 'Enter' && active.value >= 0) choose(items.value[active.value]!)
+  else return
+  e.preventDefault()
+}
+</script>
+
+<template>
+  <div @focusout="open = false">
+    <label :for="id">{{ label }}</label>
+    <input :id="id" v-model="query" role="combobox" autocomplete="off" aria-autocomplete="list"
+      :aria-expanded="open" :aria-controls="id + '-list'"
+      :aria-activedescendant="active >= 0 ? `${id}-${active}` : undefined" @keydown="onKey">
+    <ul v-show="open && status === 'idle' && items.length" :id="id + '-list'" role="listbox" :aria-label="label">
+      <li v-for="(item, i) in items" :id="`${id}-${i}`" :key="item" role="option"
+        :aria-selected="i === active" @pointerdown.prevent="choose(item)">{{ item }}</li>
+    </ul>
+    <p v-if="open" role="status">
+      {{ status === 'loading' ? 'Searching' : status === 'error' ? 'The search failed. Try again.' : items.length ? '' : 'No matches' }}
+    </p>
+  </div>
+</template>
+```
+
+### What to point out
+
+- **One cleanup does two jobs.** `onWatcherCleanup` clears the timer, which is the debounce, and aborts the old request, which prevents the race.
+- **`@pointerdown.prevent`** keeps the focus in the input. With `@click`, the list would close on blur before the click arrives.
+- **Focus stays in the input.** `aria-activedescendant` tells screen readers which option is active.
+- **The search function is a prop**, so the component works with any API and is easy to test.
+
+### If there's time
+
+Highlight the matching letters without `v-html`, scroll the active option into view, cache earlier results in a `Map`, add a slot for each option, and write a test with a fake `search`.
+
+### Other tasks to practise
+
+Tabs with KeepAlive, an accordion, a todo list with filters, a nested comment tree, infinite scrolling, a kanban board, and a toast system with a composable.
+#play The core of it
+const { createApp, ref, watch } = Vue;
+const CITIES = ['Agra', 'Ahmedabad', 'Bengaluru', 'Bhopal', 'Chennai', 'Delhi', 'Hyderabad', 'Indore', 'Jaipur', 'Kochi', 'Kolkata', 'Lucknow', 'Mumbai', 'Nagpur', 'Patna', 'Pune'];
+
+// A fake API. Short queries answer more slowly, so old responses arrive last.
+const search = q => new Promise(done => setTimeout(() =>
+  done(CITIES.filter(c => c.toLowerCase().includes(q.toLowerCase()))), 900 - q.length * 250));
+
+createApp({
+  setup() {
+    const query = ref(''), items = ref([]), active = ref(-1);
+
+    watch(query, (q, old, onCleanup) => {
+      let cancelled = false;
+      onCleanup(() => { cancelled = true; });      // remove this line and type "ko" quickly
+      active.value = -1;
+      if (!q) { items.value = []; return; }
+      search(q).then(found => {
+        console.log(cancelled ? 'ignored' : 'used', 'the answer for "' + q + '"');
+        if (!cancelled) items.value = found;
+      });
+    });
+    const move = step => { const n = items.value.length; if (n) active.value = (active.value + step + n) % n; };
+    const choose = i => { if (items.value[i]) console.log('chosen:', items.value[i]); };
+    return { query, items, active, move, choose };
+  },
+}).mount('#app');
+#playhtml
+<div id="app">
+  <label>City <input v-model="query" autocomplete="off" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter="choose(active)"></label>
+  <ul>
+    <li v-for="(c, i) in items" :key="c" :style="{ background: i === active ? '#d7f0e4' : '' }" @pointerdown.prevent="choose(i)">{{ c }}</li>
+  </ul>
+</div>
+#pit
+Closing on blur with `@click` on the options :: The list disappears before the click. Use `pointerdown` with `preventDefault`.
+Debounce without cancelling :: Slow responses can still arrive in the wrong order.
+Searching again after choosing :: Setting the input starts the watcher. Remember the chosen value.
+Highlighting with `v-html` :: The query could contain HTML. Split the text and use `<mark>`.
+#iq
+How would you approach this task? :: Clarify for two minutes, list the state, get an input with a filtered local list working, then add the API, debounce, cancelling, keyboard and messages. I explain trade-offs as I go.
+How do you prevent old results from replacing new ones? :: Abort the previous request in the watcher's cleanup, and check that the signal isn't aborted before writing the result.
+Debounce or throttle here? :: Debounce: wait until typing stops. Throttle runs at a steady rate and suits scrolling or resizing.
+How do you make an autocomplete accessible? :: The combobox pattern: `role="combobox"` with `aria-expanded` and `aria-controls`, options in a listbox, arrow keys, Enter and Escape, and `aria-activedescendant` for the active option.
+How would you test it? :: Mount it with a fake search and fake timers. Type, move time forward, and check the options. Then press ArrowDown and Enter and expect the `select` event. A second test lets an old answer arrive last.
+Would you build this in a real project? :: Usually not. I'd use a headless combobox and style it, because the accessibility details take a long time. I'd write the data part.
+#take
+- Get a simple version working early.
+- Debounce and cancel in one cleanup.
+- Keep focus in the input.
+- Handle loading, empty and error states.
+- Pass the search function as a prop.
+#check
+A user types "pu", then "pune". The answer for "pu" arrives last. Without cancelling, the list shows… || results for "pune" || *results for "pu" || nothing || both :: The last response to arrive wins.
+Clicking an option does nothing because the list closes first. Best fix? || A longer timeout || *pointerdown with preventDefault || v-if instead of v-show || Remove blur :: The input keeps its focus, so there's no blur.
+#cards
+Wait until typing stops :: Debounce
+Active option without moving focus :: `aria-activedescendant`
+Cancels the timer and the request :: One `onWatcherCleanup`
