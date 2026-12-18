@@ -38,59 +38,61 @@ const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
-  const home=`<li class="mod${cur==='home'?' cur':''}"><div class="mrow"><a class="mlink" href="${H('home')}"${cur==='home'?' aria-current="page"':''}><span class="dot" style="--mc:var(--ink)">0</span><span><span class="rname">Home</span><span class="rmeta">All topics and revision plans</span></span></a></div></li>`;
-  $('#route').innerHTML=home+M.map(m=>{const op=OPEN.has(m.id),c=m.id===cur;
-    return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot${SC[m.id]!=null?' done':''}">${m.n}</span><span><span class="rname">${esc(m.title)}</span><span class="rmeta">${m.secs.length} lessons${SC[m.id]!=null?' · quiz '+SC[m.id]+'/'+m.quiz.length:''}</span></span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
-    <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"><span>${x.k}</span>${esc(x.h)}</a></li>`).join('')).join('')}<li class="grp">Review</li><li><a class="qz" href="${H('questions-'+m.id)}" data-l="questions-${m.id}"><span>?</span>Interview questions · ${qCount(m)}</a></li>${m.cards.length?`<li><a class="qz" href="${H('cards-'+m.id)}" data-l="cards-${m.id}"><span>F</span>Flashcards · ${m.cards.length} cards</a></li>`:''}<li><a class="qz" href="${H('quiz-'+m.id)}" data-l="quiz-${m.id}"><span>Q</span>Quiz · ${m.quiz.length} questions</a></li></ul></li>`;}).join('');
+  // The sidebar shows the subject you're in, grouped the same way as the homepage.
+  const ts=TRACKS.filter(t=>t.groups.some(g=>g[2].includes(cur))),list=ts.length?ts:TRACKS;
+  const mod=m=>{const op=OPEN.has(m.id),c=m.id===cur,link=(id,t,n)=>`<li><a class="qz" href="${H(id)}" data-l="${id}">${t}<em>${n}</em></a></li>`;
+    return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot"></span><span class="rname">${esc(m.title)}</span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
+    <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"${VIS.ids.includes(x.id)?' class="seen"':''}>${esc(x.h)}${VIS.ids.includes(x.id)?'<span class="vh"> (opened)</span>':''}</a></li>`).join('')).join('')}<li class="grp">Practise</li>${link('questions-'+m.id,'Interview questions',qCount(m))}${m.cards.length?link('cards-'+m.id,'Flashcards',m.cards.length):''}${link('quiz-'+m.id,'Quiz',SC[m.id]!=null?SC[m.id]+'/'+m.quiz.length:m.quiz.length)}</ul></li>`;};
+  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''}>Mock interview</a></li>`+list.map(t=>(TRACKS.length>1?`<li class="s-sub">${esc(t.title)}</li>`:'')+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('');
 }
-
-const oneLine=h=>{const t=String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([,.;:)])/g,'$1').trim();if(t.length<=130)return t;const c=t.slice(0,129);return c.slice(0,c.lastIndexOf(' ')).replace(/[,.;:]$/,'')+'…';};
-function modPage(m){
-  const i=M.indexOf(m),prev=M[i-1],next=M[i+1],first=m.secs[0];
-  return `<header class="mhead band"><div class="wrap">
-  <p class="mnum">Module ${m.n} of ${M.length}</p><h1>${esc(m.title)}</h1><p class="lead">${esc(m.lead)}</p>
-  <div class="ctrls" style="margin-top:22px"><a class="cta" href="${H(first.id)}">Start with ${first.k} ${esc(first.h)}</a><a class="cta ghost" href="${H('quiz-'+m.id)}">Take the quiz (${m.quiz.length})</a><a class="cta ghost" href="${H('questions-'+m.id)}">All ${qCount(m)} interview questions</a></div>
-  </div></header>
-  <section class="band"><div class="wrap" style="max-width:1000px"><h2 style="font-size:clamp(24px,3vw,30px)">What this module covers</h2><p style="color:var(--mute);margin:6px 0 0">${m.secs.length} lessons in ${m.groups.length} parts. Each lesson is its own page with theory${m.secs.some(x=>x.viz)?' and, for most, a live visual':''}.</p>
-  <div class="ov">${m.groups.map(([gn,ls],gi)=>`<div class="ovp"><p class="ovn">Part ${gi+1}</p><h3>${esc(gn)}</h3><ol>${ls.map(x=>`<li><a href="${H(x.id)}"><span class="mono">${x.k}</span><span>${esc(x.h)}</span>${x.viz?'<em class="badge acc">visual</em>':''}</a><p class="ovd">${esc(oneLine(x.why||x.body))}</p></li>`).join('')}</ol></div>`).join('')}
-  <div class="ovp"><p class="ovn">Review</p><h3>Questions, flashcards and quiz</h3><ol><li><a href="${H('questions-'+m.id)}"><span class="mono">?</span><span>${qCount(m)} interview questions</span></a></li>${m.cards.length?`<li><a href="${H('cards-'+m.id)}"><span class="mono">F</span><span>${m.cards.length} flashcards</span></a></li>`:''}<li><a href="${H('quiz-'+m.id)}"><span class="mono">Q</span><span>${m.quiz.length} questions${SC[m.id]!=null?' · best '+SC[m.id]+'/'+m.quiz.length:''}</span></a></li></ol></div></div>
-  </div></section>
-  <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${H(prev.id)}"><span>Previous module</span><b>${prev.n}. ${esc(prev.title)}</b></a>`:'<a href="'+H('home')+'"><span>Back to</span><b>Route map</b></a>'}${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next module</span><b>${next.n}. ${esc(next.title)}</b></a>`:'<a href="'+H('home')+'" style="text-align:right"><span>Finished</span><b>Route map</b></a>'}</nav>`;
-}
+const modPage=m=>moduleHTML(homeX(),m);
 function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi,m.groups[gi]];}
 function lessonPage(m,s){
-  const i=m.secs.indexOf(s),prev=m.secs[i-1],next=m.secs[i+1];const [gi,g]=partOf(m,s);const pi=g[1].indexOf(s);
-  const pv=prev?`<a href="${H(prev.id)}"><span>Previous lesson</span><b>${prev.k} ${esc(prev.h)}</b></a>`:`<a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)} overview</b></a>`;
-  const nx=next?`<a href="${H(next.id)}" style="text-align:right"><span>Next lesson${partOf(m,next)[0]!==gi?' · Part '+(partOf(m,next)[0]+1):''}</span><b>${next.k} ${esc(next.h)}</b></a>`:`<a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Module complete</span><b>Take the ${esc(m.title)} quiz</b></a>`;
-  return `<header class="lhead band"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Part ${gi+1}: ${esc(g[0])}</span></nav>
-  <p class="mnum">${esc(m.title)} · Lesson ${s.k}</p><h1>${esc(s.h)}</h1><div class="lmeta"><span>Part ${gi+1}: ${esc(g[0])} · ${pi+1} of ${g[1].length}</span><span>${Math.max(2,Math.round((lessonBody(s).replace(/<[^>]+>/g,' ').split(/\s+/).length)/220))} min read</span>${s.viz||s.play?`<span class="badge acc">${s.play?'Visual + playground':'Interactive visual'}</span>`:''}</div>${onThisPage(s)}
-  <div class="prog" aria-label="Module progress: lesson ${i+1} of ${m.secs.length}">${m.secs.map((x,j)=>`<a href="${H(x.id)}" title="${x.k} ${esc(x.h)}" class="${j<i?'done':j===i?'now':''}"></a>`).join('')}</div>
-  </div></header>
+  const i=m.secs.indexOf(s),prev=m.secs[i-1],next=m.secs[i+1];const g=partOf(m,s)[1];
+  const pv=prev?`<a href="${H(prev.id)}"><span>Previous lesson</span><b>${esc(prev.h)}</b></a>`:`<a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)} overview</b></a>`;
+  const nx=next?`<a href="${H(next.id)}" style="text-align:right"><span>Next lesson</span><b>${esc(next.h)}</b></a>`:`<a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Last lesson done</span><b>Take the ${esc(m.title)} quiz</b></a>`;
+  const mins=Math.max(2,Math.round((lessonBody(s).replace(/<[^>]+>/g,' ').split(/\s+/).length)/220)),has=s.viz&&s.play?'Interactive visual and playground':s.play?'Live playground':s.viz?'Interactive visual':'';
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav>
+  <h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i+1} of ${m.secs.length}</span><span>${mins} min read</span>${has?`<span>${has}</span>`:''}</p>
+  <div class="lcells prog" aria-hidden="true">${m.secs.map((x,j)=>`<i class="${j===i?'now':VIS.ids.includes(x.id)?'on':''}"></i>`).join('')}</div>${onThisPage(s)}</header>
   <section class="sec" id="${s.id}" style="padding-top:clamp(24px,3vw,40px)"><div class="wrap">${lessonBody(s)}</div></section>
   <nav class="pnav" aria-label="Lesson navigation">${pv}${nx}</nav>`;
 }
-function quizPage(m){
-  const i=M.indexOf(m),next=M[i+1],last=m.secs[m.secs.length-1];
-  return `<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><p class="mnum">Module ${m.n} review</p><h1>Quiz: ${esc(m.title)}</h1><p class="lead" style="margin:12px 0 0">${m.quiz.length} questions. Pick an answer to see the explanation. Your best score is saved.</p></div></header>
-  <section class="quiz" id="quiz-${m.id}" style="margin-top:0;border-top:0"><div class="wrap"><div id="qbox"></div></div></section>
-  <nav class="pnav" aria-label="Quiz navigation"><a href="${H(last.id)}"><span>Previous lesson</span><b>${last.k} ${esc(last.h)}</b></a>${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next module</span><b>${next.n}. ${esc(next.title)}</b></a>`:'<a href="'+H('home')+'" style="text-align:right"><span>Finished</span><b>Route map</b></a>'}</nav>`;
+// Quiz questions are plain text. When one contains a whole snippet, show the snippet as code.
+function qText(q){
+  const st='(?:console|const|let|var|Promise|setTimeout|user)\\b',fmt=c=>`<pre class="nocopy"><code>${esc(c.trim().replace(/;\s+/g,';\n'))}</code></pre>`;
+  let m=q.match(new RegExp('^([^;]{0,80}?\\?)\\s+('+st+'.*;)$'));if(m)return `<p class="qp">${esc(m[1])}</p>${fmt(m[2])}`;
+  m=q.match(new RegExp('^('+st+'[^?]*?;)\\s+([^;]+)$'));if(m)return `${fmt(m[1])}<p class="qp">${esc(m[2].replace(/^(inside|prints)/,w=>w[0].toUpperCase()+w.slice(1)))}</p>`;
+  return `<p class="qp">${esc(q)}</p>`;
 }
-
+const pageHead=(m,last,h1,lead)=>`<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${esc(m.title)}</a><span>/</span><span>${last}</span></nav><h1>${h1}</h1><p class="lead">${lead}</p></header>`;
+function quizPage(m){
+  const next=M[M.indexOf(m)+1];
+  return pageHead(m,'Quiz',esc(m.title)+' quiz',m.quiz.length+' questions, with an explanation after each answer. Your best score is saved.')+`
+  <section class="quiz" id="quiz-${m.id}"><div id="qbox"></div></section>
+  <nav class="pnav" aria-label="Quiz navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a>${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next topic</span><b>${esc(next.title)}</b></a>`:`<a href="${H('home')}" style="text-align:right"><span>Back to</span><b>Home</b></a>`}</nav>`;
+}
+// One question at a time. ANS keeps the answers while the app is open, so leaving and coming back is safe.
 function quiz(m){
   const box=$('#qbox');if(!box)return;
-  const st=ANS[m.id]||(ANS[m.id]={});
-  const draw=()=>{
-    const n=Object.keys(st).length,right=Object.entries(st).filter(([k,v])=>m.quiz[k].a===v).length;
-    box.innerHTML=m.quiz.map((q,qi)=>{const ans=st[qi];return `<div class="qcard"><p class="qn">Question ${qi+1} of ${m.quiz.length}</p><p class="qp">${esc(q.q)}</p><div class="qopts">${q.o.map((o,oi)=>{let c='qopt';if(ans!=null){if(oi===q.a)c+=' right';else if(oi===ans)c+=' wrong';}return `<button class="${c}" data-q="${qi}" data-o="${oi}"${ans!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div>${ans!=null?`<p class="qex"><b>${ans===q.a?'Correct.':'Not quite.'}</b> ${esc(q.e)}</p>`:''}</div>`}).join('')+
-    `<div class="qscore"><span class="big">${right}/${m.quiz.length}</span><span>${n<m.quiz.length?`${n} of ${m.quiz.length} answered`:(right===m.quiz.length?'Perfect score. On to the next module.':right>=m.quiz.length-2?'Solid. Revisit the lessons behind the ones you missed.':'Worth another pass through the lessons, then retry.')}${SC[m.id]!=null?` · Best ${SC[m.id]}/${m.quiz.length}`:''}</span><button class="btn" id="qretry">Retry quiz</button></div>`;
-    if(n===m.quiz.length){if(SC[m.id]==null||right>SC[m.id]){SC[m.id]=right;saveSC();sideNav(m.id);}}
+  const st=ANS[m.id]||(ANS[m.id]={}),N=m.quiz.length,left=()=>m.quiz.findIndex((q,i)=>st[i]==null);
+  let i=left();if(i<0)i=N;
+  const draw=foc=>{
+    const n=Object.keys(st).length,right=Object.entries(st).filter(([k,v])=>m.quiz[k].a===v).length,dots=`<div class="qdots" role="group" aria-label="Questions">${m.quiz.map((q,k)=>`<button data-j="${k}" class="${st[k]==null?'':st[k]===q.a?'ok':'no'}"${k===i?' aria-current="step"':''} aria-label="Question ${k+1}${st[k]==null?'':st[k]===q.a?', correct':', wrong'}"></button>`).join('')}</div>`;
+    if(i<N){const q=m.quiz[i],ans=st[i];
+      box.innerHTML=`<div class="qtop"><span>Question ${i+1} of ${N}</span><span>${n?right+' correct':''}</span></div>${dots}<div class="qcard qone">${qText(q.q)}<div class="qopts">${q.o.map((o,oi)=>{let c='qopt';if(ans!=null){if(oi===q.a)c+=' right';else if(oi===ans)c+=' wrong';}return `<button class="${c}" data-q="${i}" data-o="${oi}"${ans!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div><div class="qend" aria-live="polite">${ans!=null?`<p class="qex"><b>${ans===q.a?'Correct.':'Not quite.'}</b> ${esc(q.e)}</p>`:''}</div><div class="qnav">${i?'<button class="btn" data-j="'+(i-1)+'">Previous</button>':''}${ans!=null?`<button class="cta" data-next>${n===N?'See your result':'Next question'}</button>`:`<button class="btn" data-next>Skip for now</button>`}</div></div>`;
+      if(foc){const f=box.querySelector(ans!=null?'.cta':'.qopt');if(f)f.focus({preventScroll:true});}
+    }else{const miss=m.quiz.map((q,k)=>[q,k]).filter(([q,k])=>st[k]!==q.a);
+      box.innerHTML=`${dots}<div class="qres"><h2 tabindex="-1">${right===N?'All '+N+' correct':'You got '+right+' of '+N}</h2><p>${right===N?'Nothing to revisit here. Move on to the next topic.':'Read the ones you missed below, then try the quiz again.'}${SC[m.id]!=null?` Your best score is ${SC[m.id]} of ${N}.`:''}</p><div class="hero-actions"><button class="cta" id="qretry">Try again</button><a class="cta ghost" href="${H('questions-'+m.id)}">${esc(m.title)} interview questions</a></div></div>${miss.map(([q])=>`<div class="qmiss">${qText(q.q)}<p class="qans">${esc(q.o[q.a])}</p><p class="qex">${esc(q.e)}</p></div>`).join('')}`;
+      if(foc){const h=box.querySelector('h2');h.focus({preventScroll:true});}
+    }
+    if(foc){const y=box.getBoundingClientRect().top;if(y<60)window.scrollBy(0,y-80);}
   };
-  box.onclick=e=>{
-    const b=e.target.closest('.qopt');
-    if(b&&!b.disabled){st[b.dataset.q]=+b.dataset.o;const y=b.closest('.qcard').getBoundingClientRect().top;draw();const c=box.querySelectorAll('.qcard')[b.dataset.q];if(c)window.scrollBy(0,c.getBoundingClientRect().top-y);return;}
-    if(e.target.id==='qretry'){for(const k in st)delete st[k];draw();}
-  };
+  const pick=o=>{st[i]=o;if(Object.keys(st).length===N){const r=m.quiz.filter((q,k)=>st[k]===q.a).length;if(SC[m.id]==null||r>SC[m.id]){SC[m.id]=r;saveSC();sideNav(m.id);}}draw(true);};
+  const fwd=()=>{if(left()<0)i=N;else{let k=i;do{k=(k+1)%N;}while(st[k]!=null);i=k;}draw(true);};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.o)pick(+b.dataset.o);else if(b.dataset.j){i=+b.dataset.j;draw(true);}else if('next' in b.dataset)fwd();
+    else if(b.id==='qretry'){for(const k in st)delete st[k];i=0;draw(true);}};
   draw();
 }
 
@@ -117,10 +119,11 @@ function route(){
     if(les)mountLesson();if(!m&&!info)mountHome();if(iqp)mountQuestions(m);if(info==='mock-interview')mountMock();
     if(les)buildRail(les);enhanceCode();
     const r=$('#resetall');if(r)r.onclick=()=>{SC={};saveSC();RENDERED=null;route();};
-    window.scrollTo(0,0);
+    window.scrollTo(0,0);const at=PATHMODE&&location.hash.length>1&&document.getElementById(location.hash.slice(1));if(at)at.scrollIntoView();
   }
   ACTIVE=les?les.id:iqp?'questions-'+m.id:qz?'quiz-'+m.id:fc?'cards-'+m.id:null;
   if(m)OPEN.add(m.id);
+  if(PATHMODE){$('.brand').href=H('home');document.querySelectorAll('.tnav a').forEach(a=>{a.href=H('home')+'#'+a.dataset.go;});}
   sideNav(m?m.id:info||'home');
   if(ACTIVE){const a=document.querySelector(`#route a[data-l="${ACTIVE}"]`);if(a){a.setAttribute('aria-current','page');const side=$('#side');if(window.innerWidth>900){const r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.top<sr.top+70||r.bottom>sr.bottom-20)side.scrollTop+=r.top-sr.top-sr.height/2;}}}
   closeMenu();
@@ -136,7 +139,7 @@ document.addEventListener('click',e=>{
   if(l&&l.getAttribute('href')===H(curId())){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});closeMenu();}
 });
 
-document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'});});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const to=()=>{const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:RM()?'auto':'smooth'});return t;};if(!to()&&a.closest('.tnav')){goTo('home');setTimeout(to,80);}});
 
 function hd(el,t,s){el.innerHTML=`<p class="viz-t">${t}</p><p class="viz-s">${s}</p>`;const b=document.createElement('div');el.appendChild(b);return b;}
 function segs(parent,label,opts,cur,on){

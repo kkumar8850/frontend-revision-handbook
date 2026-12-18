@@ -7,15 +7,18 @@ let MOCKSET=null;
 
 function questionsPage(m){
   const n=qCount(m);
-  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${n} ${esc(m.title)} interview questions</h1><p class="lead">Answer out loud first, then open each one to compare.</p>
-  <div class="ctrls" style="margin-top:20px"><button class="cta" data-mock="${m.id}">Start a mock interview</button></div></header>
-  <div class="sec iqp"><div class="iq-bar"><input type="text" id="iq-find" placeholder="Filter questions, for example “cache”" aria-label="Filter questions" autocomplete="off"><button class="btn" id="iq-all" aria-pressed="false">Show all answers</button></div><p class="lbl" id="iq-count" role="status"></p>
-  ${m.secs.map(s=>`<section class="iq-g"><h2><a href="${H(s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q=>`<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>`;
+  return `<div class="doc"><div class="doc-main">${pageHead(m,'Interview questions',n+' '+esc(m.title)+' interview questions','Answer out loud first, then open each one to compare.')}
+  <div class="sec iqp"><div class="iq-bar"><input type="text" id="iq-find" placeholder="Filter, for example “cache”" aria-label="Filter questions" autocomplete="off"><select id="iq-jump" aria-label="Jump to a topic"><option value="">Jump to a topic</option>${m.secs.map(s=>`<option value="q-${s.id}">${esc(s.h)} (${s.iq.length})</option>`).join('')}</select><button class="btn" id="iq-all" aria-pressed="false">Show all answers</button><button class="btn iq-mk" data-mock="${m.id}">Mock interview</button></div><p class="lbl" id="iq-count" role="status"></p>
+  ${m.secs.map(s=>`<section class="iq-g" id="q-${s.id}"><h2><a href="${H(s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q=>`<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div></div>
+  <aside class="rail" aria-label="Topics on this page"><p>Topics</p><ol>${m.secs.map(s=>`<li><a href="#q-${s.id}" data-go="q-${s.id}">${esc(s.h)}</a></li>`).join('')}</ol></aside></div>`;
 }
 function mountQuestions(m){
   const f=$('#iq-find'),all=$('#iq-all'),c=$('#iq-count'),gs=[...document.querySelectorAll('.iq-g')].map(g=>({g,t:g.querySelector('h2').textContent.toLowerCase(),d:[...g.querySelectorAll('.iq')].map(e=>({e,t:e.textContent.toLowerCase()}))}));
   const run=()=>{const w=f.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;gs.forEach(x=>{let k=0;x.d.forEach(d=>{const ok=w.every(t=>d.t.includes(t)||x.t.includes(t));d.e.hidden=!ok;if(ok)k++;});x.g.hidden=!k;n+=k;});c.textContent=!w.length?'':n?n+(n===1?' question matches':' questions match'):'No questions match. Try a shorter word.';};
   f.oninput=run;
+  $('#iq-jump').onchange=e=>{const t=document.getElementById(e.target.value);if(t){if(t.hidden){f.value='';run();}t.scrollIntoView();}e.target.value='';};
+  const as=[...document.querySelectorAll('.rail a')],spy=()=>{if(!gs[0].g.isConnected){window.removeEventListener('scroll',spy);return;}let k=0;gs.forEach((x,j)=>{if(!x.g.hidden&&x.g.getBoundingClientRect().top<200)k=j;});as.forEach((a,j)=>a.classList.toggle('on',j===k));};
+  window.addEventListener('scroll',spy,{passive:true});spy();
   all.onclick=()=>{const o=all.getAttribute('aria-pressed')!=='true';document.querySelectorAll('.iq-g .iq').forEach(d=>{d.open=o;});all.setAttribute('aria-pressed',o);all.textContent=o?'Hide all answers':'Show all answers';};
 }
 
@@ -29,7 +32,7 @@ function mountMock(){
   const focusH=()=>{const h=box.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'});}};
   function setup(){
     stop();intro(true);const n=pool().length,again=M.flatMap(m=>m.secs.flatMap(s=>s.iq.map(q=>qKey(s,q)))).filter(k=>QM[k]==='again').length;
-    box.innerHTML=`<h2>Choose your topics</h2><div class="mk-mods" role="group" aria-label="Topics">${M.map(m=>`<button data-m="${m.id}" aria-pressed="${mods.has(m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)}</button>`).join('')}</div>
+    box.innerHTML=`<div class="mk-h"><h2>Choose your topics</h2><button class="lk" data-all>${mods.size===M.length?'Clear all':'Select all'}</button></div><div class="mk-mods" role="group" aria-label="Topics">${M.map(m=>`<button data-m="${m.id}" aria-pressed="${mods.has(m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)}</button>`).join('')}</div>
     <h2>How many questions?</h2><div class="pl-tabs" role="group" aria-label="Number of questions">${[5,10,20].map(c=>`<button data-c="${c}" aria-pressed="${c===count}">${c}</button>`).join('')}</div>
     ${again||missed?`<label class="mk-again"><input type="checkbox" id="mk-missed"${missed?' checked':''}> Only questions I need to review (${again} saved)</label>`:''}
     <p style="margin:26px 0 0"><button class="cta" data-start${n?'':' disabled'}>${n?`Start with ${Math.min(count,n)} ${Math.min(count,n)===1?'question':'questions'}`:'Start'}</button></p>${n?'':`<p class="lbl" role="status">${mods.size?'You have no saved questions in these topics.':'Choose at least one topic.'}</p>`}`;
@@ -56,6 +59,7 @@ function mountMock(){
   }
   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.m){mods.has(d.m)?mods.delete(d.m):mods.add(d.m);setup();box.querySelector(`[data-m="${d.m}"]`).focus();}
+    else if('all' in d){mods=mods.size===M.length?new Set():new Set(M.map(m=>m.id));setup();box.querySelector('[data-all]').focus();}
     else if(d.c){count=+d.c;setup();box.querySelector(`[data-c="${d.c}"]`).focus();}
     else if('start' in d)start(shuffle(pool()).slice(0,count));else if('show' in d)show();else if(d.r)rate(d.r);else if('end' in d)end();
     else if('retry' in d)start(shuffle(res.filter(r=>r.r!=='know').map(r=>r.x)));else if('new' in d)setup();};

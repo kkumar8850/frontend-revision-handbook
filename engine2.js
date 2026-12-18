@@ -52,9 +52,9 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'|
   const row=document.createElement('div');row.className='pgl '+(d.t||'log');row.textContent=(Array.isArray(d.a)?d.a:[String(d.a)]).join(' ');out.appendChild(row);out.scrollTop=out.scrollHeight;});
 function playground(body,spec){
   const id='pg'+(++PGN);const tabs=['html','css','js'].filter(k=>spec[k]!=null);
-  const cur={html:spec.html||'',css:spec.css||'',js:spec.js||''};let tab=spec.tab&&tabs.includes(spec.tab)?spec.tab:tabs[0];
+  const cur={html:spec.html||'',css:spec.css||'',js:spec.js||''};const thin=!!spec.js&&(spec.html||'').length<60,quiet=thin&&!spec.css&&!/document\b|\bbody\b|alert\(|getElementById/.test(spec.js);let tab=spec.tab&&tabs.includes(spec.tab)?spec.tab:thin?'js':tabs[0];
   body.innerHTML=`<p class="viz-t">${esc(spec.title||'Live playground')}</p><p class="viz-s">${esc(spec.sub||'Edit the code. The preview re-runs as you type.')}</p>
-  <div class="pg"><div class="pg-ed"><div class="pg-tabs" role="tablist">${tabs.map(k=>`<button role="tab" class="pg-tab" data-k="${k}" aria-selected="${k===tab}">${k.toUpperCase()}</button>`).join('')}<span style="flex:1"></span><button class="btn" data-a="reset" style="min-height:32px;padding:4px 10px;font-size:13px">Reset</button></div><textarea spellcheck="false" aria-label="Code editor"></textarea></div>
+  <div class="pg${quiet?' quiet':''}"><div class="pg-ed"><div class="pg-tabs" role="tablist">${tabs.map(k=>`<button role="tab" class="pg-tab" data-k="${k}" aria-selected="${k===tab}">${k.toUpperCase()}</button>`).join('')}<span style="flex:1"></span><button class="btn" data-a="reset" style="min-height:32px;padding:4px 10px;font-size:13px">Reset</button></div><textarea spellcheck="false" aria-label="Code editor"></textarea></div>
   <div class="pg-out"><iframe data-pg="${id}" sandbox="allow-scripts allow-forms" title="Playground preview" style="height:${spec.h||260}px"></iframe><div class="pg-con"><div class="pg-ch">Console</div><div data-pgout="${id}" class="pg-log"></div></div></div></div>`;
   const ta=body.querySelector('textarea'),fr=body.querySelector('iframe'),out=body.querySelector(`[data-pgout="${id}"]`);ta.value=cur[tab];
   const run=()=>{out.innerHTML='';const doc='<!doctype html><meta charset="utf-8"><style>body{font:15px/1.5 system-ui,sans-serif;margin:14px;color:#14161f;background:#fff}button,input,select,textarea{font:inherit}'+cur.css+'</style><body>'+cur.html+
@@ -68,7 +68,7 @@ function playground(body,spec){
 
 function checks(host,list){
   const st={};
-  const draw=()=>{host.innerHTML=list.map((q,qi)=>{const a=st[qi];return `<div class="qcard ck"><p class="qp">${esc(q.q)}</p><div class="qopts">${q.o.map((o,oi)=>{let c='qopt';if(a!=null){if(oi===q.a)c+=' right';else if(oi===a)c+=' wrong';}return `<button class="${c}" data-q="${qi}" data-o="${oi}"${a!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div>${a!=null?`<p class="qex"><b>${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.e)}</p>`:''}</div>`}).join('');};
+  const draw=()=>{host.innerHTML=list.map((q,qi)=>{const a=st[qi];return `<div class="qcard ck">${qText(q.q)}<div class="qopts">${q.o.map((o,oi)=>{let c='qopt';if(a!=null){if(oi===q.a)c+=' right';else if(oi===a)c+=' wrong';}return `<button class="${c}" data-q="${qi}" data-o="${oi}"${a!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div>${a!=null?`<p class="qex"><b>${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.e)}</p>`:''}</div>`}).join('');};
   host.onclick=e=>{const b=e.target.closest('.qopt');if(b&&!b.disabled){st[b.dataset.q]=+b.dataset.o;draw();}};
   draw();
 }
@@ -99,19 +99,20 @@ function mountLesson(){
 const CKEY='fe-cards-v1';let CM={};try{CM=JSON.parse(localStorage.getItem(CKEY)||'{}')||{}}catch(e){CM={}}
 const saveCM=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CM))}catch(e){}};
 function cardsPage(m){
-  return `<header class="lhead band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><p class="mnum">Module ${m.n} review</p><h1>Flashcards: ${esc(m.title)}</h1><p class="lead" style="margin:12px 0 0">${m.cards.length} cards drawn from the lessons. Recall the answer before you flip. Space flips, arrow keys move.</p></div></header>
-  <section class="band"><div class="wrap" id="fcbox"></div></section>
-  <nav class="pnav" aria-label="Flashcard navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)} overview</b></a><a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Then</span><b>Take the quiz</b></a></nav>`;
+  return pageHead(m,'Flashcards',esc(m.title)+' flashcards','Say the answer before you flip the card.<span class="kb"> Space flips it, and the arrow keys move between cards.</span>')+`
+  <section class="fcs" id="fcbox"></section>
+  <nav class="pnav" aria-label="Flashcard navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a><a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Up next</span><b>${esc(m.title)} quiz</b></a></nav>`;
 }
 function mountCards(m){
   const box=$('#fcbox');if(!box)return;const mk=CM[m.id]||(CM[m.id]={});
   let order=m.cards.map((c,i)=>i),i=0,flip=false,only=false;
   const list=()=>only?order.filter(k=>mk[m.cards[k].id]==='again'):order;
   const draw=()=>{const L=list();if(i>=L.length)i=Math.max(0,L.length-1);const c=m.cards[L[i]];const know=Object.values(mk).filter(v=>v==='know').length,again=Object.values(mk).filter(v=>v==='again').length;
-    box.innerHTML=`<div class="metric" style="max-width:820px"><div><span>Known</span><b style="color:var(--ok)">${know}</b></div><div><span>To review</span><b style="color:var(--acc)">${again}</b></div><div><span>Unseen</span><b>${m.cards.length-know-again}</b></div></div>
-    <div class="ctrls"><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="only" aria-pressed="${only}">Only "review again" (${again})</button><button class="btn" data-a="resetm">Reset marks</button></div>
-    ${!c?'<div class="out">No cards in this filter. Turn the filter off to see all cards.</div>':`<div class="fc${flip?' flipped':''}" tabindex="0" role="button" aria-label="Flashcard. Press to flip." data-a="flip"><div class="fc-in"><div class="fc-face fc-front"><span class="fc-tag">${c.k} · ${esc(c.h)}</span><p>${c.f}</p><span class="fc-hint">Tap or press Space to reveal</span></div><div class="fc-face fc-back"><span class="fc-tag">Answer</span><p>${c.b}</p>${mk[c.id]?`<span class="badge ${mk[c.id]==='know'?'ok':'bad'}">${mk[c.id]==='know'?'marked known':'marked to review'}</span>`:''}</div></div></div>
-    <div class="ctrls" style="justify-content:center;margin-top:14px"><button class="btn" data-a="prev">Previous</button><button class="btn" data-a="again">Review again</button><button class="btn pri" data-a="know">I knew it</button><button class="btn" data-a="next">Next</button></div><p class="lbl" style="text-align:center">Card ${i+1} of ${L.length}</p>`}`;};
+    const T=m.cards.length,un=T-know-again;
+    box.innerHTML=`<div class="qtop"><span>${c?`Card ${i+1} of ${L.length}`:'No cards'}</span><span>${know||again?[know&&know+' known',again&&again+' to review'].filter(Boolean).join(', '):''}</span></div><div class="fcbar" aria-hidden="true">${[['ok',know],['no',again],['',un]].filter(a=>a[1]).map(a=>`<i class="${a[0]}" style="flex:${a[1]}"></i>`).join('')}</div>
+    ${!c?'<p class="fc-none">You have no cards left to review. Show all cards to carry on.</p>':`<div class="fc${flip?' flipped':''}" tabindex="0" role="button" aria-label="Flashcard. Press to flip." data-a="flip"><div class="fc-in"><div class="fc-face fc-front"${flip?' aria-hidden="true"':''}><span class="fc-tag">${esc(c.h)}</span><p>${c.f}</p></div><div class="fc-face fc-back"${flip?'':' aria-hidden="true"'}><span class="fc-tag">Answer${mk[c.id]?(mk[c.id]==='know'?', marked as known':', marked for review'):''}</span><p>${c.b}</p></div></div></div>
+    <div class="fc-act">${flip?'<button class="cta ghost" data-a="again">Review again</button><button class="cta" data-a="know">I knew it</button>':'<button class="btn" data-a="prev">Previous</button><button class="cta" data-a="flip">Show answer</button><button class="btn" data-a="next">Next</button>'}</div>`}
+    <div class="fc-util"><button data-a="shuffle">Shuffle</button><button data-a="only" aria-pressed="${only}">${only?'Show all cards':`Only cards to review (${again})`}</button><button data-a="resetm">Clear my marks</button></div>`;};
   const act=a=>{const L=list();const c=m.cards[L[i]];
     if(a==='flip')flip=!flip;else if(a==='next'){i=(i+1)%Math.max(1,L.length);flip=false;}else if(a==='prev'){i=(i-1+L.length)%Math.max(1,L.length);flip=false;}
     else if(a==='know'||a==='again'){if(c){mk[c.id]=a;saveCM();}if(!(only&&a==='know'))i=(i+1)%Math.max(1,L.length);flip=false;}
@@ -135,8 +136,7 @@ function buildRail(x){
   const hs=[...main.querySelectorAll('h2.lh, .prose h3, .viz-t')].filter(h=>!h.closest('.qcard'));
   const seen=new Set();
   hs.forEach(h=>{if(!h.id){let id='s-'+slug(h.textContent);while(seen.has(id)||document.getElementById(id))id+='-2';h.id=id;}seen.add(h.id);h.style.scrollMarginTop='84px';});
-  const words=main.querySelector('.sec')?main.querySelector('.sec').textContent.split(/\s+/).length:0;
-  rail.innerHTML=`<p>On this page</p><ol>${hs.map(h=>`<li><a href="#${h.id}" data-go="${h.id}" class="${h.tagName==='H2'?'':'sub3'}">${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(h.textContent.replace(/^Animated: |^Live /,'')))}</a></li>`).join('')}</ol><div class="meta">${x.mod.title} · Lesson ${x.k}<br>${words.toLocaleString('en-IN')} words${x.cards?` · ${x.cards.length} flashcards`:''}</div>`;
+  rail.innerHTML=`<p>On this page</p><ol>${hs.map(h=>`<li><a href="#${h.id}" data-go="${h.id}" class="${h.tagName==='H2'?'':'sub3'}">${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(h.textContent.replace(/^Animated: |^Live /,'')))}</a></li>`).join('')}</ol>`;
   if(RAILOBS)RAILOBS.disconnect();
   if(!('IntersectionObserver' in window))return;
   const links=new Map([...rail.querySelectorAll('a')].map(a=>[a.dataset.go,a]));
