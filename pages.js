@@ -6,7 +6,7 @@ const TRACKS=[
 {id:'frontend',title:'Frontend',lead:'From the first HTML tag to system design, in the order interviews tend to go deeper.',groups:[
 ['Core web','What every round starts with',['html','css','js','browser']],
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
-['Frameworks and language','What you use every day',['typescript','react','nextjs']],
+['Frameworks and language','What you use every day',['typescript','react','nextjs','angular','vue']],
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]}];
 const PLANS=[
 {id:'3d',tab:'3 days',note:'Only the topics that come up most. Read the interview questions in each lesson, and skip what you already know.',days:[

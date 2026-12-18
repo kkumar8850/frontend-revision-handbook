@@ -169,3 +169,39 @@ VIZ.scenarioflow=el=>{
     {ok:['r','s','p','i','f'],cur:['v'],hot:[['f','v']],cap:'<b>Prevent.</b> Run the checkout test in WebKit too, and set an alert on completed payments per minute.'},
     {ok:['r','s','p','i','f','v'],cap:'In the interview, walk through the same five steps. The exact cause matters less than the order.'}]});
 };
+
+VIZ.ngcd=el=>{
+  const b=hd(el,'Animated: which components get checked','One value in Item 2 changes. How much gets checked depends on the setup.');
+  const N={app:['App',0.5,0.04],nav:['Header',0.2,0.46],list:['List',0.68,0.46],a:['Item 1',0.46,0.92],c:['Item 2',0.86,0.92]},E=[['app','nav'],['app','list'],['list','a'],['list','c']];
+  const all=['app','nav','list','a','c'],t=(ids,w)=>Object.fromEntries(ids.map(k=>[k,w]));
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['c'],tag:{c:'changed'},cap:'One value in <b>Item 2</b> changes. How much work does Angular do to find it?'},
+    {ok:all,hot:E,tag:t(all,'checked'),cap:'<b>A click, zone.js and Eager components.</b> Angular knows only that something happened, so it checks every component, including the Header.'},
+    {ok:['app','list','c'],off:['nav','a'],hot:[['app','list'],['list','c']],tag:{...t(['app','list','c'],'checked'),...t(['nav','a'],'skipped')},cap:'<b>The same click with OnPush.</b> It marks Item 2 and its ancestors. The Header and Item 1 are skipped.'},
+    {ok:['c'],off:['nav','a'],dash:[['app','list'],['list','c']],tag:{app:'passed through',list:'passed through',c:'checked',nav:'skipped',a:'skipped'},cap:'<b>A signal changed in a timer.</b> Item 2 reads the signal, so Angular goes down to it without checking the templates on the way.'},
+    {bad:['c'],off:['app','nav','list','a'],tag:{c:'out of date'},cap:'<b>A plain field changed in a timer, without zone.js.</b> Nobody told Angular, so nothing is checked and the screen is wrong. Use a signal.'}]});
+};
+VIZ.ngsignals=el=>{
+  const b=hd(el,'Animated: how a change travels through signals','Writing marks things as out of date. Reading is what makes them recalculate.');
+  const N={p:['price',0.22,0.04],q:['qty',0.78,0.04],t:['total = price × qty',0.5,0.48],v:['template',0.2,0.94],e:['effect: save',0.8,0.94]},E=[['p','t'],['q','t'],['t','v'],['t','e']];
+  const T=(p,q,t)=>({p:'signal '+p,q:'signal '+q,t});
+  flowViz(b,{h:260,N,E,states:[
+    {tag:T(500,2,'not calculated yet'),cap:'Two signals and a <code>computed</code>. Nothing has read the total, so it hasn’t been calculated.'},
+    {cur:['v','t'],hot:[['t','v'],['p','t'],['q','t']],tag:T(500,2,'1000'),cap:'The template reads <b>total</b>, which reads <b>price</b> and <b>qty</b>. Each read is recorded as a dependency.'},
+    {cur:['p'],bad:['t'],hot:[['p','t']],tag:T(600,2,'out of date'),cap:'<code>price.set(600)</code> marks the total as out of date. It isn’t recalculated yet.'},
+    {cur:['q'],bad:['t'],hot:[['q','t']],tag:T(600,3,'out of date'),cap:'<code>qty.set(3)</code> comes right after. The total was already out of date, so there’s no extra work.'},
+    {ok:['t','v','e'],hot:[['t','v'],['t','e']],tag:T(600,3,'1800'),cap:'Angular updates. The total is calculated <b>once</b>, and the template and the effect share the cached result.'},
+    {cur:['p'],off:['t','v','e'],tag:T(600,3,'1800'),cap:'<code>price.set(600)</code> again. The value is the same, so nothing downstream is told.'}]});
+};
+VIZ.vureact=el=>{
+  const b=hd(el,'Animated: track and trigger','Reading a property signs up for updates. Writing it tells everyone who signed up.');
+  const N={o:['state (proxy)',0.5,0.04],n:['name',0.34,0.46],c:['count',0.66,0.46],h:['Header render',0.14,0.92],k:['Counter render',0.86,0.92]},E=[['o','n'],['o','c'],['n','h'],['c','k']];
+  const base=[['o','n'],['o','c']];
+  flowViz(b,{h:250,N,E,states:[
+    {edges:base,off:['h','k'],cap:'<code>reactive({ name, count })</code> returns a <b>proxy</b>. Nobody has read it yet.'},
+    {edges:[...base,['n','h']],cur:['h','n'],off:['k'],hot:[['n','h']],tag:{n:'track'},cap:'The Header renders and reads <b>name</b>. The proxy notes: Header depends on name.'},
+    {cur:['k','c'],hot:[['c','k']],tag:{c:'track'},cap:'The Counter renders and reads <b>count</b>. Dependencies are kept for each property.'},
+    {cur:['c'],hot:[['c','k']],tag:{c:'trigger',k:'queued'},cap:'<code>state.count++</code> <b>triggers</b> whoever read count. The Counter is put in a queue. Two more changes wouldn’t queue it again.'},
+    {ok:['k'],off:['h'],tag:{k:'rendered once',h:'not touched'},cap:'In the next microtask the Counter renders once. The Header never read count, so Vue leaves it alone.'},
+    {edges:base.concat([['n','h']]),bad:['k'],tag:{k:'holds a copy'},cap:'If the Counter had used <code>const { count } = state</code>, it would hold a plain number. There would be no link, and no update.'}]});
+};

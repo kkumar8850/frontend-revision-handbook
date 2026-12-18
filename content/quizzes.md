@@ -53,3 +53,29 @@ One user sees another user's account page. First action? || Ask them to log out 
 A dashboard slows down during the day. What do you look for? || A bigger server || *Memory that grows, such as listeners without cleanup || More images || A new font :: Compare heap snapshots.
 z-index: 99999 doesn't bring a menu to the front. Why? || The number is too large || *A parent created its own stacking context || z-index needs flex || It needs !important :: It competes only inside that context.
 Search traffic fell after a migration. What do you check first? || The colours || *noindex, robots.txt and redirects || The React version || Social media :: These remove pages from search completely.
+@@ angular
+Which change updates the view in a zoneless Angular app? || A plain field set in setTimeout || *A signal read by the template being set || Any resolved promise || Mutating an array in place :: The signal write is what notifies Angular.
+A search box sends a request for each keystroke, and old responses must not win. Use… || mergeMap || concatMap || *switchMap || exhaustMap :: switchMap cancels the previous request.
+Which strategy does a new component use in Angular 22 if you don't set one? || Eager || *OnPush || Default || Manual :: OnPush became the default in version 22.
+A total depends on price and quantity signals. The best tool is… || effect || *computed || linkedSignal || ngDoCheck :: It's derived, cached and never out of date.
+You list a root service in a component's providers as well. What happens? || A compile error || Nothing changes || *That component gets its own instance || The root instance is replaced :: The closest provider wins.
+Which guard stops the code of a lazy route from being downloaded? || canActivate || *canMatch || canDeactivate || resolve :: It runs before the route is matched and loaded.
+A reactive forms validator should return what when the value is valid? || true || {} || undefined only || *null :: Any object means there's an error.
+Where should catchError go in a search stream? || After switchMap || *On the request inside switchMap || Before debounceTime || In the template :: Outside, one failure ends the whole stream.
+What must every @for block have? || @empty || $index || *track || An async pipe :: track gives each item an identity.
+Which code is safest for a chart library in an app with SSR? || The constructor || ngOnInit || *afterNextRender || A resolver :: It runs only in the browser, after rendering.
+inject() throws NG0203. The most likely reason? || The service has no methods || *It was called in an event handler || OnPush is on || Two modules import it :: inject() needs an injection context.
+What does hydration do? || Compresses HTML || Draws the page again in the browser || *Reuses the server's DOM and adds listeners || Caches API calls on disk :: Without it the HTML would be thrown away and rebuilt.
+@@ vue
+const { count } = reactive({ count: 0 }) is shown in a template and never updates. Why? || reactive is async || *count is a copied number || Templates can't read numbers || It needs nextTick :: Use toRefs or a ref.
+Which tool derives a value and caches it? || watch || watchEffect || *computed || a method :: It recalculates only when a dependency changes.
+How do you watch props.id? || watch(props.id, fn) || *watch(() => props.id, fn) || watch('id', fn) || watchEffect(props.id) :: A getter is a source, and a plain value isn't.
+A child should support v-model with one line. Use… || defineExpose || *defineModel || defineSlots || provide :: It creates the prop and the event.
+In Vue 3, v-if and v-for on the same element means… || v-for runs first || *v-if runs first and can't see the loop variable || A compile error || Both are ignored :: Filter the list in a computed instead.
+Going from /users/1 to /users/2 shows the old user. Why? || The browser cached it || *The component was reused and setup didn't run again || Guards blocked it || props: true was missing :: Watch the param.
+How do you destructure state from a Pinia store safely? || toValue(store) || { ...store } || *storeToRefs(store) || JSON.parse :: It returns refs that stay connected.
+Data loaded with $fetch in a Nuxt page's setup is requested… || once on the server || once in the browser || *on the server and again in the browser || only after a click :: useFetch passes the server's result along.
+Which hook runs only in the browser with the DOM ready? || setup || *onMounted || onServerPrefetch || beforeCreate :: Mount hooks don't run during SSR.
+A dialog is cut off by a parent's overflow: hidden. Use… || KeepAlive || Suspense || *Teleport || v-show :: It renders the DOM elsewhere, such as in the body.
+A list component should let its parent design each row. Use… || v-html || an event || *a scoped slot || provide :: The child passes the row to the parent's markup.
+Vite built the app, but a wrong prop type was missed. What finds it? || Vitest || *vue-tsc || Prettier || Pinia :: Vite removes types without checking them.
