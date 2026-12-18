@@ -179,7 +179,7 @@ M.forEach((m, mi) => {
   if (m.cards.length) {
     let c = `<header class="lhead band"><div class="wrap"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${m.n}. ${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>Flashcards: ${esc(m.title)}</h1></div></header><section class="band"><div class="wrap"><dl>`;
     c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>' + rel(m, 'cards-' + m.id);
-    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for frontend revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
+    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for interview revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
     routes.push('cards-' + m.id);
   }
 });
