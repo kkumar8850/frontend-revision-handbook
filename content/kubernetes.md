@@ -96,6 +96,91 @@ settle('new image');
 desired.web.replicas = 1;
 settle('scale to 1');
 
+@@ k8-kubectl | Working fast with kubectl
+#why
+In live rounds and in the CKA exam, time is short. Who knows ten commands well is faster than someone who searches through YAML examples.
+#model
+`kubectl` is a **sentence**: verb, kind, name, options. "get pods in shop". Once you know the pattern, you can guess most commands.
+#body
+### Create YAML instead of writing it
+
+```
+kubectl create deployment web --image=nginx:1.29 --replicas=3 --dry-run=client -o yaml > web.yaml
+kubectl expose deployment web --port=80 --target-port=8080 --dry-run=client -o yaml
+kubectl create configmap app --from-file=app.conf --dry-run=client -o yaml
+kubectl create cronjob clean --image=busybox:1.37 --schedule="0 3 * * *" -- sh -c 'echo hi'
+kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- sh
+```
+
+### Look up fields without a browser
+
+```
+kubectl explain deployment.spec.strategy
+kubectl explain pod.spec.containers.livenessProbe --recursive
+kubectl api-resources --namespaced=true
+```
+
+### Find the right thing
+
+```
+kubectl get pods -A --field-selector=status.phase!=Running
+kubectl get pods -l app=orders -o wide
+kubectl get pods --sort-by='.status.containerStatuses[0].restartCount'
+kubectl get deploy orders -o jsonpath='{.spec.template.spec.containers[0].image}'
+kubectl get nodes -o custom-columns=NAME:.metadata.name,CPU:.status.allocatable.cpu
+```
+
+### Change and check
+
+| Command | Use |
+|---|---|
+| `kubectl diff -f app.yaml` | What would change? |
+| `kubectl apply -f app.yaml` | Create or change, repeatable |
+| `kubectl set image deploy/orders api=orders:1.5` | Quick new image |
+| `kubectl scale deploy/orders --replicas=5` | Scale |
+| `kubectl rollout restart deploy/orders` | Restart all pods one by one |
+| `kubectl wait --for=condition=Available deploy/orders` | Wait in scripts |
+
+### create, apply, replace, edit
+
+`create` fails if it already exists. `apply` merges your file with what's there and is the normal way. `replace` overwrites everything. `edit` opens an editor, and the change isn't in Git.
+
+### Context and namespace
+
+```
+kubectl config get-contexts
+kubectl config use-context staging
+kubectl config set-context --current --namespace=shop
+```
+
+Show the current cluster in your prompt, for example with `kube-ps1`. Many accidents begin with "I thought that was staging".
+
+### Set it up in a minute
+
+`alias k=kubectl`, completion with `source <(kubectl completion bash)`, and `export do='--dry-run=client -o yaml'`. Then it's `k create deploy web --image=nginx $do`.
+#pit
+Forgetting `-n` :: You look in the namespace `default` and find nothing. Set the namespace in the context.
+`kubectl delete -f .` in the wrong folder or cluster :: Check context and files first.
+`kubectl apply` after `kubectl create` :: A warning appears, because the last-applied note is missing. Stay with `apply`.
+Changing a bare pod :: Most fields can't be changed. Work with the Deployment.
+#iq
+`kubectl create` vs `apply`? :: `create` makes a new object and fails if it exists. `apply` compares with the desired state in the file and can be repeated.
+How do you get YAML quickly? :: With `--dry-run=client -o yaml` on `create`, `run` or `expose`, and then adjust the file.
+How do you restart an app without changing it? :: `kubectl rollout restart deployment/name`. The pods are replaced step by step.
+Client vs server dry run? :: Client only creates the YAML. Server sends it to the API server, which checks everything, including admission, but saves nothing.
+How do you find pods that restart often? :: Sort by restart count, or look with `kubectl get events`, and then `describe` and `logs --previous`.
+#take
+- Let `--dry-run` write the YAML.
+- `kubectl explain` replaces the browser.
+- `diff` before `apply`.
+- Always know your context.
+#check
+You want to check a file against the cluster's rules without saving it. Which option? || --dry-run=client || *--dry-run=server || --validate=false || -o yaml :: The API server runs all checks.
+#cards
+Documentation of a field :: `kubectl explain`
+Replace all pods step by step :: `kubectl rollout restart`
+Difference between file and cluster :: `kubectl diff -f`
+
 @@ k8-work | Pods, Deployments and other workloads
 #why
 "Deployment or StatefulSet?" is asked in nearly every interview. The choice depends on one question: are the pods interchangeable?
@@ -673,6 +758,257 @@ With Argo CD and self-heal, you scale a Deployment by hand from 3 to 6. What hap
 Roll back automatically on failure :: `helm upgrade --atomic`
 Apply a Kustomize folder :: `kubectl apply -k`
 Difference between Git and cluster :: Drift
+
+@@ k8-argo | Argo CD in practice | viz=argosync
+#why
+GitOps in theory is quickly explained. Then come "sync or self-heal?", "how do you manage 50 apps?" and "how do secrets get in?"
+#model
+Argo CD is a **gardener with a photo**. Every few minutes he compares the garden with the photo. If something's different, he tells you, or he puts it right himself.
+#body
+```
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders-prod
+  namespace: argocd
+spec:
+  project: shop
+  source:
+    repoURL: https://github.com/example/deploy.git
+    path: orders/overlays/prod
+    targetRevision: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: orders
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+```
+
+| Setting | Effect |
+|---|---|
+| `automated` | Changes in Git are applied by themselves |
+| `selfHeal` | Changes by hand in the cluster are undone |
+| `prune` | What was removed from Git is deleted in the cluster |
+
+### Two kinds of status
+
+- **Sync status**: does the cluster match Git? `Synced` or `OutOfSync`
+- **Health status**: does it work? `Healthy`, `Progressing`, `Degraded`
+
+`Synced` and `Degraded` together means: the configuration arrived exactly, and it's broken.
+
+### Two repositories
+
+App code in one, deployment files in another. Otherwise every build changes the code repository and starts the next build. CI builds the image and opens a pull request with the new tag.
+
+### Many apps and clusters
+
+- **App of apps**: one Application contains the others.
+- **ApplicationSet**: a template with a list or a generator. It creates an Application for each cluster, folder or open pull request.
+
+### Order
+
+**Sync waves** order the steps: `argocd.argoproj.io/sync-wave: "-1"` comes before 0. **Hooks** run jobs at a certain point, such as a database migration as `PreSync`.
+
+### Secrets
+
+Never in plain text in Git. Use the External Secrets Operator (Git contains only a reference) or Sealed Secrets.
+
+### Argo CD or Flux?
+
+Both do the same job. Argo CD has a good web page and its own permissions, Flux consists of small controllers and is close to Kubernetes.
+#pit
+`prune` without care :: A wrong path in Git can delete everything. Protect important objects with `Prune=false`.
+HPA and Argo CD argue about `replicas` :: Leave `replicas` out of Git, or use `ignoreDifferences`.
+Editing production in the web page :: The next sync undoes it. Change Git.
+Everyone has admin rights in Argo CD :: Use projects. They limit repositories, clusters and kinds.
+#iq
+What does Argo CD do? :: It watches a Git repository and the cluster, shows differences and brings the cluster to the state in Git.
+Sync status vs health status? :: Sync compares with Git. Health says whether the resources work.
+What do `selfHeal` and `prune` do? :: `selfHeal` undoes manual changes. `prune` deletes resources that no longer exist in Git.
+How do you roll back in Argo CD? :: With `git revert`. The rollback button exists, but Git then no longer matches, and automatic sync must be off.
+How do you manage 50 apps? :: With ApplicationSets that create Applications from folders or clusters, and with projects for permissions.
+How does a new image version get into Git? :: CI changes the tag in the deployment repository through a pull request, or an image updater does it.
+#take
+- Synced doesn't mean healthy.
+- Code and deployment in separate repositories.
+- `prune` with protection.
+- Roll back in Git.
+#check
+An app is Synced but Degraded. What does it mean? || Git and cluster differ || *It matches Git, but doesn't work || Argo CD is down || The sync is running :: Look at pods and events.
+Someone deletes a Service by hand. selfHeal is on. What happens? || Nothing || Git is changed || *It's created again || The app is deleted :: The cluster follows Git.
+#cards
+Delete what's no longer in Git :: `prune`
+One template for many clusters :: ApplicationSet
+Job before the sync :: `PreSync` hook
+
+@@ k8-ops | Custom resources, operators and service mesh
+#why
+"What is an operator?" and "do you need a service mesh?" are asked for senior roles. The second one is often a test of whether you can say no.
+#model
+Kubernetes knows Deployments and Services like a **phone knows calls and texts**. A custom resource is a new app on it, and the operator is what makes the app do something.
+#body
+### Custom resource and operator
+
+A **CustomResourceDefinition** teaches the API server a new kind of object:
+
+```
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: { name: databases.example.com }
+spec:
+  group: example.com
+  scope: Namespaced
+  names: { kind: Database, plural: databases, singular: database }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [size]
+              properties:
+                size: { type: string }
+                replicas: { type: integer, minimum: 1, maximum: 5 }
+```
+
+On its own it only stores data. An **operator** is a controller that watches these objects and acts, with the knowledge of an experienced administrator: create a database, make backups, switch over after a failure.
+
+You use them every day: **cert-manager** (certificates), **Prometheus Operator**, **CloudNativePG** (PostgreSQL), **External Secrets**.
+
+### What happens to each request
+
+Signing in → permission (RBAC) → **mutating** admission → check of the schema → **validating** admission → etcd.
+
+Mutating webhooks change objects, for example by adding a sidecar. Validating ones refuse.
+
+### Service mesh
+
+A mesh such as **Istio**, **Linkerd** or Cilium takes over the traffic between services:
+
+- mTLS for all connections, without changing the apps
+- Retries, timeouts, traffic by weight
+- The same measurements for every service
+
+| Design | How |
+|---|---|
+| **Sidecar** | A proxy in each pod: mature, but costs memory and CPU |
+| **Ambient**, sidecar-free | One proxy on each node, and extra ones only for HTTP rules |
+
+**Do you need it?** With ten services usually not. Network policies, a good HTTP library and OpenTelemetry are enough. It's worth it when many teams must meet the same rules for encryption and traffic.
+#pit
+An operator from an unknown source :: It often has rights for the whole cluster. Check who looks after it.
+Deleting a CRD :: **All** objects of this kind disappear with it, and what they manage perhaps too.
+Retries in the app, the mesh and the gateway :: 3 × 3 × 3 makes 27 requests out of one, just when the service is weak.
+A webhook without a short timeout :: Every deployment waits for it.
+#iq
+What is a CRD? :: A definition of a new object type for the Kubernetes API. Afterwards you can use it with `kubectl` like the built-in ones.
+What is an operator? :: A controller with special knowledge about an app. It watches custom resources and takes care of setup, updates, backups and failures.
+Mutating vs validating admission? :: Mutating can change an object before it's saved. Validating only accepts or refuses.
+What is a service mesh? :: A layer for the traffic between services, with encryption, routing, retries and measurements, independent of the app.
+When would you not use a service mesh? :: With few services and no strict rules. It costs resources and knowledge, and searching for errors gets harder.
+What is a finalizer? :: An entry that stops an object from disappearing until a controller has cleaned up. If the controller is gone, the object hangs in Terminating.
+#take
+- The CRD stores, the operator acts.
+- Mutate first, then validate.
+- A mesh for many teams and strict rules.
+- Retries in only one place.
+#check
+You create a Database object, but nothing happens. What's probably missing? || RBAC for kubectl || *The operator || A namespace || etcd :: The object is only stored. A controller must act on it.
+#cards
+Teaches the API a new kind :: CustomResourceDefinition
+Object hangs in Terminating because of a… :: Finalizer
+Encryption between services without code :: mTLS through a service mesh
+
+@@ k8-upgrade | Cluster upgrades, backup and etcd
+#why
+Kubernetes appears three times a year, and each version is supported for about 14 months. "How do you upgrade without downtime?" is therefore everyday work, and a fixed part of the CKA exam.
+#model
+Repairing a **bridge while cars drive on it**: one lane at a time, and first the pillars (control plane), then the road (nodes).
+#body
+### Before
+
+1. Read the release notes. Which **APIs are removed**? Tools such as `pluto` or `kubent` find old ones in your files.
+2. Do your add-ons fit: network plugin, gateway, cert-manager, operators?
+3. Make an etcd snapshot and a backup of the volumes.
+4. Try it in a test cluster first.
+
+### The rules for versions
+
+- The control plane goes **one minor version at a time**: 1.36 → 1.37 → 1.38.
+- A kubelet may be up to **three** minor versions older than the API server, but **never newer**.
+- `kubectl` may differ by one version.
+
+### With kubeadm
+
+```
+# first control plane node
+sudo kubeadm upgrade plan
+sudo kubeadm upgrade apply v1.38.0
+
+# every other node, one after the other
+kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data
+sudo kubeadm upgrade node
+sudo apt-get install -y kubelet='1.38.0-*' kubectl='1.38.0-*'
+sudo systemctl daemon-reload && sudo systemctl restart kubelet
+kubectl uncordon node-2
+```
+
+| Command | Meaning |
+|---|---|
+| `cordon` | No new pods on this node |
+| `drain` | `cordon`, and move the existing pods away |
+| `uncordon` | Open again |
+
+### Managed clusters
+
+In EKS, AKS and GKE the provider upgrades the control plane. The nodes are still your job. Often it's easier to create **new nodes**, move the pods and delete the old ones, than to update them in place.
+
+### Back up etcd
+
+```
+ETCDCTL_API=3 etcdctl snapshot save /backup/etcd.db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+etcdutl snapshot restore /backup/etcd.db --data-dir /var/lib/etcd-restored
+```
+
+The snapshot contains all objects, but **not** the data in volumes. **Velero** saves both, also for moving to another cluster. With GitOps you can rebuild most things from Git.
+
+### Why the drain hangs
+
+Usually a **PodDisruptionBudget** that allows no pod to leave, a pod without a controller, or local data. `kubectl get pdb -A` shows budgets with 0 allowed disruptions.
+#pit
+Skipping a version :: The control plane doesn't support it. Go step by step.
+Upgrading the kubelet first :: It must not be newer than the API server.
+Apps with one replica :: Draining means downtime. Use at least two, and a budget.
+Never upgrading :: After two years you need five steps, with removed APIs in each. Plan it as regular work.
+#iq
+How do you upgrade a cluster? :: Check removed APIs and add-ons, back up, control plane first, one minor version at a time, then drain and upgrade one node after the other, and check the apps.
+`cordon` vs `drain`? :: `cordon` only stops new pods. `drain` also moves the running ones away and respects disruption budgets.
+What is the version skew policy? :: It says how far components may differ. The kubelet can be up to three minor versions older than the API server, but not newer.
+How do you back up a cluster? :: etcd snapshots for the state, volume snapshots for data, Velero for both, and Git as the source of the definitions. And practice the restore.
+`kubectl drain` doesn't finish. Why? :: Mostly a disruption budget that allows nothing, too few replicas, or pods without a controller.
+Update nodes in place or replace them? :: Replace them, if it's possible. New nodes are clean and all the same, and going back is easy.
+#take
+- Control plane first, nodes second.
+- One minor version at a time.
+- Look for removed APIs beforehand.
+- An etcd snapshot has no volume data.
+#check
+The API server runs 1.38. Which kubelet isn't allowed? || 1.38 || 1.37 || 1.35 || *1.39 :: It must never be newer.
+What does an etcd snapshot not contain? || Secrets || Deployments || *Files in persistent volumes || ConfigMaps :: Save volumes separately.
+#cards
+Move pods away from a node :: `kubectl drain`
+Backup of cluster and volumes :: Velero
+Kubernetes releases per year :: Three
 
 @@ k8-trouble | Kubernetes troubleshooting
 #why

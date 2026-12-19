@@ -30,13 +30,18 @@ nestjs:[['Building blocks',['ns-modules','ns-di']],['The request',['ns-pipeline'
 django:[['Core',['dj-request','dj-models','dj-orm','dj-views','dj-auth']],['REST framework',['dj-drf','dj-drfauth']],['In production',['dj-signals','dj-testing']]],
 fastapi:[['Core',['fa-params','fa-pydantic','fa-depends','fa-async']],['Real apps',['fa-auth','fa-db','fa-structure']]],
 flask:[['Core',['fl-app','fl-context']],['Real apps',['fl-db','fl-testing']]],
-linux:[['The system',['lx-files','lx-proc','lx-bash']],['Networking',['lx-net','lx-web']],['Interview practice',['lx-trouble']]],
-docker:[['Core',['dk-what','dk-file','dk-run','dk-compose']],['In production',['dk-secure']],['Interview practice',['dk-trouble']]],
-kubernetes:[['Core',['k8-arch','k8-work','k8-net','k8-config']],['In production',['k8-health','k8-scale','k8-secure','k8-helm']],['Interview practice',['k8-trouble']]],
-cicd:[['Pipelines',['ci-pipeline','ci-actions','ci-jenkins']],['Releasing safely',['ci-deploy','ci-secure']]],
-aws:[['Foundations',['aw-iam','aw-vpc']],['Services',['aw-compute','aw-storage','aw-data']],['Interview practice',['aw-design']]],
-terraform:[['Core',['tf-core','tf-state','tf-lang']],['In a team',['tf-modules','tf-team']]],
-monitoring:[['Signals',['mo-basics','mo-prom','mo-logs']],['Reliability',['mo-slo','mo-incident']]],
+linux:[['The system',['lx-files','lx-proc','lx-disk','lx-bash']],['Networking',['lx-ssh','lx-net','lx-web']],['Interview practice',['lx-cmds','lx-trouble']]],
+git:[['Core',['gt-core','gt-undo','gt-flow']],['Interview practice',['gt-cases']]],
+docker:[['Core',['dk-what','dk-file','dk-run','dk-compose']],['In production',['dk-registry','dk-secure']],['Interview practice',['dk-review','dk-trouble']]],
+kubernetes:[['Core',['k8-arch','k8-kubectl','k8-work','k8-net','k8-config']],['In production',['k8-health','k8-scale','k8-secure']],['Delivery and operations',['k8-helm','k8-argo','k8-ops','k8-upgrade']],['Interview practice',['k8-trouble']]],
+cicd:[['Pipelines',['ci-pipeline','ci-actions','ci-jenkins','ci-gitlab']],['Releasing safely',['ci-deploy','ci-secure']],['Interview practice',['ci-trouble']]],
+aws:[['Foundations',['aw-iam','aw-vpc']],['Services',['aw-compute','aw-edge','aw-storage','aw-data','aw-serverless','aw-ops']],['Interview practice',['aw-design','aw-trouble']]],
+azure:[['Foundations',['az-core','az-net']],['Services and delivery',['az-compute','az-devops']],['Interview practice',['az-trouble']]],
+terraform:[['Core',['tf-core','tf-state','tf-lang']],['In a team',['tf-modules','tf-build','tf-team']],['Interview practice',['tf-trouble']]],
+ansible:[['Core',['an-core','an-vars']],['Larger setups',['an-roles','an-scale']]],
+monitoring:[['Signals',['mo-basics','mo-prom','mo-grafana','mo-logs']],['Reliability',['mo-slo','mo-incident','mo-load']]],
+devsecops:[['Building safely',['ds-shift','ds-secrets']],['Enforcing and proving',['ds-policy','ds-cloud']]],
+'devops-rounds':[['Technical rounds',['dv-cases','dv-design','dv-code']],['Your experience',['dv-talk']]],
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
@@ -50,7 +55,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b',linux:'#b7791f',docker:'#1d7fd1',kubernetes:'#3f63d6',cicd:'#c2477f',aws:'#d9730d',terraform:'#7b42bc',monitoring:'#c8432b'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b',linux:'#b7791f',docker:'#1d7fd1',kubernetes:'#3f63d6',cicd:'#c2477f',aws:'#d9730d',terraform:'#7b42bc',monitoring:'#c8432b',git:'#e0532f',ansible:'#b3262e',azure:'#1474c4',devsecops:'#0e8a6d','devops-rounds':'#6b54c6'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){

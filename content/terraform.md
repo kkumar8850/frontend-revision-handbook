@@ -395,6 +395,148 @@ Pass a value out of a module :: `output`
 Check syntax and types without cloud access :: `terraform validate`
 Tests for Terraform code :: `*.tftest.hcl` with `terraform test`
 
+@@ tf-build | Build a small network step by step
+#why
+Live tasks are often "write Terraform for a VPC with two public and two private subnets". If you've built it once, you can concentrate on explaining.
+#model
+Build it like a **house**: first the plot (VPC), then rooms (subnets), doors (gateways) and signs (route tables). Every part refers to the one before.
+#body
+### Values first
+
+```
+locals {
+  azs  = slice(data.aws_availability_zones.available.names, 0, 2)
+  tags = { project = "shop", managed_by = "terraform" }
+}
+
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+```
+
+### Network and subnets
+
+```
+resource "aws_vpc" "main" {
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_hostnames = true
+  tags                 = merge(local.tags, { Name = "shop" })
+}
+
+resource "aws_subnet" "public" {
+  for_each                = { for i, az in local.azs : az => i }
+  vpc_id                  = aws_vpc.main.id
+  availability_zone       = each.key
+  cidr_block              = cidrsubnet(aws_vpc.main.cidr_block, 8, each.value)
+  map_public_ip_on_launch = true
+  tags                    = merge(local.tags, { Name = "public-${each.key}" })
+}
+
+resource "aws_subnet" "private" {
+  for_each          = { for i, az in local.azs : az => i }
+  vpc_id            = aws_vpc.main.id
+  availability_zone = each.key
+  cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, each.value + 10)
+  tags              = merge(local.tags, { Name = "private-${each.key}" })
+}
+```
+
+### Ways in and out
+
+```
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+}
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+}
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public[local.azs[0]].id
+  depends_on    = [aws_internet_gateway.main]
+}
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+}
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
+}
+
+resource "aws_route_table_association" "public" {
+  for_each       = aws_subnet.public
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "private" {
+  for_each       = aws_subnet.private
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.private.id
+}
+```
+
+### A security group that refers to another
+
+```
+resource "aws_security_group" "alb" {
+  name   = "alb"
+  vpc_id = aws_vpc.main.id
+}
+
+resource "aws_security_group" "app" {
+  name   = "app"
+  vpc_id = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  security_group_id            = aws_security_group.app.id
+  referenced_security_group_id = aws_security_group.alb.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3000
+  to_port                      = 3000
+}
+```
+
+### Say this while you write
+
+- One NAT gateway saves money here. In production I'd take one for each zone.
+- `for_each` by zone name, so removing a zone doesn't move the others.
+- In a real project I'd probably use the well-known VPC module with a fixed version.
+#pit
+Forgetting the associations :: The subnets then use the main route table, and the "public" ones have no internet.
+NAT gateway in a private subnet :: It needs a public one, with a way to the internet gateway.
+Rules inside the group **and** as separate resources :: They overwrite each other. Choose one way.
+Fixed zone names in a module :: It only works in one region. Read them with a data source.
+#iq
+Which resources does a minimal VPC with internet access need? :: VPC, subnets, internet gateway, route table with a default route, and the association between table and subnet.
+Why `depends_on` for the NAT gateway? :: There's no reference to the internet gateway in the code, but it's needed first. It's one of the rare cases for `depends_on`.
+What does `cidrsubnet` do? :: It calculates a smaller network from a larger one: how many bits longer, and which number.
+Why separate rule resources for security groups? :: They can refer to each other without a circle, and other modules can add rules.
+Write it yourself or use a module? :: In an interview I write it, to show that I understand it. At work I use a tested module with a fixed version, unless it does far too much.
+#take
+- VPC, subnets, gateways, routes, associations.
+- Key by zone name.
+- Calculate networks with `cidrsubnet`.
+- Explain the compromises.
+#check
+The instances in a "public" subnet have no internet. The internet gateway and route table exist. What was forgotten? || A NAT gateway || *The route table association || A second VPC || An elastic IP for the VPC :: Without it, the subnet uses the main table.
+#cards
+Read the zones of a region :: `data "aws_availability_zones"`
+Subnet number 3 with 8 more bits :: `cidrsubnet(cidr, 8, 3)`
+NAT gateway belongs in a :: Public subnet
+
 @@ tf-team | Terraform in a team, drift and Ansible
 #why
 With one person Terraform is easy. Interviewers ask how ten people work with it, what drift is and where Ansible fits in.
@@ -475,3 +617,66 @@ An apply stops after 5 of 8 resources. What now? || Delete everything || Restore
 Difference between code and reality :: Drift
 Same result when run again :: Idempotent
 Ansible task that runs only after a change :: Handler
+
+@@ tf-trouble | Terraform problems: what would you do?
+#why
+"Apply wants to delete the database. What now?" Whoever answers this calmly has used Terraform for real.
+#model
+Before every answer: **stop, read the plan, secure the state**. Terraform does only what the plan says, so nothing is lost until you type yes.
+#body
+**1. The plan wants to replace the production database.**
+
+?> Don't apply. Find the line with "forces replacement". Was an attribute changed that can't be changed in place (name, encryption, subnet group)? Undo it, or plan a real move with a snapshot. If a resource was only renamed, a `moved` block is missing. `prevent_destroy` should have stopped it.
+
+**2. "Error acquiring the state lock".**
+
+?> Another run is active, or one was aborted. The message says who and since when. Ask first. Only when you're sure that nothing is running: `terraform force-unlock ID`.
+
+**3. Somebody changed a security group by hand, and Terraform wants to change it back.**
+
+?> Find out why it was changed. If it was right, put it into the code, so the plan shows nothing. If it was wrong, apply. `terraform plan -refresh-only` shows only the differences in reality.
+
+**4. "Resource already exists" during apply.**
+
+?> It was created outside Terraform, or the state was lost. Bring it in with an `import` block and adjust the code until the plan is empty. Don't delete it without knowing who uses it.
+
+**5. The state file is damaged or was deleted.**
+
+?> Take an older version from the bucket, because versioning is on. Then `plan -refresh-only` shows what has happened since. Without a backup, only importing everything again remains.
+
+**6. The plan takes 15 minutes.**
+
+?> The state is too large: every resource is asked for. Split it by life and team. In the short term, `-refresh=false` helps if you know that nothing has changed, and more parallelism, as long as the cloud doesn't limit you.
+
+**7. "Cycle" error between two security groups.**
+
+?> Each refers to the other. Create both groups without rules and the rules as separate resources.
+
+**8. The plan shows a change each time, although nothing changed.**
+
+?> The provider or the cloud writes the value in another form: order in a list, JSON spacing, upper case. Use `jsonencode` or the policy data source, sort lists, or, if nothing else helps, `ignore_changes` for exactly this attribute.
+
+**9. A provider update breaks the pipeline.**
+
+?> Go back to the old `.terraform.lock.hcl`. Then do the update in its own pull request, with the upgrade guide, first in staging.
+#pit
+`state rm` as a quick solution :: Terraform forgets the resource, but it still runs and costs money.
+`-auto-approve` from your own computer :: Nobody reads the plan.
+Working on the state without a copy :: `terraform state pull > backup.tfstate` takes a second.
+#iq
+The plan wants to delete something important. What do you do? :: Don't apply. I look for the reason: renamed, forced replacement, or removed from the code. Then `moved`, a change of the code or a planned migration.
+What do you do about a state lock? :: See who holds it and whether the run is still active. Only then `force-unlock`.
+How do you restore a lost state? :: From the versions in the bucket, then check with a refresh-only plan. The last resort is importing.
+Why does a plan show changes again and again? :: The provider returns the value in another form than the code. I write it the same way or ignore exactly this attribute.
+How do you split a large state? :: Create a new state, move resources with `removed` and `import` blocks, and check that both plans are empty.
+#take
+- Nothing happens without apply.
+- Back up the state before you touch it.
+- An empty plan is the goal after every repair.
+- `force-unlock` only after asking.
+#check
+You renamed a module, and the plan wants to delete and recreate 12 resources. What do you add? || prevent_destroy || *moved blocks || depends_on || -target :: The state is then only renamed.
+#cards
+Show only what changed in reality :: `terraform plan -refresh-only`
+Copy of the state before a repair :: `terraform state pull > backup.tfstate`
+Break a cycle between security groups :: Rules as separate resources

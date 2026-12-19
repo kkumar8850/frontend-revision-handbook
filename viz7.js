@@ -339,3 +339,27 @@ VIZ.awsvpc=el=>{
     {ok:['a','d','l','g','i'],cur:['s'],off:['n'],edges:[...E,['a','s']],hot:[['a','s']],tag:{s:'endpoint'},cap:'For S3 there’s a free <b>gateway endpoint</b>. The traffic stays in the AWS network and doesn’t pay for NAT.'},
     {cur:['i'],bad:['d'],ok:['g','l','a'],off:['n','s'],tag:{i:'attacker',d:'no route'},cap:'Somebody tries to reach the database directly. There’s <b>no route and no rule</b> that allows it.'}]});
 };
+VIZ.argosync=el=>{
+  const b=hd(el,'Animated: from a commit to the cluster','Git says how it should be. Argo CD keeps comparing.');
+  const N={d:['developer',0.12,0.1],c:['CI',0.5,0.1],r:['registry',0.88,0.1],g:['Git config',0.15,0.5],a:['Argo CD',0.52,0.5],k:['cluster',0.88,0.5],h:['by hand',0.88,0.92]},E=[['d','c'],['c','r'],['c','g'],['g','a'],['a','k']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['d','c'],off:['h'],hot:[['d','c']],tag:{c:'tests'},cap:'A developer merges code. <b>CI</b> tests it and builds the image.'},
+    {ok:['d','c'],cur:['r'],off:['h'],hot:[['c','r']],tag:{r:'1.4.2'},cap:'The image goes to the <b>registry</b>. CI has no access to the cluster.'},
+    {ok:['d','c','r'],cur:['g'],off:['h'],hot:[['c','g']],tag:{g:'tag: 1.4.2'},cap:'CI opens a pull request in the <b>config repository</b> with the new tag. Somebody approves it.'},
+    {ok:['d','c','r','g'],cur:['a'],off:['h'],hot:[['g','a']],tag:{a:'OutOfSync'},cap:'<b>Argo CD</b> notices: Git says 1.4.2, the cluster runs 1.4.1.'},
+    {ok:['d','c','r','g','a'],cur:['k'],off:['h'],hot:[['a','k']],tag:{a:'Synced',k:'1.4.2'},cap:'It applies the change. The cluster <b>pulls</b> its state. Nobody pushed into it.'},
+    {ok:['g','r'],bad:['k'],cur:['h','a'],edges:[...E,['h','k']],hot:[['h','k']],tag:{k:'replicas: 9',a:'OutOfSync'},cap:'Someone changes the number of replicas by hand. Argo CD sees the <b>drift</b>.'},
+    {ok:['g','r','k'],cur:['a'],off:['h'],hot:[['g','a'],['a','k']],tag:{a:'self-heal',k:'as in Git'},cap:'With <b>self-heal</b> it puts the state from Git back. To roll back a release, use <code>git revert</code>.'}]});
+};
+VIZ.awedge=el=>{
+  const b=hd(el,'Animated: how a CDN answers','A user in Pune, a server in Mumbai or far away.');
+  const N={u:['user',0.1,0.1],d:['Route 53',0.5,0.1],e:['CloudFront',0.5,0.5],w:['WAF',0.9,0.5],s:['S3',0.12,0.92],l:['ALB',0.88,0.92]},E=[['u','d'],['u','e'],['e','s'],['e','l']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['u','d'],hot:[['u','d']],tag:{d:'nearest edge'},cap:'<b>DNS</b> answers with the address of an edge location near the user.'},
+    {ok:['d'],cur:['u','e'],hot:[['u','e']],tag:{e:'TLS ends here'},cap:'The browser connects to <b>CloudFront</b>. The way is short, so the connection is quick.'},
+    {ok:['d'],cur:['w','e'],edges:[...E,['e','w']],hot:[['e','w']],tag:{w:'ok'},cap:'The <b>WAF</b> checks the request before anything else happens.'},
+    {ok:['d','w'],cur:['e','s'],hot:[['e','s']],tag:{e:'miss',s:'app.js'},cap:'<b>Miss:</b> the file isn’t here yet. CloudFront gets it from S3 and keeps a copy.'},
+    {ok:['d','w'],cur:['e','u'],off:['s','l'],hot:[['u','e']],tag:{e:'hit: 8 ms'},cap:'<b>Hit:</b> the next user gets the copy. Nobody has to ask the origin.'},
+    {ok:['d','w','s'],cur:['e','l'],hot:[['e','l']],tag:{l:'/cart'},cap:'A personal answer isn’t cached. It goes to the <b>load balancer</b>, over Amazon’s fast network.'},
+    {ok:['d'],bad:['w'],cur:['u'],off:['e','s','l'],edges:[...E,['e','w']],tag:{u:'attacker',w:'403'},cap:'An attack is stopped <b>at the edge</b>. Your servers don’t notice it.'}]});
+};

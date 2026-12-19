@@ -244,6 +244,116 @@ Pipeline for every branch automatically :: Multibranch pipeline
 Common steps for many teams :: Shared library
 Describe the controller as YAML :: Configuration as Code (JCasC)
 
+@@ ci-gitlab | GitLab CI
+#why
+Many companies run GitLab themselves. If you know GitHub Actions, you need half an hour: the ideas are the same, but stages, rules and artifacts behave a little differently.
+#model
+GitLab thinks in **floors** (stages). All jobs on one floor run at the same time, and only when the floor is finished do you go up. `needs` is the lift.
+#body
+```
+stages: [check, build, deploy]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: node:26-slim
+  interruptible: true
+
+.node:
+  cache:
+    key: { files: [package-lock.json] }
+    paths: [.npm/]
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+test:
+  extends: .node
+  stage: check
+  script: [npm test]
+  artifacts:
+    when: always
+    reports: { junit: reports/junit.xml }
+
+lint:
+  extends: .node
+  stage: check
+  script: [npm run lint]
+
+build:
+  extends: .node
+  stage: build
+  needs: [test]
+  script: [npm run build]
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 week
+
+deploy_production:
+  stage: deploy
+  script: [./deploy.sh dist/]
+  environment: { name: production, url: https://shop.example.com }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+```
+
+### What's special
+
+| Term | Meaning |
+|---|---|
+| `stages` | Order. Jobs of one stage run in parallel |
+| `needs` | Start earlier, without waiting for the whole stage |
+| `rules` | When does the job run, and how? |
+| `artifacts` | Results. Later stages get them **automatically** |
+| `cache` | Only for speed, such as packages |
+| `extends`, `.name` | Reuse. A job with a dot doesn't run itself |
+| `include` | Configuration from other files or projects |
+| `environment` | History of deployments, stop and rollback |
+
+### Runner and executor
+
+The **runner** takes jobs. The **executor** says how: `docker` (a container for each job, normal), `kubernetes` (a pod for each job), or `shell` (directly on the machine, not clean).
+
+### Building images
+
+Docker in Docker needs `privileged`, which is dangerous on shared runners. Alternatives are BuildKit without root rights, or Buildah.
+
+### Variables and access
+
+- **Protected** variables only exist on protected branches, and **masked** ones are hidden in logs.
+- `id_tokens` give the job an OIDC token for AWS, Azure or Vault. Then no key is stored.
+
+### Larger setups
+
+**Parent-child pipelines** split a monorepo: each part has its own file and starts only after changes there. **CI/CD components** are versioned building blocks from a catalog.
+#pit
+A merge request starts two pipelines :: Branch and merge request each start one. `workflow: rules` decides for one.
+Cache used as an artifact :: The cache may be missing. For results that others need, use `artifacts`.
+`only` and `except` in new files :: Use `rules`. You can't mix both in one job.
+A `manual` job blocks or skips the rest :: It depends on `allow_failure`. With `rules` the pipeline waits for it, unless you set it to true.
+#iq
+Cache vs artifacts in GitLab? :: The cache speeds up and may be missing. Artifacts are results that are stored and passed to later stages.
+Stages vs `needs`? :: Stages run one after the other. `needs` builds a graph, so that a job starts as soon as its own dependencies are finished.
+What is an executor? :: The way a runner runs the job: in a Docker container, a Kubernetes pod or directly in the shell.
+How do you reuse configuration? :: With `extends` in one file, `include` for other files and projects, and components with versions.
+How do you deploy only from main, after approval? :: With `rules` for the default branch and `when: manual`, plus a protected environment that lists who may approve.
+GitLab CI vs GitHub Actions? :: Similar ideas. GitLab has stages, passes artifacts on automatically and brings registry and security scans along. GitHub has a larger marketplace of actions.
+#take
+- Stages order, `needs` speeds up.
+- Artifacts are results, the cache is speed.
+- `rules` instead of `only`.
+- OIDC with `id_tokens`.
+#check
+Job deploy needs the folder dist from job build in an earlier stage. What's needed? || cache in both jobs || *artifacts: paths in build || A shared runner || include :: Later stages download it automatically.
+A job's name begins with a dot. What happens? || It runs first || It's an error || *It's only a template || It runs hidden :: Others use it with extends.
+#cards
+Start before the stage is finished :: `needs`
+Pod for each job :: Kubernetes executor
+One pipeline instead of two per merge request :: `workflow: rules`
+
 @@ ci-deploy | Rolling, blue-green and canary | viz=deploys
 #why
 "How do you release without downtime?" expects three strategies, their price and what you do when something goes wrong.
@@ -409,3 +519,64 @@ Which of these can't be changed later? || A tag || A branch || *A full commit ha
 Known holes in dependencies :: SCA
 List of the contents of a build :: SBOM
 Short-lived cloud access for CI :: OIDC
+
+@@ ci-trouble | Pipeline problems: what would you do?
+#why
+"The pipeline is slow", "it's red only sometimes", "it works on my machine". Everyone knows these problems. Interviewers want to hear a method instead of "I restart it".
+#model
+A flaky pipeline is a **smoke detector that beeps without a fire**. After two weeks everyone takes out the battery, and that's when it burns.
+#body
+Think of your first two steps before you open each answer.
+
+**1. The pipeline takes 40 minutes. The team wants 10.**
+
+?> Measure first: which job is on the longest path? Usually it helps, in this order: cache for packages and Docker layers, run jobs in parallel, split the tests over several machines, test only what's affected, and move slow end-to-end tests after the merge. Faster machines come last, but are often cheaper than waiting developers.
+
+**2. A test fails about every tenth time.**
+
+?> Mark it as flaky and move it out of the required path, with an owner and a date. Then search: fixed waiting times, order of the tests, shared data, time zones, random ports. Repeat it 100 times in a loop to reproduce it. An automatic retry hides the problem, so count the retries.
+
+**3. "It works on my machine", but not in CI.**
+
+?> Compare versions (language, packages with `npm ci`), environment variables, operating system (upper and lower case in file names!), time zone, memory, and files that are in `.gitignore`. Run the CI image locally and start the same command.
+
+**4. The deployment was successful, but users still see the old version.**
+
+?> Is the new image really running? Compare the digest. `latest` without a new pull, a cached `index.html` in the CDN, a service worker, or traffic still going to the old environment. Show the commit at `/version`, so you can check it in a second.
+
+**5. Two people merge at the same time, and the older version goes live last.**
+
+?> Only one deployment at a time for each environment: `concurrency` in GitHub, `resource_group` in GitLab, `disableConcurrentBuilds` in Jenkins. And deploy the newest state, not the one that finishes last.
+
+**6. The runner reports "no space left on device".**
+
+?> Old images and volumes fill the disk. Clean up at once with `docker system prune`, then regularly. Better are runners that live for only one job.
+
+**7. A pipeline must not be used because the CI provider is down, and there's a critical bug.**
+
+?> There should be a documented emergency way: the same deploy script, run by two people with temporary rights, and logged. Practice it twice a year. Afterwards, bring Git and production back together.
+
+**8. The security scan blocks an urgent release with a finding in a base image.**
+
+?> Is it reachable and is there a fix? If so, update the base image, which often takes five minutes. If not, a documented exception with an owner and an end date. Never switch the scan off in general.
+#pit
+Restarting until it's green :: The bug is still there, and now it's hidden.
+Optimising without measuring :: Saving two minutes in a job that isn't on the longest path brings nothing.
+Skipping tests under pressure :: That's when most mistakes happen. Have a fast, reduced way that's always allowed.
+#iq
+How do you make a slow pipeline faster? :: Measure the longest path, use caches, run in parallel, split tests, build only what's affected, and move rare checks out of the required path.
+How do you deal with flaky tests? :: Isolate them, name an owner, find the reason and fix or delete them. I measure how often it happens, so it doesn't become normal.
+Why does something work locally and not in CI? :: Different versions, missing files, environment variables, the operating system or the time zone. A container with the same image removes most differences.
+How do you prevent two deployments at the same time? :: With a lock for each environment, and by skipping older versions.
+How do you know which version is running? :: The image is named after the commit, and the app shows it at an address, in logs and in metrics.
+#take
+- Measure before you speed up.
+- Flaky tests get an owner and a date.
+- One deployment at a time.
+- Show the commit in the app.
+#check
+File imports work on a Mac but fail in Linux CI. What's a typical reason? || Less memory || *Upper and lower case in file names || A wrong time zone || Missing sudo :: macOS usually ignores the difference, Linux doesn't.
+#cards
+Only one deployment at a time in GitHub Actions :: `concurrency`
+Where to look first in a slow pipeline :: The longest path
+Test that fails only sometimes :: Flaky test

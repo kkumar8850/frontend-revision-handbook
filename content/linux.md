@@ -160,6 +160,83 @@ Signal that can't be handled :: `SIGKILL` (9)
 Logs of one service, live :: `journalctl -u name -f`
 Load of 8 on 4 cores :: Twice as much work as the CPU can do
 
+@@ lx-disk | Disks, file systems and boot
+#why
+"Add a disk to this server and make it survive a restart" is a real exercise in many Linux interviews. "What happens when Linux starts?" is its theoretical sister.
+#model
+A disk is an **empty field**. A partition is a fence, a file system is the rows you plant in, and mounting is the **path** that leads to the field.
+#body
+### Add a disk
+
+```
+lsblk                                  # which disks are there?
+sudo mkfs.ext4 /dev/nvme1n1            # only on an EMPTY disk
+sudo mkdir -p /data
+sudo blkid /dev/nvme1n1                # shows the UUID
+echo 'UUID=3f1c-example /data ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount -a                          # test before you restart
+df -h /data
+```
+
+Use the **UUID** and not `/dev/nvme1n1`, because names can change. `nofail` lets the server start even if the disk is missing. `mount -a` finds a typing mistake now and not during the restart.
+
+### Make it larger
+
+In the cloud you first enlarge the disk, then the partition, then the file system:
+
+```
+sudo growpart /dev/nvme0n1 1
+sudo resize2fs /dev/nvme0n1p1          # ext4; for XFS: xfs_growfs /
+```
+
+Both work while the system is running. XFS can't be made smaller.
+
+### LVM
+
+| Level | Meaning |
+|---|---|
+| Physical volume | A disk or partition |
+| Volume group | A pool made of them |
+| Logical volume | A flexible "partition" from the pool |
+
+With LVM you add a disk to the pool and enlarge a volume without moving data.
+
+### RAID in one line each
+
+**RAID 0**: fast, no protection. **RAID 1**: mirrored. **RAID 5**: one disk may fail. **RAID 10**: mirrored and fast. RAID isn't a backup, because a deleted file is deleted on all disks.
+
+### How Linux starts
+
+1. **Firmware** (UEFI) finds the boot loader.
+2. **GRUB** loads the kernel and the initramfs.
+3. The **kernel** finds the hardware and mounts the root file system.
+4. **systemd** starts as process 1 and brings up the services.
+
+`systemd-analyze blame` shows what takes long. `journalctl -b -1 -p err` shows the errors of the start before.
+#pit
+`mkfs` on the wrong disk :: All data is gone. Check twice with `lsblk -f` whether a file system exists already.
+A mistake in `/etc/fstab` :: The server doesn't start any more. Always run `mount -a` and use `nofail`.
+Mounting over a folder with files :: The old files are hidden, but still use space.
+Swap as a solution for too little memory :: It delays the problem and makes everything slow.
+#iq
+How do you add a disk permanently? :: Create a file system, mount it, add the UUID to `/etc/fstab` and test with `mount -a`.
+What is LVM good for? :: Several disks form a pool. Volumes can grow and have snapshots without fixed partitions.
+ext4 vs XFS? :: Both are solid. XFS is good with large files and parallel writing, but can't shrink. ext4 is simple and can do both.
+What is an inode? :: The entry with the data about a file: owner, permissions, size and where the content is. The name is stored in the directory.
+Describe the Linux boot process. :: Firmware, boot loader, kernel with initramfs, root file system, systemd, services.
+What is swap? :: Disk space where the kernel puts memory pages that are rarely used. It prevents sudden failures but is much slower than memory.
+#take
+- UUID and `nofail` in fstab.
+- `mount -a` before the restart.
+- Disk, partition, file system: enlarge in this order.
+- RAID isn't a backup.
+#check
+After enlarging a cloud disk, df still shows the old size. What's missing? || A restart of the app || *Enlarging the partition and the file system || A new UUID || More inodes :: growpart and then resize2fs or xfs_growfs.
+#cards
+Test fstab without a restart :: `mount -a`
+Errors of the previous start :: `journalctl -b -1 -p err`
+Process number 1 :: systemd
+
 @@ lx-bash | Shell scripts that don't break
 #why
 Many interviews include a small script: count errors in a log, delete old files, check a service. How you handle quotes and errors shows your experience.
@@ -248,6 +325,90 @@ Why does uniq -c show the same IP twice? || uniq is broken || The file is too la
 Default value for an argument :: `${1:-default}`
 Clean up when the script ends :: `trap '…' EXIT`
 All arguments, unchanged :: `"$@"`
+
+@@ lx-ssh | SSH and server access
+#why
+Everyone uses SSH daily, so the questions go deeper: how do keys work, how do you get through a bastion, and how do you lock down a server?
+#model
+Your public key is a **padlock** that you can give to everyone. The private key opens it and never leaves your pocket.
+#body
+### Keys
+
+```
+ssh-keygen -t ed25519 -C "asha@laptop"
+ssh-copy-id app@server1.example.com
+```
+
+The public key goes into `~/.ssh/authorized_keys` on the server. When you sign in, the server sends something to sign, and only the private key can do that. The key itself is never sent.
+
+SSH is strict about permissions: `700` for `~/.ssh` and `600` for private keys and `authorized_keys`.
+
+### ~/.ssh/config
+
+```
+Host bastion
+  HostName bastion.example.com
+  User asha
+
+Host app-*
+  User app
+  ProxyJump bastion
+  IdentityFile ~/.ssh/id_ed25519
+```
+
+`ssh app-1` then goes through the bastion by itself. Your private key stays on your computer.
+
+### Tunnels
+
+```
+ssh -L 5433:db.internal:5432 bastion     # the remote database on local port 5433
+ssh -R 8080:localhost:3000 server1       # your local app, reachable on the server
+```
+
+`-L` brings something from there to you. `-R` brings something from you to there.
+
+### Copying
+
+`rsync -avz --delete ./dist/ app@server1:/srv/app/` only sends what's different. With a slash at the end of `./dist/` the **content** is copied, without it the folder itself.
+
+### Locking down a server
+
+In `/etc/ssh/sshd_config`:
+
+```
+PermitRootLogin no
+PasswordAuthentication no
+AllowUsers app deploy
+```
+
+Check with `sshd -t`, reload, and **keep your session open** while you test a second one.
+
+### At larger scale
+
+Copying keys to 300 servers doesn't work: who removes them when somebody leaves? Better: **SSH certificates** with a short life, or access without SSH, such as AWS Session Manager. Both are tied to single sign-on and are logged.
+#pit
+Agent forwarding (`-A`) to strange servers :: An admin there can use your key while you're connected. Use `ProxyJump`.
+The same private key for the whole team :: You can't see who it was, and can't lock out one person.
+Accepting "host key changed" without thinking :: It can be a new server, or an attack. Check the fingerprint.
+Moving the port and feeling safe :: It only reduces noise in the log. Keys and no passwords are what protects.
+#iq
+How does SSH key authentication work? :: The server knows the public key. The client signs a challenge with the private key, and the server checks the signature. No secret is sent.
+What is a bastion host? :: A single, well-protected server through which you reach the private ones. With `ProxyJump` it happens automatically.
+Local vs remote port forwarding? :: `-L` makes a remote service available locally. `-R` makes a local service available on the remote side.
+How do you harden SSH? :: Only keys, no root, only certain users, reachable only from a VPN or bastion, current software, and logs.
+"Permission denied (publickey)": how do you look for the reason? :: `ssh -v` shows which keys are offered. Then user name, `authorized_keys`, its permissions, and the log on the server.
+#take
+- The private key never leaves your computer.
+- `ProxyJump` instead of agent forwarding.
+- 700 for the folder, 600 for the keys.
+- Test a second session before you close the first.
+#check
+You want to open the private database db:5432 with a local tool. Which option? || -R || *-L || -D || -A :: It forwards a local port through the bastion.
+The key is correct, but the server refuses it. authorized_keys has mode 666. Why? || Wrong format || *SSH ignores files that others can write || The key is too long || DNS :: Use 600.
+#cards
+Jump through a bastion :: `ProxyJump`
+Check the server's configuration :: `sshd -t`
+Copy only differences :: `rsync -avz`
 
 @@ lx-net | Networking: IP, ports, DNS and load balancers
 #why
@@ -431,6 +592,108 @@ Which header tells the app that the user came by HTTPS? || Host || X-Forwarded-F
 Check an Nginx configuration :: `nginx -t`
 App down behind a proxy :: 502 Bad Gateway
 Many certificates on one IP :: SNI
+
+@@ lx-cmds | Read the output: what's going on here?
+#why
+Some interviewers show a terminal and ask "what do you see?" It tests whether you can read numbers, not only whether you know commands.
+#model
+Every output has **one line that matters**. Find it first and ignore the rest.
+#body
+Say what you see, and what you'd do next.
+
+**1. `top`**
+
+```
+load average: 14.2, 9.8, 4.1
+%Cpu(s):  6.0 us, 3.0 sy, 0.0 id, 91.0 wa
+```
+
+The server has 4 cores.
+
+?> The CPU is hardly calculating: 91% `wa` means waiting for the disk. The load is rising (4 → 10 → 14). Next: `iostat -x 1` and `iotop` to find the disk and the process that's writing.
+
+**2. `free -m`**
+
+```
+        total   used   free  shared  buff/cache  available
+Mem:     7950   2100    180      40        5670       5500
+```
+
+?> Everything is fine. Only 180 MB are `free`, but 5,500 MB are `available`, because the file cache can be given back.
+
+**3. `ss -tan`**
+
+```
+State        Recv-Q  Send-Q   Local Address:Port
+CLOSE-WAIT   1       0        10.0.1.5:3000      (2,914 lines like this)
+```
+
+?> The other side has closed the connection, but the app never does. That's a bug in the app: it forgets to close sockets. It ends with "too many open files". A lot of `TIME-WAIT`, on the other hand, is usually normal.
+
+**4. `curl -v https://api.example.com`**
+
+```
+* Connected to api.example.com (203.0.113.7) port 443
+* SSL certificate problem: unable to get local issuer certificate
+```
+
+?> DNS and network work. The server doesn't send the intermediate certificate, or the issuer is unknown to this machine. Check with `openssl s_client -connect api.example.com:443 -showcerts`.
+
+**5. `dig`**
+
+```
+;; ->>HEADER<<- status: NXDOMAIN
+```
+
+?> The name doesn't exist. `SERVFAIL` would be something else: the responsible server has a problem. An empty answer with `NOERROR` means that the name exists, but not with this record type.
+
+**6. `ls -l`**
+
+```
+-rw-r--r-- 1 root root  512 May  4 10:12 app.log
+```
+
+The app runs as user `app` and reports "permission denied".
+
+?> Only root may write. Someone probably started the app once as root, and it created the file. `chown app:app app.log`, and always start it as its own user.
+
+**7. `dmesg`**
+
+```
+Out of memory: Killed process 2214 (java) total-vm:9211412kB
+```
+
+?> The kernel ended Java because memory ran out. Either a leak, or the heap is set too large for this server. The `-Xmx` value plus other memory must fit.
+
+**8. `vmstat 1`**
+
+```
+ r  b   swpd   free   si   so    us sy id wa
+ 9  0 812000  60000  4200 3900   20 15  5 60
+```
+
+?> `si` and `so` are permanently high: the server is swapping pages in and out. It needs more memory or fewer processes.
+#pit
+Reading only the first number of the load :: The three together show the direction: rising or falling.
+Comparing load without the number of cores :: 8 is a lot on 2 cores and little on 32.
+Saying what you see but not what you'd do :: Always add the next command.
+#iq
+What do the three load values mean? :: The average over 1, 5 and 15 minutes. If the first is the highest, the load is growing.
+What does `wa` mean in top? :: The share of time in which the CPU had nothing to do because it was waiting for a disk.
+CLOSE_WAIT vs TIME_WAIT? :: CLOSE_WAIT: the other side has closed and our app hasn't yet, which is often a bug. TIME_WAIT: closed normally, and the kernel keeps it for a short time.
+NXDOMAIN vs SERVFAIL? :: NXDOMAIN: the name doesn't exist. SERVFAIL: the name server couldn't answer.
+How do you see what a process is doing right now? :: `strace -p PID` shows system calls, `lsof -p PID` its files, and `perf top` where the CPU time goes.
+#take
+- Find the line that matters.
+- Load only together with cores.
+- `wa` is the disk, `si` and `so` are swap.
+- Always name the next step.
+#check
+Thousands of connections are in CLOSE-WAIT. Who's the cause? || The clients || The firewall || *Our own app doesn't close them || DNS :: The other side has already closed.
+#cards
+Waiting for the disk in top :: `wa`
+Name doesn't exist :: `NXDOMAIN`
+Show the system calls of a process :: `strace -p`
 
 @@ lx-trouble | "The server is slow": finding the cause
 #why

@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend and DevOps engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Docker, Kubernetes, CI/CD, AWS, Terraform and monitoring: 31 modules, 355 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend and DevOps engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring and DevSecOps: 36 modules, 395 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 

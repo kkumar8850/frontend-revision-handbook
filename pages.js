@@ -11,10 +11,12 @@ const TRACKS=[
 {id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Prepare for a backend interview with {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI and Flask, plus 3-day revision plans.',lead:'Node.js and Python, from how they run your code to the frameworks teams use.',groups:[
 ['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
 ['Python','The language and its frameworks',['python','django','fastapi','flask']]]},
-{id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Terraform and monitoring, plus a 3-day plan.',lead:'How code gets to production, and how it keeps running there.',groups:[
-['Foundations','Asked in every DevOps round',['linux','docker']],
+{id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible and more.',lead:'How code gets to production, and how it keeps running there.',groups:[
+['Foundations','Asked in every DevOps round',['linux','git','docker']],
 ['Delivery','From a commit to a running system',['cicd','kubernetes']],
-['Cloud and operations','Building it and looking after it',['aws','terraform','monitoring']]]}];
+['Cloud and infrastructure','Servers, networks and how to create them',['aws','azure','terraform','ansible']],
+['Running it safely','Keeping an eye on it, and keeping attackers out',['monitoring','devsecops']],
+['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -51,22 +53,22 @@ const PLANS=[
 {id:'do3',track:'devops',tab:'3 days',link:'3-day plan',note:'The questions that come up most. Say the diagnosis in the troubleshooting lessons aloud before you open it.',days:[
  ['Linux, Docker and pipelines',['lx-proc','lx-net','lx-trouble','dk-file','dk-trouble','ci-pipeline','ci-deploy']],
  ['Kubernetes',['k8-arch','k8-work','k8-net','k8-health','k8-scale','k8-trouble']],
- ['Cloud and operations',['aw-iam','aw-vpc','aw-design','tf-core','tf-state','mo-slo','mo-incident']]]},
+ ['Cloud and operations',['aw-iam','aw-vpc','aw-design','tf-core','tf-state','mo-slo','dv-cases','dv-talk']]]},
 {id:'do2w',track:'devops',tab:'2 weeks',link:'2-week plan',note:'One theme a day. Finish each day with the topic’s quiz or flashcards, and try the commands on your own machine.',days:[
- ['Linux',['lx-files','lx-proc','lx-bash']],
- ['Networking',['lx-net','lx-web','lx-trouble']],
- ['Docker basics',['dk-what','dk-file','dk-run']],
- ['Docker in practice',['dk-compose','dk-secure','dk-trouble']],
- ['Pipelines',['ci-pipeline','ci-actions','ci-jenkins']],
- ['Releasing safely',['ci-deploy','ci-secure']],
- ['Kubernetes core',['k8-arch','k8-work','k8-net']],
- ['Kubernetes in production',['k8-config','k8-health','k8-scale']],
- ['Kubernetes, the rest',['k8-secure','k8-helm','k8-trouble']],
- ['AWS foundations',['aw-iam','aw-vpc','aw-compute']],
- ['AWS data',['aw-storage','aw-data','aw-design']],
- ['Terraform',['tf-core','tf-state','tf-lang','tf-modules']],
- ['Monitoring',['mo-basics','mo-prom','mo-logs','tf-team']],
- ['Reliability and your stories',['mo-slo','mo-incident']]]}];
+ ['Linux',['lx-files','lx-proc','lx-disk','lx-bash']],
+ ['Networking',['lx-ssh','lx-net','lx-web','lx-cmds','lx-trouble']],
+ ['Git and Docker basics',['gt-core','gt-undo','dk-what','dk-file','dk-run']],
+ ['Docker in practice',['dk-compose','dk-registry','dk-secure','dk-review','dk-trouble']],
+ ['Pipelines',['ci-pipeline','ci-actions','ci-jenkins','ci-gitlab']],
+ ['Releasing safely',['gt-flow','ci-deploy','ci-secure','ci-trouble']],
+ ['Kubernetes core',['k8-arch','k8-kubectl','k8-work','k8-net','k8-config']],
+ ['Kubernetes in production',['k8-health','k8-scale','k8-secure','k8-trouble']],
+ ['Kubernetes delivery',['k8-helm','k8-argo','k8-ops','k8-upgrade']],
+ ['Your cloud: AWS (or Azure)',['aw-iam','aw-vpc','aw-compute','aw-edge','aw-storage']],
+ ['Cloud, continued',['aw-data','aw-serverless','aw-ops','aw-design','aw-trouble']],
+ ['Infrastructure as code',['tf-core','tf-state','tf-lang','tf-build','tf-trouble','an-core']],
+ ['Monitoring and reliability',['mo-basics','mo-prom','mo-slo','mo-incident','mo-load']],
+ ['Security and your stories',['ds-shift','ds-secrets','dv-cases','dv-design','dv-talk']]]}];
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},

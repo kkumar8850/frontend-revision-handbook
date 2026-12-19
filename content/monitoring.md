@@ -181,6 +181,91 @@ const summed = samples.map(([t, v], i) => [t, v + other[i][1]]);
 console.log('rate, then sum:  ', (rate(samples) + rate(other)).toFixed(2));
 console.log('sum, then rate:  ', rate(summed).toFixed(2), ' <- wrong: the restart looks like a jump');
 
+@@ mo-grafana | Dashboards and alert routing
+#why
+"Show me a dashboard you're proud of" and "you get 300 alarms in one night, what do you do?" check whether you think of the people who read them.
+#model
+A dashboard is a **newspaper front page**, not an archive. In five seconds you should know whether something's wrong, and in one minute where.
+#body
+### Three levels
+
+1. **Overview**: is the business working? Orders, logins, SLO. One page for everyone.
+2. **Service**: rate, errors, duration and saturation, the same layout for every service.
+3. **Details**: database, queue, single pods.
+
+Link from top to bottom, and from each graph to the logs of the same time.
+
+### Good graphs
+
+- The title is a question or a statement: "Failed payments per minute".
+- A unit on every axis, and a line for the goal.
+- Show **releases** as vertical lines. Most problems begin there.
+- Percentiles as lines and distributions as a heatmap. No pie charts over time.
+- At most about eight graphs on one page.
+
+Dashboards belong in **Git**, with provisioning or Terraform. Otherwise there are 400 copies named "test2 final".
+
+### From alarm to person
+
+```
+route:
+  receiver: team-chat
+  group_by: [alertname, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="page"]
+      receiver: on-call
+inhibit_rules:
+  - source_matchers: [alertname="ClusterDown"]
+    target_matchers: [severity=~"page|ticket"]
+    equal: [cluster]
+receivers:
+  - name: team-chat
+  - name: on-call
+```
+
+| Term | Effect |
+|---|---|
+| **Grouping** | 50 pods with the same problem make one message |
+| **Inhibition** | If the cluster is down, its 200 follow-up alarms stay quiet |
+| **Silence** | Quiet for planned work, with an end time |
+
+### 300 alarms in one night
+
+1. Count them by name. Usually five rules cause 90%.
+2. For each one: did someone have to act? If not, delete it or turn it into a ticket.
+3. Group by service, not by pod.
+4. Longer `for`, and alarms on symptoms instead of causes.
+5. Look at them together every week. The goal is fewer than two interruptions per shift.
+
+### Who watches the monitoring?
+
+A **dead man's switch**: an alarm that's always active and is expected by an outside service. If it stops coming, the monitoring itself is broken.
+#pit
+One dashboard for each incident :: After a year there are hundreds. Improve the existing ones.
+Only green and red :: Many people can't tell them apart. Add text or symbols.
+An alarm by email to everyone :: Then nobody is responsible.
+Graphs with 200 lines :: Show the five worst with `topk(5, …)`.
+#iq
+What belongs on a service dashboard? :: Traffic, errors, latency with percentiles and saturation, plus releases as markers and links to logs and traces.
+How do you reduce alert noise? :: Group, inhibit follow-ups, set alarms on symptoms, wait longer, and delete every rule that needs no action.
+Grouping vs inhibition vs silence? :: Grouping combines similar alarms. Inhibition hides alarms because a larger one is active. A silence is set by hand for a limited time.
+How do you manage dashboards as code? :: As JSON or through Terraform in Git, with automatic provisioning. Changes in the web page aren't kept.
+How do you notice that the monitoring is down? :: With an alarm that always fires and an outside service that reports when it's missing.
+#take
+- Overview, service, details.
+- Same layout everywhere.
+- Every alarm needs an action.
+- Someone must watch the monitoring.
+#check
+The cluster is down, and 200 pod alarms arrive too. What prevents that? || A silence || *An inhibition rule || A longer graph || More receivers :: The alarm about the cluster suppresses the others.
+#cards
+Show only the five worst series :: `topk(5, …)`
+Alarm that always fires on purpose :: Dead man's switch
+Quiet during planned work :: Silence
+
 @@ mo-logs | Logging and tracing in practice
 #why
 "You have 30 services. A customer reports an error from yesterday. How do you find it?" tests whether your logs are made for searching or only for reading.
@@ -432,3 +517,118 @@ Which is a good action from a postmortem? || Be more careful || Train everyone |
 Leads an incident but doesn't repair :: Incident commander
 Analysis without blame :: Blameless postmortem
 Break something on purpose to learn :: Chaos engineering
+
+@@ mo-load | Load tests and capacity
+#why
+"The sale starts on Friday with ten times more users. Will it hold?" You need a method: measure, find the bottleneck, calculate the reserve.
+#model
+A system is a **motorway**. Up to 70% full, everything flows. At 95% one person brakes, and everyone stands still.
+#body
+### Four kinds of test
+
+| Test | Question |
+|---|---|
+| **Load** | Does it hold the expected number? |
+| **Stress** | Where does it break, and how? |
+| **Spike** | What about a sudden jump? |
+| **Soak** | Is there a leak after eight hours? |
+
+### A test with k6
+
+```
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  scenarios: {
+    sale: {
+      executor: 'ramping-arrival-rate',
+      startRate: 20, timeUnit: '1s', preAllocatedVUs: 200, maxVUs: 1000,
+      stages: [
+        { target: 200, duration: '5m' },
+        { target: 200, duration: '20m' },
+        { target: 0, duration: '2m' },
+      ],
+    },
+  },
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    http_req_duration: ['p(95)<400'],
+  },
+};
+
+export default function () {
+  const res = http.get('https://staging.example.com/api/products');
+  check(res, { 'is 200': r => r.status === 200 });
+  sleep(1);
+}
+```
+
+Use a fixed **rate** (arrival rate) and not a fixed number of users. Fixed users wait politely when the server gets slow, and hide the problem. Real customers don't.
+
+### Little's law
+
+**Requests at the same time = requests per second × duration.**
+
+200 per second × 0.3 seconds = 60 at the same time. If the database becomes slow and one takes 3 seconds, it's 600, and your pool of 100 connections is empty. That's how a small delay turns into an outage.
+
+### Finding the bottleneck
+
+Raise the load step by step. The point where the number of answers no longer grows, but the time does, is the limit. Which resource is full there: CPU, connections, locks, an external service? Fix **this one** and measure again, because the next one is already waiting.
+
+### Being safe under load
+
+- **Timeouts** everywhere, shorter from outside to inside.
+- **Retries** few, with pauses and a random part.
+- **Circuit breaker**: after many errors stop asking for a moment.
+- **Load shedding**: refuse early with 429 or 503, instead of dying slowly for everyone.
+- **Graceful degradation**: the shop sells, even if recommendations are missing.
+
+### Planning the sale
+
+Last year's peak × growth, plus 30 to 50% reserve, plus the failure of a zone. **Scale up beforehand**, because autoscaling needs minutes. Raise the limits of the cloud in time. Have a list of what you can switch off.
+#pit
+Testing from one computer :: Its network is the limit, not the server.
+Test with ten products in the database :: With a million, the indexes behave differently. Use realistic amounts.
+Only one address in the test :: Everything comes from the cache. Mix requests like real users.
+Testing production or others' services without asking :: It's an attack to them. Announce it, or replace external services.
+#iq
+How do you prepare a system for ten times the traffic? :: Define goals, test with a realistic load, fix one bottleneck after the other, scale up beforehand, prepare switches for unimportant functions, and watch it live.
+Load vs stress vs soak test? :: Load checks the expected amount, stress looks for the limit, and soak runs for hours to find leaks.
+What is Little's law? :: The number of requests at the same time equals the rate times the duration. It explains why slow dependencies fill up pools.
+What is a circuit breaker? :: After many errors it stops calls to a service for a while and answers at once. The service can recover, and our threads stay free.
+What is backpressure? :: A part that's too busy tells the one before it to slow down, for example with a full queue or a 429.
+Autoscaling exists. Why plan capacity? :: It needs minutes, has limits, and doesn't help a database. For known peaks I scale beforehand.
+#take
+- A fixed rate, not fixed users.
+- Rate × duration = at the same time.
+- One bottleneck after the other.
+- Better refuse early than die slowly.
+#check
+300 requests per second take 0.5 seconds each. How many are active at the same time? || 60 || *150 || 300 || 600 :: 300 × 0.5.
+Why use an arrival rate instead of fixed virtual users? || It's cheaper || *Fixed users send less when the server gets slow || It needs no server || k6 requires it :: So the problem would stay hidden.
+#cards
+Test for leaks over many hours :: Soak test
+Stop calling a failing service :: Circuit breaker
+Refuse some requests to save the rest :: Load shedding
+#play What happens when the database gets slow
+// Pool of 100 connections, 200 requests per second.
+const POOL = 100, RATE = 200, SECONDS = 20;
+
+function simulate(title, dbSeconds, timeout) {
+  const active = [];              // end times of running requests
+  let ok = 0, failed = 0, waiting = [];
+  for (let t = 0; t < SECONDS * 100; t++) {          // steps of 10 ms
+    const now = t / 100;
+    for (let i = active.length - 1; i >= 0; i--) if (active[i] <= now) { active.splice(i, 1); ok++; }
+    for (let k = 0; k < RATE / 100; k++) waiting.push(now);
+    waiting = waiting.filter(start => now - start < timeout || (failed++, false));
+    while (active.length < POOL && waiting.length) { waiting.shift(); active.push(now + dbSeconds); }
+  }
+  console.log(`${title}\n   needed at once: ${Math.round(RATE * dbSeconds)} of ${POOL}   answered: ${ok}   timed out: ${failed}   still waiting: ${waiting.length}`);
+}
+
+simulate('Database answers in 0.3 s', 0.3, 5);
+simulate('Database answers in 0.6 s', 0.6, 5);
+simulate('Database answers in 3 s', 3, 5);
+simulate('3 s, but we give up after 0.5 s of waiting', 3, 0.5);

@@ -224,6 +224,9 @@ Which record points a name to another name? || A || MX || *CNAME || NS :: It can
 The proxy returns 502. What's the first suspect? || DNS || The browser || *The app behind it isn't running or listens elsewhere || The TTL :: 504 would mean that it's too slow.
 Which number shows the memory programs can still get? || free || buff/cache || *available || shared :: Linux uses free memory as a cache.
 systemctl enable app … || starts it now || *starts it at boot || restarts it on failure || shows its logs :: Add --now for both.
+Which option lets a server start even if a disk in /etc/fstab is missing? || defaults || *nofail || noatime || ro :: And mount -a tests the file before a restart.
+Which SSH option goes through a bastion without exposing your key there? || ForwardAgent || *ProxyJump || PermitRootLogin || -R :: The private key stays on your computer.
+top shows 90% wa. What's the server waiting for? || The network || More users || *The disk || A password :: Look at iostat next.
 
 @@ docker
 What's the main difference between a container and a VM? || Containers are only for Linux apps || *Containers share the host's kernel || VMs have no network || Containers are always safer :: That makes them small and fast.
@@ -239,6 +242,8 @@ Why multi-stage builds? || More layers || *Build tools stay out of the final ima
 A secret is needed for one build step. What's right? || ARG || ENV || COPY and delete later || *RUN --mount=type=secret :: The other ways leave it in the image or its history.
 Mounting /var/run/docker.sock into a container gives it… || faster builds || read access to logs || *control over the host || its own daemon :: It can start a container with the whole disk.
 Which reference never changes its content? || myapp:latest || myapp:1.2 || *myapp@sha256:… || myapp:prod :: Tags can be moved.
+How do you release an image that staging has already tested? || Build it again || *Give the same digest a release tag || Push latest || Use docker commit :: The content stays identical.
+Why does a CI machine need a registry cache for builds? || It has no internet || *It starts without any local layers || Docker forbids local caches || Tags would collide :: --cache-from and --cache-to share it between runs.
 
 @@ kubernetes
 Where is the state of the cluster stored? || In the kubelet || *In etcd || In the scheduler || In CoreDNS :: Only the API server talks to it directly.
@@ -255,6 +260,10 @@ What protects against too many pods going down during a node upgrade? || HPA || 
 A pod is in CrashLoopBackOff. Which command shows the last output? || kubectl top || kubectl logs --follow || *kubectl logs --previous || kubectl get events :: The current container may not have written anything yet.
 In GitOps, how do you roll back? || kubectl edit || *git revert || Delete the pods || helm uninstall :: The cluster then follows Git.
 What's the successor of Ingress? || NodePort || kube-proxy || *Gateway API || CoreDNS :: It separates the roles of platform and app teams.
+Argo CD shows Synced and Degraded. What's true? || Git and cluster differ || *The cluster matches Git, but the app has a problem || Argo CD is offline || Nothing was deployed :: Sync and health are two different questions.
+In which order do you upgrade a cluster? || Nodes, then control plane || *Control plane, then nodes || All at once || kubelet, then kubectl :: A kubelet must never be newer than the API server.
+Which command shows what apply would change? || kubectl get || kubectl explain || *kubectl diff || kubectl wait :: It compares your file with the cluster.
+A CRD is installed, but objects of this kind do nothing. What's missing? || A Service || *An operator || A node || A namespace :: The CRD only stores data.
 
 @@ cicd
 Every version that passes the tests goes live automatically. That's… || continuous integration || continuous delivery || *continuous deployment || trunk-based development :: With delivery, a person decides.
@@ -270,6 +279,8 @@ What's the danger of pull_request_target? || It's deprecated || It has no logs |
 An access key was pushed to a public repository. First step? || Delete the commit || *Replace the key || Make the repository private || Inform the team :: Assume it has been copied.
 Where should Jenkins builds run? || On the controller || *On agents || In the browser || In the database :: The controller holds all secrets.
 What does a feature flag separate? || Frontend and backend || Tests and code || *Deployment and release || CI and CD :: The code is live but not visible.
+In GitLab, how does a later stage get the files of an earlier job? || Through the cache || *Through artifacts || Through variables || Automatically from the runner's disk :: The cache may be missing.
+A test fails about once in ten runs. What's the best reaction? || Restart until it's green || Ignore it || *Isolate it, name an owner and find the cause || Delete all tests :: A retry only hides it.
 
 @@ aws
 A policy has an Allow, and another one a Deny for the same action. Result? || Allowed || *Denied || The newer one wins || An error :: An explicit Deny always wins.
@@ -285,6 +296,10 @@ What is Multi-AZ in RDS for? || Faster reads || *Surviving a failure || Cheaper 
 Three services must each receive every order event. What fits best? || One SQS queue || *SNS with a queue for each service || One Lambda || A cron job :: SNS copies the message to all.
 A message fails five times. Where should it go? || Back to the front || *To a dead-letter queue || It's deleted || To SNS :: And set an alarm there.
 "We may lose at most 15 minutes of data." That's the… || RTO || SLA || *RPO || SLO :: RTO is the time until it runs again.
+Which service tells you who deleted a security group? || CloudWatch || *CloudTrail || Inspector || GuardDuty :: It records the API calls.
+In which region must a certificate for CloudFront be? || The region of the origin || Mumbai || *us-east-1 || Any :: CloudFront only looks there.
+A Lambda in a public subnet can't reach the internet. Why? || Wrong runtime || *It never gets a public address and needs NAT || Too little memory || Missing IAM role :: Use a private subnet with a NAT gateway.
+One message of an SQS batch fails, and all come back. What helps? || A larger batch || *Partial batch responses || SNS || More memory :: Report only the failed ids.
 
 @@ terraform
 What does terraform plan do? || Creates resources || *Shows what would change || Deletes the state || Formats the code :: Nothing is changed.
@@ -300,6 +315,8 @@ Apply fails after half of the resources. What now? || State is empty, start agai
 What is drift? || A slow plan || An old provider || *A difference between code and reality || A locked state :: Usually caused by changes by hand.
 Why apply a saved plan in CI? || It's faster only || *Exactly the reviewed changes are made || It skips the lock || It hides secrets :: If the state is newer, Terraform refuses it.
 Which tool mainly configures existing machines? || Terraform || CloudFormation || *Ansible || OpenTofu :: Over SSH, with idempotent modules.
+A "public" subnet has no internet, although the gateway and route table exist. What's missing? || An elastic IP || *The route table association || A NAT gateway || A module :: Otherwise the main route table applies.
+The plan shows changes to see what was edited by hand, without proposing new resources. Which option? || -target || -destroy || *-refresh-only || -upgrade :: It compares only state and reality.
 
 @@ monitoring
 Which signal shows where in a chain of services time is lost? || Metrics || Logs || *Traces || Alerts :: Each step is a span.
@@ -316,3 +333,78 @@ What's an SLO? || A contract with customers || *An internal goal for reliability
 Which alarm is worth a call at night? || CPU over 80% || A pod restarted || *Many payments fail || Disk at 60% :: It hurts users and needs action now.
 What comes first in an incident? || The cause || *Limiting the damage || The postmortem || New features :: For example with a rollback.
 What does blameless mean? || Nobody is responsible || *Look for weaknesses in the system, not guilty people || No report || Only managers write it :: So people tell the whole truth.
+The whole cluster is down, and 200 follow-up alarms arrive. What avoids that? || Silence || *Inhibition || A shorter for || More dashboards :: The larger alarm suppresses the smaller ones.
+200 requests per second take 0.4 seconds. How many are active at once? || 20 || 50 || *80 || 500 :: Little's law: 200 × 0.4.
+
+@@ git
+What is a branch? || A copy of all files || *A pointer to a commit || A folder on the server || A list of changes :: Creating one is nearly free.
+What does git diff --staged compare? || Files and index || *Index and last commit || Two branches || Local and remote :: It shows what the next commit will contain.
+A faulty commit is already on the shared main branch. How do you undo it? || git reset --hard || *git revert || git commit --amend || git clean :: The history of the others stays valid.
+Which reset keeps your changes staged? || --hard || --mixed || *--soft || --merge :: Only the branch moves.
+Where do you find commits after a wrong reset? || git stash list || git log || *git reflog || git remote :: It records every position of HEAD.
+What can git reset --hard destroy for good? || Pushed commits || *Uncommitted changes || Tags || Other branches :: They were never stored.
+What's the golden rule of rebasing? || Only on Fridays || Always squash || *Never rebase commits that others use || Only with --force :: New hashes would be created.
+Which push is safer after a rebase of your own branch? || --force || *--force-with-lease || --tags || --all :: It refuses if somebody else has pushed.
+Which command finds the commit that introduced a bug by halving? || git blame || git grep || *git bisect || git show :: With run it works automatically.
+.gitignore has no effect on config.env. Why? || Wrong folder || *The file is already tracked || Git needs a restart || It's too small :: Use git rm --cached.
+A secret was pushed to GitHub. What comes first? || Rewrite the history || Delete the repository || *Replace the secret || Make it private :: It may have been copied already.
+A breaking change in an API. Which part of the version rises? || Patch || Minor || *Major || Build :: MAJOR.MINOR.PATCH.
+What does a merge queue prevent? || Merge commits || *Changes that are green alone but break together || Large files || Force pushes :: It tests them in order.
+
+@@ ansible
+What does Ansible need on the servers? || An agent || *SSH and Python || Docker || A database :: Nothing stays installed.
+A task reports "ok". What does it mean? || It was changed || *The desired state was already there || It was skipped || It failed :: That's idempotence.
+When does a handler run? || Immediately || Always at the end || *At the end, only if notified by a change || Before the tasks :: And only once.
+Which variable source always wins? || Role defaults || group_vars || host_vars || *-e on the command line :: Extra vars are strongest.
+Where do settings belong that users of a role should change? || vars/main.yml || *defaults/main.yml || handlers || meta :: They're the easiest to override.
+A command task only reads, but shows "changed". What do you add? || ignore_errors || *changed_when: false || become: true || register :: It then counts as ok.
+What does serial: 2 do? || Two tasks at once || Two retries || *Two hosts at a time go through the play || Two playbooks :: For rolling updates.
+Your health check after an update tests the old process. What's missing? || More forks || *meta: flush_handlers || A longer delay || gather_facts :: Handlers normally run at the end.
+Which command shows changes without making them? || --syntax-check || --list-tasks || *--check --diff || --step :: It's like a plan.
+What does ansible-vault do? || Rotates passwords || *Encrypts files || Stores keys in the cloud || Creates users :: It isn't a secret server.
+Servers are created by autoscaling. Which inventory fits? || A static file || *A dynamic one from the cloud || None || localhost :: A plugin asks for the current list.
+By default, with how many hosts does Ansible work in parallel? || 1 || *5 || 20 || All :: Raise forks for more.
+
+@@ azure
+What's the border for billing in Azure? || Resource group || Tenant || *Subscription || Region :: It's comparable to an AWS account.
+An app in Azure needs access to Key Vault. What's best? || A client secret || *A managed identity || An account key || A certificate in the code :: Azure manages the credentials.
+Contributor, but no access to the blobs. Why? || The role is too new || *Data access needs a data role || Blobs are always public || A lock is set :: For example Storage Blob Data Reader.
+What limits which regions may be used? || RBAC || *Azure Policy || NSG || Locks :: It applies to everyone.
+In an NSG, which rule wins? || The last one || The strictest || *The matching one with the lowest number || Deny always :: Rules are checked by priority.
+A new VNet in 2026: a VM can't reach the internet. Why? || A bug || *New subnets are private by default || The NSG blocks DNS || It needs a public DNS zone :: Add a NAT Gateway.
+What does a private endpoint need to work by name? || A public address || *Private DNS || ExpressRoute || A larger subnet :: Otherwise the name leads to the public address.
+Which service is a global HTTP entry with a CDN? || Load Balancer || Application Gateway || *Front Door || NAT Gateway :: Application Gateway is regional.
+A is peered with B, and B with C. Can A reach C? || Yes || *No || Only over HTTPS || Only in one region :: Peering isn't transitive.
+After a slot swap, production uses the test database. What was forgotten? || A restart || *The slot setting || A lock || A policy :: Mark values that belong to one environment.
+How do you release with approval in Azure DevOps? || A variable || *An environment with an approval check || A longer script || A second agent :: It can't be removed in the YAML.
+What does Bicep not need? || Parameters || A subscription || *A state file || Types :: Azure itself is the truth.
+Who deleted the resource group? Where do you look? || Service Health || *Activity Log || Network Watcher || Cost analysis :: It keeps 90 days.
+
+@@ devsecops
+What does shift left mean? || Deploy later || *Find problems earlier || Use more tools || Move servers :: It's cheaper in design and code.
+Which check finds a known hole in a library? || SAST || DAST || *SCA || Threat modelling :: It compares your dependencies.
+Which check tests the running app from outside? || SAST || *DAST || SCA || SBOM :: It doesn't see the code.
+Which finding comes first? || CVSS 9.8 in a test tool || *CVSS 7.5, actively exploited and reachable || The oldest one || The one with the longest name :: Real risk counts.
+What does STRIDE help with? || Releases || *Threat modelling || Load tests || Backups :: Spoofing, tampering and so on.
+What's the best secret? || A long one || One in Vault || *None, thanks to workload identity || One in Git, encrypted :: Nothing can leak.
+What's special about dynamic secrets? || They're public || *They're created on request and expire || They never change || They're in the image :: A leak does little harm.
+How do you rotate a password without downtime? || Change it at night || *Keep two valid for a while || Restart everything || Delete the old one first :: Create, switch, check, delete.
+Why check policies at the cluster's entrance too, and not only in CI? || It's faster || *Changes can be made without CI || CI can't read YAML || It saves money :: For example with kubectl.
+A pod was hacked. What's the first step? || Delete it || *Isolate it and save evidence || Scale up || Write a blog post :: You need to find the way in.
+What does Falco watch? || Costs || Git commits || *System calls on the nodes || DNS records :: Unusual behaviour is reported.
+What is envelope encryption? || Two passwords || *A key encrypts the data key || TLS twice || Encrypted mail :: The main key stays in KMS.
+Where should audit logs be kept? || On the same server || *In a separate account || In the app's database || In Git :: An attacker can't delete them there.
+
+@@ devops-rounds
+Errors rise right after a release. What do you do first? || Debug in production || *Roll back || Add servers || Write to the customers' lawyers :: Users come first.
+"Nobody deployed anything." What do you ask? || Nothing || *What else changed: config, certificates, traffic, nodes? || Who's guilty? || When's lunch? :: Code is only one kind of change.
+The database disk will be full in 50 minutes. First step? || Find the cause || Delete logs by hand || *Enlarge the disk || Restart :: It buys time.
+A colleague deleted rows by mistake. Where do you restore the backup? || Over the production database || *Into a second database || On a laptop || Nowhere :: Then copy back the missing rows.
+How do you begin a design interview? || With Kubernetes || *With questions and numbers || With costs || With a logo :: Requirements decide the design.
+Four services, no operations team. What fits first? || Kubernetes with a mesh || *A managed container service || Own hardware || Three clouds :: It can still change later.
+What are the three parts of a good decision? || Tool, version, logo || *Choice, reason, price || Who, when, where || Fast, cheap, new :: Say what it costs too.
+Your script gets status 404. Should it retry? || Yes || *No || Forever || Only once an hour :: Retry timeouts, 429 and 5xx.
+Why add a random part to retry pauses? || For security || *So that clients don't all come back together || It's required by HTTP || To save memory :: It's called jitter.
+What should a dangerous cleanup script do by default? || Delete quickly || *Only show what it would delete || Ask the CEO || Nothing :: A dry run.
+Which part of a STAR answer is the longest? || Situation || Task || *Action || Result :: What did you do, and why?
+Developers want speed, operations want stability. What helps to decide? || Seniority || A vote || *An error budget || A longer meeting :: Numbers decide.

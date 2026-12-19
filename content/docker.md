@@ -323,6 +323,86 @@ Start and wait until everything is healthy :: `docker compose up -d --wait`
 Service that starts only when asked for :: `profiles`
 Sync code into a running container :: `docker compose watch`
 
+@@ dk-registry | Registries, tags and images for several platforms
+#why
+"How do you name your images?" and "our registry costs a lot, what do you do?" come after the Dockerfile. Good answers are short and practical.
+#model
+A registry is a **library**. The digest is the ISBN and never changes. The tag is a label on the shelf that anyone with access can move.
+#body
+### How a name is built
+
+`registry.example.com/shop/orders:1.4.2` is registry, path, name and tag. Without a registry, Docker means Docker Hub.
+
+### A good naming scheme
+
+| Tag | For |
+|---|---|
+| `sha-9f2c1ab` | Every build. Says exactly which code it is |
+| `1.4.2` | A release |
+| `1.4`, `1` | For others who want updates. It moves |
+| `latest` | At most for trying something out |
+
+**Promote without building:** give the tested image another tag, with the same digest.
+
+```
+docker buildx imagetools create \
+  -t registry.example.com/shop/orders:1.4.2 \
+  registry.example.com/shop/orders:sha-9f2c1ab
+```
+
+Turn on **immutable tags** in the registry. Then nobody can overwrite `1.4.2`.
+
+### Several platforms
+
+```
+docker buildx build --platform linux/amd64,linux/arm64 -t registry.example.com/shop/orders:1.4.2 --push .
+```
+
+The tag then points to a **list** with one image for each platform, and every machine takes the right one. Building a foreign platform by emulation is slow. In CI, use a runner of each kind or cross-compile.
+
+### Cache in CI
+
+Each CI machine starts empty. Store the cache in the registry:
+
+```
+docker buildx build \
+  --cache-from type=registry,ref=registry.example.com/shop/orders:cache \
+  --cache-to type=registry,ref=registry.example.com/shop/orders:cache,mode=max \
+  -t registry.example.com/shop/orders:sha-9f2c1ab --push .
+```
+
+`mode=max` also saves the layers of the build stages.
+
+### Cleaning up
+
+A lifecycle rule deletes untagged images after some days, and old builds after 90. Keep everything that's running or that you might roll back to.
+
+### Pull limits
+
+Docker Hub limits how many images you can load without paying. In a cluster with many nodes that becomes `ImagePullBackOff`. Use a **pull-through cache** or copy base images into your own registry.
+#pit
+Deploying `latest` :: Two nodes can run different versions with the same name.
+Overwriting a tag that was released :: "It worked yesterday" can't be checked any more.
+Deleting old images by age only :: The one that has been running for half a year is among them.
+Registry password in every project :: Use OIDC in CI and the node's identity in the cluster.
+#iq
+How do you tag images? :: With the commit for each build and a version for releases. Deployments use an unchangeable tag or the digest.
+What is a multi-platform image? :: One name that points to several images. The client takes the one for its architecture.
+How do you speed up Docker builds in CI? :: With a cache in the registry, a good order in the Dockerfile, and base images that are nearby.
+What's the difference between a registry and a repository? :: The registry is the server. A repository is one image name in it with all its tags.
+How do you avoid Docker Hub limits? :: Sign in, use a pull-through cache, or keep copies of the base images in our own registry.
+#take
+- A commit tag for every build.
+- Promote, don't rebuild.
+- Immutable tags for releases.
+- Cache in the registry for CI.
+#check
+Staging tested sha-9f2c1ab. How does the same image become 1.4.2? || Build again with a new tag || *Give the same digest a second tag || Rename the Dockerfile || docker commit :: The content stays identical.
+#cards
+Tag that can't be overwritten :: Immutable tag
+Build for amd64 and arm64 :: `docker buildx build --platform …`
+Local copy of a foreign registry :: Pull-through cache
+
 @@ dk-secure | Small and secure images
 #why
 "How would you make this image safe for production?" is a list question. The best answers give the reason with each point.
@@ -387,6 +467,101 @@ Why rebuild an image when the code didn't change? || To get a new tag || *To get
 List of everything in an image :: SBOM
 Take away all special rights :: `--cap-drop ALL`
 C library in Alpine :: musl
+
+@@ dk-review | Review this Dockerfile
+#why
+You get a Dockerfile with ten problems and five minutes. It's the most common practical Docker task, and you can prepare for it completely.
+#model
+Read it like an **editor**: first what's dangerous, then what's slow, and style at the end.
+#body
+### The file
+
+```
+FROM node:latest
+COPY . /app
+WORKDIR /app
+ENV DB_PASSWORD=s3cret
+RUN npm install
+RUN apt-get update
+RUN apt-get install -y vim curl
+RUN npm run build
+EXPOSE 3000
+CMD npm start
+```
+
+Find at least eight problems before you go on.
+
+?> **Dangerous:** the password is in the image and in its history. The app runs as root. `node:latest` can be another version tomorrow. **Slow or unreliable:** `COPY .` before the installation destroys the cache. `npm install` instead of `npm ci`. `apt-get update` in its own layer gets old. **Too large:** `vim`, build tools and dev packages stay inside, and there's only one stage. **Stopping:** `CMD npm start` runs through a shell and npm, so SIGTERM may not arrive. A `.dockerignore` is missing too.
+
+### A better version
+
+```
+# syntax=docker/dockerfile:1
+FROM node:26-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:26-slim
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER 1000
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+The password comes from a secret when the container starts.
+
+### The same for Python
+
+```
+FROM python:3.14-slim AS build
+WORKDIR /app
+RUN python -m venv /venv
+COPY requirements.txt ./
+RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.14-slim
+WORKDIR /app
+ENV PATH="/venv/bin:$PATH" PYTHONUNBUFFERED=1
+COPY --from=build /venv /venv
+COPY app ./app
+USER 10001
+CMD ["gunicorn", "-b", "0.0.0.0:8000", "app.main:app"]
+```
+
+`PYTHONUNBUFFERED=1` makes logs appear immediately. The virtual environment is copied as a whole, without pip's tools for building.
+
+### How to present it
+
+1. Say your order: security, correctness, speed, size.
+2. Give the **reason** for each point.
+3. Name one thing that depends on the situation, such as Alpine or distroless.
+#pit
+Only talking about size :: A password in the image is worse than 200 MB too much.
+Changing everything without reasons :: "Because it's best practice" isn't an answer.
+`USER` before `RUN apt-get` :: Then the rights are missing. Install first, change the user afterwards.
+#iq
+What do you look at first in a Dockerfile? :: Secrets and the user, then fixed versions, then the order for the cache, then the size and the start command.
+Why `npm ci` instead of `npm install`? :: It installs exactly what's in the lockfile and fails if it doesn't match. So builds are repeatable.
+Why a numeric user id? :: Kubernetes can check `runAsNonRoot` only if it knows the number.
+Why not `npm start` in CMD? :: npm and a shell stand between Docker and the app, and signals may get lost. It also uses a little more memory.
+Why `PYTHONUNBUFFERED=1`? :: Otherwise Python holds back output, and after a crash the last log lines are missing.
+#take
+- Security, correctness, speed, size.
+- A reason for every point.
+- Secrets at start, not in the build.
+- Start the app directly.
+#check
+Which problem in the first file is the most urgent? || EXPOSE is missing a protocol || vim is installed || *The password is in the image || There are too many layers :: Everyone who can load the image can read it. Change the password too.
+#cards
+Show every layer of an image :: `docker history`
+Logs from Python immediately :: `PYTHONUNBUFFERED=1`
+Order of a review :: Security, correctness, speed, size
 
 @@ dk-trouble | Docker problems and exit codes
 #why

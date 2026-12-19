@@ -214,6 +214,78 @@ Containers without servers :: Fargate
 Servers with up to 90% discount :: Spot
 Time limit of Lambda :: 15 minutes
 
+@@ aw-edge | Route 53, CloudFront and WAF | viz=awedge
+#why
+"What happens between the browser and your load balancer?" and "how do you make a site fast worldwide?" lead to DNS, the CDN and protection at the edge.
+#model
+CloudFront is a chain of **kiosks** all over the world. The popular newspapers are already there. Only for a rare one does someone run to the printing house.
+#body
+### Route 53
+
+| Routing | Sends users to |
+|---|---|
+| Simple | One target |
+| **Weighted** | Targets by share, such as 90 to 10 |
+| **Latency** | The region with the fastest answer |
+| **Failover** | The second one, if the health check of the first fails |
+| Geolocation | A target by country |
+
+An **alias** record points to AWS resources, works at the root of a domain (`example.com`) and is free. A `CNAME` can't do that.
+
+### CloudFront
+
+1. The browser asks the nearest edge location.
+2. **Hit**: the answer comes from there in a few milliseconds.
+3. **Miss**: CloudFront asks the origin (S3 or load balancer), answers and keeps a copy.
+
+Two things decide whether it helps:
+
+- The **cache key**: what makes an answer different? If you include all cookies and headers, almost every request is a miss.
+- The **lifetime**: `Cache-Control` from the origin. For files with a hash in the name one year, and for `index.html` almost nothing.
+
+An **invalidation** deletes files early. File names with a hash are better, because nothing has to be deleted.
+
+CloudFront also helps with answers that **can't** be cached: the connection ends near the user, and the rest goes through Amazon's network.
+
+### Protecting the origin
+
+Nobody should be able to go around CloudFront. S3: **Origin Access Control**. Load balancer: in a private subnet with VPC origins, or a secret header that only CloudFront sends.
+
+### Protection
+
+- **AWS WAF** checks HTTP: SQL injection, known attackers, rate limits by address. Begin in **count** mode to see what would be blocked.
+- **Shield Standard** protects against network floods and is included.
+
+### Small code at the edge
+
+**CloudFront Functions** for very short things such as redirects and headers. **Lambda@Edge** for more, such as reading the body or calling other services.
+
+Certificates for CloudFront must be in ACM in the region **us-east-1**.
+#pit
+Personal pages in the cache :: User A sees the data of user B. Use `private, no-store`, and don't cache paths with a login.
+Forwarding all headers and cookies :: The hit rate falls to zero. Pass on only what's needed.
+Invalidating everything after each release :: It's slow and loads the origin. Use hashes in the file names.
+The certificate is in Mumbai :: CloudFront doesn't see it. It must be in us-east-1.
+#iq
+What does a CDN do? :: It keeps copies near the users, takes load off the origin and shortens the way, also for dynamic answers.
+Alias vs CNAME in Route 53? :: An alias points to AWS resources, is free and works at the root of a domain. A CNAME points to any name but not at the root.
+How do you raise the cache hit rate? :: A small cache key, long lifetimes for files with a hash, the same order of query parameters, and Origin Shield for many regions.
+How do you move traffic from one region to another? :: With weighted routing step by step, or with failover routing and health checks. Keep the TTL low.
+How do you protect an app against bots and floods? :: CloudFront in front, WAF with managed rules and rate limits, Shield, and an origin that can't be reached directly.
+CloudFront vs Global Accelerator? :: CloudFront caches and understands HTTP. Global Accelerator gives fixed addresses and a fast network way for TCP and UDP, without a cache.
+#take
+- The cache key decides about hits.
+- Hash in the name instead of invalidation.
+- Close the direct way to the origin.
+- WAF first counts, then blocks.
+#check
+The hit rate is 3%. The cache key includes all cookies. What's the effect? || Fewer misses || *Nearly every user has their own cache entry || Cookies are deleted || Nothing :: Include only what changes the answer.
+Which record do you use for example.com pointing to CloudFront? || CNAME || MX || *Alias A record || TXT :: CNAMEs aren't possible at the root.
+#cards
+Region for CloudFront certificates :: us-east-1
+Send 10% of users to a new stack :: Weighted routing
+Blocks SQL injection at the edge :: AWS WAF
+
 @@ aw-storage | S3, EBS and EFS
 #why
 S3 appears in every AWS project. Interviewers ask about access, cost and what happens when somebody deletes something.
@@ -355,6 +427,198 @@ Automatic takeover in another zone :: Multi-AZ
 Failed messages go to the :: Dead-letter queue
 Reads the whole DynamoDB table :: `Scan`
 
+@@ aw-serverless | Serverless: API Gateway, Step Functions, events
+#why
+Serverless questions test whether you think about limits, retries and duplicates. "Build an image service without servers" is a typical task.
+#model
+Serverless is a **taxi instead of your own car**. Perfect for irregular trips. If you drive eight hours a day, buy one.
+#body
+### A typical chain
+
+Upload to **S3** → event → **SQS** → **Lambda** makes the thumbnail → result in **DynamoDB** → **EventBridge** tells others.
+
+Why the queue in between? It catches peaks, retries, and moves permanent failures to a dead-letter queue.
+
+### Three ways to call a Lambda
+
+| Way | Example | After an error |
+|---|---|---|
+| **Synchronous** | API Gateway | The caller gets the error and decides |
+| **Asynchronous** | S3, SNS, EventBridge | Lambda tries twice more, then a failure destination |
+| **Polling** | SQS, Kinesis, DynamoDB Streams | The message comes back until it succeeds or is moved |
+
+### SQS with Lambda
+
+Lambda takes messages in batches. If one of ten fails, all ten come back, unless you report the failed ones:
+
+```
+export async function handler(event) {
+  const batchItemFailures = [];
+  for (const record of event.Records) {
+    try {
+      await work(JSON.parse(record.body));
+    } catch (error) {
+      console.error(record.messageId, error);
+      batchItemFailures.push({ itemIdentifier: record.messageId });
+    }
+  }
+  return { batchItemFailures };
+}
+```
+
+Turn on `ReportBatchItemFailures` for this. The visibility timeout should be at least six times the function's timeout.
+
+### Concurrency
+
+- **Reserved**: this function gets at most (and surely) so many instances. It also protects a small database.
+- **Provisioned**: instances are kept warm, against cold starts. It costs money all the time.
+
+### Step Functions
+
+A flow with several steps, waiting, branches and retries is drawn as a state machine instead of being hidden in code. **Standard** for long flows (up to a year, every step exactly once), **Express** for many short ones.
+
+If step 3 of an order fails, you must undo steps 1 and 2: give back the money, release the stock. That's the **saga** pattern.
+
+### HTTP API or REST API?
+
+In API Gateway, the **HTTP API** is cheaper and faster. The **REST API** has more: API keys, usage plans, WAF, request checks. Answers must come within about 30 seconds by default, so start longer work and return 202.
+
+### When not?
+
+Steady high load, long calculations, special hardware, or very low delay. Compare the price for your real number of requests.
+#pit
+A Lambda that calls the next one and waits :: You pay for both, and errors add up. Use a queue or Step Functions.
+S3 event writes into the same bucket :: It starts itself again without end. Use another bucket or a prefix.
+Not expecting duplicates :: Every event can come twice. Store the event's id and skip known ones.
+One huge Lambda with everything :: Slow starts and too many rights. But 200 tiny ones aren't better. Cut by task.
+#iq
+Synchronous vs asynchronous Lambda? :: Synchronous: the caller waits and handles errors. Asynchronous: Lambda queues the event, tries again and sends failures to a destination.
+Why a queue between S3 and Lambda? :: It smooths peaks, gives control over retries and concurrency, and keeps failed messages.
+What happens if one message of a batch fails? :: Without special handling the whole batch comes again. With partial batch responses only the failed ones do.
+Reserved vs provisioned concurrency? :: Reserved limits and guarantees a share. Provisioned keeps instances ready against cold starts.
+What are Step Functions for? :: Flows with several steps, retries, waiting and branches, with a visible state for each run.
+What is the saga pattern? :: A long transaction over several services. Each step has a counter-step that undoes it if a later one fails.
+#take
+- Put a queue in front of the work.
+- Expect every event twice.
+- Report single failures in a batch.
+- Limit the concurrency to protect databases.
+#check
+9 of 10 messages in a batch succeed, one fails, and all 10 are processed again. What's missing? || More memory || *Partial batch responses || A FIFO queue || Provisioned concurrency :: Return batchItemFailures and turn on ReportBatchItemFailures.
+A function resizes images in bucket A and saves them in bucket A. What can happen? || Nothing || *An endless loop || The images get larger || A cold start :: Each saved image is a new event.
+#cards
+Keep Lambda instances warm :: Provisioned concurrency
+Undo earlier steps after a failure :: Saga pattern
+Flow with steps, waits and retries :: Step Functions
+#play Retries with jitter
+// 1,000 clients fail at the same moment. When do they come back?
+const CLIENTS = 1000;
+const rnd = (seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646)(7);
+
+const strategies = {
+  'fixed 1 s': () => 1000,
+  'exponential': attempt => 1000 * 2 ** attempt,
+  'exponential + full jitter': attempt => rnd() * 1000 * 2 ** attempt,
+};
+
+for (const [name, wait] of Object.entries(strategies)) {
+  const perSlot = new Map();
+  for (let c = 0; c < CLIENTS; c++) {
+    let t = 0;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      t += wait(attempt);
+      const slot = Math.floor(t / 100);              // slots of 100 ms
+      perSlot.set(slot, (perSlot.get(slot) ?? 0) + 1);
+    }
+  }
+  const peak = Math.max(...perSlot.values());
+  console.log(name.padEnd(28), 'highest peak:', String(peak).padStart(5), 'requests in 100 ms');
+}
+console.log('\nOnly the random part spreads the load.');
+
+@@ aw-ops | CloudWatch, CloudTrail and security services
+#why
+"Who deleted this security group?" and "how do you notice that a key was stolen?" are solved with services whose names are easily mixed up.
+#model
+**CloudWatch** asks "how is the system?", **CloudTrail** asks "who did what?", and **Config** asks "what did it look like, and is that allowed?"
+#body
+### The three C's
+
+| Service | Contains | Example |
+|---|---|---|
+| **CloudWatch** | Metrics, logs, alarms | CPU, errors, app logs |
+| **CloudTrail** | API calls | Who deleted the bucket? |
+| **Config** | State over time and rules | Since when is this port open? |
+
+### CloudWatch in practice
+
+- **Memory and disk of EC2 aren't included.** You need the CloudWatch agent. Interviewers love this one.
+- Logs are kept **forever** by default. Set a retention for every log group.
+- Combine several alarms in a **composite alarm**, so that one failure doesn't send ten messages.
+
+```
+fields @timestamp, @message
+| filter level = "error"
+| stats count() as errors by service, bin(5m)
+| sort errors desc
+```
+
+That's a query in Logs Insights.
+
+### Security services
+
+| Service | Finds |
+|---|---|
+| **GuardDuty** | Suspicious behaviour: stolen keys, crypto mining |
+| **Inspector** | Holes in servers, images and functions |
+| **Macie** | Personal data in S3 |
+| **IAM Access Analyzer** | What's open to the outside, and unused rights |
+| **Security Hub** | Collects the results of all |
+
+### Parameter Store or Secrets Manager?
+
+| | Parameter Store | Secrets Manager |
+|---|---|---|
+| For | Configuration, simple secrets | Passwords that change |
+| Automatic rotation | No | **Yes** |
+| Price | Standard is free | Per secret and month |
+
+### A key was stolen
+
+1. Deactivate the key, and don't delete it yet.
+2. **Temporary credentials** stay valid: add a policy that denies sessions older than now.
+3. CloudTrail: what did the key do, in **all** regions?
+4. Remove what the attacker created: users, roles, servers in other regions.
+5. Replace it with a role, and turn on GuardDuty.
+
+### Many accounts
+
+**Organizations** groups accounts, **Control Tower** sets up a secure foundation, and CloudTrail logs of all accounts go into one **log account** where nobody can delete them.
+#pit
+CloudTrail only in one region :: Attackers like regions that you never use. Turn it on for all.
+Logs without an end date :: After a year they cost more than the servers.
+An alarm that does nothing when data is missing :: If the app is dead, no data comes. Set "missing data" to "breaching".
+Deleting the stolen key and feeling finished :: The attacker probably has other ways in by now.
+#iq
+CloudWatch vs CloudTrail? :: CloudWatch measures how systems behave. CloudTrail records who called which AWS function.
+How do you see the memory usage of EC2? :: With the CloudWatch agent. The normal metrics only contain what the host sees from outside.
+Who opened port 22? :: CloudTrail, with a search for `AuthorizeSecurityGroupIngress`. Config shows how the group looked before and after.
+Parameter Store vs Secrets Manager? :: Parameter Store is fine for configuration and simple secrets. Secrets Manager can rotate passwords automatically, but costs per secret.
+What does GuardDuty do? :: It analyses CloudTrail, DNS and network data and reports suspicious behaviour, such as access from unusual places.
+What do you do when an access key leaks? :: Deactivate it, end its sessions, check CloudTrail in all regions, remove what was created, and move to roles.
+#take
+- CloudWatch: how. CloudTrail: who. Config: what.
+- Memory needs the agent.
+- Every log group needs an end date.
+- All accounts send logs to one safe place.
+#check
+Which service tells you who stopped an EC2 server? || CloudWatch || *CloudTrail || Inspector || Macie :: It records the call StopInstances with the user.
+Which EC2 metric is missing without an agent? || CPU || Network || *Memory || Status checks :: AWS can't look inside the operating system.
+#cards
+Suspicious activity in the account :: GuardDuty
+Password with automatic rotation :: Secrets Manager
+History of a resource's configuration :: AWS Config
+
 @@ aw-design | Designing for availability and cost
 #why
 The last AWS question is open: "design a web shop that survives the failure of a zone". Start with the requirements, draw the standard, then say what you'd leave out.
@@ -422,3 +686,64 @@ Three zones must survive the failure of one. How high may the load be at most? |
 Maximum data loss :: RPO
 Maximum time until recovery :: RTO
 Everything runs small in a second region :: Warm standby
+
+@@ aw-trouble | AWS situations: what would you do?
+#why
+Scenarios are the core of every AWS round for experienced people. Networks, permissions and costs come up again and again.
+#model
+For "it doesn't work" in AWS there are **four doors** in a row: name (DNS), way (routes), guard (security groups) and permission (IAM). Check them in this order.
+#body
+Name your first two checks before you open the answer.
+
+**1. The target group shows all targets as "unhealthy", but the app runs.**
+
+?> Does the health check use the right port and path, and does the path answer 200 without a login? Does the app's security group allow the **load balancer's** group? Does the app listen on 0.0.0.0? Is the timeout too short for a slow start?
+
+**2. A Lambda works, but can't reach the internet since it was put into a VPC.**
+
+?> In a VPC, a Lambda never gets a public address, not even in a public subnet. It needs a private subnet with a route to a NAT gateway. If it only talks to AWS services, VPC endpoints are cheaper.
+
+**3. `AccessDenied` when reading from S3, although the role allows `s3:GetObject`.**
+
+?> Other places can say no: the bucket policy, a service control policy, a permission boundary, the **KMS key** of an encrypted object, or a VPC endpoint policy. The error message often names the kind of policy. If `ListBucket` is missing, S3 even reports 403 for objects that don't exist.
+
+**4. The RDS database has "too many connections".**
+
+?> Count: instances times pool size. Short term, restart the app with the leak or make pools smaller. Long term RDS Proxy, smaller pools and fewer open transactions. A larger database only moves the limit.
+
+**5. The NAT gateway costs 2,000 dollars a month.**
+
+?> VPC Flow Logs show who talks to whom. Usually it's S3 or DynamoDB (gateway endpoints, free), ECR images (interface endpoint), or logs sent to an external service. Also check traffic between zones.
+
+**6. An instance in the Auto Scaling group is replaced every few minutes.**
+
+?> The activity history of the group names the reason. Mostly the health check fails before the app has started: raise the grace period or speed up the start with a ready image. Stop the process `Terminate` for a while, to look at a server in peace.
+
+**7. Somebody accidentally deleted the CloudFormation stack of production.**
+
+?> Databases survive only if `DeletionPolicy: Retain` or `Snapshot` was set. Restore the last snapshot and create the rest from code. Afterwards: termination protection, deletion protection for databases, and fewer rights.
+
+**8. You can't connect to an EC2 server by SSH.**
+
+?> Route to an internet gateway or bastion, security group for port 22 from your address, the right user name (`ec2-user`, `ubuntu`), key permissions, status checks. Best solved with Session Manager: no open port, no key, and every session is logged.
+#pit
+Opening a security group to 0.0.0.0/0 "to test" :: It's never closed again. Use the Reachability Analyzer, which finds the blocking part.
+Only looking at the IAM policy :: Up to six kinds of policy decide together.
+Solving every problem with larger servers :: The bill grows, and the cause stays.
+#iq
+How do you search for a connection problem in a VPC? :: DNS, routes, security groups, network ACLs, and whether the service listens. Flow Logs and the Reachability Analyzer show where it ends.
+Why does a Lambda in a VPC have no internet? :: It has only private addresses. It needs a NAT gateway or VPC endpoints.
+Why AccessDenied despite an Allow? :: An explicit Deny, a bucket policy, a service control policy, a boundary, or missing rights on the KMS key.
+Targets are unhealthy. What do you check? :: Port, path and expected status of the health check, the security group between load balancer and app, and whether the app listens on all addresses.
+How do you find expensive traffic? :: Cost Explorer by usage type, then VPC Flow Logs to find the sender, then endpoints or shorter ways.
+#take
+- DNS, route, security group, IAM.
+- KMS is a hidden second permission.
+- Flow Logs show who and how much.
+- Deletion protection on everything with data.
+#check
+An S3 object is encrypted with a KMS key. The role has s3:GetObject, but gets AccessDenied. What's missing? || s3:ListBucket || A NAT gateway || *kms:Decrypt on the key || Versioning :: Reading needs both permissions.
+#cards
+Finds what blocks a network path :: Reachability Analyzer
+Give a new server time before health checks count :: Health check grace period
+Keep a database when the stack is deleted :: `DeletionPolicy: Retain` or `Snapshot`
