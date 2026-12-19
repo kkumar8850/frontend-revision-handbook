@@ -8,7 +8,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, moduleHTML, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, moduleHTML, footer };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, footer };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -41,11 +41,11 @@ const SITE = 'Interview Revision';
 
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
-function page({ id, title, desc, body, depth, ld }) {
+function page({ id, title, desc, body, depth, ld, cur }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
-  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace(/href="#(frontend|backend|plans|practise)"/g, `href="${id === 'home' ? '' : R}#$1"`);
+  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace(/(<nav class="tnav"[^>]*>)/, (_, n) => n + navHTML(x => R + x + '/', cur || id));
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,7 +84,7 @@ ${GA}
 <link rel="stylesheet" href="${R}app.css?v=${ver(css)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
-<body data-page="${id === 'home' ? 'home' : ''}">
+<body data-page="${id === 'home' ? 'home' : TRACKS.some(t => t.id === id) ? 'subject' : ''}">
 ${nav}<main class="main" id="main">
 ${body}
 ${footer(x => R + x + '/')}
@@ -121,7 +121,7 @@ for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...T
 const totalQ = M.reduce((a, m) => a + m.secs.reduce((b, x) => b + (x.iq || []).length, 0), 0);
 const inTrack = new Set(TRACKS.flatMap(t => t.groups.flatMap(g => g[2])));
 for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' + m.id + ' is in no subject, so it would be missing from the homepage');
-let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {}, plan: '3d' });
+let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {} });
 // Every lesson as a plain link, for readers and crawlers without JavaScript
 home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
 write('home', page({ id: 'home', title: SEO.home, desc: `Free frontend and backend interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} interview questions with answers on HTML, CSS, JavaScript, React, Next.js, Node.js, Python and system design.`, body: home, depth: 0,
@@ -132,17 +132,26 @@ for (const [id, p] of Object.entries(PAGES)) {
   routes.push(id);
 }
 
+// Subject pages
+for (const t of TRACKS) {
+  if (known.has(t.id) || PAGES[t.id]) throw new Error('pages.js: the subject id ' + t.id + ' is already used by another page');
+  const X = { M, H: id => L('../', id), MC: M.MC, esc, vis: [], last: null, sc: {} }, st = trackStats(X, t);
+  const desc = t.desc.replace('{m}', st.ms.length).replace('{n}', st.n).replace('{q}', st.q.toLocaleString('en-IN'));
+  write(t.id, page({ id: t.id, title: t.seo, desc, depth: 1, ld: crumbsLd([['Home', ''], [t.title, t.id + '/']]), body: subjectHTML(X, t) }));
+  routes.push(t.id);
+}
+
 M.forEach((m, mi) => {
-  const R = '../';
+  const R = '../', T = trackOf(m.id), cur = T.id;
   // Module overview
   const ov = moduleHTML({ M, H: id => L(R, id), MC: M.MC, esc, vis: [], sc: {} }, m);
-  write(m.id, page({ id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} visual lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/']]) }));
+  write(m.id, page({ cur, id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} visual lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/']]) }));
   routes.push(m.id);
 
   // Lessons
   m.secs.forEach((s, i) => {
     const g = m.groups.find(x => x[1].includes(s));
-    let b = `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav><h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i + 1} of ${m.secs.length}</span></p></header><section class="sec"><div class="wrap">`;
+    let b = `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav><h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i + 1} of ${m.secs.length}</span></p></header><section class="sec"><div class="wrap">`;
     if (s.why) b += `<div class="why"><h2 class="lh">Why it matters</h2><div class="prose">${s.why}</div></div>`;
     if (s.model) b += `<div class="model"><h2 class="lh">Mental model</h2><div class="prose">${s.model}</div></div>`;
     b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
@@ -155,28 +164,28 @@ M.forEach((m, mi) => {
     b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.h] : [L(R, m.id), 'Back to', m.title], next ? [L(R, next.id), 'Next lesson', next.h] : [L(R, 'quiz-' + m.id), 'Last lesson done', 'Take the ' + m.title + ' quiz']);
     b += rel(m, s.id);
     const desc = DESC[s.id] || clip(text(s.why || s.body));
-    write(s.id, page({ id: s.id, title: SEO[s.id] || `${s.h}: ${m.title} interview questions`, desc, body: b, depth: 1,
-      ld: [crumbsLd([['Home', ''], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
+    write(s.id, page({ cur, id: s.id, title: SEO[s.id] || `${s.h}: ${m.title} interview questions`, desc, body: b, depth: 1,
+      ld: [crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], [s.h, s.id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.h, description: desc, learningResourceType: 'Lesson', educationalLevel: 'Intermediate to advanced', inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + s.id + '/' }] }));
     routes.push(s.id);
   });
 
   // All interview questions
   const nq = m.secs.reduce((a, x) => a + x.iq.length, 0);
-  write('questions-' + m.id, page({ id: 'questions-' + m.id, title: SEO.__q(m, nq), desc: clip(`${nq} ${m.title} interview questions with model answers, grouped by topic: ${m.secs.map(s => s.h).join(', ')}.`), depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Interview questions', 'questions-' + m.id + '/']]),
-    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` + rel(m, 'questions-' + m.id) }));
+  write('questions-' + m.id, page({ cur, id: 'questions-' + m.id, title: SEO.__q(m, nq), desc: clip(`${nq} ${m.title} interview questions with model answers, grouped by topic: ${m.secs.map(s => s.h).join(', ')}.`), depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Interview questions', 'questions-' + m.id + '/']]),
+    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` + rel(m, 'questions-' + m.id) }));
   routes.push('questions-' + m.id);
 
   // Quiz
-  let q = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>${esc(m.title)} quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
+  let q = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>${esc(m.title)} quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
   q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
-  write('quiz-' + m.id, page({ id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
+  write('quiz-' + m.id, page({ cur, id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 
   // Flashcards
   if (m.cards.length) {
-    let c = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>${esc(m.title)} flashcards</h1></header><section class="band"><div class="wrap"><dl>`;
+    let c = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>${esc(m.title)} flashcards</h1></header><section class="band"><div class="wrap"><dl>`;
     c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>' + rel(m, 'cards-' + m.id);
-    write('cards-' + m.id, page({ id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for interview revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
+    write('cards-' + m.id, page({ cur, id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for interview revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
     routes.push('cards-' + m.id);
   }
 });
