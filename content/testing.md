@@ -681,7 +681,7 @@ Slow suites :: If a pull request waits 30 minutes, people stop running tests and
 #iq
 The CI build fails randomly. How do you approach it? :: Measure first: which tests fail, and how often. Quarantine the worst with an owner so the team can trust the build again, then fix causes by category (waits, shared data, time, network). Reproduce by running a test many times, and check whether the flake is really a race in the product.
 What is contract testing? :: A check that a consumer and provider agree on the API shape, without running both together. The consumer records its expectations and the provider verifies them in its own CI, so a breaking change is caught before deployment.
-Do you practise TDD? :: A good honest answer: for logic and bug fixes, yes, since a failing test first proves the test works. For exploratory UI work I write tests once the behaviour settles.
+Do you practice TDD? :: A good honest answer: for logic and bug fixes, yes, since a failing test first proves the test works. For exploratory UI work I write tests once the behaviour settles.
 How do you know your tests are good? :: Mutation testing on critical modules, escaped-bug reviews that ask which test should have caught it, and watching whether refactors break tests without breaking behaviour.
 #take
 - A flaky test destroys trust, so quarantine and fix it.

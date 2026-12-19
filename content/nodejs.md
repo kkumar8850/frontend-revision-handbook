@@ -1475,7 +1475,7 @@ class Emitter {
 4. Complexity in time and memory.
 5. "With several servers I'd keep this in Redis."
 
-### More to practise
+### More to practice
 
 A token bucket, a promise pool with a limit, a small router with parameters, a log parser that uses streams, a job queue in memory, and a key-value store with expiry.
 #play Test your own LRU

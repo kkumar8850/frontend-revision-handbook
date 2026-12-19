@@ -2370,7 +2370,7 @@ export class ProductTable {
 
 Put the state in query params, debounce the search if the server filters, add a loading and an error state, use virtual scrolling for thousands of rows, and write one test: search for something on page 3 and expect page 1.
 
-### Other tasks to practise
+### Other tasks to practice
 
 A typeahead with `switchMap`, a nested comment tree with a recursive component, a star rating with `ControlValueAccessor`, a multi-step form, and a countdown timer that cleans up.
 #pit

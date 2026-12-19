@@ -15,7 +15,7 @@ const DESC={
 'nx-upgrade':"What changed in Next.js 13, 14, 15 and 16: async params, fetch caching defaults, middleware.ts to proxy.ts and Turbopack, plus how to plan an upgrade.",
 'nx-cache':"How Next.js App Router caching works: the cache layers, time-based vs on-demand revalidation, refreshing the UI after a mutation, and Next 15 changes.",
 'js-output':"JavaScript output questions with explained answers: hoisting, closures in loops, this, the event loop, promises and type coercion. Predict, then check.",
-'js-loop':"The JavaScript event loop explained step by step: why promises run before setTimeout, where requestAnimationFrame fits, and output questions to practise.",
+'js-loop':"The JavaScript event loop explained step by step: why promises run before setTimeout, where requestAnimationFrame fits, and output questions to practice.",
 'js-impl':"Implement debounce, throttle, Promise.all, memoize, flat and reduce from scratch in JavaScript, with the edge cases interviewers check for.",
 'questions-typescript':"{n} TypeScript interview questions with model answers: any vs unknown vs never, interface vs type, generics, narrowing, utility types and tsconfig.",
 'ts-objects':"interface vs type in TypeScript: which to use and why, declaration merging, excess property checks, index signatures and readonly, with interview answers.",
@@ -363,5 +363,5 @@ const DESC={
 "py-output":"Nine Python output questions with explained answers: default arguments, late binding, list multiplication, += on lists, finally and class attributes.",
 "py-machine":"A 30-minute plan for the Python coding round, plus patterns to know: hash maps, grouping, sliding window, heaps and parsing a log. Run every example.",
 // Other pages
-'mock-interview':"Practise real interview questions one at a time: choose topics, answer out loud, compare with a model answer and see what you missed. Free.",
+'mock-interview':"Practice real interview questions one at a time: choose topics, answer out loud, compare with a model answer and see what you missed. Free.",
 };

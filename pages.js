@@ -20,7 +20,7 @@ const PLANS=[
  ['JavaScript',['js-scope','js-this','js-loop','js-async','js-values','js-impl','js-output']],
  ['React and the browser',['re-rerender','re-effects','re-hooks','re-keys','re-perf','br-nav','br-vitals']],
  ['Design, security and your stories',['sec-xss','ca-http','sd-intro','sd-auto','re-machine','ir-patterns','ir-behaviour']]]},
-{id:'2w',tab:'2 weeks',link:'2-week plan',note:'One theme a day, with time to practise. Finish each day with the module’s quiz or flashcards.',days:[
+{id:'2w',tab:'2 weeks',link:'2-week plan',note:'One theme a day, with time to practice. Finish each day with the module’s quiz or flashcards.',days:[
  ['HTML and accessibility',['html-scripts','html-a11y','html-forms','html-img']],
  ['CSS',['css-cascade','css-box','css-stack','css-layout']],
  ['JavaScript core',['js-types','js-scope','js-this','js-values']],
@@ -52,7 +52,7 @@ const PUZZLES=[
 {q:'What does this print in Python?',code:'def add(item, items=[]):\n    items.append(item)\n    return items\n\nadd(1)\nprint(add(2))',o:['[2]','[1, 2]','[1]','An error'],a:1,e:'The default list is created once, when the function is defined. Both calls add to the same list.',l:'py-basics',t:'Python names and objects'},
 {q:'What does this print in Node.js (CommonJS)?',code:"setTimeout(() => console.log('A'));\nPromise.resolve()\n  .then(() => console.log('B'));\nprocess.nextTick(() => console.log('C'));\nconsole.log('D');",o:['D B C A','D C B A','C D B A','D A C B'],a:1,e:'Sync code first (D). Then the nextTick queue (C), then promises (B), and timers last (A).',l:'nd-loop',t:'the Node.js event loop'}];
 const PAGES={
-'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practise real frontend and backend interview questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
+'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend and backend interview questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
 <p>Get random interview questions one at a time. Answer out loud, compare with the model answer, and the ones you miss are saved so you can try them again.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
 <p>Interview Revision is a free site for revising frontend and backend engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
@@ -96,7 +96,7 @@ function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.red
   <div class="pz" id="pz" aria-live="polite">${puzzleHTML(x,PUZZLES[0],null)}</div></div>
   <div class="mspec" aria-hidden="true">${x.M.map(m=>`<i style="flex:${m.secs.length};background:${x.MC(m.id)}"></i>`).join('')}</div></section>
   <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2>${TRACKS.length>1?`<nav class="sj-j" aria-label="Subjects">${TRACKS.map(t=>`<a href="${x.H(t.id)}">${x.esc(t.title)}</a>`).join('')}</nav>`:''}<ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
-  <section class="h-band" id="practise"><div class="h-sec"><h2>Practise like it’s the real thing</h2><ul class="pr">
+  <section class="h-band" id="practice"><div class="h-sec"><h2>Practice like it’s the real thing</h2><ul class="pr">
   <li><h3><a href="${x.H('mock-interview')}">Mock interview</a></h3><p>Random questions from the topics you choose. Answer out loud, compare with a model answer, and repeat the ones you missed.</p></li>
   <li><h3><a href="${x.H('scenarios')}">Real-world scenarios</a></h3><p>A blank page after a release, a customer charged twice, a deadline that doesn’t fit. Explain what you’d do.</p></li>
   <li><h3>Predict the output</h3><p>Short snippets that test what you really know, for <a href="${x.H('js-output')}">JavaScript</a>, <a href="${x.H('re-output')}">React</a>, <a href="${x.H('nd-output')}">Node.js</a> and <a href="${x.H('py-output')}">Python</a>.</p></li></ul>

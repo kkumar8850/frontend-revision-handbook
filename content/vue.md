@@ -2243,7 +2243,7 @@ function onKey(e: KeyboardEvent) {
 
 Highlight the matching letters without `v-html`, scroll the active option into view, cache earlier results in a `Map`, add a slot for each option, and write a test with a fake `search`.
 
-### Other tasks to practise
+### Other tasks to practice
 
 Tabs with KeepAlive, an accordion, a todo list with filters, a nested comment tree, infinite scrolling, a kanban board, and a toast system with a composable.
 #play The core of it

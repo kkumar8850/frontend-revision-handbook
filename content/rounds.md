@@ -198,7 +198,7 @@ Longest contiguous stretch :: Sliding window
 Matching brackets :: Stack
 Pair in a sorted array :: Two pointers
 First step after understanding the problem :: State the brute force and its complexity
-#play Practise here
+#play Practice here
 function longestUnique(s) {
   const last = new Map();
   let start = 0, best = 0;

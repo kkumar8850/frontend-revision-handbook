@@ -761,7 +761,7 @@ type StrictOmit<T, K extends keyof T> = Omit<T, K>;
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 ```
 
-### Challenges worth practising
+### Challenges worth practicing
 
 ```
 // 1. Deep partial
@@ -1020,7 +1020,7 @@ paths aliases also need… :: Matching bundler and test runner config
 
 @@ ts-practice | TypeScript interview practice
 #why
-TypeScript rounds usually follow a pattern: explain a concept, spot what's wrong in a snippet, then type a small function. Practising that pattern aloud matters more than memorising rare features.
+TypeScript rounds usually follow a pattern: explain a concept, spot what's wrong in a snippet, then type a small function. Practicing that pattern aloud matters more than memorising rare features.
 #model
 Treat each question as **finding the missing link**. Somewhere the code knows something the types don't say. Your job is to state that link with a union, a generic or a guard, and not to silence the error.
 #body
