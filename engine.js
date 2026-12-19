@@ -42,6 +42,15 @@ ansible:[['Core',['an-core','an-vars']],['Larger setups',['an-roles','an-scale']
 monitoring:[['Signals',['mo-basics','mo-prom','mo-grafana','mo-logs']],['Reliability',['mo-slo','mo-incident','mo-load']]],
 devsecops:[['Building safely',['ds-shift','ds-secrets']],['Enforcing and proving',['ds-policy','ds-cloud']]],
 'devops-rounds':[['Technical rounds',['dv-cases','dv-design','dv-code']],['Your experience',['dv-talk']]],
+'manual-testing':[['Core',['mt-basics','mt-design','mt-cases','mt-bugs']],['In a team',['mt-agile','mt-nonfunc']],['Interview practice',['mt-practice']]],
+'api-testing':[['Core',['ap-basics','ap-postman','ap-auto']],['Going deeper',['ap-adv']],['Interview practice',['ap-cases']]],
+selenium:[['Core',['sl-core','sl-waits','sl-actions']],['Running tests',['sl-testng','sl-grid']],['Interview practice',['sl-trouble']]],
+playwright:[['Core',['pw-core','pw-locators','pw-fixtures']],['Larger suites',['pw-network','pw-ci']],['Interview practice',['pw-move']]],
+'test-frameworks':[['Design',['fw-design','fw-bdd','fw-data']],['Language and strategy',['fw-java','fw-strategy']]],
+'performance-testing':[['Core',['pf-basics','pf-jmeter','pf-k6']],['Results',['pf-analyse']]],
+'sql-testing':[['Queries',['sq-select','sq-joins']],['Testing data',['sq-checks']]],
+'mobile-testing':[['Core',['mb-basics','mb-appium']]],
+'qa-rounds':[['Technical rounds',['qr-cases','qr-coding','qr-strategy']],['Your experience',['qr-talk']]],
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
@@ -55,7 +64,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b',linux:'#b7791f',docker:'#1d7fd1',kubernetes:'#3f63d6',cicd:'#c2477f',aws:'#d9730d',terraform:'#7b42bc',monitoring:'#c8432b',git:'#e0532f',ansible:'#b3262e',azure:'#1474c4',devsecops:'#0e8a6d','devops-rounds':'#6b54c6'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b',linux:'#b7791f',docker:'#1d7fd1',kubernetes:'#3f63d6',cicd:'#c2477f',aws:'#d9730d',terraform:'#7b42bc',monitoring:'#c8432b',git:'#e0532f',ansible:'#b3262e',azure:'#1474c4',devsecops:'#0e8a6d','devops-rounds':'#6b54c6','manual-testing':'#d1495b','api-testing':'#e07a1f',selenium:'#3f9142',playwright:'#1f8a8a','test-frameworks':'#5b6bd6','performance-testing':'#b8408f','sql-testing':'#2878b5','mobile-testing':'#7a5cc9','qa-rounds':'#a0643a'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){

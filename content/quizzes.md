@@ -408,3 +408,132 @@ Why add a random part to retry pauses? || For security || *So that clients don't
 What should a dangerous cleanup script do by default? || Delete quickly || *Only show what it would delete || Ask the CEO || Nothing :: A dry run.
 Which part of a STAR answer is the longest? || Situation || Task || *Action || Result :: What did you do, and why?
 Developers want speed, operations want stability. What helps to decide? || Seniority || A vote || *An error budget || A longer meeting :: Numbers decide.
+
+@@ manual-testing
+What does validation check? || That the code follows the specification || *That it's what the user needs || That the code compiles || That the server is fast :: Verification asks if we build it right.
+Which test decides whether a new build is worth testing? || Regression || *Smoke || Beta || Unit :: Broad and shallow.
+A field accepts 1 to 50. Which are the best edge values? || 1, 25, 50 || *0, 1, 50, 51 || 5, 10, 50 || 2, 49 :: The values at and next to the edges.
+Four yes-or-no conditions: how many rules has the full decision table? || 4 || 8 || *16 || 32 :: 2 to the power of 4.
+Who decides about priority in the end? || The tester || The developer || *The product owner || The customer service :: Testers suggest the severity.
+A crash in a report used once a year. How is it rated? || Low severity, high priority || *High severity, low priority || High in both || Low in both :: Bad damage, but not urgent.
+What does a traceability matrix connect? || Bugs and developers || *Requirements and tests || Servers and builds || Sprints and people :: It shows gaps and affected tests.
+"Tests wear out" means… || Computers get old || *The same tests stop finding new bugs || Testers get tired || Test data expires :: Change data and paths.
+When should acceptance criteria be written? || After the code || During the review || *Before development || After the release :: By product, development and testing together.
+Two bugs found in one session: how many tickets? || One || *Two || None || One per sprint :: Otherwise one gets forgotten.
+By changing an id in the address, you see another customer's order. What is it? || A display error || *A serious access-control bug || A cache problem || Normal :: It's called IDOR.
+What do you do first for "how would you test a lift"? || List 50 cases || *Ask who uses it and which rules apply || Automate it || Test the maximum weight :: Questions show order in your thinking.
+What shows gaps in testing best? || Number of test cases || *Bugs that escaped to production || Number of testers || Lines of code :: Find out why each slipped through.
+
+@@ api-testing
+Which code fits "created successfully"? || 200 || *201 || 204 || 302 :: Often with a Location header.
+The token is missing. Which code? || 400 || *401 || 403 || 404 :: The server doesn't know who you are.
+Which method isn't idempotent? || GET || PUT || DELETE || *POST :: Sent twice, it creates two.
+Wrong input leads to a 500. What is it? || Correct || *A bug: it should be 400 or 422 || A network problem || A test error :: The server must check input.
+In Postman, where do addresses for local and staging belong? || In the requests || *In environments || In tests || In the collection name :: Then you only switch.
+What runs a Postman collection in a pipeline? || Selenium || *Newman || JMeter || Pact :: Or the Postman CLI.
+Where does cleaning up belong in pytest? || End of the test || *After yield in the fixture || In assert || In requirements.txt :: It runs after failures too.
+What's the risk of requests without a timeout? || Wrong data || *The test can hang forever || Slower answers || A 429 :: requests has no default limit.
+Which tool checks consumer-driven contracts? || Newman || *Pact || Grid || Allure :: The provider verifies them in its own pipeline.
+A JWT's content is… || Encrypted || *Only encoded and signed || Random || Always secret :: Anyone can read it.
+An endpoint answers 202. What do you check next? || Nothing || *The status, until it's finished or time runs out || The CSS || The same request again :: The work is done later.
+It works in Postman but not in the browser. What do you suspect? || The database || *CORS || DNS || The keyboard :: Only browsers enforce it.
+A GraphQL answer has status 200. Where can errors be? || Nowhere || *In the errors field of the body || In the address || In the cookie :: Check the body.
+
+@@ selenium
+What translates Selenium's commands for the browser? || TestNG || *The driver, such as chromedriver || Maven || The Grid :: In the W3C WebDriver protocol.
+What finds the right driver automatically? || WebDriverWait || *Selenium Manager || Page Factory || BiDi :: Built in since 4.6.
+Which locator is usually the most stable? || An absolute XPath || A CSS class for colour || *data-testid || The third button :: It exists only for tests.
+What does findElements return if nothing is found? || null || An exception || *An empty list || A false :: Good for "it isn't there".
+Which wait do you use by default? || Thread.sleep || Implicit || *Explicit || None :: It waits for a certain condition.
+The page was redrawn and your element fails. Which exception? || NoSuchWindow || *StaleElementReference || InvalidSelector || Timeout :: Search for it again.
+An element is visible but not found. What do you suspect? || A cookie || *An iframe || A slow disk || TestNG :: Switch into the frame first.
+How do you upload a file? || Click and control the system window || *sendKeys with the path on the input || With alert || Not possible :: No window needed.
+What's missing if an Actions chain does nothing? || click() || *perform() || quit() || get() :: Without it, nothing is carried out.
+Parallel tests click in the same browser. What's the solution? || A longer wait || *A driver per thread with ThreadLocal || One more assertion || Implicit waits :: Static drivers are shared.
+What must follow soft assertions? || quit() || *assertAll() || A retry || A screenshot :: Otherwise failures are lost.
+What does WebDriver BiDi add? || New locators || *Events from the browser to the test || A test runner || Mobile devices :: Over a WebSocket.
+A test is green locally and red in CI. What do you look at first? || The salary || *Screenshot and log of the failed run || The pom.xml || The weather :: Then compare the environments.
+
+@@ playwright
+What does each Playwright test get by default? || The same page || *Its own browser context || Its own computer || A new database :: So tests are isolated.
+Which assertion waits? || expect(await x.isVisible()).toBe(true) || *await expect(x).toBeVisible() || x.isVisible() || expect(x) :: It tries again until the limit.
+Which locator is recommended first? || CSS class || XPath || *getByRole || nth :: Like users and screen readers see it.
+A locator fits two buttons. What does click() do? || Clicks the first || Clicks both || *Fails because of strict mode || Waits forever :: Make the locator more exact.
+Where do you start waitForEvent('popup')? || *Before the click, without await || After the click || In the config || Not at all :: Otherwise you may miss it.
+How do you sign in once for 300 tests? || With waitForTimeout || *With storageState from a setup project || With retries || With sharding :: Cookies are loaded at the start.
+When is the cleaning-up part of a fixture run? || Before use || *After use || Only after success || Never :: Also after failures.
+How do you simulate a server error? || Switch the server off || *page.route with fulfill and status 500 || page.reload || expect.soft :: Set it before goto.
+How do you test a message that appears after 25 minutes? || Wait 25 minutes || *page.clock.fastForward || A retry || Not at all :: The clock is under control.
+What do you open after a failure in CI? || The source of Chromium || *The trace || The config || A new ticket only :: It shows each step.
+What does --shard=1/4 do? || Runs a test four times || *Runs a quarter of the tests on this machine || Uses four workers || Skips tests :: The parts are merged later.
+A test passes only on the second try. How is it reported? || Passed || *Flaky || Failed || Skipped :: Look at this list regularly.
+
+@@ test-frameworks
+Where do assertions belong? || In page objects || *In the tests || In the driver || In the pom.xml :: Pages return values.
+A locator changes. How many places do you edit with page objects? || Every test || *One || Two || None :: That's the main advantage.
+Which pattern helps to create readable test data? || Singleton || *Builder || Observer || Proxy :: For example anOrder().paid().
+Why shouldn't the driver be a singleton? || It's slow || *Parallel tests would share one browser || Java forbids it || Reports break :: Use one per thread.
+In Cucumber, what runs the same scenario for several lines? || Background || *Scenario Outline || Hook || Tag :: With Examples.
+Which step is better? || I click #btn-login || *I sign in as a member || I type into field 2 || I wait 3 seconds :: It says what, not how.
+Two parallel tests change the same user. What's the best solution? || Longer waits || *Each creates its own user || Retries || Fewer tests :: Independent data.
+May a copy of production with customer data be used for testing? || Yes || *Only masked or replaced || Only at night || Only for seniors :: Personal data is protected.
+How do you compare strings in Java? || == || *equals() || = || is :: == compares references.
+What do you automate first? || The newest feature || *Stable, important and frequent ways || Everything || Rare cases :: There the benefit is greatest.
+30 combinations of a rule: where do you test them? || In the browser || *In unit tests || By hand || In production :: The lowest level that can find the error.
+What does 100% code coverage prove? || No bugs || *Every line ran once || All requirements are met || Good assertions :: Nothing about the checks.
+
+@@ performance-testing
+Which test looks for the limit? || Load || *Stress || Soak || Smoke :: You go beyond the expected amount.
+Memory rises for hours. Which test shows it? || Spike || *Soak || Unit || Smoke :: Normal load for a long time.
+p95 is 800 ms. What does it mean? || The average is 800 ms || *5% of requests are slower || 95% take 800 ms || The slowest takes 800 ms :: Percentiles show the tail.
+10 visits per second, each lasting 60 seconds. How many users at once? || 60 || 100 || *600 || 6,000 :: Little's law: 10 × 60.
+100 threads, ramp-up 50 s: how many start per second? || 1 || *2 || 5 || 100 :: 100 divided by 50.
+In JMeter, every request after login gets 401. What's missing? || A listener || *Correlation of the token || Think time || A report :: Read it and send it along.
+Why run JMeter without its window? || Nicer reports || *The window distorts the results || It's required || More protocols :: It needs CPU and memory.
+What makes a k6 run fail? || A check || *A broken threshold || sleep || A group :: Checks only count.
+Which model keeps sending the same rate when the server is slow? || Closed || *Open || Manual || Ramp-down :: Like real visitors.
+CPU is low, answers are slow. What's happening? || Nothing || *Requests are waiting for something || Too little load || A fast network :: Database, lock, pool or another service.
+One query for a list and one for each row. What is it called? || Deadlock || *N+1 problem || Race condition || Cache miss :: Use a JOIN or IN.
+Throughput no longer rises, time does. What have you found? || An error in the tool || *The saturation point || The average || A leak :: Something is full.
+
+@@ sql-testing
+Which clause filters groups? || WHERE || *HAVING || ORDER BY || ON :: After GROUP BY.
+How do you find rows without a city? || city = NULL || *city IS NULL || city = '' only || NOT city :: NULL is never equal to anything.
+What does COUNT(city) leave out? || Duplicates || *Rows where city is NULL || Empty tables || Nothing :: COUNT(*) counts all rows.
+How do you find duplicates? || ORDER BY || *GROUP BY with HAVING COUNT(*) > 1 || DISTINCT || LIMIT 2 :: Group the columns that should be unique.
+Which join finds customers without orders? || INNER JOIN || CROSS JOIN || *LEFT JOIN with IS NULL || UNION :: Nothing on the right side gives NULL.
+A condition for the right table in a LEFT JOIN belongs… || in WHERE || *in ON || in HAVING || in SELECT :: In WHERE it becomes an INNER JOIN.
+After joining order items, the revenue is too high. Why? || NULL || *Each order appears once per item || A missing index || Wrong date :: Sum first, then join.
+Which one removes a table completely? || DELETE || TRUNCATE || *DROP || UPDATE :: Including its structure.
+Which query shows rows that are in the source but not in the target? || UNION || *EXCEPT || JOIN || COUNT :: MINUS in Oracle.
+Source and target have the same number of rows. What's proven? || Everything || *Only the number || The content || The sums :: Compare the contents too.
+"All or nothing" is which letter of ACID? || *A || C || I || D :: Atomicity.
+Which type fits money? || FLOAT || *DECIMAL || TEXT || BOOLEAN :: FLOAT rounds.
+
+@@ mobile-testing
+What's typical for mobile and rare on the desktop? || Wrong passwords || *Calls and lost signal in the middle of something || Long texts || Slow databases :: Interruptions are part of everyday life.
+How do you choose test devices? || The newest || *By the usage data || By price || All :: Plus one weak device.
+Which needs a real device? || Reading text || *Camera and real speed || Checking a label || Opening a page :: Emulators use your computer's power.
+An update should be tested from… || the last version only || *several old versions || a new installation only || the web page :: Users skip versions.
+A faulty feature is live in the app. What's the fastest way? || A new version || *Switch it off with a feature flag || An email || Waiting :: No store check needed.
+Which protocol does Appium use? || SOAP || *WebDriver || FTP || GraphQL :: The same as Selenium.
+Which locator is best for Android and iOS? || XPath || *Accessibility id || Coordinates || Colour :: Fast and helpful for people too.
+Which tool is the fastest only for Android? || Appium || *Espresso || Postman || XCUITest :: It runs inside the app.
+How do you reach a page deep in the app quickly? || Reinstall || *With a deep link || With a swipe || With XPath :: It saves the long way.
+What does the system do with an app in the background? || Nothing || *It may close it to free memory || It updates it || It deletes it :: Check that the entered data is still there.
+What does a simulator not show? || Layout || *Real speed and sensors || Texts || Navigation :: Use real devices for these.
+How do you switch to the web part of a hybrid app? || switchTo().frame || *driver.context || getShadowRoot || A new driver :: Back with NATIVE_APP.
+
+@@ qa-rounds
+A critical bug two hours before the release: first step? || Stop everything || *Confirm it and inform the product owner with options || Fix it || Say nothing :: The decision needs facts.
+A bug slipped through to production. What follows after the fix? || Find the guilty person || *Find the gap and add a test || Nothing || Test everything again :: Without blame.
+You have a fifth of the time for regression. How do you choose? || Alphabetically || *By risk || At random || The easiest :: And say what's left out.
+You should mark a test as passed that you didn't run. What do you do? || Do it || *Refuse politely and offer "not run" with the risk || Quit || Delete the test :: A false report harms everyone.
+Which structure checks whether brackets match? || Queue || *Stack || Set || Tree :: The last opened is closed first.
+How do you find the missing number from 1 to n? || Sort and guess || *n(n+1)/2 minus the sum || A stack || Two pointers :: In one pass.
+How do you compare two lists with duplicates? || Two sets || *Count in a map || Sort only one || By length :: Sets lose the number.
+After writing code in an interview, what do you do? || Wait || *Test it aloud, with empty input too || Delete comments || Add a framework :: You're a tester.
+A strategy interview begins with… || tools || *users, goals and risks || the team size || the budget :: Everything follows from that.
+How do you test a chatbot's answers? || Word for word || *With criteria and sample questions || Not at all || With XPath :: Texts differ each time.
+What's the longest part of a STAR answer? || Situation || *Action || Task || Result :: What did you do?
+What convinces more than a certificate when changing to automation? || A long CV || *A small public project with clean tests || A list of tools || A recommendation of a tool :: Code can be looked at.

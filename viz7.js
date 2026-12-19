@@ -363,3 +363,49 @@ VIZ.awedge=el=>{
     {ok:['d','w','s'],cur:['e','l'],hot:[['e','l']],tag:{l:'/cart'},cap:'A personal answer isn’t cached. It goes to the <b>load balancer</b>, over Amazon’s fast network.'},
     {ok:['d'],bad:['w'],cur:['u'],off:['e','s','l'],edges:[...E,['e','w']],tag:{u:'attacker',w:'403'},cap:'An attack is stopped <b>at the edge</b>. Your servers don’t notice it.'}]});
 };
+VIZ.boundary=el=>{
+  const b=hd(el,'Animated: which ages do you test?','A field accepts ages from 18 to 60.');
+  const O='#3b7ddd',G='#2f9e62',R='#d64545';
+  const S=[[[],'A field accepts <b>18 to 60</b>. Testing every number would take all day. Which ones are worth it?'],
+    [[5,35,80],'<b>Equivalence partitioning:</b> three groups, one value of each. Every other value in a group should behave the same.'],
+    [[17,18],'<b>Lower edge:</b> 17 must be refused, 18 accepted. This finds <code>&gt; 18</code> written instead of <code>&gt;= 18</code>.'],
+    [[60,61],'<b>Upper edge:</b> 60 must be accepted, 61 refused.'],
+    [[5,17,18,35,60,61,80],'Both together: <b>seven tests</b> instead of hundreds. Then add empty, text, 18.5 and −1.']];
+  stepPlayer(b,{h:170,states:S.map(([v,cap])=>({v,cap})),render:(svg,s,d,W)=>{
+    const x0=14,w=W-28,X=a=>x0+w*a/85,ok=a=>a>=18&&a<=60;
+    svg.selectAll('rect.z').data([[0,17.5,R,'refused'],[17.5,60.5,G,'accepted'],[60.5,85,R,'refused']]).join('rect').attr('class','z').attr('x',r=>X(r[0])).attr('width',r=>X(r[1])-X(r[0])).attr('y',74).attr('height',34).attr('fill',r=>r[2]).attr('opacity',.2);
+    svg.selectAll('text.z').data([[8.75,'refused'],[39,'accepted'],[72.75,'refused']]).join('text').attr('class','z').attr('x',r=>X(r[0])).attr('y',95).attr('text-anchor','middle').attr('font-size',12).attr('fill','var(--ink)').text(r=>r[1]);
+    svg.selectAll('text.e').data([[18,'18'],[60,'60']]).join('text').attr('class','e').attr('x',r=>X(r[0]-.5)).attr('y',128).attr('text-anchor','middle').attr('font-size',12.5).attr('font-weight',650).attr('fill','var(--mute)').text(r=>r[1]);
+    const dx={17:-9,18:15,60:-13,61:13};
+    const g=svg.selectAll('g.p').data(s.v,k=>k).join(en=>{const g=en.append('g').attr('class','p').attr('opacity',0);g.append('line').attr('y1',52).attr('y2',74).attr('stroke-width',2);g.append('circle').attr('cy',38).attr('r',13);g.append('text').attr('y',42.5).attr('text-anchor','middle').attr('font-size',12).attr('font-weight',700).attr('fill','#fff');return g;},u=>u,ex=>ex.remove());
+    g.select('line').attr('x1',a=>X(a)+(dx[a]||0)).attr('x2',a=>X(a===18?17.6:a===60?60.4:a)).attr('stroke',a=>ok(a)?G:R);
+    g.select('circle').attr('cx',a=>X(a)+(dx[a]||0)).attr('fill',a=>ok(a)?G:R);g.select('text').attr('x',a=>X(a)+(dx[a]||0)).text(a=>a);
+    g.transition().duration(d).attr('opacity',1);
+  }});
+};
+VIZ.slwait=el=>{
+  const b=hd(el,'Animated: sleep against a real wait','The button appears after a different time in each run.');
+  const G='#2f9e62',R='#d64545',Y='#c78a12';
+  const S=[[2,'Run 1: the button is there after <b>2 seconds</b>. The sleep still waits 5. The explicit wait clicks at once.'],[4,'Run 2: a little slower, after <b>4 seconds</b>. Sleep wastes one second, the explicit wait none.'],[7,'Run 3: a busy server, <b>7 seconds</b>. The sleep is over too early and the <b>test fails</b>. The explicit wait (up to 10 s) passes.'],[11,'Run 4: after 10 seconds it’s still not there. Now both fail, and that’s right: <b>11 seconds</b> is a real problem.']];
+  stepPlayer(b,{h:190,states:S.map(([t,cap])=>({t,cap})),render:(svg,s,d,W)=>{
+    const x0=10,w=W-20,X=t=>x0+w*t/12,ok=s.t<=10;
+    const rows=[['Thread.sleep(5000)',5,s.t<=5],['explicit wait, up to 10 s',Math.min(s.t,10),ok]];
+    svg.selectAll('text.n').data(rows).join('text').attr('class','n').attr('x',x0).attr('y',(_,i)=>24+i*66).attr('font-size',13).attr('font-weight',650).attr('fill','var(--ink)').text(r=>r[0]);
+    svg.selectAll('rect.bg').data(rows).join('rect').attr('class','bg').attr('x',x0).attr('width',w).attr('y',(_,i)=>32+i*66).attr('height',24).attr('rx',6).attr('fill','var(--line)').attr('opacity',.6);
+    svg.selectAll('rect.b').data(rows).join(en=>en.append('rect').attr('class','b').attr('x',x0).attr('y',(_,i)=>32+i*66).attr('height',24).attr('rx',6).attr('width',0)).transition().duration(d).attr('width',r=>X(r[1])-x0).attr('fill',r=>r[2]?G:R);
+    svg.selectAll('text.r').data(rows).join('text').attr('class','r').attr('x',x0+8).attr('y',(_,i)=>49+i*66).attr('font-size',12.5).attr('font-weight',700).attr('fill','#fff').text(r=>r[2]?`${r[1]} s`:'fails');
+    svg.selectAll('line.a').data([[28,60],[94,154]]).join(en=>en.append('line').attr('class','a').attr('y1',r=>r[0]).attr('y2',r=>r[1]).attr('stroke',Y).attr('stroke-width',2.5).attr('stroke-dasharray','5 4')).transition().duration(d).attr('x1',X(s.t)).attr('x2',X(s.t));
+    svg.selectAll('text.a').data([s.t]).join('text').attr('class','a').attr('y',170).attr('x',t=>Math.min(X(t),W-64)).attr('text-anchor','middle').attr('font-size',12.5).attr('font-weight',650).attr('fill','var(--ink)').text(t=>`button at ${t} s`);
+  }});
+};
+VIZ.fwlayers=el=>{
+  const b=hd(el,'Animated: one test goes through the layers','Each layer only knows the one below it.');
+  const N={t:['test',0.5,0.1],p:['login page',0.22,0.5],a:['API client',0.78,0.5],c:['core: waits, driver',0.3,0.92],b:['app',0.85,0.92]},E=[['t','p'],['t','a'],['p','c'],['c','b'],['a','b']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['t'],cap:'The <b>test</b> says what should happen: “a blocked user can’t sign in”. It knows no locators.'},
+    {ok:['t'],cur:['a','b'],hot:[['t','a'],['a','b']],tag:{a:'user'},cap:'The data comes through the <b>API client</b>, because that’s fast: one blocked user, only for this test.'},
+    {ok:['t','a'],cur:['p'],hot:[['t','p']],tag:{p:'signInAs(…)'},cap:'The test calls the <b>page object</b>. It knows where the fields are.'},
+    {ok:['t','a','p'],cur:['c','b'],hot:[['p','c'],['c','b']],tag:{c:'click'},cap:'The <b>core</b> waits for the element and controls the browser.'},
+    {ok:['a','c','b'],cur:['p','t'],hot:[['t','p']],tag:{p:'error text'},cap:'The page returns the text of the message. The <b>test</b> decides whether it’s right.'},
+    {ok:['t','a','c','b'],bad:['p'],tag:{p:'new locator'},cap:'The design changes. You repair <b>one line</b> in the page object, and all 60 tests that sign in work again.'}]});
+};

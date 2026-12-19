@@ -16,7 +16,12 @@ const TRACKS=[
 ['Delivery','From a commit to a running system',['cicd','kubernetes']],
 ['Cloud and infrastructure','Servers, networks and how to create them',['aws','azure','terraform','ansible']],
 ['Running it safely','Keeping an eye on it, and keeping attackers out',['monitoring','devsecops']],
-['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]}];
+['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]},
+{id:'software-testing',title:'Testing',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, SQL, API testing, Selenium, Playwright, JMeter, Appium and more.',lead:'From the first test case to automation that a team can trust.',groups:[
+['Foundations','Asked in every testing round',['manual-testing','sql-testing','api-testing']],
+['Automation','Tools, and how to build with them',['selenium','playwright','test-frameworks']],
+['Speed and phones','For larger products and special roles',['performance-testing','mobile-testing']],
+['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -50,6 +55,25 @@ const PLANS=[
  ['The language',['py-basics','py-collections','py-functions','py-decorators','py-iter','py-output']],
  ['How it runs',['py-oop','py-memory','py-gil','py-async']],
  ['Backend and coding',['py-web','dj-orm','fa-depends','py-db','py-testing','py-prod','py-machine']]]},
+{id:'qa3',track:'software-testing',tab:'Manual in 3 days',note:'For manual testing roles. Answer each situation aloud before you open it.',days:[
+ ['The basics',['mt-basics','mt-design','mt-cases','mt-bugs']],
+ ['SQL and APIs',['sq-select','sq-joins','ap-basics','ap-postman']],
+ ['Teams and situations',['mt-agile','mt-nonfunc','mt-practice','qr-cases','qr-talk']]]},
+{id:'sdet2w',track:'software-testing',tab:'Automation in 2 weeks',note:'For SDET and automation roles. Choose Selenium or Playwright first, and type the examples yourself.',days:[
+ ['Testing basics',['mt-basics','mt-design','mt-bugs']],
+ ['SQL',['sq-select','sq-joins','sq-checks']],
+ ['APIs',['ap-basics','ap-postman']],
+ ['API automation',['ap-auto','ap-adv','ap-cases']],
+ ['Language',['fw-java','qr-coding']],
+ ['Selenium',['sl-core','sl-waits','sl-actions']],
+ ['Selenium in a suite',['sl-testng','sl-grid','sl-trouble']],
+ ['Playwright',['pw-core','pw-locators','pw-fixtures']],
+ ['Playwright in a suite',['pw-network','pw-ci','pw-move']],
+ ['Framework design',['fw-design','fw-bdd','fw-data']],
+ ['Performance',['pf-basics','pf-jmeter','pf-k6','pf-analyse']],
+ ['Mobile and the rest',['mb-basics','mb-appium','mt-nonfunc']],
+ ['Strategy',['fw-strategy','qr-strategy','mt-practice']],
+ ['Situations and your stories',['qr-cases','qr-talk']]]},
 {id:'do3',track:'devops',tab:'3 days',link:'3-day plan',note:'The questions that come up most. Say the diagnosis in the troubleshooting lessons aloud before you open it.',days:[
  ['Linux, Docker and pipelines',['lx-proc','lx-net','lx-trouble','dk-file','dk-trouble','ci-pipeline','ci-deploy']],
  ['Kubernetes',['k8-arch','k8-work','k8-net','k8-health','k8-scale','k8-trouble']],
@@ -77,12 +101,13 @@ const PUZZLES=[
 {q:'What colour is the text?',code:"<div class=\"card\"><p class=\"note\">Hi</p></div>\n\np.note  { color: blue }\n.card p { color: red }",o:['Blue','Red','Black','Purple'],a:1,e:'Both selectors have one class and one element, so their specificity is equal. The later rule wins.',l:'css-cascade',t:'the cascade'},
 {q:'What does this print in Python?',code:'def add(item, items=[]):\n    items.append(item)\n    return items\n\nadd(1)\nprint(add(2))',o:['[2]','[1, 2]','[1]','An error'],a:1,e:'The default list is created once, when the function is defined. Both calls add to the same list.',l:'py-basics',t:'Python names and objects'},
 {q:'What does this print in Node.js (CommonJS)?',code:"setTimeout(() => console.log('A'));\nPromise.resolve()\n  .then(() => console.log('B'));\nprocess.nextTick(() => console.log('C'));\nconsole.log('D');",o:['D B C A','D C B A','C D B A','D A C B'],a:1,e:'Sync code first (D). Then the nextTick queue (C), then promises (B), and timers last (A).',l:'nd-loop',t:'the Node.js event loop'},
-{q:'A container stops with exit code 137. What’s the most likely reason?',code:"$ docker ps -a\nNAME   STATUS\napi    Exited (137) 5 seconds ago",o:['Command not found','Out of memory','A normal stop','Wrong architecture'],a:1,e:'137 is 128 + 9, so the process was killed with SIGKILL. Usually it used more memory than its limit.',l:'dk-trouble',t:'Docker exit codes'}];
+{q:'A container stops with exit code 137. What’s the most likely reason?',code:"$ docker ps -a\nNAME   STATUS\napi    Exited (137) 5 seconds ago",o:['Command not found','Out of memory','A normal stop','Wrong architecture'],a:1,e:'137 is 128 + 9, so the process was killed with SIGKILL. Usually it used more memory than its limit.',l:'dk-trouble',t:'Docker exit codes'},
+{q:'A field accepts ages from 18 to 60. Which four values find the most bugs?',code:"if (age > 18 && age <= 60) {\n  accept();\n}",o:['10, 30, 50, 70','17, 18, 60, 61','18, 30, 45, 60','0, 1, 99, 100'],a:1,e:'Mistakes sit at the edges. Here 18 is refused by mistake, because of > instead of >=, and only a test with exactly 18 shows it.',l:'mt-design',t:'Test design'}];
 const PAGES={
-'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend, backend and DevOps questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
+'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend, backend, DevOps and testing questions one by one: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
 <p>Get random interview questions one at a time. Answer out loud, compare with the model answer, and the ones you miss are saved so you can try them again.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
-<p>Interview Revision is a free site for revising frontend, backend and DevOps engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
+<p>Interview Revision is a free site for revising frontend, backend, DevOps and software testing before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
