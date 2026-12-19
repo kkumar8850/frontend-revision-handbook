@@ -7,7 +7,7 @@ const QN={browser:'Browser Internals',security:'Web Security',storage:'Browser S
 const qName=m=>QN[m.id]||m.title;
 const qTitle=(m,n)=>`${n} ${qName(m)} Interview Questions and Answers`;
 const SEO={
-home:'Interview Revision: Frontend Interview Questions and Lessons',
+home:'Interview Revision: Frontend, Backend, DevOps and Testing',
 html:'HTML Revision Notes for Frontend Interviews',
 css:'CSS Revision Notes for Frontend Interviews',
 js:'JavaScript Revision Notes: Visual Lessons for Interviews',
