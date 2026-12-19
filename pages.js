@@ -105,7 +105,7 @@ const PUZZLES=[
 {q:'A field accepts ages from 18 to 60. Which four values find the most bugs?',code:"if (age > 18 && age <= 60) {\n  accept();\n}",o:['10, 30, 50, 70','17, 18, 60, 61','18, 30, 45, 60','0, 1, 99, 100'],a:1,e:'Mistakes sit at the edges. Here 18 is refused by mistake, because of > instead of >=, and only a test with exactly 18 shows it.',l:'mt-design',t:'Test design'}];
 const PAGES={
 'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Senior',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
-<p>Choose your level and a time. The interviewer asks each question aloud and you answer by voice. After every answer you see how close it was to the model answer, and how you sounded.</p>`},
+<p>Choose your level and a time. The interviewer asks each question aloud and you answer by voice. At the end you see how close each answer was to the model answer, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
 <p>Interview Revision is a free site for revising frontend, backend, DevOps and software testing before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>

@@ -19,11 +19,12 @@ const IV_IO=window.IV_PREVIEW||{
     u.lang=lang;u.rate=.98;const v=same.find(v=>/natural|neural|google|premium|enhanced/i.test(v.name))||same[0]||vs.find(v=>/^en/.test(v.lang));if(v)u.voice=v;
     let off=false;const end=ok=>{if(off)return;off=true;clearTimeout(t);res(ok);};const t=setTimeout(()=>end(true),3000+text.length*110);   // some browsers never report the end
     u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.cancel();setTimeout(()=>{if(!off)speechSynthesis.speak(u);},60);});},
-  listen({lang,onText,onFail}){
+  listen({lang,onReady,onText,onFail}){
     const R=window.SpeechRecognition||window.webkitSpeechRecognition,once=/Android/i.test(navigator.userAgent);   // Android repeats itself in continuous mode
     let done='',part='',live=true,r=null,bad=0,resolve=null;const text=()=>(done+' '+part).replace(/\s+/g,' ').trim();
     const open=()=>{r=new R();r.lang=lang;r.interimResults=true;r.continuous=!once;r.maxAlternatives=1;let mine='';
       r.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;e.results[i].isFinal?f+=' '+t:p+=' '+t;}mine=f;part=f+' '+p;bad=0;onText(text());};
+      r.onstart=()=>onReady();
       r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error)){live=false;onFail(e.error);}else if(e.error==='network'&&++bad>2){live=false;onFail('network');}};
       // What was still being recognised when a session ended is kept, so no words are lost between sessions.
       r.onend=()=>{done=(done+' '+(mine.trim()&&!part.trim()?mine:part)).trim();part='';mine='';if(resolve){resolve(text());resolve=null;}else if(live)setTimeout(()=>{if(live&&!resolve)try{open();}catch(e){onFail('start');}},120);};
@@ -40,6 +41,9 @@ function ivMeter(stream,onLevel){
 }
 // Questions built around a piece of code can't be followed by ear.
 const ivAloud=q=>!/[{};]|=>|console\.log|\bprint\(/.test(ivText(q[0]));
+const IV_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let ivAc=null;
+function ivBeep(){try{ivAc=ivAc||new (window.AudioContext||window.webkitAudioContext)();ivAc.resume&&ivAc.resume();const t=ivAc.currentTime;[[660,0],[880,.11]].forEach(([f,d])=>{const o=ivAc.createOscillator(),g=ivAc.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.14);o.connect(g).connect(ivAc.destination);o.start(t+d);o.stop(t+d+.16);});}catch(e){}}
 const ivSpeech=q=>ivText(q).replace(/\bvs\.?(?=[\s?])/gi,'versus').replace(/\s*=>\s*/g,' arrow ').replace(/[{}[\]<>|`]/g,' ').replace(/\s+/g,' ').trim();
 
 function mountMock(){
@@ -61,7 +65,7 @@ function mountMock(){
     <div class="iv-lv" role="group" aria-label="Level">${IV_LEVELS.map(([k,y,t])=>`<button data-lvl="${k}" aria-pressed="${k===lvl}"><b>${LEVELS[k]}</b><span>${y}</span><small>${t}</small></button>`).join('')}</div>
     ${!lvl?'<p class="lbl" style="margin-top:14px">Your level decides which questions you get.</p>':`
     <h2>How long?</h2><div class="pl-tabs" role="group" aria-label="Length">${[[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour']].map(([n,t])=>`<button data-min="${n}" aria-pressed="${n===mins}">${t}</button>`).join('')}</div>
-    <p class="lbl" style="margin:10px 0 0">About ${need()} questions. The clock stops while you read your feedback.</p>
+    <p class="lbl" style="margin:10px 0 0">About ${need()} questions. You get your results at the end, as in a real interview.</p>
     <div class="mk-h"><h2>Topics</h2><button class="lk" data-all>${mods.size===M.length?'Clear all':'Select all'}</button></div><div class="mk-mods" role="group" aria-label="Topics">${TRACKS.map(t=>`<h3>${esc(t.title)}</h3>`+t.groups.flatMap(g=>g[2]).map(id=>M.find(m=>m.id===id)).map(m=>`<button data-m="${m.id}" aria-pressed="${mods.has(m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)}</button>`).join('')).join('')}</div>
     ${few&&mods.size?`<p class="iv-note">These topics have only ${own} ${LEVELS[lvl].toLowerCase()} ${own===1?'question':'questions'}. The rest will come from the level next to it. Add topics to get more.</p>`:''}
     ${again||missed?`<label class="mk-again"><input type="checkbox" id="mk-missed"${missed?' checked':''}> Only questions I missed before (${again}), from any topic</label>`:''}
@@ -84,7 +88,7 @@ function mountMock(){
   }
   async function start(only){
     const b=box.querySelector('[data-start],[data-retry]');if(b){b.disabled=true;b.textContent='Getting your questions ready…';}
-    IV_IO.warm();let meter=null,warn='';const root=box;
+    IV_IO.warm();try{ivAc=ivAc||new (window.AudioContext||window.webkitAudioContext)();ivAc.resume&&ivAc.resume();}catch(e){}let meter=null,warn='';const root=box;
     if(voice&&!IV_PHONE&&!window.IV_PREVIEW&&navigator.mediaDevices?.getUserMedia){
       try{meter=ivMeter(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}),v=>level(v));}
       catch(e){voice=false;warn=e.name==='NotFoundError'?'No microphone was found, so you can type your answers.':'The microphone isn’t allowed, so you can type your answers. To use your voice, allow it in the address bar and start again.';}
@@ -99,84 +103,96 @@ function mountMock(){
   }
   function tick(){
     if(!S)return;if(!box.isConnected){close();return;}
-    const n=performance.now(),d=(n-S.last)/1000;S.last=n;if(S.phase==='feedback')return;
+    const n=performance.now(),d=(n-S.last)/1000;S.last=n;hearing();
     S.left-=d;const el=box.querySelector('.iv-t');if(el){el.textContent=clock(S.left);el.classList.toggle('soon',S.left<300);}
     if(S.left<=0&&!S.over){S.over=true;const b=box.querySelector('.iv-over');if(b){b.hidden=false;b.textContent='Time’s up. Finish this answer, then submit it.';}}
   }
   function close(){if(!S)return;clearInterval(S.tick);IV_IO.hush();if(S.rec){S.rec.stop();S.rec=null;}if(S.meter){S.meter.close();S.meter=null;}}
   const bars=n=>`<div class="iv-bars" aria-hidden="true">${'<i></i>'.repeat(n)}</div>`;
-  let hist=[];
-  function level(v){const el=box.querySelector('.iv-bars');if(!el||!S||S.phase!=='listen')return;hist.push(v);if(hist.length>32)hist.shift();[...el.children].forEach((b,i)=>{const x=hist[hist.length-el.children.length+i]||0;b.style.transform=`scaleY(${Math.min(1,.08+Math.sqrt(x)*2.1)})`;});}
+  function level(v){if(!S||S.phase!=='listen')return;const m=box.querySelector('.iv-mic');if(m)m.style.setProperty('--v',Math.min(1,Math.sqrt(v)*2.2).toFixed(2));if(v>.02)S.heardAt=performance.now();}
+  // Says what the interviewer notices, so it's always clear that someone is listening.
+  function hearing(){if(S.phase!=='listen')return;const n=performance.now(),q=(n-(S.heardAt||S.t0))/1000,el=box.querySelector('.iv-hear'),c=box.querySelector('.iv-at');if(c)c.textContent=clock((n-S.t0)/1000);if(!el)return;
+    const t=S.heardAt&&q<1.6?'I can hear you':!S.heardAt&&q>7?'I can’t hear you yet. Is the right microphone on?':S.heardAt&&q>6?'Still listening. Go on, or submit your answer.':'I’m listening';
+    if(el.textContent!==t)el.textContent=t;box.querySelector('.iv-stage').classList.toggle('iv-live',t==='I can hear you');}
 
   async function ask(first){
-    const x=S.list[S.i],at=S.i;S.phase='ask';S.text='';S.t0=0;const s=S;
+    const x=S.list[S.i],at=S.i;S.phase='ask';S.text='';S.t0=0;S.heardAt=0;const s=S;
     box.innerHTML=`<div class="iv-top"><span>Question ${S.i+1}</span><span class="iv-left"><span class="iv-t" role="timer" aria-label="Time left">${clock(S.left)}</span> left</span></div>
-    ${S.warn?`<p class="iv-note" role="status">${S.warn}</p>`:''}<p class="iv-note iv-over" role="status"${S.over?'':' hidden'}></p>
-    <section class="iv-stage${S.meter?'':' iv-nom'}" data-ph="ask"><p class="iv-st" role="status">The interviewer is asking</p><h2>${x.q[0]}</h2><p class="iv-of">${esc(x.m.title)} ${lvChipOf(x.l)}</p>${bars(32)}<div class="iv-act"></div></section>
-    <div class="iv-said"></div><p class="iv-foot"><button class="btn" data-again>Repeat the question</button><button class="btn" data-skip>Skip</button><button class="btn" data-end>End interview</button></p>`;
+    ${S.warn?`<p class="iv-note" role="status">${S.warn}</p>`:''}<p class="iv-note iv-over" role="status"${S.over?'':' hidden'}>${S.over?'Time’s up. Finish this answer, then submit it.':''}</p>
+    <section class="iv-stage" data-ph="ask"><ol class="iv-who" aria-hidden="true"><li>Interviewer</li><li>Your turn</li></ol><h2>${x.q[0]}</h2><p class="iv-of">${esc(x.m.title)} ${lvChipOf(x.l)}</p><div class="iv-turn"></div><div class="iv-said"></div><div class="iv-act"></div></section>
+    <p class="iv-foot"><button class="btn" data-again>Repeat the question</button><button class="btn" data-skip>Skip</button><button class="btn" data-end>End interview</button></p>`;
     S.warn='';act();focusH();
-    const ok=await IV_IO.say((first?'Let’s start. ':'')+ivSpeech(x.q[0]),S.lang);
+    const ok=await IV_IO.say((first?'Let’s start. ':S.i%3===1?'Thank you. Next question. ':S.i%3===2?'Okay. ':'All right. ')+ivSpeech(x.q[0]),S.lang);
     if(S!==s||S.i!==at||S.phase!=='ask')return;S.mute=!ok;answer();
   }
   const lvChipOf=k=>`<span class="lv lv-${k}">${LEVELS[k]}</span>`;
-  const stage=(ph,t)=>{S.phase=ph;const el=box.querySelector('.iv-stage');if(el){el.dataset.ph=ph;el.querySelector('.iv-st').textContent=t;}act();};
-  function act(){const a=box.querySelector('.iv-act');if(!a)return;const p=S.phase;
-    a.innerHTML=p==='ask'?`<button class="cta ghost" data-answer>${S.voice?'Answer now':'Type now'}</button>`:p==='ready'?'<button class="cta" data-listen>Start answering</button><button class="cta ghost" data-type>Type instead</button>':p==='listen'?'<button class="cta" data-submit>Submit answer</button><button class="cta ghost" data-type>Type instead</button>':'';}
-  function answer(){if(!S.voice)return type();if(IV_IO.click)return stage('ready','Your turn. Press the button and speak.');listen();}
-  function listen(){
-    const s=S;IV_IO.hush();hist=[];S.err='';
-    try{S.rec=IV_IO.listen({lang:S.lang,onText:t=>{if(S===s&&S.phase==='listen'){S.text=t;heard(t);}},onFail:why=>{if(S!==s||S.phase!=='listen')return;S.rec=null;if(S.meter)S.meter.stop();
+  const stage=ph=>{S.phase=ph;const el=box.querySelector('.iv-stage');if(el)el.dataset.ph=ph;act();};
+  function act(){const a=box.querySelector('.iv-act'),t=box.querySelector('.iv-turn'),h=box.querySelector('.iv-said');if(!a)return;const p=S.phase;
+    t.innerHTML=p==='ask'?`${bars(24)}<p class="iv-big-t" role="status">The interviewer is speaking<small>Listen to the question. It’s your turn right after.</small></p>`
+      :p==='ready'?`<button class="iv-mic iv-tap" data-listen aria-label="Speak now">${IV_MIC}</button><p class="iv-big-t" role="status">Your turn to speak<small>Press the microphone, then give your answer.</small></p>`
+      :p==='wait'?'<p class="iv-big-t" role="status">Getting your microphone ready<small>If your browser asks, choose “Allow”.</small></p>'
+      :p==='listen'?`<span class="iv-mic" aria-hidden="true">${IV_MIC}</span><p class="iv-big-t"><span role="status">Speak now</span><small><span class="iv-hear" role="status">I’m listening</span><span class="iv-at" aria-hidden="true">0:00</span></small></p>`
+      :p==='type'?'<p class="iv-big-t" role="status">Your turn to type</p>':p==='saved'?'<p class="iv-big-t" role="status">Got it. Your answer is saved.</p>':'';
+    if(p!=='type'&&p!=='listen')h.innerHTML='';
+    a.innerHTML=p==='ask'?`<button class="cta ghost" data-answer>${S.voice?'Answer now':'Type now'}</button>`:p==='ready'||p==='wait'?'<button class="cta ghost" data-type>Type instead</button>':p==='listen'?'<button class="cta" data-submit>Submit answer</button><button class="cta ghost" data-type>Type instead</button>':p==='type'?'<button class="cta" data-submit>Submit answer</button>':'';}
+  function answer(){if(!S.voice)return type();listen(true);}
+  // auto: started by the page and not by a click. Some browsers then refuse the microphone, and the user presses it instead.
+  function listen(auto){
+    const s=S;IV_IO.hush();S.heardAt=0;S.text='';let on=false;stage('wait');
+    const ready=()=>{if(on||S!==s||S.phase!=='wait')return;on=true;ivBeep();if(S.meter)S.meter.start();S.t0=performance.now();stage('listen');heard(S.text);};
+    try{S.rec=IV_IO.listen({lang:S.lang,onReady:ready,onText:t=>{ready();if(S===s&&S.phase==='listen'){if(t!==S.text)S.heardAt=performance.now();S.text=t;heard(t);}},onFail:why=>{if(S!==s||S.phase!=='listen'&&S.phase!=='wait')return;S.rec=null;if(S.meter)S.meter.stop();if(auto&&why==='start'&&!S.text)return stage('ready');
       note(why==='network'?'Your browser’s speech service can’t be reached. You can type your answer.':why==='not-allowed'||why==='service-not-allowed'?'The microphone isn’t allowed. You can type your answer.':'Speech recognition stopped. You can type your answer.');S.voice=false;type();}});}
-    catch(e){S.voice=false;note('Speech recognition didn’t start. You can type your answer.');return type();}
-    if(S.meter)S.meter.start();S.t0=performance.now();stage('listen','Listening. Take your time.');heard('');
+    catch(e){if(auto)return stage('ready');S.voice=false;note('Speech recognition didn’t start. You can type your answer.');return type();}
   }
   const note=t=>{const o=box.querySelector('.iv-over');if(o){o.hidden=false;o.textContent=t;}};
-  const heard=t=>{const el=box.querySelector('.iv-said');if(el)el.innerHTML=`<p class="lbl">What I hear</p><p class="iv-tx">${t?esc(t):'<span>Start speaking. Your words appear here.</span>'}</p>`;};
+  const heard=t=>{const el=box.querySelector('.iv-said');if(el){el.innerHTML=`<p class="iv-tx">${t?esc(t):'<span>Your words appear here as you speak.</span>'}</p>`;const x=el.firstChild;x.scrollTop=x.scrollHeight;}};
   async function type(){
     const s=S;let t=S.text||'';IV_IO.hush();S.phase='type';if(S.rec){const r=S.rec;S.rec=null;if(S.meter)S.meter.stop();t=await r.stop();if(S!==s)return;}
-    if(!S.t0)S.t0=performance.now();S.typed=true;stage('type','Your turn. Type your answer.');
-    box.querySelector('.iv-said').innerHTML=`<label class="lbl" for="iv-in">Your answer</label><textarea id="iv-in" rows="6" placeholder="Answer in your own words, as you would say it."></textarea><p class="iv-fx"><button class="cta" data-submit>Submit answer</button></p>`;const i=$('#iv-in');i.value=t;i.focus();
+    if(!S.t0)S.t0=performance.now();S.typed=true;stage('type');
+    box.querySelector('.iv-said').innerHTML=`<label class="vh" for="iv-in">Your answer</label><textarea id="iv-in" rows="6" placeholder="Answer in your own words, as you would say it."></textarea>`;const i=$('#iv-in');i.value=t;i.focus();
   }
   async function submit(){
     const s=S,x=S.list[S.i];let t='',frames=null;
-    if(S.phase==='listen'){const b=box.querySelector('[data-submit]');b.disabled=true;b.textContent='Checking your answer…';if(S.meter)frames=S.meter.stop();const r=S.rec;S.rec=null;t=r?await r.stop():S.text;if(S!==s)return;if(!t)t=S.text;
-      if(!ivWords(t).length){note('I didn’t hear an answer. Check that the right microphone is on, then try again, or type it.');S.phase='ready';stage('ready','Your turn. Press the button and speak.');return;}}
+    if(S.phase==='listen'){const b=box.querySelector('[data-submit]');b.disabled=true;b.textContent='Saving your answer…';if(S.meter)frames=S.meter.stop();const r=S.rec;S.rec=null;t=r?await r.stop():S.text;if(S!==s)return;if(!t)t=S.text;
+      if(!ivWords(t).length){note('I didn’t hear an answer. Check that the right microphone is on, then try again, or type it.');stage('ready');return;}}
     else{t=$('#iv-in').value.trim();if(!t){note('Write an answer first, or skip the question.');$('#iv-in').focus();return;}}
     const typed=S.phase==='type',secs=(performance.now()-S.t0)/1000,r={x,t,secs,typed,sc:ivScore(x.q[0],x.q[1],t,S.freq,x.s),v:typed?null:ivVoice(frames,t,secs)};
-    S.typed=false;S.res.push(r);mark(r);feedback(r);
+    S.typed=false;S.res.push(r);mark(r);stage('saved');setTimeout(()=>{if(S===s&&S.phase==='saved')next();},900);
   }
   const mark=r=>{if(r.sc.score>=60||r.ok)delete QM[r.x.k];else QM[r.x.k]='again';saveQM();};
   const ring=s=>{const [k]=ivVerdict(s);return `<div class="iv-ring ${k}" style="--p:${s}" role="img" aria-label="${s} percent"><b>${s}%</b></div>`;};
   const voiceHTML=r=>{const n=ivVoiceNotes(r.v);return n.length?`<h3>How you sounded</h3><dl class="iv-v">${n.map(([a,b,k,t])=>`<div class="${k}"><dt>${a}</dt><dd><b>${esc(b)}</b><span>${t}</span></dd></div>`).join('')}</dl>${r.v.audio?'':`<p class="lbl">Pauses, tone and volume ${window.IV_PREVIEW?'are only measured on the live site':'are measured on a computer. On a phone the microphone is needed for turning your speech into text'}.</p>`}`:'';};
-  function scoreHTML(r){const [,t]=ivVerdict(r.sc.score),pts=r.sc.points.slice(0,7);
-    return `<div class="iv-res">${ring(r.sc.score)}<div><h2>${r.ok?'Marked as right':t}</h2><p class="lbl">Match with the model answer. It compares ideas and terms, so it can be wrong about an unusual but correct answer.</p>${r.ok||r.sc.score>=70?'':'<button class="lk" data-ok>My answer was right</button>'}</div></div>
-    ${pts.length>1?`<h3>Points in the model answer</h3><ul class="iv-pts">${pts.map(p=>`<li class="${p.got?'got':''}"><span class="vh">${p.got?'Covered: ':'Missing: '}</span>${esc(p.s)}</li>`).join('')}</ul>`:''}
-    ${r.sc.missed.length&&r.sc.score<90?`<p class="iv-miss">Terms you could have used: ${r.sc.missed.map(w=>`<b>${esc(w)}</b>`).join(', ')}</p>`:''}`;}
-  function feedback(r){
-    S.phase='feedback';const x=r.x,last=S.left<=0||S.i+1>=S.list.length;
-    box.innerHTML=`<div class="iv-top"><span>Question ${S.i+1}</span><span class="iv-left"><span class="iv-t">${clock(S.left)}</span> left, clock stopped</span></div>
-    <p class="iv-q">${x.q[0]}</p><div id="iv-score">${scoreHTML(r)}</div>${r.v?voiceHTML(r):''}
-    <h3>Your answer</h3><textarea id="iv-fix" rows="4" aria-label="Your answer">${esc(r.t)}</textarea><p class="iv-fx"><button class="btn" data-recheck>Check again</button><span class="lbl">${r.typed?'You can improve your answer and check it again.':'Correct any words that were heard wrongly, then check again.'}</span></p>
-    <details class="iq iv-full"><summary><span>Read the full model answer</span></summary><div class="prose">${x.q[1]}</div></details><p class="lbl"><a href="${H(x.s.id)}" target="_blank" rel="noopener">Open the lesson: ${esc(x.s.h)}</a></p>
-    <p class="iv-next"><button class="cta" data-next>${last?'See your results':'Next question'}</button>${last?'':'<button class="btn" data-end>End interview</button>'}</p>`;focusH();
-  }
+  // The details of one answer, shown in the results when it's opened.
+  function detail(r,i){const [,t]=ivVerdict(r.sc.score),pts=r.sc.points.slice(0,7);
+    return `<p class="iv-vd">${r.ok?'You marked this answer as right.':t+'.'} ${r.ok||r.sc.score>=70?'':`<button class="lk" data-ok="${i}">My answer was right</button>`}</p>
+    ${pts.length>1?`<h3>Points in the model answer</h3><ul class="iv-pts">${pts.map(p=>`<li class="${p.got?'got':''}"><span class="vh">${p.got?'Covered: ':'Missing: '}</span>${esc(p.s)}</li>`).join('')}</ul>`:`<h3>Model answer</h3><div class="prose">${r.x.q[1]}</div>`}
+    ${r.sc.missed.length&&r.sc.score<90?`<p class="iv-miss">Terms you could have used: ${r.sc.missed.map(w=>`<b>${esc(w)}</b>`).join(', ')}</p>`:''}${r.v?voiceHTML(r):''}
+    <h3>Your answer</h3><textarea id="iv-fix${i}" rows="4" aria-label="Your answer">${esc(r.t)}</textarea><p class="iv-fx"><button class="btn" data-recheck="${i}">Check again</button><span class="lbl">${r.typed?'You can improve your answer and check it again.':'Correct any words that were heard wrongly, then check again.'}</span></p>
+    ${pts.length>1?`<details class="iv-full"><summary>Read the full model answer</summary><div class="prose">${r.x.q[1]}</div></details>`:''}<p class="lbl"><a href="${H(r.x.s.id)}" target="_blank" rel="noopener">Open the lesson: ${esc(r.x.s.h)}</a></p>`;}
   function next(){S.i++;if(S.left<=0||S.i>=S.list.length)report();else ask();}
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,pct=r=>r.ok?100:r.sc.score;
   function report(){
-    const res=S.res,skip=S.skipped||[],used=S.total-Math.max(0,S.left);close();S.phase='done';clearInterval(S.tick);
-    if(!res.length){setup();return;}
-    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,score=Math.round(avg(res.map(r=>r.ok?100:r.sc.score))),vs=res.filter(r=>r.v&&r.v.words>=8).map(r=>r.v);
-    IVP.hist=[{d:Date.now(),l:lvl,s:score,n:res.length},...(IVP.hist||[])].slice(0,10);ivSave();
-    const tops=[...new Set(res.map(r=>r.x.m))].map(m=>[m,Math.round(avg(res.filter(r=>r.x.m===m).map(r=>r.ok?100:r.sc.score)))]).sort((a,b)=>a[1]-b[1]);
-    const all=vs.flatMap(v=>ivVoiceNotes(v)),cnt={};all.forEach(([a,,k,t])=>{if(k==='part'){(cnt[a]=cnt[a]||{n:0,t}).n++;}});const work=Object.entries(cnt).filter(([,c])=>c.n>=Math.max(1,vs.length*.4)).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
-    const weak=res.filter(r=>!r.ok&&r.sc.score<60),wpm=vs.length?Math.round(avg(vs.map(v=>v.wpm))):0,fill=vs.reduce((t,v)=>t+v.fill.n,0);
-    const r0=IVP.hist[1]&&IVP.hist[1].l===lvl?IVP.hist[1].s:null;
-    box.innerHTML=`<div class="iv-res iv-big">${ring(score)}<div><h2>${score>=70?'Strong interview':score>=40?'A good base, with gaps':'More revision needed'}</h2><p class="lbl">${LEVELS[lvl]} interview. ${res.length} ${res.length===1?'question':'questions'} answered${skip.length?`, ${skip.length} skipped`:''}, ${Math.max(1,Math.round(used/60))} ${Math.round(used/60)>1?'minutes':'minute'}.${r0!=null?` Last time at this level: ${r0}%.`:''}</p></div></div>
-    ${tops.length>1?`<h3>By topic</h3><ul class="iv-tp">${tops.map(([m,s])=>`<li><span>${esc(m.title)}</span><i style="--p:${s};--mc:${MC(m.id)}"></i><b>${s}%</b></li>`).join('')}</ul>`:''}
-    ${vs.length?`<h3>How you sounded</h3><p>You spoke ${wpm} words a minute on average${fill?`, with ${fill} filler ${fill===1?'word':'words'} in total`:', with no filler words heard'}.</p>${work.length?`<ul class="iv-work">${work.map(([a,c])=>`<li><b>${a}.</b> ${c.t}</li>`).join('')}</ul>`:'<p class="lbl">Nothing stood out as a problem.</p>'}`:''}
-    <h3>Your answers</h3><ul class="iv-list">${res.map(r=>{const s=r.ok?100:r.sc.score;return `<li><span class="iv-pc ${ivVerdict(s)[0]}">${s}%</span><div><b>${r.x.q[0]}</b><a href="${H(r.x.s.id)}">${esc(r.x.s.h)}</a></div></li>`;}).join('')}${skip.map(x=>`<li><span class="iv-pc">Skipped</span><div><b>${x.q[0]}</b><a href="${H(x.s.id)}">${esc(x.s.h)}</a></div></li>`).join('')}</ul>
-    <div class="hero-actions">${weak.length?`<button class="cta" data-retry>Try the ${weak.length===1?'missed one':weak.length+' missed ones'} again</button>`:''}<button class="cta${weak.length?' ghost':''}" data-new>New interview</button></div>`;
-    S.weak=weak.map(r=>r.x);focusH();
+    close();S.phase='done';if(!S.res.length){setup();return;}
+    S.used=S.total-Math.max(0,S.left);IVP.hist=[{d:Date.now(),l:lvl,s:0,n:S.res.length},...(IVP.hist||[])].slice(0,10);
+    box.innerHTML=`<div id="iv-sum"></div><h3>Your answers</h3><p class="lbl" style="margin:-4px 0 10px">Open a question to see what you covered, what was missing and how you sounded.</p>${S.res.map((r,i)=>`<details class="iq iv-a" data-i="${i}"><summary><span><span class="iv-pc"></span><span>${r.x.q[0]}</span></span></summary><div class="iv-d"></div></details>`).join('')}
+    ${(S.skipped||[]).length?`<h3>Skipped</h3><ul class="iv-sk">${S.skipped.map(x=>`<li>${x.q[0]} <a href="${H(x.s.id)}">${esc(x.s.h)}</a></li>`).join('')}</ul>`:''}<div class="hero-actions" id="iv-go"></div>`;
+    box.querySelectorAll('.iv-a').forEach(d=>{d.ontoggle=()=>{const b=d.querySelector('.iv-d');if(d.open&&!b.firstChild)b.innerHTML=detail(S.res[+d.dataset.i],+d.dataset.i);};});
+    summary();focusH();
   }
+  function summary(){
+    const res=S.res,skip=S.skipped||[],score=Math.round(avg(res.map(pct))),vs=res.filter(r=>r.v&&r.v.words>=8).map(r=>r.v);
+    IVP.hist[0].s=score;ivSave();const r0=IVP.hist[1]&&IVP.hist[1].l===lvl?IVP.hist[1].s:null;
+    const tops=[...new Set(res.map(r=>r.x.m))].map(m=>[m,Math.round(avg(res.filter(r=>r.x.m===m).map(pct)))]).sort((a,b)=>a[1]-b[1]);
+    const cnt={};vs.flatMap(v=>ivVoiceNotes(v)).forEach(([a,,k,t])=>{if(k==='part'){(cnt[a]=cnt[a]||{n:0,t}).n++;}});const work=Object.entries(cnt).filter(([,c])=>c.n>=Math.max(1,vs.length*.4)).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
+    const weak=res.filter(r=>!r.ok&&r.sc.score<60),wpm=vs.length?Math.round(avg(vs.map(v=>v.wpm))):0,fill=vs.reduce((t,v)=>t+v.fill.n,0);S.weak=weak.map(r=>r.x);
+    $('#iv-sum').innerHTML=`<div class="iv-res iv-big">${ring(score)}<div><h2>${score>=70?'Strong interview':score>=40?'A good base, with gaps':'More revision needed'}</h2><p class="lbl">${LEVELS[lvl]} interview. ${res.length} ${res.length===1?'question':'questions'} answered${skip.length?`, ${skip.length} skipped`:''}, ${Math.max(1,Math.round(S.used/60))} ${Math.round(S.used/60)>1?'minutes':'minute'}.${r0!=null?` Last time at this level: ${r0}%.`:''}</p></div></div>
+    <p class="lbl" style="margin-top:14px">The score compares the ideas and terms in your answers with the model answers. It can be wrong about a correct answer in unusual words, and you can change that below.</p>
+    ${tops.length>1?`<h3>By topic</h3><ul class="iv-tp">${tops.map(([m,s])=>`<li><span>${esc(m.title)}</span><i style="--p:${s};--mc:${MC(m.id)}"></i><b>${s}%</b></li>`).join('')}</ul>`:''}
+    ${vs.length?`<h3>How you sounded</h3><p>You spoke ${wpm} words a minute on average${fill?`, with ${fill} filler ${fill===1?'word':'words'} in total`:', with no filler words heard'}.</p>${work.length?`<ul class="iv-work">${work.map(([a,c])=>`<li><b>${a}.</b> ${c.t}</li>`).join('')}</ul>`:'<p class="lbl">Nothing stood out as a problem.</p>'}`:''}`;
+    box.querySelectorAll('.iv-a').forEach(d=>{const s=pct(res[+d.dataset.i]),p=d.querySelector('.iv-pc');p.textContent=s+'%';p.className='iv-pc '+ivVerdict(s)[0];});
+    $('#iv-go').innerHTML=`${weak.length?`<button class="cta" data-retry>Try the ${weak.length===1?'missed one':weak.length+' missed ones'} again</button>`:''}<button class="cta${weak.length?' ghost':''}" data-new>New interview</button>`;
+  }
+  const redo=i=>{const r=S.res[i];mark(r);const d=box.querySelector(`.iv-a[data-i="${i}"] .iv-d`);d.innerHTML=detail(r,i);summary();};
   box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,h=k=>k in d;
     if(d.lvl){const was=lvl;lvl=d.lvl;setup(`[data-lvl="${d.lvl}"]`);if(!was)box.querySelectorAll('h2')[1].scrollIntoView({block:'nearest',behavior:'smooth'});}
     else if(d.min){mins=+d.min;setup(`[data-min="${d.min}"]`);}
@@ -186,11 +202,11 @@ function mountMock(){
     else if(h('start'))start();else if(h('retry')){const w=S.weak;start(w);}else if(h('new'))setup('[data-lvl]');
     else if(!S)return;
     else if(h('answer')){S.phase='x';IV_IO.hush();S.voice?listen():type();}else if(h('listen'))listen();else if(h('type'))type();else if(h('submit'))submit();
-    else if(h('again')){const s=S,p=S.phase;if(p==='listen'){S.rec&&S.rec.stop();S.rec=null;if(S.meter)S.meter.stop();}if(p==='type'){IV_IO.say(ivSpeech(S.list[S.i].q[0]),S.lang);return;}stage('ask','The interviewer is asking');S.text='';box.querySelector('.iv-said').innerHTML='';const i=S.i;IV_IO.say(ivSpeech(S.list[i].q[0]),S.lang).then(()=>{if(S===s&&S.i===i&&S.phase==='ask')answer();});}
+    else if(h('again')){const s=S,p=S.phase;if(p==='listen'||p==='wait'){S.rec&&S.rec.stop();S.rec=null;if(S.meter)S.meter.stop();}if(p==='type'){IV_IO.say(ivSpeech(S.list[S.i].q[0]),S.lang);return;}stage('ask');S.text='';const i=S.i;IV_IO.say(ivSpeech(S.list[i].q[0]),S.lang).then(()=>{if(S===s&&S.i===i&&S.phase==='ask')answer();});}
     else if(h('skip')){if(S.rec){S.rec.stop();S.rec=null;}if(S.meter)S.meter.stop();IV_IO.hush();(S.skipped=S.skipped||[]).push(S.list[S.i]);QM[S.list[S.i].k]='again';saveQM();next();}
-    else if(h('next'))next();else if(h('end'))report();
-    else if(h('ok')){const r=S.res[S.res.length-1];r.ok=true;mark(r);$('#iv-score').innerHTML=scoreHTML(r);}
-    else if(h('recheck')){const r=S.res[S.res.length-1],t=$('#iv-fix').value.trim();if(!t)return;r.t=t;r.ok=false;r.sc=ivScore(r.x.q[0],r.x.q[1],t,S.freq,r.x.s);mark(r);$('#iv-score').innerHTML=scoreHTML(r);$('#iv-score').scrollIntoView({block:'nearest'});}
+    else if(h('end'))report();
+    else if(h('ok')){S.res[+d.ok].ok=true;redo(+d.ok);}
+    else if(h('recheck')){const i=+d.recheck,r=S.res[i],t=$('#iv-fix'+i).value.trim();if(!t)return;r.t=t;r.ok=false;r.sc=ivScore(r.x.q[0],r.x.q[1],t,S.freq,r.x.s);redo(i);box.querySelector(`.iv-a[data-i="${i}"]`).scrollIntoView({block:'start'});}
   };
   box.onchange=e=>{if(e.target.id==='mk-missed'){missed=e.target.checked;setup('#mk-missed');}else if(e.target.id==='iv-lang'){lang=e.target.value;IVP.lang=lang;ivSave();}};
   setup();
