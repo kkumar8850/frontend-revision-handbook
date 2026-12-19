@@ -627,5 +627,4 @@ const DESC={
 "qr-strategy":"Design a test strategy in 40 minutes, with a food delivery example: risks, levels, data, release, and a plan for the first 90 days.",
 "qr-talk":"Tell your story in 90 seconds, prepare your best bug with STAR, explain a move from manual to automation, and questions to ask them.",
 // Other pages
-'mock-interview':"Practice real interview questions one at a time: choose topics, answer out loud, compare with a model answer and see what you missed. Free.",
 };

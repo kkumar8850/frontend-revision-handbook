@@ -47,9 +47,9 @@ let ivAc=null;
 function ivBeep(){try{ivAc=ivAc||new (window.AudioContext||window.webkitAudioContext)();ivAc.resume&&ivAc.resume();const t=ivAc.currentTime;[[660,0],[880,.11]].forEach(([f,d])=>{const o=ivAc.createOscillator(),g=ivAc.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.14);o.connect(g).connect(ivAc.destination);o.start(t+d);o.stop(t+d+.16);});}catch(e){}}
 const ivSpeech=q=>ivText(q).replace(/\bvs\.?(?=[\s?])/gi,'versus').replace(/\s*=>\s*/g,' arrow ').replace(/[{}[\]<>|`]/g,' ').replace(/\s+/g,' ').trim();
 
-function mountMock(){
+function mountMock(page0={}){
   const box=$('#mock');if(!box)return;
-  if(MOCKSET){IVP.mods=[MOCKSET];MOCKSET=null;}
+  if(MOCKSET){IVP.mods=[MOCKSET];MOCKSET=null;}else if(page0.mods)IVP.mods=page0.mods;
   let lvl=IVP.lvl||'',mins=IVP.min||30,mods=new Set((IVP.mods||['js','react']).filter(id=>M.some(m=>m.id===id))),voice=IVP.voice!==false&&IV_IO.canHear,lang=IVP.lang||(/Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'en-IN':(IV_ACCENTS.find(a=>a[0]===navigator.language)||IV_ACCENTS[1])[0]),missed=false;
   let S=null;   // the running interview
   // The sound wave behind the glass panels. It moves with the interviewer's voice, then with yours.
@@ -57,7 +57,7 @@ function mountMock(){
   const look=k=>{document.body.dataset.iv=k;sky.dataset.ph=k;};
   let sub=(TRACKS.find(t=>t.groups.some(g=>g[2].some(id=>mods.has(id))))||TRACKS[0]).id,test=null;   // the open subject in Topics, and the microphone test
   const endTest=()=>{if(test){clearTimeout(test.t);test.m.close();test=null;sky.style.setProperty('--v',0);sky.classList.remove('on');}};
-  const page=on=>{const p=box.parentElement.querySelector('.prose');if(p)p.hidden=!on;document.querySelector('.lhead')?.classList.toggle('iv-on',!on);};
+  const page=on=>{const p=box.parentElement.querySelector('.mk-i');if(p)p.hidden=!on;document.querySelector('.lhead')?.classList.toggle('iv-on',!on);};
   const clock=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.floor(Math.max(0,s)%60)).padStart(2,'0');
   const focusH=()=>{const h=box.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}box.getBoundingClientRect().top<0&&box.scrollIntoView({block:'start'});};
   const need=()=>Math.round(mins/IV_PER);

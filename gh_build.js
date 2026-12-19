@@ -8,7 +8,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ } = new Function(['pages.js', 'mock_samples.js', 'mocks.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -46,7 +46,8 @@ for (const s of M.flatMap(m => m.secs)) if ((LV[s.id] || '').length !== (s.iq ||
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = M.find(y => y.id === k || y.secs.some(s => s.id === id)); return m && m.id; };
-function page({ id, title, desc, body, depth, ld, cur }) {
+const OG = ['og-image.png?v=4', SITE + ': visual lessons and a voice mock interview for frontend, backend, DevOps and testing'];
+function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
@@ -66,16 +67,16 @@ function page({ id, title, desc, body, depth, ld, cur }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta property="og:image" content="__SITE_URL__og-image.png?v=3">
+<meta property="og:image" content="__SITE_URL__${og[0]}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${SITE}: free visual lessons and questions for frontend, backend, DevOps and testing interviews">
+<meta property="og:image:alt" content="${esc(og[1])}">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="__SITE_URL__og-image.png?v=3">
+<meta name="twitter:image" content="__SITE_URL__${og[0]}">
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
@@ -129,11 +130,17 @@ for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' +
 let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {} });
 // Every lesson as a plain link, for readers and crawlers without JavaScript
 home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
-write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} questions with answers on JavaScript, React, Next.js, Node.js, Python, Kubernetes, AWS, Selenium and system design.`, body: home, depth: 0,
+write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${total} lessons, ${totalQ.toLocaleString('en-IN')} questions and a mock interview you answer by voice. React, JavaScript, Node.js, Python, Docker, AWS, Selenium.`, body: home, depth: 0,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend, backend, DevOps and software testing: HTML to React, Next.js and system design, Node.js, Python, Docker, Kubernetes, AWS, Selenium and Playwright.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
-  write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>${id === 'about' ? bandHTML({ M, MC: M.MC }) : ''}` }));
+  if (p.mock) {
+    const X = { M, H: i => L('../', i), MC: M.MC, esc }, url = '__SITE_URL__' + id + '/', faq = MOCK_FAQ.slice(0, p.mock.id ? 4 : 6);
+    write(id, page({ id, cur: p.mock.id ? 'mock-interview' : id, title: p.title, desc: p.desc, depth: 1, og: ['og-mock.png?v=1', 'Free mock interview with your voice: hear the question, speak your answer, see your score'], body: mockPageHTML(X, id), ld: [
+      crumbsLd([['Home', ''], ['Mock interview', 'mock-interview/']].concat(p.mock.id ? [[p.mock.n, id + '/']] : [])),
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h === 'Mock interview' ? 'Interview Revision mock interview' : p.h, url, description: p.desc, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript. Voice answers need Chrome, Edge or Safari.', isAccessibleForFree: true, inLanguage: 'en', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, featureList: ['Questions read aloud', 'Answers by voice or typing', 'Junior, mid-level and senior questions', '30, 45 or 60 minute timer', 'Score for each answer', 'Feedback on pace, pauses, filler words and volume'], publisher: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }));
+  } else write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>${id === 'about' ? bandHTML({ M, MC: M.MC }) : ''}` }));
   routes.push(id);
 }
 
@@ -162,7 +169,7 @@ M.forEach((m, mi) => {
     b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
     if (s.viz || s.play) b += `<p class="viz-s">This lesson includes an interactive visual${s.play ? ' and a live code playground' : ''}. They load with JavaScript.</p>`;
     if (s.pitfalls) b += `<h2 class="lh">Common pitfalls</h2><div class="pits">${s.pitfalls.map(p => `<div class="pit"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>`;
-    if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}`;
+    if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}${sayHTML({ H: id => L(R, id), esc }, m)}`;
     if (s.take) b += `<div class="take"><h2 class="lh">Key takeaways</h2><ol>${s.take.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
     b += '</div></section>';
     const prev = m.secs[i - 1], next = m.secs[i + 1];

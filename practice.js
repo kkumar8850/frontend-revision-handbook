@@ -23,4 +23,4 @@ function mountQuestions(m){
   all.onclick=()=>{const o=all.getAttribute('aria-pressed')!=='true';document.querySelectorAll('.iq-g .iq').forEach(d=>{d.open=o;});all.setAttribute('aria-pressed',o);all.textContent=o?'Hide all answers':'Show all answers';};
 }
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mock]');if(b){MOCKSET=b.dataset.mock||null;goTo('mock-interview');}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mock]');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();MOCKSET=b.dataset.mock||null;goTo(mockUrl(MOCKSET));},true);
