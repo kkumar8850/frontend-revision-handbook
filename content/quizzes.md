@@ -209,3 +209,110 @@ Which protection does Flask not include? || Template escaping || *CSRF tokens ||
 How do you run Flask in production? || flask run || python app.py || *With Gunicorn || With debug=True :: The development server isn't made for it.
 Which error handler catches abort(404) if both HTTPException and Exception have one? || Exception || *HTTPException || Both || Neither :: Flask picks the most specific.
 request.get_json() with the content type text/plain gives… || None || 400 || *415 || 500 :: Unsupported media type. Broken JSON gives 400.
+
+@@ linux
+Which permissions does chmod 640 give? || rw-rw-r-- || *rw-r----- || rwxr----- || rw------- :: Owner read and write, group read, others nothing.
+What do you need on every directory in a path to open a file? || r || w || *x || s :: x lets you enter the directory.
+Which signal does plain kill send? || SIGKILL || SIGINT || SIGHUP || *SIGTERM :: The process can clean up before it ends.
+df -h shows free space, but files can't be created. What's likely? || Bad RAM || *No free inodes || Wrong time || Swap is full :: Check df -i.
+You deleted a huge log, but the disk stays full. Why? || df is cached || The file is in the trash || *A process still has it open || ext4 is slow :: lsof +L1 shows it.
+What does set -o pipefail change? || Pipes get faster || *A pipeline fails if any command in it fails || Errors are ignored || Output is hidden :: Without it only the last command counts.
+Why sort before uniq? || For nicer output || *uniq only compares neighbouring lines || uniq needs numbers || It's faster :: Otherwise duplicates stay.
+"Connection timed out" most likely means… || the port is closed || *packets are dropped, often by a firewall || the certificate is wrong || DNS works too slowly :: A closed port gives "refused".
+How many addresses does a /25 have? || 64 || *128 || 256 || 512 :: 32 − 25 = 7 bits.
+Which record points a name to another name? || A || MX || *CNAME || NS :: It can't be used at the root of a domain.
+The proxy returns 502. What's the first suspect? || DNS || The browser || *The app behind it isn't running or listens elsewhere || The TTL :: 504 would mean that it's too slow.
+Which number shows the memory programs can still get? || free || buff/cache || *available || shared :: Linux uses free memory as a cache.
+systemctl enable app … || starts it now || *starts it at boot || restarts it on failure || shows its logs :: Add --now for both.
+
+@@ docker
+What's the main difference between a container and a VM? || Containers are only for Linux apps || *Containers share the host's kernel || VMs have no network || Containers are always safer :: That makes them small and fast.
+Which feature limits a container's memory? || Namespaces || *Cgroups || Overlayfs || Seccomp :: Namespaces limit what it sees.
+Which order uses the cache best? || COPY . . then npm ci || *COPY package files, npm ci, COPY . . || npm ci then COPY package files || It doesn't matter :: Code changes more often than dependencies.
+What does EXPOSE 3000 do? || Opens the port || Starts a server || *It documents the port || Blocks other ports :: Only -p publishes it.
+docker run image x: what does x replace? || ENTRYPOINT || *CMD || ENV || USER :: The entrypoint stays.
+A container reaches the database in the same network by… || localhost || the host's IP || *the container's name || EXPOSE :: localhost is the container itself.
+Where should a database container keep its data? || In the image || In the writable layer || *In a volume || In /tmp :: The layer is deleted with the container.
+Exit code 137 often means… || command not found || a normal stop || *out of memory || wrong architecture :: 128 + 9, SIGKILL.
+depends_on without a condition waits for… || a successful health check || *the start of the container || the first request || the end of migrations :: Use condition: service_healthy.
+Why multi-stage builds? || More layers || *Build tools stay out of the final image || Parallel containers || Automatic updates :: The image gets smaller and safer.
+A secret is needed for one build step. What's right? || ARG || ENV || COPY and delete later || *RUN --mount=type=secret :: The other ways leave it in the image or its history.
+Mounting /var/run/docker.sock into a container gives it… || faster builds || read access to logs || *control over the host || its own daemon :: It can start a container with the whole disk.
+Which reference never changes its content? || myapp:latest || myapp:1.2 || *myapp@sha256:… || myapp:prod :: Tags can be moved.
+
+@@ kubernetes
+Where is the state of the cluster stored? || In the kubelet || *In etcd || In the scheduler || In CoreDNS :: Only the API server talks to it directly.
+Who starts the containers on a node? || The scheduler || kube-proxy || *The kubelet || The controller manager :: Through the container runtime.
+A log agent must run on every node. Which object? || Deployment || *DaemonSet || Job || StatefulSet :: New nodes get a pod too.
+Which workload gives pods fixed names and their own volumes? || Deployment || ReplicaSet || DaemonSet || *StatefulSet :: For databases and similar systems.
+What happens when a readiness probe fails? || The container restarts || The pod is deleted || *The pod gets no more traffic || The node is drained :: Only liveness restarts.
+A container goes over its memory limit. What happens? || It's slowed down || *It's killed || It's moved || Nothing :: OOMKilled, exit code 137.
+A Service has no endpoints. What do you check? || The node's disk || *Labels, selector and readiness || The image tag || etcd :: Only ready pods with matching labels are listed.
+Are Secrets encrypted by default? || Yes, with AES || *No, only base64 encoded || Yes, per namespace || Only in files :: Turn on encryption at rest.
+The HPA shows unknown for CPU. What's often missing? || A Service || *A CPU request || A volume || An Ingress :: The percentage is based on the request.
+What does a taint do? || Attracts pods || *Keeps pods away that don't tolerate it || Limits CPU || Encrypts traffic :: A toleration allows, but doesn't attract.
+What protects against too many pods going down during a node upgrade? || HPA || A taint || *A PodDisruptionBudget || A liveness probe :: It applies to planned interruptions.
+A pod is in CrashLoopBackOff. Which command shows the last output? || kubectl top || kubectl logs --follow || *kubectl logs --previous || kubectl get events :: The current container may not have written anything yet.
+In GitOps, how do you roll back? || kubectl edit || *git revert || Delete the pods || helm uninstall :: The cluster then follows Git.
+What's the successor of Ingress? || NodePort || kube-proxy || *Gateway API || CoreDNS :: It separates the roles of platform and app teams.
+
+@@ cicd
+Every version that passes the tests goes live automatically. That's… || continuous integration || continuous delivery || *continuous deployment || trunk-based development :: With delivery, a person decides.
+Why build the image only once? || To save disk space || *So production gets what was tested || Registries allow one push || For the cache :: Only configuration differs between environments.
+Which isn't a DORA metric? || Deployment frequency || Change failure rate || *Lines of code || Lead time for changes :: The fourth one is the recovery time.
+Jobs a and b have no needs. How do they run? || a, then b || *At the same time || Only a || In random order on one machine :: needs sets an order.
+How does a job get short-lived AWS credentials? || A secret with keys || *OIDC and a role || The cache || An artifact :: It needs id-token: write.
+Which strategy needs two full environments? || Rolling || Canary || *Blue-green || Recreate :: In return, the rollback takes seconds.
+A canary gets 5% of traffic. What do you compare it with? || Yesterday's numbers || *The old version at the same time || The staging system || Nothing :: Everything else may have changed since yesterday.
+A column must be renamed without downtime. How? || One migration at night || *Add the new one, switch, remove the old one later || Lock the table || Use blue-green :: Expand and contract.
+Why is a tag such as @v7 a risk for an action? || It's slow || *It can be moved to other code || It expires || It needs a token :: A full commit hash can't change.
+What's the danger of pull_request_target? || It's deprecated || It has no logs || *It runs with your secrets for pull requests from strangers || It skips tests :: Never run the stranger's code there.
+An access key was pushed to a public repository. First step? || Delete the commit || *Replace the key || Make the repository private || Inform the team :: Assume it has been copied.
+Where should Jenkins builds run? || On the controller || *On agents || In the browser || In the database :: The controller holds all secrets.
+What does a feature flag separate? || Frontend and backend || Tests and code || *Deployment and release || CI and CD :: The code is live but not visible.
+
+@@ aws
+A policy has an Allow, and another one a Deny for the same action. Result? || Allowed || *Denied || The newer one wins || An error :: An explicit Deny always wins.
+How should an EC2 app access S3? || Access keys in a file || *An IAM role (instance profile) || The root user || A public bucket :: The credentials are temporary.
+What makes a subnet public? || A public IP || The name || *A route to an internet gateway || A NAT gateway :: NAT only allows the way out.
+Which firewall remembers connections? || *Security group || Network ACL || Route table || Internet gateway :: With a network ACL you must also allow the answers.
+Private servers load many files from S3. How do you save NAT costs? || Larger NAT gateway || *A gateway endpoint for S3 || A public subnet || VPC peering :: It's free of charge.
+A job runs for 40 minutes. Which service doesn't fit? || Fargate || EC2 || *Lambda || AWS Batch :: Its limit is 15 minutes.
+Which load balancer routes by URL path? || NLB || *ALB || Gateway endpoint || Route 53 :: It understands HTTP.
+Many servers need the same file system. Which service? || EBS || S3 Glacier || *EFS || Instance store :: EBS belongs to one server.
+How does a browser upload directly to S3? || With IAM keys in JavaScript || *With a presigned URL || With a public bucket || It can't :: It's valid for a short time and one object.
+What is Multi-AZ in RDS for? || Faster reads || *Surviving a failure || Cheaper storage || Backups :: Read replicas are for reading.
+Three services must each receive every order event. What fits best? || One SQS queue || *SNS with a queue for each service || One Lambda || A cron job :: SNS copies the message to all.
+A message fails five times. Where should it go? || Back to the front || *To a dead-letter queue || It's deleted || To SNS :: And set an alarm there.
+"We may lose at most 15 minutes of data." That's the… || RTO || SLA || *RPO || SLO :: RTO is the time until it runs again.
+
+@@ terraform
+What does terraform plan do? || Creates resources || *Shows what would change || Deletes the state || Formats the code :: Nothing is changed.
+What does -/+ mean? || Change in place || *Delete and create again || No change || Import :: Dangerous for databases.
+How do you read an existing VPC that isn't managed here? || resource || *data || output || moved :: A data source only reads.
+Where does Terraform keep the link between code and real resources? || In the provider || In Git || *In the state || In variables :: Protect it, because it may contain secrets.
+How do you lock state in S3 today? || With a DynamoDB table only || *use_lockfile = true || With Git || It can't be locked :: The DynamoDB arguments are deprecated.
+You renamed a resource in the code. How do you avoid deleting it? || ignore_changes || *A moved block || prevent_destroy || -target :: Terraform then updates only the state.
+Three similar resources with fixed names. Which is best? || count || *for_each || Copy and paste || A provisioner :: Keys stay stable when one is removed.
+What does sensitive = true do? || Encrypts the state || *Hides the value in the output || Deletes the value || Asks for a password :: It's still in the state.
+What protects a database from being deleted by apply? || ignore_changes || *prevent_destroy || depends_on || sensitive :: The plan fails then.
+Apply fails after half of the resources. What now? || State is empty, start again || Automatic rollback || *Fix the cause and apply again || Run destroy :: The created ones are in the state.
+What is drift? || A slow plan || An old provider || *A difference between code and reality || A locked state :: Usually caused by changes by hand.
+Why apply a saved plan in CI? || It's faster only || *Exactly the reviewed changes are made || It skips the lock || It hides secrets :: If the state is newer, Terraform refuses it.
+Which tool mainly configures existing machines? || Terraform || CloudFormation || *Ansible || OpenTofu :: Over SSH, with idempotent modules.
+
+@@ monitoring
+Which signal shows where in a chain of services time is lost? || Metrics || Logs || *Traces || Alerts :: Each step is a span.
+Which isn't one of the four golden signals? || Latency || Errors || *Cost || Saturation :: The fourth one is traffic.
+Why look at p99 instead of the average? || It's easier || *It shows the slow requests the average hides || It needs less storage || It's always lower :: A few very slow requests hardly change the average.
+Which metric type only goes up? || Gauge || *Counter || Histogram bucket size || Summary :: It's used with rate.
+What does rate(x[5m]) return? || The total || The last value || *The average growth per second || The highest value :: Restarts are handled.
+Which label ruins a Prometheus server? || status || method || region || *user_id :: Each value creates new time series.
+Why first rate and then sum? || Shorter query || *Otherwise a restart looks like a jump || sum needs rates || It doesn't matter :: rate must see each counter on its own.
+Where do apps in containers write logs? || To files || *To stdout || To Prometheus || To etcd :: The platform collects them.
+You want to keep every failed trace and 1% of the others. Which sampling? || Head || *Tail || None || Random :: The decision is made at the end.
+What's an SLO? || A contract with customers || *An internal goal for reliability || A measured value || An alarm :: The contract is the SLA.
+99.9% in 30 days allows how much downtime? || 4 minutes || *43 minutes || 4 hours || 7 hours :: 0.1% of 43,200 minutes.
+Which alarm is worth a call at night? || CPU over 80% || A pod restarted || *Many payments fail || Disk at 60% :: It hurts users and needs action now.
+What comes first in an incident? || The cause || *Limiting the damage || The postmortem || New features :: For example with a rollback.
+What does blameless mean? || Nobody is responsible || *Look for weaknesses in the system, not guilty people || No report || Only managers write it :: So people tell the whole truth.

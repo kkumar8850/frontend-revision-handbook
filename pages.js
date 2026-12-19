@@ -10,7 +10,11 @@ const TRACKS=[
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]},
 {id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Prepare for a backend interview with {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI and Flask, plus 3-day revision plans.',lead:'Node.js and Python, from how they run your code to the frameworks teams use.',groups:[
 ['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
-['Python','The language and its frameworks',['python','django','fastapi','flask']]]}];
+['Python','The language and its frameworks',['python','django','fastapi','flask']]]},
+{id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Terraform and monitoring, plus a 3-day plan.',lead:'How code gets to production, and how it keeps running there.',groups:[
+['Foundations','Asked in every DevOps round',['linux','docker']],
+['Delivery','From a commit to a running system',['cicd','kubernetes']],
+['Cloud and operations','Building it and looking after it',['aws','terraform','monitoring']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -43,7 +47,26 @@ const PLANS=[
 {id:'py3',track:'backend',tab:'Python in 3 days',note:'The topics that come up most in Python rounds. Run and change the examples as you go.',days:[
  ['The language',['py-basics','py-collections','py-functions','py-decorators','py-iter','py-output']],
  ['How it runs',['py-oop','py-memory','py-gil','py-async']],
- ['Backend and coding',['py-web','dj-orm','fa-depends','py-db','py-testing','py-prod','py-machine']]]}];
+ ['Backend and coding',['py-web','dj-orm','fa-depends','py-db','py-testing','py-prod','py-machine']]]},
+{id:'do3',track:'devops',tab:'3 days',link:'3-day plan',note:'The questions that come up most. Say the diagnosis in the troubleshooting lessons aloud before you open it.',days:[
+ ['Linux, Docker and pipelines',['lx-proc','lx-net','lx-trouble','dk-file','dk-trouble','ci-pipeline','ci-deploy']],
+ ['Kubernetes',['k8-arch','k8-work','k8-net','k8-health','k8-scale','k8-trouble']],
+ ['Cloud and operations',['aw-iam','aw-vpc','aw-design','tf-core','tf-state','mo-slo','mo-incident']]]},
+{id:'do2w',track:'devops',tab:'2 weeks',link:'2-week plan',note:'One theme a day. Finish each day with the topic’s quiz or flashcards, and try the commands on your own machine.',days:[
+ ['Linux',['lx-files','lx-proc','lx-bash']],
+ ['Networking',['lx-net','lx-web','lx-trouble']],
+ ['Docker basics',['dk-what','dk-file','dk-run']],
+ ['Docker in practice',['dk-compose','dk-secure','dk-trouble']],
+ ['Pipelines',['ci-pipeline','ci-actions','ci-jenkins']],
+ ['Releasing safely',['ci-deploy','ci-secure']],
+ ['Kubernetes core',['k8-arch','k8-work','k8-net']],
+ ['Kubernetes in production',['k8-config','k8-health','k8-scale']],
+ ['Kubernetes, the rest',['k8-secure','k8-helm','k8-trouble']],
+ ['AWS foundations',['aw-iam','aw-vpc','aw-compute']],
+ ['AWS data',['aw-storage','aw-data','aw-design']],
+ ['Terraform',['tf-core','tf-state','tf-lang','tf-modules']],
+ ['Monitoring',['mo-basics','mo-prom','mo-logs','tf-team']],
+ ['Reliability and your stories',['mo-slo','mo-incident']]]}];
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
@@ -51,12 +74,13 @@ const PUZZLES=[
 {q:'count is 0. What is it after one click?',code:"function onClick() {\n  setCount(count + 1);\n  setCount(count + 1);\n  setCount(count + 1);\n}",o:['0','1','3','It depends on timing'],a:1,e:'All three calls read the same snapshot, so each one sets 0 + 1. To add three, pass a function: setCount(c => c + 1).',l:'re-state',t:'state updates and batching'},
 {q:'What colour is the text?',code:"<div class=\"card\"><p class=\"note\">Hi</p></div>\n\np.note  { color: blue }\n.card p { color: red }",o:['Blue','Red','Black','Purple'],a:1,e:'Both selectors have one class and one element, so their specificity is equal. The later rule wins.',l:'css-cascade',t:'the cascade'},
 {q:'What does this print in Python?',code:'def add(item, items=[]):\n    items.append(item)\n    return items\n\nadd(1)\nprint(add(2))',o:['[2]','[1, 2]','[1]','An error'],a:1,e:'The default list is created once, when the function is defined. Both calls add to the same list.',l:'py-basics',t:'Python names and objects'},
-{q:'What does this print in Node.js (CommonJS)?',code:"setTimeout(() => console.log('A'));\nPromise.resolve()\n  .then(() => console.log('B'));\nprocess.nextTick(() => console.log('C'));\nconsole.log('D');",o:['D B C A','D C B A','C D B A','D A C B'],a:1,e:'Sync code first (D). Then the nextTick queue (C), then promises (B), and timers last (A).',l:'nd-loop',t:'the Node.js event loop'}];
+{q:'What does this print in Node.js (CommonJS)?',code:"setTimeout(() => console.log('A'));\nPromise.resolve()\n  .then(() => console.log('B'));\nprocess.nextTick(() => console.log('C'));\nconsole.log('D');",o:['D B C A','D C B A','C D B A','D A C B'],a:1,e:'Sync code first (D). Then the nextTick queue (C), then promises (B), and timers last (A).',l:'nd-loop',t:'the Node.js event loop'},
+{q:'A container stops with exit code 137. What’s the most likely reason?',code:"$ docker ps -a\nNAME   STATUS\napi    Exited (137) 5 seconds ago",o:['Command not found','Out of memory','A normal stop','Wrong architecture'],a:1,e:'137 is 128 + 9, so the process was killed with SIGKILL. Usually it used more memory than its limit.',l:'dk-trouble',t:'Docker exit codes'}];
 const PAGES={
-'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend and backend interview questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
+'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend, backend and DevOps questions one at a time: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
 <p>Get random interview questions one at a time. Answer out loud, compare with the model answer, and the ones you miss are saved so you can try them again.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
-<p>Interview Revision is a free site for revising frontend and backend engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
+<p>Interview Revision is a free site for revising frontend, backend and DevOps engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
@@ -92,7 +116,7 @@ const soonHTML=(x,t)=>`<li class="sj soon"><div class="sj-h"><h3>${x.esc(t.title
 const listAnd=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
   return `<section class="hero3"><div class="h3-in"><div class="h-text"><h1>Revise for your next interview</h1>
-  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers, covering ${listAnd(TRACKS.map(t=>t.title.toLowerCase()))}. Free, with no sign-up.</p>
+  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers, covering ${listAnd(TRACKS.map(t=>t.title==='DevOps'?t.title:t.title.toLowerCase()))}. Free, with no sign-up.</p>
   <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#subjects" data-go="subjects">Choose your subject</a>`}<a class="cta ghost" href="${x.H('mock-interview')}">Try a mock interview</a></div></div>
   <div class="pz" id="pz" aria-live="polite">${puzzleHTML(x,PUZZLES[0],null)}</div></div>
   <div class="mspec" aria-hidden="true">${x.M.map(m=>`<i style="flex:${m.secs.length};background:${x.MC(m.id)}"></i>`).join('')}</div></section>

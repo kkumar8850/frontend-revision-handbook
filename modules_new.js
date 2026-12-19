@@ -13,7 +13,14 @@ const NEWM=[
 {id:'nestjs',title:'NestJS',meta:'Modules, DI, guards, pipes, microservices',lead:'NestJS from modules and dependency injection to the request lifecycle, validation, role guards, queues and testing. Updated for NestJS 12.'},
 {id:'django',title:'Django',meta:'ORM, views, security, REST framework',lead:'Django and Django REST framework for interviews: the request cycle, models and migrations, fast queries, forms, security, serializers, permissions, signals and testing.'},
 {id:'fastapi',title:'FastAPI',meta:'Pydantic, Depends, async, JWT, SQLAlchemy',lead:'FastAPI for interviews: parameters and response models, Pydantic 2, dependencies, def or async def, login with JWT, async SQLAlchemy, structure and testing.'},
-{id:'flask',title:'Flask',meta:'App factory, contexts, extensions, testing',lead:'Flask for interviews: the application factory, blueprints, how request and g work, sessions, extensions, testing and deployment.'}];
+{id:'flask',title:'Flask',meta:'App factory, contexts, extensions, testing',lead:'Flask for interviews: the application factory, blueprints, how request and g work, sessions, extensions, testing and deployment.'},
+{id:'linux',title:'Linux and Networking',meta:'Permissions, processes, Bash, DNS, Nginx',lead:'The base of every DevOps interview: files and permissions, processes and systemd, shell scripts, IP and DNS, TLS and proxies, and finding out why a server is slow.'},
+{id:'docker',title:'Docker',meta:'Images, caching, networks, Compose, security',lead:'Docker for interviews: what a container really is, a Dockerfile that builds fast, networks and volumes, Compose, small and safe images, and what exit codes tell you.'},
+{id:'kubernetes',title:'Kubernetes',meta:'Workloads, networking, probes, RBAC, Helm',lead:'Kubernetes from kubectl apply to production: workloads, Services and the Gateway API, configuration, probes, scaling, security, Helm, GitOps and troubleshooting.'},
+{id:'cicd',title:'CI/CD',meta:'GitHub Actions, Jenkins, releases, security',lead:'Pipelines for interviews: what a good one looks like, GitHub Actions and Jenkins, rolling, blue-green and canary releases, and keeping the pipeline safe.'},
+{id:'aws',title:'AWS',meta:'IAM, VPC, compute, storage, queues, design',lead:'The AWS services that interviews ask about, and how to choose between them: IAM, networks, compute, storage, databases and queues, up to designing for failure and cost.'},
+{id:'terraform',title:'Terraform',meta:'Plan, state, modules, environments, Ansible',lead:'Terraform for interviews: what plan and apply do, how to protect the state, for_each or count, modules and environments, working in a team, and where Ansible fits in.'},
+{id:'monitoring',title:'Monitoring and Incidents',meta:'Prometheus, logs, traces, SLOs, on-call',lead:'How you know that a service works, and what you do when it doesn’t: metrics, PromQL, logs and traces, SLOs and error budgets, good alerts, incidents and postmortems.'}];
 const reactPlay=s=>{if(s.react&&s.play)Object.assign(s.play,{html:RHEAD,sub:'Runs React from a CDN without a build step, so JSX is written as h(type, props, ...children).'});};
 Object.values(NEWL).forEach(l=>l.forEach(reactPlay));
 // vue=1 in the Markdown loads Vue into the playground.
@@ -24,7 +31,7 @@ NEWL.extras.forEach(s=>M.find(m=>m.id===(s.id.startsWith('br-')?'browser':'cachi
 // Extra lessons for the React and Next.js modules. react=1 in the Markdown loads React into the playground.
 ['react','nextjs'].forEach(id=>NEWL[id].forEach(s=>M.find(m=>m.id===id).secs.push(Object.assign({k:''},s))));
 Object.entries(MOREQ).forEach(([id,qs])=>{const s=M.flatMap(m=>m.secs).find(s=>s.id===id);if(!s)throw new Error('content/questions: unknown lesson '+id);s.iq=(s.iq||[]).concat(qs);});
-const MORDER=['html','css','js','browser','security','storage','caching','typescript','react','nextjs','angular','vue','testing','tooling','sysdesign','rounds','scenarios','nodejs','express','nestjs','python','django','fastapi','flask'];
+const MORDER=['html','css','js','browser','security','storage','caching','typescript','react','nextjs','angular','vue','testing','tooling','sysdesign','rounds','scenarios','nodejs','express','nestjs','python','django','fastapi','flask','linux','docker','kubernetes','cicd','aws','terraform','monitoring'];
 M.sort((a,b)=>MORDER.indexOf(a.id)-MORDER.indexOf(b.id));
 M.forEach((m,i)=>{m.n=i+1;});
 // Escape tag-like text such as <HTMLInputElement> in fields that are inserted as HTML.

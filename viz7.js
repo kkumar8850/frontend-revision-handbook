@@ -282,3 +282,60 @@ VIZ.djreq=el=>{
     {ok:['u','v','d','t'],cur:['a','c','s','r'],edges:[['a','c'],['c','s'],['s','r'],['t','a']],hot:[['a','c'],['c','s'],['s','r'],['t','a']],tag:{r:'200'},cap:'The response goes back through the middleware <b>in reverse</b>.'},
     {ok:['s'],bad:['c'],cur:['r'],off:['a','u','v','d','t'],edges:[...E,['c','r']],hot:[['c','r']],tag:{c:'wrong token',r:'403'},cap:'If a middleware answers itself, everything behind it is <b>skipped</b>. The view never runs.'}]});
 };
+VIZ.dkcache=el=>{
+  const b=hd(el,'Animated: what is built again?','You change one line of code. Which steps come from the cache?');
+  const A=['FROM node','COPY . .','npm ci','build'],B=['FROM node','COPY package','npm ci','COPY . .','build'];
+  const S=[{l:A,st:'nnnn',cap:'<b>The slow order.</b> All files are copied first, then the packages are installed. The first build runs every step.'},
+    {l:A,st:'cxww',cap:'Now you change one line in <code>app.js</code>. <b>COPY . .</b> has different input, so its layer is rebuilt.'},
+    {l:A,st:'cxxx',cap:'Every step <b>below</b> a changed one runs again. <code>npm ci</code> takes a minute, although no package has changed.'},
+    {l:B,st:'nnnnn',cap:'<b>The better order.</b> Copy only the package files, install, and copy the code afterwards.'},
+    {l:B,st:'cccww',cap:'The same change again. The package files are the same, so <code>npm ci</code> comes <b>from the cache</b>.'},
+    {l:B,st:'cccxx',cap:'Only the last two steps run. A minute becomes a few seconds, with <b>every</b> build.'}];
+  const col={n:'var(--acc)',c:'var(--ok)',x:'var(--bad,#d6336c)',w:'var(--line2)'},lab={n:'runs',c:'cached',x:'runs again',w:'waiting'};
+  stepPlayer(b,{h:236,states:S,render:(svg,s,d,W)=>{
+    const w=Math.min(W-16,420),x=(W-w)/2,Y=i=>12+i*44,D=s.l.map((t,i)=>({t,i,k:s.st[i]}));
+    svg.selectAll('rect.l').data(D,q=>q.i).join(en=>en.append('rect').attr('class','l').attr('rx',8).attr('height',36).attr('y',q=>Y(q.i))).attr('x',x).attr('width',w).transition().duration(d).attr('fill',q=>`color-mix(in srgb, ${col[q.k]} 14%, var(--panel))`).attr('stroke',q=>col[q.k]).attr('stroke-width',1.6);
+    svg.selectAll('text.a').data(D,q=>q.i).join('text').attr('class','a').attr('x',x+14).attr('y',q=>Y(q.i)+23).attr('font-size',14).attr('font-weight',600).attr('font-family','JetBrains Mono, monospace').attr('fill','var(--ink)').text(q=>q.t);
+    svg.selectAll('text.b').data(D,q=>q.i).join('text').attr('class','b').attr('x',x+w-14).attr('y',q=>Y(q.i)+23).attr('text-anchor','end').attr('font-size',13).attr('font-weight',600).attr('fill',q=>q.k==='w'?'var(--mute)':`color-mix(in srgb, ${col[q.k]} 78%, var(--ink))`).text(q=>lab[q.k]);
+  }});
+};
+VIZ.k8apply=el=>{
+  const b=hd(el,'Animated: what happens after kubectl apply','Nobody gives orders. Each part watches the API server and does its own job.');
+  const N={u:['kubectl',0.1,0.1],a:['API server',0.5,0.1],e:['etcd',0.9,0.1],c:['controller',0.1,0.5],s:['scheduler',0.52,0.5],k:['kubelet',0.88,0.5],p:['pod',0.88,0.92],v:['Service',0.3,0.92]},E=[['u','a'],['a','e'],['a','c'],['a','s'],['a','k']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['u','a'],off:['p'],hot:[['u','a']],tag:{u:'apply'},cap:'The <b>API server</b> receives the file. Who are you, may you do this, is the object valid?'},
+    {ok:['u'],cur:['a','e'],off:['p'],hot:[['a','e']],tag:{e:'saved'},cap:'It stores the Deployment in <b>etcd</b>. From now on this is the desired state.'},
+    {ok:['u','e'],cur:['c','a'],off:['p'],hot:[['a','c']],tag:{c:'3 pods'},cap:'The <b>controllers</b> notice it and create a ReplicaSet and three pod objects. Nothing is running yet.'},
+    {ok:['u','e','c'],cur:['s','a'],off:['p'],hot:[['a','s']],tag:{s:'node 2'},cap:'The <b>scheduler</b> sees pods without a node, and writes down a suitable one for each.'},
+    {ok:['u','e','c','s'],cur:['k','a'],off:['p'],hot:[['a','k']],tag:{k:'my pod'},cap:'The <b>kubelet</b> on that node notices its new pod.'},
+    {ok:['u','a','e','c','s'],cur:['k','p'],edges:[...E,['k','p']],hot:[['k','p']],tag:{p:'starting'},cap:'It pulls the image and starts the container. Then it runs the probes.'},
+    {ok:['u','a','e','c','s','k'],cur:['p','v'],edges:[...E,['k','p'],['v','p']],hot:[['v','p']],tag:{p:'ready'},cap:'The readiness probe succeeds. Only now does the <b>Service</b> send traffic to the pod.'},
+    {ok:['u','a','e','s','k'],bad:['p'],cur:['c'],edges:[...E,['k','p']],hot:[['a','c']],tag:{p:'crashed',c:'2 of 3'},cap:'A pod is lost. The controller sees <b>2 instead of 3</b> and creates a new one. That’s how the cluster repairs itself.'}]});
+};
+VIZ.deploys=el=>{
+  const b=hd(el,'Animated: rolling, blue-green and canary','Eight servers. Blue is the old version, green is the new one.');
+  const S=[['Rolling','oooooooo',100,'All servers run version 1.'],['Rolling','nnoooooo',75,'Two servers are replaced. Once they’re ready, they get traffic. <b>Both versions</b> now answer.'],['Rolling','nnnnnnoo',25,'Step by step. If something is wrong, the way back takes as long as the way there.'],['Rolling','nnnnnnnn',0,'Finished, without extra servers and without downtime.'],
+    ['Blue-green','oooonnnn',100,'Two complete environments. Version 2 is started and tested, but gets <b>no traffic</b> yet.'],['Blue-green','oooonnnn',0,'One switch: <b>everyone</b> is on version 2. Version 1 keeps running, so you’re back in seconds.'],
+    ['Canary','ooooooon',95,'One server with the new version gets <b>5%</b> of the traffic. Compare errors and speed with the old one.'],['Canary','oooooonn',75,'The numbers are good, so the share grows. If they were bad, only a few users would have noticed.'],['Canary','nnnnnnnn',0,'At the end everyone is on the new version.']];
+  const O='#3b7ddd',G='#2f9e62';
+  stepPlayer(b,{h:200,states:S.map(([t,s,o,c])=>({t,s,o,cap:`<b>${t}.</b> ${c}`})),render:(svg,s,d,W)=>{
+    const w=Math.min(W-16,480),x=(W-w)/2,c=w/8,q=Math.min(c-8,46);
+    svg.selectAll('rect.s').data([...s.s]).join(en=>en.append('rect').attr('class','s').attr('rx',8).attr('y',22).attr('fill',O)).attr('x',(_,i)=>x+i*c+(c-q)/2).attr('width',q).attr('height',q).transition().duration(d).attr('fill',k=>k==='o'?O:G);
+    svg.selectAll('text.v').data([...s.s]).join('text').attr('class','v').attr('x',(_,i)=>x+i*c+c/2).attr('y',22+q/2+5).attr('text-anchor','middle').attr('font-size',13).attr('font-weight',700).attr('fill','#fff').text(k=>k==='o'?'v1':'v2');
+    svg.selectAll('text.h').data(['Users on each version']).join('text').attr('class','h').attr('x',x+4).attr('y',112).attr('font-size',13.5).attr('fill','var(--mute)').text(t=>t);
+    svg.selectAll('rect.t').data([[0,s.o,O],[s.o,100-s.o,G]]).join(en=>en.append('rect').attr('class','t').attr('y',122).attr('height',30)).attr('fill',r=>r[2]).transition().duration(d).attr('x',r=>x+4+(w-8)*r[0]/100).attr('width',r=>(w-8)*r[1]/100);
+    svg.selectAll('text.p').data([[s.o,O,'start',x+4,'v1'],[100-s.o,G,'end',x+w-4,'v2']]).join('text').attr('class','p').attr('x',r=>r[3]).attr('y',176).attr('text-anchor',r=>r[2]).attr('font-size',14).attr('font-weight',650).attr('fill','var(--ink)').text(r=>`${r[4]}: ${r[0]}%`);
+  }});
+};
+VIZ.awsvpc=el=>{
+  const b=hd(el,'Animated: the way through a VPC','In through the load balancer, out through NAT. The database does neither.');
+  const N={i:['internet',0.1,0.1],g:['gateway',0.5,0.1],l:['ALB',0.5,0.5],a:['app',0.8,0.5],d:['database',0.8,0.92],n:['NAT',0.2,0.5],s:['S3',0.3,0.92]},E=[['i','g'],['g','l'],['l','a'],['a','d']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['i','g'],off:['n','s'],hot:[['i','g']],cap:'A request arrives at the <b>internet gateway</b>, the door of the VPC.'},
+    {ok:['i','g'],cur:['l'],off:['n','s'],hot:[['g','l']],tag:{l:'public, 443'},cap:'It goes to the <b>load balancer</b> in a public subnet. That’s the only part that accepts connections from everywhere.'},
+    {ok:['i','g','l'],cur:['a'],off:['n','s'],hot:[['l','a']],tag:{a:'private, 3000'},cap:'The <b>app</b> is in a private subnet. Its security group only accepts the load balancer.'},
+    {ok:['i','g','l','a'],cur:['d'],off:['n','s'],hot:[['a','d']],tag:{d:'5432'},cap:'The <b>database</b> only accepts the app. It has no route to the internet at all.'},
+    {ok:['a','d','l'],cur:['n','g','i'],off:['s'],edges:[...E,['a','n'],['n','g']],hot:[['a','n'],['n','g'],['i','g']],tag:{a:'calls an API'},cap:'The app needs a payment API outside. It goes out through the <b>NAT gateway</b>. Nobody can come in that way.'},
+    {ok:['a','d','l','g','i'],cur:['s'],off:['n'],edges:[...E,['a','s']],hot:[['a','s']],tag:{s:'endpoint'},cap:'For S3 there’s a free <b>gateway endpoint</b>. The traffic stays in the AWS network and doesn’t pay for NAT.'},
+    {cur:['i'],bad:['d'],ok:['g','l','a'],off:['n','s'],tag:{i:'attacker',d:'no route'},cap:'Somebody tries to reach the database directly. There’s <b>no route and no rule</b> that allows it.'}]});
+};
