@@ -8,8 +8,9 @@ const TRACKS=[
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs','angular','vue']],
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]},
-{id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Prepare for a backend interview with {n} Node.js and Python lessons and {q} questions: APIs, databases, auth, caching, async code, testing and production.',lead:'How servers work, in the two languages backend teams ask about most.',groups:[
-['Languages and frameworks','Pick the one in your job description',['nodejs','python']]]}];
+{id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Prepare for a backend interview with {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI and Flask, plus 3-day revision plans.',lead:'Node.js and Python, from how they run your code to the frameworks teams use.',groups:[
+['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
+['Python','The language and its frameworks',['python','django','fastapi','flask']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -37,12 +38,12 @@ const PLANS=[
  ['Machine coding and behavioural',['re-solved','ir-otp','ir-behaviour','ir-lead']]]},
 {id:'node3',track:'backend',tab:'Node.js in 3 days',note:'The topics that come up most in Node.js rounds. Say your answers aloud before you open them.',days:[
  ['How Node works',['nd-arch','nd-loop','nd-async','nd-streams','nd-output']],
- ['APIs and data',['nd-express','nd-rest','nd-auth','nd-db','nd-cache']],
- ['Production and coding',['nd-scale','nd-security','nd-prod','nd-machine']]]},
+ ['APIs and data',['nd-express','ex-errors','nd-rest','nd-auth','nd-db','nd-cache']],
+ ['Frameworks, production and coding',['ns-pipeline','nd-scale','nd-security','nd-prod','nd-machine']]]},
 {id:'py3',track:'backend',tab:'Python in 3 days',note:'The topics that come up most in Python rounds. Run and change the examples as you go.',days:[
  ['The language',['py-basics','py-collections','py-functions','py-decorators','py-iter','py-output']],
  ['How it runs',['py-oop','py-memory','py-gil','py-async']],
- ['Backend and coding',['py-web','py-db','py-testing','py-prod','py-machine']]]}];
+ ['Backend and coding',['py-web','dj-orm','fa-depends','py-db','py-testing','py-prod','py-machine']]]}];
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},

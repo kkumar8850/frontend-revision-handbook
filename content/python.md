@@ -1282,7 +1282,7 @@ A blocking call inside `async def` is the worst combination.
 
 ### How a Django request travels
 
-URL patterns, middleware, view, model and ORM, template or serialiser, and back through the middleware. Django REST Framework adds serialisers, view sets and permissions.
+URL patterns, middleware, view, model and ORM, template or serializer, and back through the middleware. Django REST Framework adds serializers, view sets and permissions.
 
 ### WSGI and ASGI
 

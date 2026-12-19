@@ -256,3 +256,29 @@ VIZ.pygil=el=>{
     lg.attr('transform',(k,i)=>`translate(${8+i*lw},${y+36})`);lg.select('rect').attr('fill',k=>fill[k]).attr('stroke',k=>k==='run'?run:k==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',k=>k==='wait'?'3 2':null);lg.select('text').text(k=>(W<430?short:name)[k]);
   }});
 };
+VIZ.nestflow=el=>{
+  const b=hd(el,'Animated: one request through NestJS','Who may enter, is the input right, what is the answer? In that order.');
+  const N={m:['middleware',0.1,0.1],g:['guard',0.5,0.1],i:['interceptor',0.88,0.1],p:['pipe',0.88,0.5],c:['controller',0.5,0.5],f:['filter',0.1,0.5],r:['response',0.67,0.92]},E=[['m','g'],['g','i'],['i','p'],['p','c']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['m'],off:['f'],cap:'<b>Middleware</b> runs first: request id, cookies, body parsing. It doesn’t know which route will answer.'},
+    {ok:['m'],cur:['g'],off:['f'],hot:[['m','g']],tag:{g:'allowed?'},cap:'The <b>guard</b> decides whether the request may go on. It can read the route’s metadata, such as the required role.'},
+    {ok:['m','g'],cur:['i'],off:['f'],hot:[['g','i']],tag:{i:'start timer'},cap:'The <b>interceptor</b> wraps the rest. Its first half runs now.'},
+    {ok:['m','g','i'],cur:['p'],off:['f'],hot:[['i','p']],tag:{p:'"42" to 42'},cap:'The <b>pipe</b> checks and converts the input. There’s no point in doing that for someone who isn’t allowed in.'},
+    {ok:['m','g','i','p'],cur:['c'],off:['f'],hot:[['p','c']],cap:'The <b>controller</b> gets clean input and calls the service.'},
+    {ok:['m','g','p','c'],cur:['i','r'],off:['f'],edges:[...E,['c','i'],['i','r']],hot:[['c','i'],['i','r']],tag:{i:'stop timer',r:'200'},cap:'On the way out, the <b>second half of the interceptor</b> runs. It can change the result.'},
+    {ok:['m'],bad:['g'],cur:['f','r'],off:['i','p','c'],edges:[...E,['g','f'],['f','r']],hot:[['g','f'],['f','r']],tag:{g:'false',r:'403'},cap:'A guard says no. Interceptor, pipe and controller <b>never run</b>. The exception filter writes the 403.'},
+    {ok:['m','g','i'],bad:['p'],cur:['f','r'],off:['c'],edges:[...E,['p','f'],['f','r']],hot:[['p','f'],['f','r']],tag:{p:'wrong input',r:'400'},cap:'The pipe throws. Again the <b>filter</b> answers, and the controller never sees the bad input.'}]});
+};
+VIZ.djreq=el=>{
+  const b=hd(el,'Animated: a request through Django','In through the middleware, out through the middleware.');
+  const N={s:['session',0.1,0.1],c:['CSRF',0.42,0.1],a:['auth',0.74,0.1],u:['URLs',0.92,0.5],v:['view',0.59,0.5],d:['model',0.32,0.5],t:['template',0.76,0.92],r:['response',0.1,0.92]},E=[['s','c'],['c','a'],['a','u'],['u','v']];
+  flowViz(b,{h:250,N,E,states:[
+    {cur:['s'],cap:'The first <b>middleware</b> loads the session from the cookie. The order is the order in <code>MIDDLEWARE</code>.'},
+    {ok:['s'],cur:['c'],hot:[['s','c']],cap:'For a POST, the <b>CSRF</b> middleware compares the token of the form with the cookie.'},
+    {ok:['s','c'],cur:['a'],hot:[['c','a']],tag:{a:'request.user'},cap:'<b>Authentication</b> sets <code>request.user</code>. It needs the session, so it comes after it.'},
+    {ok:['s','c','a'],cur:['u'],hot:[['a','u']],tag:{u:'orders/5/'},cap:'The <b>URL patterns</b> are tried from top to bottom. The first match wins.'},
+    {ok:['s','c','a','u'],cur:['v','d'],edges:[...E,['v','d']],hot:[['u','v'],['v','d']],tag:{d:'SQL'},cap:'The <b>view</b> asks the model. The query runs when the data is needed.'},
+    {ok:['s','c','a','u','v','d'],cur:['t'],edges:[...E,['v','d'],['v','t']],hot:[['v','t']],cap:'A <b>template</b> or a serializer turns the data into HTML or JSON.'},
+    {ok:['u','v','d','t'],cur:['a','c','s','r'],edges:[['a','c'],['c','s'],['s','r'],['t','a']],hot:[['a','c'],['c','s'],['s','r'],['t','a']],tag:{r:'200'},cap:'The response goes back through the middleware <b>in reverse</b>.'},
+    {ok:['s'],bad:['c'],cur:['r'],off:['a','u','v','d','t'],edges:[...E,['c','r']],hot:[['c','r']],tag:{c:'wrong token',r:'403'},cap:'If a middleware answers itself, everything behind it is <b>skipped</b>. The view never runs.'}]});
+};

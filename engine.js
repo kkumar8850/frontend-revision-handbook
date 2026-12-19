@@ -25,6 +25,11 @@ angular:[['Components and templates',['ng-basics','ng-comm','ng-directives','ng-
 vue:[['Fundamentals',['vu-basics','vu-reactivity','vu-computed','vu-forms']],['Components',['vu-comm','vu-slots','vu-lifecycle','vu-composables','vu-directives','vu-transition']],['App architecture',['vu-router','vu-pinia','vu-query','vu-async','vu-arch']],['Production and older apps',['vu-perf','vu-render','vu-nuxt','vu-security','vu-testing','vu-options']],['Interview practice',['vu-output','vu-machine']]],
 nodejs:[['How Node works',['nd-arch','nd-loop','nd-modules']],['Async and scale',['nd-async','nd-streams','nd-scale']],['Building APIs',['nd-express','nd-rest','nd-auth','nd-db','nd-cache']],['Production',['nd-security','nd-testing','nd-prod']],['Interview practice',['nd-output','nd-machine']]],
 python:[['Language core',['py-basics','py-collections','py-functions','py-errors']],['Going deeper',['py-oop','py-decorators','py-iter','py-typing']],['How Python runs',['py-memory','py-gil','py-async']],['Backend with Python',['py-web','py-db','py-testing','py-prod']],['Interview practice',['py-output','py-machine']]],
+express:[['Express',['ex-app','ex-middleware','ex-errors','ex-security','ex-structure']],['Fastify',['fs-core']],['Interview practice',['ex-output']]],
+nestjs:[['Building blocks',['ns-modules','ns-di']],['The request',['ns-pipeline','ns-validation','ns-auth','ns-interceptors']],['Data and services',['ns-data','ns-micro']],['Testing',['ns-testing']]],
+django:[['Core',['dj-request','dj-models','dj-orm','dj-views','dj-auth']],['REST framework',['dj-drf','dj-drfauth']],['In production',['dj-signals','dj-testing']]],
+fastapi:[['Core',['fa-params','fa-pydantic','fa-depends','fa-async']],['Real apps',['fa-auth','fa-db','fa-structure']]],
+flask:[['Core',['fl-app','fl-context']],['Real apps',['fl-db','fl-testing']]],
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
@@ -38,7 +43,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
