@@ -65,7 +65,7 @@ function page({ id, title, desc, body, depth, ld, cur }) {
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${SITE}: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:image:alt" content="${SITE}: free visual lessons and questions for frontend, backend, DevOps and testing interviews">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
