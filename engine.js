@@ -64,7 +64,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#e8590c',css:'#1c7ed6',js:'#e0a800',browser:'#0ca678',security:'#7048e8',storage:'#2f9e44',caching:'#d6336c',react:'#0b9dc8',nextjs:'#5c677d',angular:'#cf1237',vue:'#35a06f',sysdesign:'#b5651d',typescript:'#3178c6',testing:'#5f9e1f',tooling:'#c2410c',rounds:'#9333ea',scenarios:'#0f766e',nodejs:'#4b8b3b',python:'#3670a8',express:'#5b6472',nestjs:'#d9284f',django:'#0c7a50',fastapi:'#0f9488',flask:'#8a6d3b',linux:'#b7791f',docker:'#1d7fd1',kubernetes:'#3f63d6',cicd:'#c2477f',aws:'#d9730d',terraform:'#7b42bc',monitoring:'#c8432b',git:'#e0532f',ansible:'#b3262e',azure:'#1474c4',devsecops:'#0e8a6d','devops-rounds':'#6b54c6','manual-testing':'#d1495b','api-testing':'#e07a1f',selenium:'#3f9142',playwright:'#1f8a8a','test-frameworks':'#5b6bd6','performance-testing':'#b8408f','sql-testing':'#2878b5','mobile-testing':'#7a5cc9','qa-rounds':'#a0643a'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
@@ -81,12 +81,12 @@ function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi
 function lessonPage(m,s){
   const i=m.secs.indexOf(s),prev=m.secs[i-1],next=m.secs[i+1];const g=partOf(m,s)[1];
   const pv=prev?`<a href="${H(prev.id)}"><span>Previous lesson</span><b>${esc(prev.h)}</b></a>`:`<a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)} overview</b></a>`;
-  const nx=next?`<a href="${H(next.id)}" style="text-align:right"><span>Next lesson</span><b>${esc(next.h)}</b></a>`:`<a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Last lesson done</span><b>Take the ${esc(m.title)} quiz</b></a>`;
+  const nx=next?`<a href="${H(next.id)}"><span>Next lesson</span><b>${esc(next.h)}</b></a>`:`<a href="${H('quiz-'+m.id)}"><span>Last lesson done</span><b>Take the ${esc(m.title)} quiz</b></a>`;
   const mins=Math.max(2,Math.round((lessonBody(s).replace(/<[^>]+>/g,' ').split(/\s+/).length)/220)),has=s.viz&&s.play?'Interactive visual and playground':s.play?'Live playground':s.viz?'Interactive visual':'';
   return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(trackOf(m.id).id)}">${esc(trackOf(m.id).title)}</a><span>/</span><a href="${H(m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav>
   <h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i+1} of ${m.secs.length}</span><span>${mins} min read</span>${has?`<span>${has}</span>`:''}</p>
   <div class="lcells prog" aria-hidden="true">${m.secs.map((x,j)=>`<i class="${j===i?'now':VIS.ids.includes(x.id)?'on':''}"></i>`).join('')}</div>${onThisPage(s)}</header>
-  <section class="sec" id="${s.id}" style="padding-top:clamp(24px,3vw,40px)"><div class="wrap">${lessonBody(s)}</div></section>
+  <section class="sec" id="${s.id}" ><div class="wrap">${lessonBody(s)}</div></section>
   <nav class="pnav" aria-label="Lesson navigation">${pv}${nx}</nav>`;
 }
 // Quiz questions are plain text. When one contains a whole snippet, show the snippet as code.
@@ -101,7 +101,7 @@ function quizPage(m){
   const next=trackMods(M,m).next;
   return pageHead(m,'Quiz',esc(m.title)+' quiz',m.quiz.length+' questions, with an explanation after each answer. Your best score is saved.')+`
   <section class="quiz" id="quiz-${m.id}"><div id="qbox"></div></section>
-  <nav class="pnav" aria-label="Quiz navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a>${next?`<a href="${H(next.id)}" style="text-align:right"><span>Next topic</span><b>${esc(next.title)}</b></a>`:`<a href="${H('home')}" style="text-align:right"><span>Back to</span><b>Home</b></a>`}</nav>`;
+  <nav class="pnav" aria-label="Quiz navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a>${next?`<a href="${H(next.id)}"><span>Next topic</span><b>${esc(next.title)}</b></a>`:`<a href="${H('home')}"><span>Back to</span><b>Home</b></a>`}</nav>`;
 }
 // One question at a time. ANS keeps the answers while the app is open, so leaving and coming back is safe.
 function quiz(m){
@@ -121,6 +121,8 @@ function quiz(m){
   };
   const pick=o=>{st[i]=o;if(Object.keys(st).length===N){const r=m.quiz.filter((q,k)=>st[k]===q.a).length;if(SC[m.id]==null||r>SC[m.id]){SC[m.id]=r;saveSC();sideNav(m.id);}}draw(true);};
   const fwd=()=>{if(left()<0)i=N;else{let k=i;do{k=(k+1)%N;}while(st[k]!=null);i=k;}draw(true);};
+  // Keys 1 to 4 pick an answer.
+  const key=e=>{if(!box.isConnected){document.removeEventListener('keydown',key);return;}if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||document.querySelector('#search:not([hidden])'))return;const b=/^[1-9]$/.test(e.key)&&box.querySelectorAll('.qopt')[e.key-1];if(b&&!b.disabled)b.click();};document.addEventListener('keydown',key);
   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.o)pick(+b.dataset.o);else if(b.dataset.j){i=+b.dataset.j;draw(true);}else if('next' in b.dataset)fwd();
     else if(b.id==='qretry'){for(const k in st)delete st[k];i=0;draw(true);}};
@@ -140,7 +142,7 @@ function route(){
   const info=!m&&PAGES[h]?h:null,sub=!m&&!info&&TRACKS.find(t=>t.id===h);
   if(!m&&!info&&!sub&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
   if(RENDERED!==h){
-    RENDERED=h;document.body.dataset.page=h==='home'?'home':sub?'subject':'';
+    RENDERED=h;document.body.dataset.page=kindOf(M,h);delete document.body.dataset.iv;
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
     $('#main').innerHTML=(info?infoPage(info):sub?subjectHTML(homeX(),sub):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
     if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:sub?sub.seo:!m?(S.home||'Interview Revision'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):iqp?qTitle(m,qCount(m)):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;

@@ -8,7 +8,7 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, footer };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer } = new Function(fs.readFileSync(D + 'pages.js', 'utf8') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -45,6 +45,7 @@ for (const s of M.flatMap(m => m.secs)) if ((LV[s.id] || '').length !== (s.iq ||
 
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
+const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = M.find(y => y.id === k || y.secs.some(s => s.id === id)); return m && m.id; };
 function page({ id, title, desc, body, depth, ld, cur }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
@@ -75,7 +76,7 @@ function page({ id, title, desc, body, depth, ld, cur }) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="__SITE_URL__og-image.png?v=3">
-<meta name="theme-color" content="#0b1f4b">
+<meta name="theme-color" content="#0f172a">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
@@ -84,12 +85,12 @@ ${GA}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${R}app.css?v=${ver(css)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
-<body data-page="${id === 'home' ? 'home' : TRACKS.some(t => t.id === id) ? 'subject' : ''}">
-${nav}<main class="main" id="main">
+<body data-page="${kindOf(M, id)}">
+${nav}<main class="main" id="main"${modOf(id) ? ` style="--mc:${M.MC(modOf(id))}"` : ''}>
 ${body}
 ${footer(x => R + x + '/')}
 </main>
@@ -110,7 +111,7 @@ const stamp = (id, s) => {
 };
 const write = (id, s) => { stamp(id, s); const f = id === 'home' ? OUT + 'index.html' : OUT + id + '/index.html'; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 const L = (R, id) => R + (id === 'home' ? '' : id + '/');
-const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}</span><b>${esc(a[2])}</b></a>` : ''}${b ? `<a href="${b[0]}" style="text-align:right"><span>${b[1]}</span><b>${esc(b[2])}</b></a>` : ''}</nav>`;
+const pnav = (a, b) => `<nav class="pnav">${a ? `<a href="${a[0]}"><span>${a[1]}</span><b>${esc(a[2])}</b></a>` : ''}${b ? `<a href="${b[0]}"><span>${b[1]}</span><b>${esc(b[2])}</b></a>` : ''}</nav>`;
 
 // Links to the rest of the module, so every page can be reached without JavaScript. The app replaces this with its sidebar.
 const rel = (m, cur) => {
@@ -132,7 +133,7 @@ write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend, backend, DevOps and software testing: HTML to React, Next.js and system design, Node.js, Python, Docker, Kubernetes, AWS, Selenium and Playwright.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
-  write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>` }));
+  write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>${id === 'about' ? bandHTML({ M, MC: M.MC }) : ''}` }));
   routes.push(id);
 }
 
@@ -195,7 +196,11 @@ M.forEach((m, mi) => {
 });
 
 fs.mkdirSync(OUT, { recursive: true });
-fs.copyFileSync(D + '404.html', OUT + '404.html');
+// The 404 page: its digits are drawn with bars in the topic colours.
+const spectrum = [...M].map(m => M.MC(m.id)).sort((a, b) => hueOf(a) - hueOf(b));
+const DIGIT = { 4: [[0, 5], [4, 5], [4, 5], [0, 9], [0, 9]], 0: [[1, 8], [0, 9], [0, 1.6, 7.4, 9], [0, 9], [1, 8]] }, rects = [];
+[4, 0, 4].forEach((d, k) => DIGIT[d].forEach((c, i) => { const n = k * 5 + i; for (let j = 0; j < c.length; j += 2) rects.push(`<rect x="${k * 340 + i * 60}" y="${c[j] * 36}" width="52" height="${(c[j + 1] - c[j]) * 36}" rx="6" fill="${spectrum[Math.floor(n * spectrum.length / 15)]}"/>`); }));
+fs.writeFileSync(OUT + '404.html', fs.readFileSync(D + '404.html', 'utf8').replace('__DIGITS__', `<svg class="d" viewBox="0 0 972 324" role="img" aria-label="404">${rects.join('')}</svg>`).replace('__LINKS__', TRACKS.map(t => `<li><a href="__SITE_URL__${t.id}/">${t.title}</a></li>`).join('')));
 for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);   // favicons and manifest live at the site root
 fs.writeFileSync(OUT + '.nojekyll', '');
 fs.writeFileSync(OUT + 'app.css', css + '\n');

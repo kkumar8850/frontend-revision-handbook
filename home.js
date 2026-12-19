@@ -10,7 +10,9 @@ const home=()=>homeHTML(homeX());
 // A plan link on the homepage opens the subject page with that plan chosen.
 document.addEventListener('click',e=>{const a=e.target.closest('[data-planlink]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();
   const p=PLANS.find(x=>x.id===a.dataset.planlink);VIS.plan=p.id;saveVIS();goTo(planTrack(p));setTimeout(()=>{const t=$('#plans');if(t)t.scrollIntoView();},60);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ivl]');if(b){IVP.lvl=b.dataset.ivl;ivSave();goTo('mock-interview');}});
 function mountHome(){
+  const dm=$('#dm');if(dm)dm.onclick=e=>{const b=e.target.closest('[data-dm]');if(!b||b.disabled)return;const i=+b.dataset.dm,back=b.matches(':first-child');dm.innerHTML=demoHTML(homeX(),i);(back&&i?dm.querySelector('[data-dm]'):dm.querySelector('.pri')).focus({preventScroll:true});};
   const box=$('#pz');if(!box)return;let i=0,pick=null;
   const draw=()=>{box.innerHTML=puzzleHTML(homeX(),PUZZLES[i],pick);};
   box.onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled){pick=+b.dataset.k;draw();const n=box.querySelector('.pz-f a');if(n)n.focus({preventScroll:true});return;}
@@ -20,4 +22,4 @@ function mountSubject(t){
   const pt=$('#pltabs');if(!pt)return;
   pt.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=planFor(t,b.dataset.plan);VIS.plan=p.id;saveVIS();pt.innerHTML=planTabs(t,p);$('#planbox').innerHTML=planHTML(homeX(),p);pt.querySelector(`[data-plan="${p.id}"]`).focus();};
 }
-const infoPage=k=>`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div>${k==='mock-interview'?'<div id="mock"></div>':''}</div>`;
+const infoPage=k=>`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div>${k==='mock-interview'?'<div id="mock"></div>':''}</div>${k==='about'?bandHTML(homeX()):''}`;

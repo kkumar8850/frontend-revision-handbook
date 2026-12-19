@@ -153,7 +153,7 @@ const saveCM=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CM))}catch(e){}};
 function cardsPage(m){
   return pageHead(m,'Flashcards',esc(m.title)+' flashcards','Say the answer before you flip the card.<span class="kb"> Space flips it, and the arrow keys move between cards.</span>')+`
   <section class="fcs" id="fcbox"></section>
-  <nav class="pnav" aria-label="Flashcard navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a><a href="${H('quiz-'+m.id)}" style="text-align:right"><span>Up next</span><b>${esc(m.title)} quiz</b></a></nav>`;
+  <nav class="pnav" aria-label="Flashcard navigation"><a href="${H(m.id)}"><span>Back to</span><b>${esc(m.title)}</b></a><a href="${H('quiz-'+m.id)}"><span>Up next</span><b>${esc(m.title)} quiz</b></a></nav>`;
 }
 function mountCards(m){
   const box=$('#fcbox');if(!box)return;const mk=CM[m.id]||(CM[m.id]={});
@@ -163,7 +163,7 @@ function mountCards(m){
     const T=m.cards.length,un=T-know-again;
     box.innerHTML=`<div class="qtop"><span>${c?`Card ${i+1} of ${L.length}`:'No cards'}</span><span>${know||again?[know&&know+' known',again&&again+' to review'].filter(Boolean).join(', '):''}</span></div><div class="fcbar" aria-hidden="true">${[['ok',know],['no',again],['',un]].filter(a=>a[1]).map(a=>`<i class="${a[0]}" style="flex:${a[1]}"></i>`).join('')}</div>
     ${!c?'<p class="fc-none">You have no cards left to review. Show all cards to carry on.</p>':`<div class="fc${flip?' flipped':''}" tabindex="0" role="button" aria-label="Flashcard. Press to flip." data-a="flip"><div class="fc-in"><div class="fc-face fc-front"${flip?' aria-hidden="true"':''}><span class="fc-tag">${esc(c.h)}</span><p>${c.f}</p></div><div class="fc-face fc-back"${flip?'':' aria-hidden="true"'}><span class="fc-tag">Answer${mk[c.id]?(mk[c.id]==='know'?', marked as known':', marked for review'):''}</span><p>${c.b}</p></div></div></div>
-    <div class="fc-act">${flip?'<button class="cta ghost" data-a="again">Review again</button><button class="cta" data-a="know">I knew it</button>':'<button class="btn" data-a="prev">Previous</button><button class="cta" data-a="flip">Show answer</button><button class="btn" data-a="next">Next</button>'}</div>`}
+    <div class="fc-act">${flip?'<button class="cta ghost" data-a="again">Again</button><button class="cta" data-a="know">I know it</button>':'<button class="btn" data-a="prev">Previous</button><button class="cta" data-a="flip">Show answer</button><button class="btn" data-a="next">Next</button>'}</div>`}
     <div class="fc-util"><button data-a="shuffle">Shuffle</button><button data-a="only" aria-pressed="${only}">${only?'Show all cards':`Only cards to review (${again})`}</button><button data-a="resetm">Clear my marks</button></div>`;};
   const act=a=>{const L=list();const c=m.cards[L[i]];
     if(a==='flip')flip=!flip;else if(a==='next'){i=(i+1)%Math.max(1,L.length);flip=false;}else if(a==='prev'){i=(i-1+L.length)%Math.max(1,L.length);flip=false;}
@@ -214,9 +214,9 @@ const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replac
 function sIndex(){
   if(SIDX)return SIDX;SIDX=[];
   M.forEach(m=>{
-    SIDX.push({id:m.id,t:m.title,meta:'Module '+m.n+' overview',mod:m,tx:(m.lead+' '+m.meta).toLowerCase(),raw:m.lead});
+    SIDX.push({id:m.id,t:m.title,meta:m.secs.length+' lessons',mod:m,tx:(m.lead+' '+m.meta).toLowerCase(),raw:m.lead});
     m.secs.forEach(x=>{const raw=strip([x.why,x.model,x.body,(x.pitfalls||[]).map(p=>p[0]+' '+p[1]).join(' '),(x.iq||[]).map(q=>q[0]+' '+q[1]).join(' '),(x.take||[]).join(' ')].join(' '));
-      const g=m.groups.find(gr=>gr[1].includes(x));SIDX.push({id:x.id,t:x.h,meta:`${m.title} · ${x.k}${g?' · '+g[0]:''}`,mod:m,tx:raw.toLowerCase(),raw});});
+      const g=m.groups.find(gr=>gr[1].includes(x));SIDX.push({id:x.id,t:x.h,meta:`${m.title}${g?', '+g[0]:''}`,mod:m,tx:raw.toLowerCase(),raw});});
     SIDX.push({id:'questions-'+m.id,t:m.title+' interview questions',meta:qCount(m)+' questions with answers',mod:m,tx:'all questions and answers mock interview',raw:''});
     SIDX.push({id:'quiz-'+m.id,t:m.title+' quiz',meta:m.quiz.length+' questions',mod:m,tx:m.quiz.map(q=>q.q+' '+q.e).join(' ').toLowerCase(),raw:''});
     if(m.cards.length)SIDX.push({id:'cards-'+m.id,t:m.title+' flashcards',meta:m.cards.length+' cards',mod:m,tx:m.cards.map(c=>strip(c.f+' '+c.b)).join(' ').toLowerCase(),raw:''});
@@ -234,7 +234,7 @@ function snippet(e,q){if(!e.raw)return'';const toks=q.toLowerCase().split(/[^a-z
 function openSearch(){
   let ov=$('#search');
   if(!ov){ov=document.createElement('div');ov.id='search';ov.className='search';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Search lessons');
-    ov.innerHTML=`<div class="sbox"><div class="sin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="Search ${M.reduce((t,m)=>t+m.secs.length,0)} lessons: event loop, CORS, useEffect…" aria-label="Search lessons" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><ul class="sres" role="listbox"></ul><div class="sfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div></div>`;
+    ov.innerHTML=`<div class="sbox"><div class="sin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="Search ${M.reduce((t,m)=>t+m.secs.length,0)} lessons" aria-label="Search lessons" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><ul class="sres" role="listbox"></ul><div class="sfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div></div>`;
     document.body.appendChild(ov);
     const inp=ov.querySelector('input'),ul=ov.querySelector('.sres');
     const draw=()=>{const q=inp.value;SRES=q.trim()?sQuery(q):M.map(m=>sIndex().find(e=>e.id===m.id));SSEL=Math.min(SSEL,Math.max(0,SRES.length-1));

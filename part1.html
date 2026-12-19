@@ -8,14 +8,9 @@
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE developer documentation: calm, precise, readable for long sessions
-   IDEA the reference docs of a modern framework (React, Next.js, MDN): sidebar, reading column, on-this-page rail
-   PICTURE each lesson's live visual is the picture; home shows the eight modules as colour-coded cards
-   COLOUR white or near-black ground, ink text, one indigo accent, a distinct colour per module used as dots, stripes and tints
-   TYPE Inter for everything, JetBrains Mono for code
-   LAYOUT laptop: top bar, 280px sidebar, 760px reading column, 220px rail; phone: top bar with drawer, single column */
+/* Base styles. The current design (type, colour, layout) is set in home.css and pages.css, which load last. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d12);--panel:light-dark(#ffffff,#11141b);--soft:light-dark(#f5f6f8,#161a23);--soft2:light-dark(#eef0f4,#1c212c);--ink:light-dark(#0f172a,#e6e8ef);--mute:light-dark(#566075,#99a3b8);--line:light-dark(#e4e7ec,#242a37);--line2:light-dark(#d3d8e0,#323949);--band:light-dark(#111827,#2a3142);--acc:light-dark(#4f46e5,#8f8cff);--acc-bg:light-dark(#eef0ff,#1d1d3a);--acc2:light-dark(#0e7490,#3bc9db);--ok:light-dark(#137a4b,#51cf66);--bad:light-dark(#c92a2a,#ff8787);--warn:light-dark(#b45309,#fcc419);--c1:#4c6ef5;--c2:#12b886;--c3:#e64980;--c4:#f59f00;--mc:var(--acc);--top:60px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-ui=light]{color-scheme:light}:root[data-ui=dark]{color-scheme:dark}
@@ -98,25 +93,6 @@ button{font:inherit;color:inherit}
 <style>
 #theme-btn .i-moon{display:none}
 #theme-btn[data-mode=dark] .i-sun{display:none}#theme-btn[data-mode=dark] .i-moon{display:block}
-.landing{padding:clamp(36px,6vw,72px) clamp(20px,4vw,56px) 12px;max-width:1160px}
-.landing h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1.05;max-width:16ch}
-.landing .lead{font-size:19px;color:var(--mute);max-width:60ch;margin:18px 0 0;line-height:1.6}
-.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:28px clamp(20px,4vw,56px) 8px;max-width:1160px}
-.mcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink);overflow:hidden;transition:border-color .15s,transform .15s}
-.mcard::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--mc)}
-.mcard:hover{border-color:color-mix(in srgb,var(--mc) 55%,var(--line));transform:translateY(-2px)}
-.mcard .mn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:500}
-.mcard .mn i{width:22px;height:22px;border-radius:6px;background:color-mix(in srgb,var(--mc) 16%,transparent);color:var(--ink);display:grid;place-items:center;font:700 12px Inter;font-style:normal}
-.mcard h3{font-size:19px;font-weight:700;margin-top:4px}
-.mcard p{margin:0;font-size:14.5px;color:var(--mute);line-height:1.55}
-.mcard .mf{margin-top:auto;padding-top:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-.mcard .mf b{color:var(--ink);font-weight:600}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:36px clamp(20px,4vw,56px) 0;max-width:1160px}
-.how div{border-top:1px solid var(--line);padding-top:16px}
-.how h3{font-size:16px;margin-bottom:6px}
-.how p{margin:0;color:var(--mute);font-size:15px;line-height:1.6}
-@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 .mhead,.lhead{background:none;color:var(--ink);padding:clamp(28px,4vw,48px) clamp(20px,4vw,56px) 6px}

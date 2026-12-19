@@ -105,7 +105,7 @@ const PUZZLES=[
 {q:'A field accepts ages from 18 to 60. Which four values find the most bugs?',code:"if (age > 18 && age <= 60) {\n  accept();\n}",o:['10, 30, 50, 70','17, 18, 60, 61','18, 30, 45, 60','0, 1, 99, 100'],a:1,e:'Mistakes sit at the edges. Here 18 is refused by mistake, because of > instead of >=, and only a test with exactly 18 shows it.',l:'mt-design',t:'Test design'}];
 const PAGES={
 'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Senior',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
-<p>Choose your level and a time. The interviewer asks each question aloud and you answer by voice. At the end you see how close each answer was to the model answer, and how you sounded.</p>`},
+<p>Spoken questions, spoken answers, and your results at the end: how close each answer was to ours, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
 <p>Interview Revision is a free site for revising frontend, backend, DevOps and software testing before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
@@ -130,51 +130,81 @@ const hCount=m=>m.secs.reduce((t,s)=>t+(s.iq||[]).length,0);
 const hFind=(x,id)=>{for(const m of x.M){const s=m.secs.find(y=>y.id===id);if(s)return{m,s};}return null;};
 function puzzleHTML(x,p,pick){const e=x.esc;
   return `<p class="pz-q">${e(p.q)}</p><pre class="nocopy"><code>${e(p.code)}</code></pre><div class="pz-o">${p.o.map((o,k)=>`<button data-k="${k}"${pick!=null?' disabled':''} class="${pick==null?'':k===p.a?'right':k===pick?'wrong':''}">${e(o)}</button>`).join('')}</div>${pick==null?'':`<p class="pz-e"><b>${pick===p.a?'Correct.':'Not quite. The answer is '+e(p.o[p.a])+'.'}</b> ${e(p.e)}</p>`}<div class="pz-f">${pick==null?'<span>A typical interview question. Pick an answer.</span>':`<a href="${x.H(p.l)}">Read about ${e(p.t)}</a>`}<button data-next>${pick==null?'Skip':'Next question'}</button></div>`;}
-function planHTML(x,p){const note=`<p class="pl-note">${p.note}</p>`;
-  return note+`<ol class="pl-days${p.days.length>3?' many':''}">${p.days.map(([t,ids],i)=>`<li><h3><span>Day ${i+1}</span>${x.esc(t)}</h3><ul>${ids.map(id=>{const f=hFind(x,id),o=x.vis.includes(id);return f?`<li><a href="${x.H(id)}" style="--mc:${x.MC(f.m.id)}"${o?' class="seen"':''}>${x.esc(f.s.h)}${o?'<span class="vh"> (opened)</span>':''}</a></li>`:''}).join('')}</ul></li>`).join('')}</ol>`;}
+function planHTML(x,p){
+  return `<p class="pl-note">${p.note}</p><ol class="pl-days${p.days.length>3?' many':''}">${p.days.map(([t,ids],i)=>`<li><h3><span><span class="vh">Day </span>${i+1}</span>${x.esc(t)}</h3><ul>${ids.map(id=>{const f=hFind(x,id),o=x.vis.includes(id);return f?`<li><a href="${x.H(id)}" style="--mc:${x.MC(f.m.id)}"${o?' class="seen"':''}>${x.esc(f.s.h)}${o?'<span class="vh"> (opened)</span>':''}</a></li>`:''}).join('')}</ul></li>`).join('')}</ol>`;}
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
 const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''}>Mock interview</a>`;
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
+const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The spectrum: one bar per topic in colour order, as tall as the topic has lessons. Each bar is a link.
+const hueOf=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=Math.max(r,g,b),d=a-Math.min(r,g,b)||1,h=a===r?(g-b)/d:a===g?2+(b-r)/d:4+(r-g)/d;return (h*60+388)%360;};
+const byHue=(x,ms)=>[...ms].sort((a,b)=>hueOf(x.MC(a.id))-hueOf(x.MC(b.id)));
+function specHTML(x,ms,label){const n=ms.map(m=>m.secs.length),lo=Math.min(...n),hi=Math.max(...n);
+  return `<nav class="spec${ms.length<13?' few':ms.length<20?' mid':''}" aria-label="${label}"><ul>${byHue(x,ms).map(m=>`<li style="--mc:${x.MC(m.id)};--h:${((m.secs.length-lo)/(hi-lo||1)).toFixed(2)}"><a href="${x.H(m.id)}"><b>${x.esc(m.title)}</b><span>${m.secs.length} lessons</span></a></li>`).join('')}</ul></nav>`;}
+const bandHTML=x=>`<div class="mspec" aria-hidden="true">${byHue(x,x.M).map(m=>`<i style="background:${x.MC(m.id)}"></i>`).join('')}</div>`;
 function rowHTML(x,t){const{ms,n,q,o}=trackStats(x,t),ps=PLANS.filter(p=>planTrack(p)===t.id);
-  return `<li class="sj" id="s-${t.id}"><div class="sj-h"><h3><a href="${x.H(t.id)}">${x.esc(t.title)}</a></h3><p>${x.esc(t.lead)}</p><p class="sj-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${n} lessons, ${nf(q)} questions`}</p></div>
-  <div class="sj-b"><ul class="sj-t" aria-label="${x.esc(t.title)} topics">${ms.map(m=>tpLink(x,m.id,m.title)).join('')}</ul><p class="sj-p"><a class="btn" href="${x.H(t.id)}">Open ${x.esc(t.title)}</a>${ps.map(p=>`<a href="${x.H(t.id)}#plans" data-planlink="${p.id}">${p.link||p.tab}</a>`).join('')}</p></div></li>`;}
+  return `<li class="sj" id="s-${t.id}"><div class="sj-h"><h3><a href="${x.H(t.id)}">${x.esc(t.title)}</a></h3><p class="sj-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${n} lessons, ${nf(q)} questions`}</p></div>
+  <div class="sj-b"><ul class="sj-t" aria-label="${x.esc(t.title)} topics">${ms.map(m=>tpLink(x,m.id,m.title)).join('')}</ul><p class="sj-p">${ps.map(p=>`<a href="${x.H(t.id)}#plans" data-planlink="${p.id}">${p.link||p.tab}</a>`).join('')}</p></div><a class="sj-go" href="${x.H(t.id)}" aria-label="Open ${x.esc(t.title)}">${ARR}</a></li>`;}
 const soonHTML=(x,t)=>`<li class="sj soon"><div class="sj-h"><h3>${x.esc(t.title)}</h3><p>${x.esc(t.lead)}</p><p class="sj-n">Planned</p></div><div class="sj-b"><ul class="sj-t">${t.topics.map(n=>`<li><span>${x.esc(n)}</span></li>`).join('')}</ul></div></li>`;
 const listAnd=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+// Homepage demo: the event loop, one step at a time.
+const DEMO=[
+{l:0,s:["console.log('A')"],m:[],t:[],o:'A',n:'Normal code runs at once, so A is logged first.'},
+{l:1,s:['setTimeout(…)'],m:[],t:["() => log('B')"],o:'A',n:'The timer’s function has to wait in the task queue.'},
+{l:2,s:['Promise.then(…)'],m:["() => log('C')"],t:["() => log('B')"],o:'A',n:'The promise’s function waits in the microtask queue.'},
+{l:3,s:["console.log('D')"],m:["() => log('C')"],t:["() => log('B')"],o:'A D',n:'The last line is normal code too, so D comes before both of them.'},
+{l:-1,s:["() => log('C')"],m:[],t:["() => log('B')"],o:'A D C',n:'The stack is empty. Microtasks always go before the next task.'},
+{l:-1,s:["() => log('B')"],m:[],t:[],o:'A D C B',n:'The timer’s task runs last, even with a delay of 0.'}];
+function demoHTML(x,i){const e=x.esc,d=DEMO[i],box=(t,a,c)=>`<div class="dm-b ${c}"><h4>${t}</h4>${a.map(y=>`<code>${e(y)}</code>`).join('')||'<span>Empty</span>'}</div>`;
+  return `<pre class="nocopy dm-c"><code>${["console.log('A');","setTimeout(() => log('B'), 0);","Promise.resolve().then(() => log('C'));","console.log('D');"].map((y,k)=>`<span${k===d.l?' class="on"':''}>${e(y)}</span>`).join('')}</code></pre>
+  <div class="dm-q">${box('Call stack',d.s,'st')}${box('Microtasks',d.m,'mi')}${box('Tasks',d.t,'ta')}</div><p class="dm-o">Console <b>${d.o}</b></p><p class="dm-n">${d.n}</p>
+  <div class="dm-f"><button class="btn" data-dm="${i-1}"${i?'':' disabled'}>Previous</button><button class="btn pri" data-dm="${(i+1)%DEMO.length}">${i<DEMO.length-1?'Next step':'Start again'}</button><span>Step ${i+1} of ${DEMO.length}</span></div>`;}
+const WAVE=[.12,.2,.34,.2,.5,.3,.66,.42,.8,.36,.92,.6,.82,.44,.3,.7,1,.74,1,.6,.78,.4,.94,.62,.74,.3,.46,.82,.5,.9,.36,.6,.26,.44,.18,.12];
+const waveHTML=(x,n)=>{const c=byHue(x,x.M);return `<div class="wave" aria-hidden="true">${WAVE.map((h,i)=>`<i style="--k:${h};--mc:${x.MC(c[Math.floor(i*c.length/WAVE.length)].id)}"></i>`).join('')}</div>`;};
+const MICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
-  return `<section class="hero3"><div class="h3-in"><div class="h-text"><h1>Revise for your next interview</h1>
+  return `<section class="hero"><div class="hero-in"><div class="h-text"><h1>Revise for your next interview</h1>
   <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers, covering ${listAnd(TRACKS.map(t=>t.title==='DevOps'?t.title:t.title.toLowerCase()))}. Free, with no sign-up.</p>
   <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#subjects" data-go="subjects">Choose your subject</a>`}<a class="cta ghost" href="${x.H('mock-interview')}">Try a mock interview</a></div></div>
   <div class="pz" id="pz" aria-live="polite">${puzzleHTML(x,PUZZLES[0],null)}</div></div>
-  <div class="mspec" aria-hidden="true">${x.M.map(m=>`<i style="flex:${m.secs.length};background:${x.MC(m.id)}"></i>`).join('')}</div></section>
-  <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2>${TRACKS.length>1?`<nav class="sj-j" aria-label="Subjects">${TRACKS.map(t=>`<a href="${x.H(t.id)}">${x.esc(t.title)}</a>`).join('')}</nav>`:''}<ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
-  <section class="h-band" id="practice"><div class="h-sec"><h2>Practice like it’s the real thing</h2><ul class="pr">
-  <li><h3><a href="${x.H('mock-interview')}">Mock interview</a></h3><p>30, 45 or 60 minutes at your level. Questions are read aloud, you answer by voice, and you see how close you were and how you sounded.</p></li>
+  ${specHTML(x,x.M,'All topics')}</section>
+  <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2><ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
+  <section class="h-mock" id="practice">${waveHTML(x)}<a class="h-mic" href="${x.H('mock-interview')}" aria-label="Open the mock interview">${MICSVG}</a><h2>Say your answers out loud</h2><p>The mock interview asks each question aloud and listens to your answer. At the end you see how close you were and how you sounded.</p>
+  <div class="h-lv" role="group" aria-label="Start a mock interview at your level"><button data-ivl="j">Junior</button><button data-ivl="m">Mid-level</button><button data-ivl="s">Senior</button></div></section>
+  <section class="h-sec h-how"><h2>How a lesson works</h2><div class="hw"><ol><li><b>Why it matters</b></li><li><b>Mental model</b></li><li class="on"><b>Animated visual</b><span>Step through what really happens. This one is from the <a href="${x.H('js-loop')}">event loop lesson</a>.</span></li><li><b>Live playground</b></li><li><b>Check yourself</b></li><li><b>Interview questions</b></li></ol><div class="dm" id="dm">${demoHTML(x,0)}</div></div></section>
+  <section class="h-sec"><h2>More ways to practice</h2><ul class="pr">
   <li><h3><a href="${x.H('scenarios')}">Real-world scenarios</a></h3><p>A blank page after a release, a customer charged twice, a deadline that doesn’t fit. Explain what you’d do.</p></li>
   <li><h3>Predict the output</h3><p>Short snippets that test what you really know, for <a href="${x.H('js-output')}">JavaScript</a>, <a href="${x.H('re-output')}">React</a>, <a href="${x.H('nd-output')}">Node.js</a> and <a href="${x.H('py-output')}">Python</a>.</p></li></ul>
-  ${Object.keys(x.sc).length?'<p style="margin:28px 0 0"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</div></section>`;}
+  ${Object.keys(x.sc).length?'<p style="margin:28px 0 0"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</section>`;}
 
 // Subject page: topics in learning order, then the revision plans.
 const planFor=(t,id)=>{const ps=PLANS.filter(p=>planTrack(p)===t.id);return ps.find(p=>p.id===id)||ps[0];};
 const planTabs=(t,plan)=>PLANS.filter(p=>planTrack(p)===t.id).map(p=>`<button data-plan="${p.id}" aria-pressed="${p===plan}">${p.tab}</button>`).join('');
+const cellsHTML=(x,m)=>`<span class="lcells" aria-hidden="true">${m.secs.map(y=>`<i${x.vis.includes(y.id)?' class="on"':''}></i>`).join('')}</span>`;
 function subjectHTML(x,t){const e=x.esc,{ms,n,q,o}=trackStats(x,t),plan=planFor(t,x.plan),last=x.last&&hFind(x,x.last),go=last&&ms.includes(last.m)?last.s:null;
-  return `<header class="sub-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><h1>${e(t.title)} interview preparation</h1><p class="lead">${e(t.lead)}</p>
-  <div class="hero-actions"><a class="cta" href="${x.H((go||ms[0].secs[0]).id)}">${go?'Continue: ':'Start: '}${e((go||ms[0].secs[0]).h)}</a>${plan?`<a class="cta ghost" href="#plans" data-go="plans">Follow a revision plan</a>`:''}</div></header>
-  <section class="h-sec subj" id="topics"><div class="tk-h"><h2>Topics</h2><p class="tk-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${ms.length} topics, ${n} lessons, ${nf(q)} questions`}</p></div>
-  ${t.groups.map(([g,s,ids])=>`<div class="tg"><div class="tg-h"><h3>${g}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=x.M.find(y=>y.id===id);return `<li style="--mc:${x.MC(id)}"><span class="lcells" aria-hidden="true">${m.secs.map(y=>`<i${x.vis.includes(y.id)?' class="on"':''}></i>`).join('')}</span><h4><a href="${x.H(id)}">${e(m.title)}</a></h4><p>${e(m.meta)}</p><p class="tl"><a href="${x.H(id)}" aria-label="${e(m.title)}: ${m.secs.length} lessons">${m.secs.length} lessons</a><a href="${x.H('questions-'+id)}" aria-label="${e(m.title)}: ${hCount(m)} questions">${hCount(m)} questions</a>${x.sc[id]!=null?`<span>Quiz best ${x.sc[id]}/${m.quiz.length}</span>`:''}</p></li>`}).join('')}</ul></div>`).join('')}</section>
-  ${plan?`<section class="h-band" id="plans"><div class="h-sec"><h2>Short on time? Follow a plan</h2><div class="pl-tabs" id="pltabs" role="group" aria-label="Revision plan">${planTabs(t,plan)}</div><div id="planbox">${planHTML(x,plan)}</div></div></section>`:''}`;}
+  return `<header class="sub-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><div class="sub-i"><h1>${e(t.title)} <small>interview preparation</small></h1><div><p class="lead">${e(t.lead)}</p>
+  <p class="tk-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${ms.length} topics, ${n} lessons, ${nf(q)} questions`}</p>
+  <div class="hero-actions"><a class="cta" href="${x.H((go||ms[0].secs[0]).id)}">${go?'Continue: ':'Start: '}${e((go||ms[0].secs[0]).h)}</a>${plan?`<a class="cta ghost" href="#plans" data-go="plans">Follow a plan</a>`:''}</div></div></div>${specHTML(x,ms,t.title+' topics')}</header>
+  <section class="h-sec subj" id="topics"><h2 class="vh">Topics</h2>
+  ${t.groups.map(([g,s,ids])=>`<div class="tg"><div class="tg-h"><h3>${g}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=x.M.find(y=>y.id===id);return `<li style="--mc:${x.MC(id)}"><h4><a href="${x.H(id)}">${e(m.title)}</a></h4><p>${e(m.meta)}</p><div class="tl"><p><a href="${x.H(id)}" aria-label="${e(m.title)}: ${m.secs.length} lessons">${m.secs.length} lessons</a><a href="${x.H('questions-'+id)}" aria-label="${e(m.title)}: ${hCount(m)} questions">${hCount(m)} questions</a>${x.sc[id]!=null?`<span>Quiz best ${x.sc[id]}/${m.quiz.length}</span>`:''}</p>${cellsHTML(x,m)}</div></li>`}).join('')}</ul></div>`).join('')}</section>
+  ${plan?`<section class="h-band" id="plans"><div class="h-sec"><div class="pl-h"><h2>Short on time? Follow a plan</h2><div class="pl-tabs" id="pltabs" role="group" aria-label="Revision plan">${planTabs(t,plan)}</div></div><div id="planbox">${planHTML(x,plan)}</div></div></section>`:''}`;}
 
 // Module overview page, shared by the app and the pre-rendered page. x is the same object the homepage uses.
 const firstSentence=h=>{const t=String(h||'').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();const m=t.match(/^.+?[.!?](?=["”)]?\s+["“A-Z\d]|["”)]?$)["”)]?/);return (m?m[0]:t).trim();};
 function moduleHTML(x,m){
   const e=x.esc,T=trackOf(m.id),{prev,next}=trackMods(x.M,m),seen=m.secs.filter(s=>x.vis.includes(s.id)).length,un=s=>!x.vis.includes(s.id),lastSeen=m.secs.reduce((a,s,k)=>un(s)?a:k,-1),go=m.secs.slice(lastSeen+1).find(un)||m.secs.find(un)||m.secs[0],sc=x.sc[m.id];
-  return `<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H(T.id)}">${e(T.title)}</a><span>/</span><span>${e(m.title)}</span></nav><h1>${e(m.title)}</h1><p class="lead">${e(m.lead)}</p>
-  <div class="hero-actions"><a class="cta" href="${x.H(go.id)}">${seen&&seen<m.secs.length?'Continue: ':'Start: '}${e(go.h)}</a></div>
-  <ul class="mtools"><li><a href="${x.H('questions-'+m.id)}"><b>Interview questions</b><span>${hCount(m)} with answers</span></a></li>${m.cards&&m.cards.length?`<li><a href="${x.H('cards-'+m.id)}"><b>Flashcards</b><span>${m.cards.length} quick cards</span></a></li>`:''}<li><a href="${x.H('quiz-'+m.id)}"><b>Quiz</b><span>${m.quiz.length} questions${sc!=null?`, best ${sc}/${m.quiz.length}`:''}</span></a></li></ul></header>
-  <div class="mparts"><div class="mp-h"><span class="lcells" aria-hidden="true">${m.secs.map(s=>`<i${x.vis.includes(s.id)?' class="on"':''}></i>`).join('')}</span><p>${seen?`${seen} of ${m.secs.length} lessons opened`:`${m.secs.length} lessons in ${m.groups.length} parts`}</p></div>
-  ${m.groups.map(([g,ls])=>`<section class="mp"><h2>${e(g)}</h2><ol>${ls.map(s=>`<li${x.vis.includes(s.id)?' class="seen"':''}><a href="${x.H(s.id)}"><b>${e(s.h)}${x.vis.includes(s.id)?'<span class="vh"> (opened)</span>':''}</b><span>${e(firstSentence(s.why||s.body))}</span></a></li>`).join('')}</ol></section>`).join('')}</div>
-  <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}" style="text-align:right"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}" style="text-align:right"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
+  const w=Math.max(...m.title.split(/[\s-]/).map(y=>y.length),7);
+  return `<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H(T.id)}">${e(T.title)}</a><span>/</span><span>${e(m.title)}</span></nav><h1 style="--w:${w}"${/[\s-]/.test(m.title)?' class="two"':''}>${e(m.title)}</h1><p class="lead">${e(m.lead)}</p>
+  <div class="mh-f"><a class="cta" href="${x.H(go.id)}">${seen&&seen<m.secs.length?'Continue: ':'Start: '}${e(go.h)}</a>
+  <ul class="mtools"><li><a href="${x.H('questions-'+m.id)}">${hCount(m)} interview questions</a></li><li><a href="${x.H('quiz-'+m.id)}">Quiz${sc!=null?`, best ${sc}/${m.quiz.length}`:''}</a></li>${m.cards&&m.cards.length?`<li><a href="${x.H('cards-'+m.id)}">${m.cards.length} flashcards</a></li>`:''}</ul></div></header>
+  <div class="mparts"><div class="mp-h">${cellsHTML(x,m)}<p>${seen?`${seen} of ${m.secs.length} lessons opened`:`${m.secs.length} lessons in ${m.groups.length} ${m.groups.length===1?'part':'parts'}`}</p></div>
+  ${m.groups.map(([g,ls])=>`<section class="mp"><h2>${e(g)}</h2><ol start="${m.secs.indexOf(ls[0])+1}">${ls.map(s=>`<li${x.vis.includes(s.id)?' class="seen"':''}><a href="${x.H(s.id)}"><i aria-hidden="true">${m.secs.indexOf(s)+1}</i><b>${e(s.h)}${x.vis.includes(s.id)?'<span class="vh"> (opened)</span>':''}</b><span>${e(firstSentence(s.why||s.body))}</span></a></li>`).join('')}</ol></section>`).join('')}</div>
+  <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
 
-const footer=link=>`<footer class="foot"><p>Interview Revision. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+// The kind of page an address shows. The design hangs on it: body[data-page].
+const kindOf=(M,id)=>id==='home'?'home':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':id==='mock-interview'?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
+
+const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;

@@ -4,7 +4,7 @@ A free, visual course for revising frontend, backend, DevOps and software testin
 
 ## How it's built
 
-Search titles for every page live in `seo.js`, and hand-written meta descriptions in `descriptions.js`. The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`).
+Search titles for every page live in `seo.js`, and hand-written meta descriptions in `descriptions.js`. The source lives in this folder as plain files (lesson data in `part*.js` and `ext_*.js`, the app in `engine*.js`, visuals in `viz*.js`, styles in `part1.html`, `part4.css`, `part7.css`, with the current design in `home.css` and `pages.css`). Each topic has one colour (`MCOL` in `engine.js`), and together they form the spectrum on the homepage and subject pages.
 
 On every push to `main`, GitHub Actions (`.github/workflows/pages.yml`):
 
