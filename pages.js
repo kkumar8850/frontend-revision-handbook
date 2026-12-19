@@ -104,8 +104,8 @@ const PUZZLES=[
 {q:'A container stops with exit code 137. What’s the most likely reason?',code:"$ docker ps -a\nNAME   STATUS\napi    Exited (137) 5 seconds ago",o:['Command not found','Out of memory','A normal stop','Wrong architecture'],a:1,e:'137 is 128 + 9, so the process was killed with SIGKILL. Usually it used more memory than its limit.',l:'dk-trouble',t:'Docker exit codes'},
 {q:'A field accepts ages from 18 to 60. Which four values find the most bugs?',code:"if (age > 18 && age <= 60) {\n  accept();\n}",o:['10, 30, 50, 70','17, 18, 60, 61','18, 30, 45, 60','0, 1, 99, 100'],a:1,e:'Mistakes sit at the edges. Here 18 is refused by mistake, because of > instead of >=, and only a test with exactly 18 shows it.',l:'mt-design',t:'Test design'}];
 const PAGES={
-'mock-interview':{h:'Mock interview',title:'Free Frontend Mock Interview: Practice Questions Online',desc:'Practice real frontend, backend, DevOps and testing questions one by one: choose topics, answer out loud, compare with a model answer and review what you missed. Free, no sign-up.',html:`
-<p>Get random interview questions one at a time. Answer out loud, compare with the model answer, and the ones you miss are saved so you can try them again.</p>`},
+'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Senior',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
+<p>Choose your level and a time. The interviewer asks each question aloud and you answer by voice. After every answer you see how close it was to the model answer, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
 <p>Interview Revision is a free site for revising frontend, backend, DevOps and software testing before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
@@ -113,9 +113,11 @@ about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What 
 <h3>How the lessons are made</h3>
 <p>The lessons are written with the help of AI. The live playgrounds and the main code examples are tested by running them, and topics that change quickly are looked up before they’re published. Mistakes can still get through, so if something matters for your work, check the official docs too.</p>`},
 privacy:{h:'Privacy',title:'Privacy · Interview Revision',desc:'What Interview Revision stores in your browser, what Google Analytics collects, and how to opt out.',html:`
-<p>You can use this site without an account, and it never asks for your name or email. Last updated on 18 December 2026.</p>
+<p>You can use this site without an account, and it never asks for your name or email. Last updated on 19 December 2026.</p>
 <h3>What stays in your browser</h3>
 <p>Your quiz scores, flashcard marks, theme, chosen plan, the lessons you’ve opened and the mock interview questions you want to review are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
+<h3>Your voice in the mock interview</h3>
+<p>The mock interview uses your microphone only while you answer, and only if you allow it. Your browser turns the speech into text. Some browsers, such as Chrome, send the audio to their own speech service to do this, under that company’s privacy policy. Your pace, pauses, tone and volume are measured on your device. This site doesn’t receive, record or keep your voice or your answers, only the scores of your last interviews are saved in your browser. You can also type your answers and leave the microphone off.</p>
 <h3>Analytics</h3>
 <p>The site uses Google Analytics to see which lessons are read and what needs improving. It sets cookies and collects information such as the pages you open, your approximate location, and your device and browser type. Google processes this data under its <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
 <p>To opt out, block cookies for this site, use a content blocker, or install Google’s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>. Everything here still works.</p>
@@ -149,7 +151,7 @@ function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.red
   <div class="mspec" aria-hidden="true">${x.M.map(m=>`<i style="flex:${m.secs.length};background:${x.MC(m.id)}"></i>`).join('')}</div></section>
   <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2>${TRACKS.length>1?`<nav class="sj-j" aria-label="Subjects">${TRACKS.map(t=>`<a href="${x.H(t.id)}">${x.esc(t.title)}</a>`).join('')}</nav>`:''}<ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
   <section class="h-band" id="practice"><div class="h-sec"><h2>Practice like it’s the real thing</h2><ul class="pr">
-  <li><h3><a href="${x.H('mock-interview')}">Mock interview</a></h3><p>Random questions from the topics you choose. Answer out loud, compare with a model answer, and repeat the ones you missed.</p></li>
+  <li><h3><a href="${x.H('mock-interview')}">Mock interview</a></h3><p>30, 45 or 60 minutes at your level. Questions are read aloud, you answer by voice, and you see how close you were and how you sounded.</p></li>
   <li><h3><a href="${x.H('scenarios')}">Real-world scenarios</a></h3><p>A blank page after a release, a customer charged twice, a deadline that doesn’t fit. Explain what you’d do.</p></li>
   <li><h3>Predict the output</h3><p>Short snippets that test what you really know, for <a href="${x.H('js-output')}">JavaScript</a>, <a href="${x.H('re-output')}">React</a>, <a href="${x.H('nd-output')}">Node.js</a> and <a href="${x.H('py-output')}">Python</a>.</p></li></ul>
   ${Object.keys(x.sc).length?'<p style="margin:28px 0 0"><button class="btn" id="resetall">Reset all quiz scores</button></p>':''}</div></section>`;}

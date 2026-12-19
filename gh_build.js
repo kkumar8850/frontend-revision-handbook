@@ -39,6 +39,10 @@ const text = h => String(h || '').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>
 const clip = (s, n = 155) => { if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,.;:]$/, '') + '…'; };
 const SITE = 'Interview Revision';
 
+// Question levels. A lesson whose questions and levels don't line up would show wrong levels, so the build stops.
+const { LV, lvChip } = new Function(fs.readFileSync(D + 'levels.js', 'utf8') + '\nreturn { LV, lvChip };')();
+for (const s of M.flatMap(m => m.secs)) if ((LV[s.id] || '').length !== (s.iq || []).length) throw new Error(`levels.js: ${s.id} has ${(s.iq || []).length} questions but ${(LV[s.id] || '').length} levels`);
+
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 function page({ id, title, desc, body, depth, ld, cur }) {
@@ -157,7 +161,7 @@ M.forEach((m, mi) => {
     b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
     if (s.viz || s.play) b += `<p class="viz-s">This lesson includes an interactive visual${s.play ? ' and a live code playground' : ''}. They load with JavaScript.</p>`;
     if (s.pitfalls) b += `<h2 class="lh">Common pitfalls</h2><div class="pits">${s.pitfalls.map(p => `<div class="pit"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>`;
-    if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map(q => `<details class="iq"><summary>${q[0]}</summary><div class="prose">${q[1]}</div></details>`).join('')}`;
+    if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}`;
     if (s.take) b += `<div class="take"><h2 class="lh">Key takeaways</h2><ol>${s.take.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
     b += '</div></section>';
     const prev = m.secs[i - 1], next = m.secs[i + 1];
@@ -172,7 +176,7 @@ M.forEach((m, mi) => {
   // All interview questions
   const nq = m.secs.reduce((a, x) => a + x.iq.length, 0);
   write('questions-' + m.id, page({ cur, id: 'questions-' + m.id, title: SEO.__q(m, nq), desc: clip(`${nq} ${m.title} interview questions with model answers, grouped by topic: ${m.secs.map(s => s.h).join(', ')}.`), depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Interview questions', 'questions-' + m.id + '/']]),
-    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map(q => `<details class="iq"><summary><span>${q[0]}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` + rel(m, 'questions-' + m.id) }));
+    body: `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Interview questions</span></nav><h1>${nq} ${esc(m.title)} interview questions</h1></header><div class="sec iqp">${m.secs.map(s => `<section class="iq-g"><h2><a href="${L(R, s.id)}">${esc(s.h)}</a></h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}</section>`).join('')}</div>` + rel(m, 'questions-' + m.id) }));
   routes.push('questions-' + m.id);
 
   // Quiz

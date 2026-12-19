@@ -40,3 +40,8 @@ bash build.sh && node gh_build.js && npx serve _site
 ## IndexNow
 
 After each deployment, `indexnow.js` tells Bing and other IndexNow search engines which pages changed, based on `lastmod.json`. The key is the 32-character `.txt` file in `icons/`. Keep it there. To send every page again, run the deploy workflow by hand.
+
+## Question levels and the mock interview
+
+- `levels.js` holds the level (junior, mid-level, senior) of every interview question, one letter per question in lesson order. Update it whenever you add, remove or reorder questions. The build stops if the counts don't match.
+- `interview.js` is the mock interview. `interview-score.js` compares an answer with the model answer and measures the voice. Speech uses the browser's own Web Speech API, so there is no server and no key.

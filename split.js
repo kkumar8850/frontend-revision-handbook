@@ -4,13 +4,13 @@
 // - app.js keeps the code plus a light copy of the lesson data: ids, titles, quizzes and flashcards.
 // - The long lesson text (body, answers, pitfalls, playgrounds and so on) moves to data/<module>.json,
 //   which the app fetches the first time a page of that module is opened.
-// - Search and the mock interview fetch every module first, because they need all the text.
+// - Search fetches every module first, because it needs all the text. The mock interview fetches the chosen topics.
 // - d3 loads only when a page has a visual.
 const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js'];
-const CODE_FILES = ['seo.js', 'pages.js', 'engine.js', 'home.js', 'engine2.js', 'practice.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js'];
+const CODE_FILES = ['seo.js', 'pages.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'interview-score.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js'];
 const HEAVY = ['body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -55,6 +55,7 @@ module.exports = function buildSplit(D, OUT) {
   if (esc(DATA_FILES.concat(CODE_FILES).map(f => fs.readFileSync(D + f, 'utf8')).join('')) !== fs.readFileSync(D + 'all.js', 'utf8'))
     throw new Error('split.js: file list no longer matches build.sh');
   code = patch(code, 'const h=curId();\n', 'const h=curId();if(!__ready(h))return;\n');
+  code = patch(code, 'const ivLoad=ids=>Promise.resolve();', 'const ivLoad=ids=>Promise.all(ids.map(__load));');   // the mock interview loads only the chosen topics
   code = patch(code, 'function openSearch(){', 'function openSearch(){if(!__haveAll()){__loadAll().then(openSearch,__fail);return;}');
   code = patch(code,
     "document.querySelectorAll('[data-viz]').forEach(el=>{const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class=\"viz-s\">This visual could not load.</p>';console.error(err)}});",
@@ -67,7 +68,7 @@ function __load(id){if(__got[id])return Promise.resolve();if(__wait[id])return _
   return __wait[id]=fetch(base+'data/'+id+'.json?v='+DV[id]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{const m=M.find(x=>x.id===id);m.secs.forEach(s=>Object.assign(s,d[s.id]||{}));__got[id]=1;SIDX=null;}).catch(e=>{delete __wait[id];throw e;});}
 function __haveAll(){return M.every(m=>__got[m.id]);}
 function __loadAll(){return Promise.all(M.map(m=>__load(m.id)));}
-function __need(h){if(h==='mock-interview')return M.map(m=>m.id);const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}
+function __need(h){const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}
 let __failed=false;
 function __fail(e){console.error(e);if(__failed)return;__failed=true;const n=document.createElement('p');n.className='viz-s';n.setAttribute('role','alert');n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:var(--bg,#fff);padding:10px 14px;border:1px solid currentColor;border-radius:8px;margin:0';n.textContent='Some lesson content could not load. Check your connection and reload the page.';document.body.appendChild(n);}
 function __ready(h){const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}

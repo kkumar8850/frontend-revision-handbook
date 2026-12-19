@@ -39,7 +39,7 @@
 .why{background:none;padding:0;margin:0}.why .lh{margin-top:0;font-size:clamp(22px,2.4vw,25px)}.why .prose{font-size:18px;line-height:1.65}
 .model{margin-top:28px;padding:4px 24px 12px;border:0;background:color-mix(in srgb,var(--mc) 9%,var(--bg))}
 .lh{margin-top:52px}
-.pits{display:grid;gap:0}.pit{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;background:none}.pit:last-child{border-bottom:1px solid var(--line)}.pit b{font-size:16.5px}.pit p{font-size:15.5px}
+.pits{display:grid;gap:0}.pit{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;background:none}.pit:last-child{border-bottom:1px solid var(--line)}.pit b{font-size:16.5px}.pit p{font-size:15.5px}.pit p b{display:inline;font-size:inherit}
 .take{border:0;margin-top:52px}
 .pg.quiet iframe{height:2px!important;border:0;opacity:0;margin-bottom:-10px}.pg.quiet .pg-con{flex:1;display:flex;flex-direction:column}.pg.quiet .pg-log{flex:1;max-height:340px}
 .doc .pnav{max-width:calc(780px + 2*var(--px))}
