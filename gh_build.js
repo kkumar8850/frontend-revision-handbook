@@ -61,7 +61,7 @@ function page({ id, title, desc, body, depth, ld, cur }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}">
-<meta property="og:image" content="__SITE_URL__og-image.png?v=2">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=3">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -70,7 +70,7 @@ function page({ id, title, desc, body, depth, ld, cur }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="__SITE_URL__og-image.png?v=2">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=3">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
@@ -124,7 +124,7 @@ for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' +
 let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: null, sc: {} });
 // Every lesson as a plain link, for readers and crawlers without JavaScript
 home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
-write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} questions with answers on JavaScript, React, Next.js, Node.js, Python, Docker, Kubernetes, AWS and system design.`, body: home, depth: 0,
+write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${total} lessons and ${totalQ.toLocaleString('en-IN')} questions with answers on JavaScript, React, Next.js, Node.js, Python, Kubernetes, AWS, Selenium and system design.`, body: home, depth: 0,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend, backend, DevOps and software testing: HTML to React, Next.js and system design, Node.js, Python, Docker, Kubernetes, AWS, Selenium and Playwright.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
