@@ -25,7 +25,7 @@ const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScrip
 const shellNav = nonScript.slice(shellA, mainOpen);
 
 // 2. Load lesson data the same way the app does
-let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
+let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
 const eng = fs.readFileSync(D + 'engine.js', 'utf8');
 src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;module.exports.MC=MC;';
 const TMP = require('os').tmpdir() + '/ghdata.js';
@@ -168,6 +168,7 @@ M.forEach((m, mi) => {
   m.secs.forEach((s, i) => {
     const g = m.groups.find(x => x[1].includes(s));
     let b = `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav><h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i + 1} of ${m.secs.length}</span></p></header><section class="sec"><div class="wrap">`;
+    if (s.ans) b += `<div class="why ans"><h2 class="lh">Short answer</h2><div class="prose">${s.ans}</div></div>`;
     if (s.why) b += `<div class="why"><h2 class="lh">Why it matters</h2><div class="prose">${s.why}</div></div>`;
     if (s.model) b += `<div class="model"><h2 class="lh">Mental model</h2><div class="prose">${s.model}</div></div>`;
     b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
