@@ -26,6 +26,7 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 
@@ -48,7 +49,13 @@
 <p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
 </nav>
 <main class="main" id="main" style="--mc:#097a9f">
-<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Hooks in depth</span></nav><h1>Effects in depth (and when you don’t need one)</h1><p class="lmeta"><span>Lesson 7 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Misused effects are the most common source of React bugs: infinite loops, race conditions, stale data, double requests and unnecessary renders. The React docs' "You Might Not Need an Effect" guidance comes up in many interviews, along with cleanup order and dependency questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An effect is a <b>radio tuned to a station</b> (the external system). When the station changes (dependencies), you first switch off the old station (cleanup), then tune into the new one. You never need a radio to do arithmetic.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>An effect <b>synchronises a component with an external system</b>: a subscription, a timer, a non-React widget, a network connection, the document title. If no external system is involved, you probably don't need an effect.</p>
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Hooks in depth</span></nav><h1>Effects in depth (and when you don’t need one)</h1><p class="lmeta"><span>Lesson 7 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>An effect runs after React commits a render, usually after the browser has painted. It runs again after any commit where a dependency changed, and its cleanup runs first, with the old values. The cleanup also runs once more when the component is removed.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Misused effects are the most common source of React bugs: infinite loops, race conditions, stale data, double requests and unnecessary renders. The React docs' "You Might Not Need an Effect" guidance comes up in many interviews, along with cleanup order and dependency questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An effect is a <b>radio tuned to a station</b> (the external system). When the station changes (dependencies), you first switch off the old station (cleanup), then tune into the new one. You never need a radio to do arithmetic.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>When</th><th>What React does</th></tr></thead><tbody>
+<tr><td>Mount</td><td>Render, commit to the DOM, then run the effect</td></tr>
+<tr><td>Update, a dependency changed</td><td>Render, commit, run the old cleanup, then run the effect with the new values</td></tr>
+<tr><td>Update, no dependency changed</td><td>Render and commit. The effect doesn't run</td></tr>
+<tr><td>Unmount</td><td>Run the cleanup one last time</td></tr>
+<tr><td>Strict Mode, development only</td><td>One extra setup and cleanup before the first real setup</td></tr>
+</tbody></table></div><p>An effect <b>synchronises a component with an external system</b>: a subscription, a timer, a non-React widget, a network connection, the document title. If no external system is involved, you probably don't need an effect.</p>
 <div class="tbl"><table><thead><tr><th>You want to…</th><th>Instead of an effect</th></tr></thead><tbody>
 <tr><td>Compute a value from props or state</td><td>Compute it during render (useMemo if expensive)</td></tr>
 <tr><td>Respond to a user action (submit, click)</td><td>Do it in the event handler</td></tr>
@@ -73,6 +80,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=9d992e8f68"></script>
+<script defer src="../app.js?v=8711dcb293"></script>
 </body>
 </html>

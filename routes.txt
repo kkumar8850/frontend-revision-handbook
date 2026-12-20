@@ -59,7 +59,7 @@ js-this 2026-12-19
 js-objects 2026-12-19
 js-classes 2026-12-19
 js-values 2026-12-19
-js-loop 2026-12-19
+js-loop 2026-12-20
 js-async 2026-12-19
 js-asyncpat 2026-12-19
 js-iter 2026-12-19
@@ -133,7 +133,7 @@ cards-caching 2026-12-19
 typescript 2026-12-19
 ts-why 2026-12-19
 ts-basics 2026-12-19
-ts-objects 2026-12-19
+ts-objects 2026-12-20
 ts-narrowing 2026-12-19
 ts-functions 2026-12-19
 ts-generics 2026-12-19
@@ -153,11 +153,11 @@ re-state 2026-12-19
 re-keys 2026-12-19
 re-class 2026-12-19
 re-hooks 2026-12-19
-re-effects 2026-12-19
+re-effects 2026-12-20
 re-refs 2026-12-19
 re-context 2026-12-19
 re-morehooks 2026-12-19
-re-customhooks 2026-12-19
+re-customhooks 2026-12-20
 re-fiber 2026-12-19
 re-rerender 2026-12-19
 re-perf 2026-12-19
@@ -167,7 +167,7 @@ re-statemgmt 2026-12-19
 re-redux 2026-12-19
 re-query 2026-12-19
 re-router 2026-12-19
-re-ts 2026-12-19
+re-ts 2026-12-20
 re-concurrent 2026-12-19
 re-errors 2026-12-19
 re-forms 2026-12-19
@@ -332,7 +332,7 @@ quiz-scenarios 2026-12-19
 cards-scenarios 2026-12-19
 nodejs 2026-12-19
 nd-arch 2026-12-19
-nd-loop 2026-12-19
+nd-loop 2026-12-20
 nd-modules 2026-12-19
 nd-async 2026-12-19
 nd-streams 2026-12-19
