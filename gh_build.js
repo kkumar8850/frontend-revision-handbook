@@ -84,6 +84,7 @@ function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="${R}favicon.ico" sizes="48x48">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${R}icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
 <link rel="manifest" href="${R}site.webmanifest">
 ${GA}
@@ -133,7 +134,7 @@ let home = homeHTML({ M, H: id => L('./', id), MC: M.MC, esc, vis: [], last: nul
 // Every lesson as a plain link, for readers and crawlers without JavaScript
 home += '<!--rel--><section class="h-sec"><h2>All lessons</h2>' + M.map(m => `<h3>${esc(m.title)}</h3><ul>${m.secs.map(s => `<li><a href="${L('./', s.id)}">${esc(s.h)}</a></li>`).join('')}</ul>`).join('') + '</section><!--/rel-->';
 write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${total} lessons, ${totalQ.toLocaleString('en-IN')} questions and a mock interview you answer by voice. React, JavaScript, Node.js, Python, Docker, AWS, Selenium.`, body: home, depth: 0,
-  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend, backend, DevOps and software testing: HTML to React, Next.js and system design, Node.js, Python, Docker, Kubernetes, AWS, Selenium and Playwright.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: ['interviewrevision.in'], url: '__SITE_URL__', inLanguage: 'en' }, { '@context': 'https://schema.org', '@type': 'Organization', name: SITE, url: '__SITE_URL__', logo: '__SITE_URL__icon-512.png' }, { '@context': 'https://schema.org', '@type': 'Course', name: SITE, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' }, description: 'Free visual course for revising frontend, backend, DevOps and software testing: HTML to React, Next.js and system design, Node.js, Python, Docker, Kubernetes, AWS, Selenium and Playwright.', inLanguage: 'en', isAccessibleForFree: true, url: '__SITE_URL__', hasPart: M.map(m => ({ '@type': 'Course', name: m.title, url: '__SITE_URL__' + m.id + '/', description: m.lead, provider: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } })) }] }));
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
   if (p.mock) {
