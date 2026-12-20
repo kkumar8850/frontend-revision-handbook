@@ -50,11 +50,11 @@
 </nav>
 <main class="main" id="main" style="--mc:#097a9f">
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Hooks in depth</span></nav><h1>Designing custom hooks</h1><p class="lmeta"><span>Lesson 11 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>A custom hook is a function whose name starts with <code>use</code> followed by a capital letter, and which calls other hooks. It shares <b>stateful logic, not state</b>: every component that calls it gets its own independent state and effects.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Custom hooks are how teams share logic, and implementing one live (useDebounce, usePrevious, useFetch) is a very common React interview task. Good hook design (naming, return values, stability, cleanup) signals seniority.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A custom hook is a <b>recipe card</b>, not a shared pot of soup. Every component that follows the recipe cooks its own pot (its own state). To share the same soup, you need a shared pot: context or a store.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Custom hook</th><th>Plain function</th><th>Component</th></tr></thead><tbody>
-<tr><td>Name</td><td><code>useSomething</code></td><td>Any name</td><td><code>PascalCase</code></td></tr>
+<tr><td>Name</td><td>Starts with <code>use</code></td><td>Any name</td><td>Starts with a capital letter</td></tr>
 <tr><td>Can call hooks</td><td>Yes, at the top level</td><td>No</td><td>Yes, at the top level</td></tr>
 <tr><td>Returns</td><td>Any value</td><td>Any value</td><td>JSX</td></tr>
 <tr><td>Shares state between callers</td><td>No, each call has its own</td><td>Not applicable</td><td>No, each instance has its own</td></tr>
-</tbody></table></div><p>A custom hook is a function whose name starts with <code>use</code> and which calls other hooks. It shares <b>stateful logic</b>, not state: every component calling it gets its own independent state.</p>
+</tbody></table></div>
 <pre><code>function useDebouncedValue(value, delay = 300) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() =&gt; {
@@ -93,6 +93,6 @@ function useMediaQuery(query) {
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=8711dcb293"></script>
+<script defer src="../app.js?v=426472a29c"></script>
 </body>
 </html>
