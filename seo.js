@@ -5,7 +5,7 @@
 // so the two don't compete for the same search. QN gives the topic name searchers use where the module title differs.
 const QN={browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural',scenarios:'Scenario-Based Frontend'};
 const qName=m=>QN[m.id]||m.title;
-const qTitle=(m,n)=>`${n} ${qName(m)} Interview Questions and Answers`;
+const qTitle=(m,n)=>{const t=`${n} ${qName(m)} Interview Questions and Answers`;return t.length>60?`${n} ${qName(m)} Interview Questions`:t};
 const SEO={
 home:'Interview Revision: Frontend, Backend, DevOps and Testing',
 html:'HTML Revision Notes for Frontend Interviews',

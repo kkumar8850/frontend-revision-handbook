@@ -7,6 +7,8 @@ const GA = /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) ? (GA_ID.startsWith('GTM-')
   : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>`) : '';
 const html = fs.readFileSync(D + 'index.html', 'utf8');
 const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Object.assign(SEO,{__q:qTitle});')();
+// Use the shorter title when the full one would be cut off in search results (over 60 characters).
+const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
 const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ } = new Function(['pages.js', 'mock_samples.js', 'mocks.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ };')();
 
@@ -16,7 +18,9 @@ const fullJs = html.slice(sStart + '<script>'.length, sEnd).trim() + '\n';   // 
 // The site gets a smaller app.js: lesson text loads per module from data/, and d3 loads only on pages with visuals (see split.js).
 const appJs = require('./split.js')(D, OUT).app;
 const nonScript = html.slice(0, sStart) + html.slice(sEnd + 9);
-const css = [...nonScript.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n');
+// The fonts are served from this site (fonts/), not from Google Fonts, so pages don't wait on another server.
+const fontCss = fs.readFileSync(D + 'fonts/fonts.css', 'utf8').trim();
+const css = fontCss + '\n' + [...nonScript.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n');
 const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScript.indexOf('<main class="main" id="main">', shellA);
 const shellNav = nonScript.slice(shellA, mainOpen);
 
@@ -83,10 +87,8 @@ function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
 <link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
 <link rel="manifest" href="${R}site.webmanifest">
 ${GA}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="${R}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${R}app.css?v=${ver(css)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
@@ -139,7 +141,8 @@ for (const [id, p] of Object.entries(PAGES)) {
     write(id, page({ id, cur: p.mock.id ? 'mock-interview' : id, title: p.title, desc: p.desc, depth: 1, og: ['og-mock.png?v=1', 'Free mock interview with your voice: hear the question, speak your answer, see your score'], body: mockPageHTML(X, id), ld: [
       crumbsLd([['Home', ''], ['Mock interview', 'mock-interview/']].concat(p.mock.id ? [[p.mock.n, id + '/']] : [])),
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h === 'Mock interview' ? 'Interview Revision mock interview' : p.h, url, description: p.desc, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript. Voice answers need Chrome, Edge or Safari.', isAccessibleForFree: true, inLanguage: 'en', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, featureList: ['Questions read aloud', 'Answers by voice or typing', 'Junior, mid-level and senior questions', '30, 45 or 60 minute timer', 'Score for each answer', 'Feedback on pace, pauses, filler words and volume'], publisher: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } },
-      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }));
+      // FAQ markup only on the main mock interview page: the topic pages repeat the same questions.
+      ...(p.mock.id ? [] : [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }])] }));
   } else write(id, page({ id, title: p.title, desc: p.desc, depth: 1, ld: crumbsLd([['Home', ''], [p.h, id + '/']]), body: `<header class="lhead"><h1>${p.h}</h1></header><div class="sec"><div class="prose">${p.html}</div></div>${id === 'about' ? bandHTML({ M, MC: M.MC }) : ''}` }));
   routes.push(id);
 }
@@ -190,14 +193,14 @@ M.forEach((m, mi) => {
   // Quiz
   let q = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>${esc(m.title)} quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
   q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
-  write('quiz-' + m.id, page({ cur, id: 'quiz-' + m.id, title: `${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
+  write('quiz-' + m.id, page({ cur, id: 'quiz-' + m.id, title: fit(`${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, `${m.title} Quiz: ${m.quiz.length} MCQs with Answers`), desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 
   // Flashcards
   if (m.cards.length) {
     let c = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Flashcards</span></nav><h1>${esc(m.title)} flashcards</h1></header><section class="band"><div class="wrap"><dl>`;
     c += m.cards.map(x => `<dt><b>${x.f}</b></dt><dd>${x.b}</dd>`).join('') + '</dl></div></section>' + rel(m, 'cards-' + m.id);
-    write('cards-' + m.id, page({ cur, id: 'cards-' + m.id, title: `${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, desc: clip(`${m.cards.length} ${m.title} flashcards for interview revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
+    write('cards-' + m.id, page({ cur, id: 'cards-' + m.id, title: fit(`${m.title} Flashcards: ${m.cards.length} Quick Revision Cards`, `${m.title} Flashcards: ${m.cards.length} Cards`), desc: clip(`${m.cards.length} ${m.title} flashcards for interview revision. ` + m.cards.slice(0, 2).map(x => text(x.f)).join(' ')), body: c, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Flashcards', 'cards-' + m.id + '/']]) }));
     routes.push('cards-' + m.id);
   }
 });
@@ -208,7 +211,10 @@ const spectrum = [...M].map(m => M.MC(m.id)).sort((a, b) => hueOf(a) - hueOf(b))
 const DIGIT = { 4: [[0, 5], [4, 5], [4, 5], [0, 9], [0, 9]], 0: [[1, 8], [0, 9], [0, 1.6, 7.4, 9], [0, 9], [1, 8]] }, rects = [];
 [4, 0, 4].forEach((d, k) => DIGIT[d].forEach((c, i) => { const n = k * 5 + i; for (let j = 0; j < c.length; j += 2) rects.push(`<rect x="${k * 340 + i * 60}" y="${c[j] * 36}" width="52" height="${(c[j + 1] - c[j]) * 36}" rx="6" fill="${spectrum[Math.floor(n * spectrum.length / 15)]}"/>`); }));
 fs.writeFileSync(OUT + '404.html', fs.readFileSync(D + '404.html', 'utf8').replace('__DIGITS__', `<svg class="d" viewBox="0 0 972 324" role="img" aria-label="404">${rects.join('')}</svg>`).replace('__LINKS__', TRACKS.map(t => `<li><a href="__SITE_URL__${t.id}/">${t.title}</a></li>`).join('')));
-for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);   // favicons and manifest live at the site root
+for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);
+fs.mkdirSync(OUT + 'fonts', { recursive: true });
+for (const f of fs.readdirSync(D + 'fonts')) if (f !== 'fonts.css') fs.copyFileSync(D + 'fonts/' + f, OUT + 'fonts/' + f);
+fs.writeFileSync(OUT + 'fonts/fonts.css', fontCss.replace(/url\(fonts\//g, 'url(') + '\n');   // for the 404 page, which has no app.css   // favicons and manifest live at the site root
 fs.writeFileSync(OUT + '.nojekyll', '');
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
