@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Disks: mount, fstab, LVM, RAID and Boot Process</title>
+<meta name="description" content="Add a disk to a Linux server so it survives a restart, enlarge file systems while running, LVM and RAID in short, and the boot process.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-disk/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-disk">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Linux Disks: mount, fstab, LVM, RAID and Boot Process">
+<meta property="og:description" content="Add a disk to a Linux server so it survives a restart, enlarge file systems while running, LVM and RAID in short, and the boot process.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-disk/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linux Disks: mount, fstab, LVM, RAID and Boot Process">
+<meta name="twitter:description" content="Add a disk to a Linux server so it survives a restart, enlarge file systems while running, LVM and RAID in short, and the boot process.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/linux/"},{"@type":"ListItem","position":4,"name":"Disks, file systems and boot","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-disk/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Disks, file systems and boot","description":"Add a disk to a Linux server so it survives a restart, enlarge file systems while running, LVM and RAID in short, and the boot process.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-disk/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>The system</span></nav><h1>Disks, file systems and boot</h1><p class="lmeta"><span>Lesson 3 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Add a disk to this server and make it survive a restart" is a real exercise in many Linux interviews. "What happens when Linux starts?" is its theoretical sister.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A disk is an <b>empty field</b>. A partition is a fence, a file system is the rows you plant in, and mounting is the <b>path</b> that leads to the field.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Add a disk</h3>
+<pre><code>lsblk                                  # which disks are there?
+sudo mkfs.ext4 /dev/nvme1n1            # only on an EMPTY disk
+sudo mkdir -p /data
+sudo blkid /dev/nvme1n1                # shows the UUID
+echo 'UUID=3f1c-example /data ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount -a                          # test before you restart
+df -h /data</code></pre>
+<p>Use the <b>UUID</b> and not <code>/dev/nvme1n1</code>, because names can change. <code>nofail</code> lets the server start even if the disk is missing. <code>mount -a</code> finds a typing mistake now and not during the restart.</p>
+<h3>Make it larger</h3>
+<p>In the cloud you first enlarge the disk, then the partition, then the file system:</p>
+<pre><code>sudo growpart /dev/nvme0n1 1
+sudo resize2fs /dev/nvme0n1p1          # ext4; for XFS: xfs_growfs /</code></pre>
+<p>Both work while the system is running. XFS can't be made smaller.</p>
+<h3>LVM</h3>
+<div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody><tr><td>Physical volume</td><td>A disk or partition</td></tr><tr><td>Volume group</td><td>A pool made of them</td></tr><tr><td>Logical volume</td><td>A flexible "partition" from the pool</td></tr></tbody></table></div>
+<p>With LVM you add a disk to the pool and enlarge a volume without moving data.</p>
+<h3>RAID in one line each</h3>
+<p><b>RAID 0</b>: fast, no protection. <b>RAID 1</b>: mirrored. <b>RAID 5</b>: one disk may fail. <b>RAID 10</b>: mirrored and fast. RAID isn't a backup, because a deleted file is deleted on all disks.</p>
+<h3>How Linux starts</h3>
+<ol><li><b>Firmware</b> (UEFI) finds the boot loader.</li><li><b>GRUB</b> loads the kernel and the initramfs.</li><li>The <b>kernel</b> finds the hardware and mounts the root file system.</li><li><b>systemd</b> starts as process 1 and brings up the services.</li></ol>
+<p><code>systemd-analyze blame</code> shows what takes long. <code>journalctl -b -1 -p err</code> shows the errors of the start before.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>mkfs</code> on the wrong disk</b><p>All data is gone. Check twice with <code>lsblk -f</code> whether a file system exists already.</p></div><div class="pit"><b>A mistake in <code>/etc/fstab</code></b><p>The server doesn't start any more. Always run <code>mount -a</code> and use <code>nofail</code>.</p></div><div class="pit"><b>Mounting over a folder with files</b><p>The old files are hidden, but still use space.</p></div><div class="pit"><b>Swap as a solution for too little memory</b><p>It delays the problem and makes everything slow.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you add a disk permanently?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Create a file system, mount it, add the UUID to <code>/etc/fstab</code> and test with <code>mount -a</code>.</p></div></details><details class="iq"><summary><span>What is LVM good for?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Several disks form a pool. Volumes can grow and have snapshots without fixed partitions.</p></div></details><details class="iq"><summary><span>ext4 vs XFS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Both are solid. XFS is good with large files and parallel writing, but can't shrink. ext4 is simple and can do both.</p></div></details><details class="iq"><summary><span>What is an inode?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The entry with the data about a file: owner, permissions, size and where the content is. The name is stored in the directory.</p></div></details><details class="iq"><summary><span>Describe the Linux boot process.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Firmware, boot loader, kernel with initramfs, root file system, systemd, services.</p></div></details><details class="iq"><summary><span>What is swap?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Disk space where the kernel puts memory pages that are rarely used. It prevents sudden failures but is much slower than memory.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>UUID and <code>nofail</code> in fstab.</li><li><code>mount -a</code> before the restart.</li><li>Disk, partition, file system: enlarge in this order.</li><li>RAID isn't a backup.</li></ol></div></div></section><nav class="pnav"><a href="../lx-proc/"><span>Previous lesson</span><b>Processes, signals and systemd</b></a><a href="../lx-bash/"><span>Next lesson</span><b>Shell scripts that don't break</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-proc/">Processes, signals and systemd</a></li><li><a href="../lx-bash/">Shell scripts that don't break</a></li><li><a href="../lx-ssh/">SSH and server access</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-web/">TLS, reverse proxies and Nginx</a></li><li><a href="../lx-cmds/">Read the output: what's going on here?</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

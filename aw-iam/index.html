@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS IAM Roles vs Users, Policies and Evaluation</title>
+<meta name="description" content="AWS IAM explained: roles instead of users, how policies are evaluated, trust vs permission policies, regions, zones and accounts.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-iam/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="aw-iam">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="AWS IAM Roles vs Users, Policies and Evaluation">
+<meta property="og:description" content="AWS IAM explained: roles instead of users, how policies are evaluated, trust vs permission policies, regions, zones and accounts.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-iam/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWS IAM Roles vs Users, Policies and Evaluation">
+<meta name="twitter:description" content="AWS IAM explained: roles instead of users, how policies are evaluated, trust vs permission policies, regions, zones and accounts.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aws/"},{"@type":"ListItem","position":4,"name":"Accounts, regions and IAM","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-iam/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Accounts, regions and IAM","description":"AWS IAM explained: roles instead of users, how policies are evaluated, trust vs permission policies, regions, zones and accounts.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-iam/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8f6b02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../aws/">AWS</a><span>/</span><span>Foundations</span></nav><h1>Accounts, regions and IAM</h1><p class="lmeta"><span>Lesson 1 of 10</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>AWS interviews begin with IAM, because every mistake there opens everything else. "Role or user?" has a clear answer.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A <b>user</b> is a person with their own key. A <b>role</b> is a uniform that hangs in the cupboard: whoever may wear it has its rights for a while, and then gives it back.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Where things run</h3>
+<ul><li>A <b>region</b> is a place such as Mumbai (<code>ap-south-1</code>). Data stays there unless you copy it.</li><li>An <b>availability zone</b> is one or more separate data centres in the region. Use at least two, better three.</li><li><b>Edge locations</b> are for CloudFront and DNS.</li></ul>
+<h3>IAM in four words</h3>
+<div class="tbl"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><b>User</b></td><td>A fixed identity with long-lived keys. Avoid it</td></tr><tr><td><b>Role</b></td><td>Rights for a limited time, for people, services or other accounts</td></tr><tr><td><b>Policy</b></td><td>JSON that says what's allowed</td></tr><tr><td><b>Group</b></td><td>Several users with the same policies</td></tr></tbody></table></div>
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject", "s3:PutObject"],
+    "Resource": "arn:aws:s3:::shop-invoices/${aws:PrincipalTag/team}/*",
+    "Condition": { "Bool": { "aws:SecureTransport": "true" } }
+  }]
+}</code></pre>
+<h3>How AWS decides</h3>
+<ol><li>Everything is <b>forbidden</b> by default.</li><li>An <b>Allow</b> opens it.</li><li>An explicit <b>Deny</b> always wins, no matter where it stands.</li></ol>
+<p>Above that are <b>service control policies</b> for whole accounts and <b>permission boundaries</b> for single roles. They only set the maximum and never give rights.</p>
+<h3>Two policies on one role</h3>
+<p>The <b>trust policy</b> says <b>who</b> may take the role. The <b>permission policy</b> says <b>what</b> it may do.</p>
+<h3>Good practice</h3>
+<ul><li>People sign in through <b>IAM Identity Center</b> with MFA.</li><li>EC2, Lambda and pods use <b>roles</b>. No keys in files.</li><li>One account for each environment. An account is the strongest border in AWS.</li><li>The <b>root user</b> gets MFA and is then not used.</li></ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Access keys on an EC2 server</b><p>Use an instance profile, which means a role for the server. The credentials then renew themselves.</p></div><div class="pit"><b><code>"Action": "*", "Resource": "*"</code></b><p>It works at once and is a disaster later. Start small and use Access Analyzer to see what's needed.</p></div><div class="pit"><b>Forgotten Resource of an S3 policy</b><p>The bucket is <code>arn:aws:s3:::name</code>, its objects are <code>arn:aws:s3:::name/*</code>. Listing and reading need different ones.</p></div><div class="pit"><b>Looking for a missing Allow when there's a Deny</b><p>The message says which policy refuses.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>IAM user vs role?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A user has long-lived credentials. A role has no password and gives out short-lived credentials to whoever may take it. Services should always use roles.</p></div></details><details class="iq"><summary><span>How does AWS evaluate permissions?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Default deny, then an explicit Deny wins over every Allow, and without an Allow it's refused. Service control policies and boundaries limit the maximum.</p></div></details><details class="iq"><summary><span>Trust policy vs permission policy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The trust policy names who may assume the role. The permission policy names the allowed actions.</p></div></details><details class="iq"><summary><span>How does one account get access to another?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The other account creates a role that trusts the first one. From there you call <code>sts:AssumeRole</code> and get temporary credentials.</p></div></details><details class="iq"><summary><span>Region vs availability zone?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A region is a geographic area. It has several zones with separate power and network, close enough for fast connections.</p></div></details><details class="iq"><summary><span>How do you give an app on EC2 access to S3?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With an IAM role attached as an instance profile. The SDK finds the credentials by itself.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a AWS mock interview with your voice.</p><a class="cta" href="../aws-mock-interview/" data-mock="aws">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Roles instead of users.</li><li>An explicit Deny always wins.</li><li>Trust says who, permissions say what.</li><li>One account per environment.</li></ol></div></div></section><nav class="pnav"><a href="../aws/"><span>Back to</span><b>AWS</b></a><a href="../aw-vpc/"><span>Next lesson</span><b>VPC: subnets, gateways and security groups</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in AWS</h2><ul><li><a href="../aw-vpc/">VPC: subnets, gateways and security groups</a></li><li><a href="../aw-compute/">EC2, containers and Lambda</a></li><li><a href="../aw-edge/">Route 53, CloudFront and WAF</a></li><li><a href="../aw-storage/">S3, EBS and EFS</a></li><li><a href="../aw-data/">Databases, queues and events</a></li><li><a href="../aw-serverless/">Serverless: API Gateway, Step Functions, events</a></li><li><a href="../aw-ops/">CloudWatch, CloudTrail and security services</a></li><li><a href="../aw-design/">Designing for availability and cost</a></li><li><a href="../aw-trouble/">AWS situations: what would you do?</a></li><li><a href="../questions-aws/">AWS interview questions</a></li><li><a href="../quiz-aws/">AWS quiz</a></li><li><a href="../cards-aws/">AWS flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

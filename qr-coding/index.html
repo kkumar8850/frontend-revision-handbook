@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDET Coding Interview Questions with Solutions</title>
+<meta name="description" content="Coding tasks for test engineers: first unique letter, balanced brackets, comparing lists, a wait function, and testing your own code.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/qr-coding/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="qr-coding">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SDET Coding Interview Questions with Solutions">
+<meta property="og:description" content="Coding tasks for test engineers: first unique letter, balanced brackets, comparing lists, a wait function, and testing your own code.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/qr-coding/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SDET Coding Interview Questions with Solutions">
+<meta name="twitter:description" content="Coding tasks for test engineers: first unique letter, balanced brackets, comparing lists, a wait function, and testing your own code.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/software-testing/"},{"@type":"ListItem","position":3,"name":"QA Scenarios and Rounds","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/qa-rounds/"},{"@type":"ListItem","position":4,"name":"Coding tasks for test engineers","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/qr-coding/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Coding tasks for test engineers","description":"Coding tasks for test engineers: first unique letter, balanced brackets, comparing lists, a wait function, and testing your own code.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/qr-coding/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#9b6607">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../qa-rounds/">QA Scenarios and Rounds</a><span>/</span><span>Technical rounds</span></nav><h1>Coding tasks for test engineers</h1><p class="lmeta"><span>Lesson 2 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>For SDET roles there's a coding round, usually with strings, lists and maps. The tasks are easier than for developers, but you should solve them calmly and <b>test</b> them.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>You have an advantage: you're a tester. While others hope that their code works, you say aloud: "Now I'll try an empty one."</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The way</h3>
+<ol><li>Ask: upper and lower case? Spaces? Empty input?</li><li>Say one example with the result.</li><li>Write the simple solution.</li><li><b>Test it yourself</b>: empty, one element, duplicates, very large.</li><li>Name time and memory, such as O(n).</li></ol>
+<h3>The classics</h3>
+<div class="tbl"><table><thead><tr><th>Task</th><th>Idea</th></tr></thead><tbody><tr><td>Reverse a string</td><td>From back to front</td></tr><tr><td>Palindrome</td><td>Two pointers from outside to inside</td></tr><tr><td>Anagram</td><td>Sort both, or count letters</td></tr><tr><td>Count letters</td><td>Map</td></tr><tr><td>First letter that isn't repeated</td><td>Count, then go through again</td></tr><tr><td>Find duplicates</td><td>Set</td></tr><tr><td>Missing number from 1 to n</td><td>n(n+1)/2 minus sum</td></tr><tr><td>Two numbers with sum x</td><td>Map with what's missing</td></tr><tr><td>Brackets balanced</td><td>Stack</td></tr><tr><td>FizzBuzz</td><td>Check 15 first</td></tr></tbody></table></div>
+<h3>Two in Java</h3>
+<pre><code>import java.util.*;
+
+public class Tasks {
+    static Optional&lt;Character&gt; firstUnique(String s) {
+        Map&lt;Character, Integer&gt; count = new LinkedHashMap&lt;&gt;();
+        for (char c : s.toCharArray()) count.merge(c, 1, Integer::sum);
+        return count.entrySet().stream().filter(e -&gt; e.getValue() == 1).map(Map.Entry::getKey).findFirst();
+    }
+
+    static boolean balanced(String s) {
+        Map&lt;Character, Character&gt; open = Map.of(')', '(', ']', '[', '}', '{');
+        Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+        for (char c : s.toCharArray()) {
+            if (open.containsValue(c)) stack.push(c);
+            else if (open.containsKey(c) &amp;&amp; (stack.isEmpty() || stack.pop() != open.get(c))) return false;
+        }
+        return stack.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(firstUnique("swiss") + " " + firstUnique("aabb"));
+        System.out.println(balanced("{[()]}") + " " + balanced("([)]") + " " + balanced("(("));
+    }
+}</code></pre>
+<h3>Tasks close to testing</h3>
+<ul><li>Read a log and count errors by type.</li><li>Compare two lists: what's missing, and what's additional?</li><li>Write a function that <b>waits</b> until a condition is true, with a time limit.</li><li>Repeat a function up to three times.</li><li>Is this table sorted?</li></ul>
+<p>You'll find three of them in the playground below.</p>
+<h3>"Now test your function"</h3>
+<p>That's often the second half. For <code>balanced</code>: empty text, only text without brackets, one bracket, wrong order, never closed, closed without opening, very deep. Say the expected result for each.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Writing in silence</b><p>The interviewer can't give points for thoughts.</p></div><div class="pit"><b>Looking for the cleverest solution at once</b><p>A simple one that works is worth more. Improve it afterwards.</p></div><div class="pit"><b>Forgetting the empty input</b><p>From a tester, it's twice as embarrassing.</p></div><div class="pit"><b>Knowing only one solution by heart</b><p>"And without <code>reverse()</code>?" is the usual follow-up.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you find the first letter that isn't repeated?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Count all letters in a map that keeps the order, then take the first with the number 1. O(n).</p></div></details><details class="iq"><summary><span>How do you check whether two words are anagrams?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Same length and same counts of letters, or both sorted and compared.</p></div></details><details class="iq"><summary><span>How do you find a missing number between 1 and n?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Expected sum n(n+1)/2 minus the real sum.</p></div></details><details class="iq"><summary><span>How do you find differences between two lists?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Turn both into sets and look at the differences in both directions. With duplicates, count in a map.</p></div></details><details class="iq"><summary><span>Write a function that waits for a condition.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Loop until the time limit, check, return if it's true, otherwise pause briefly. At the end throw an error with a clear text.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a QA Scenarios and Rounds mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="qa-rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Ask, example, simple solution, test.</li><li>A map solves half of all tasks.</li><li>Show your test cases.</li><li>Speak while you think.</li></ol></div></div></section><nav class="pnav"><a href="../qr-cases/"><span>Previous lesson</span><b>Situations: release, conflict, escaped bugs</b></a><a href="../qr-strategy/"><span>Next lesson</span><b>Design a test strategy</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in QA Scenarios and Rounds</h2><ul><li><a href="../qr-cases/">Situations: release, conflict, escaped bugs</a></li><li><a href="../qr-strategy/">Design a test strategy</a></li><li><a href="../qr-talk/">Your experience, and questions from HR</a></li><li><a href="../questions-qa-rounds/">QA Scenarios and Rounds interview questions</a></li><li><a href="../quiz-qa-rounds/">QA Scenarios and Rounds quiz</a></li><li><a href="../cards-qa-rounds/">QA Scenarios and Rounds flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

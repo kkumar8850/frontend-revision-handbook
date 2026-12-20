@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI Project Structure, Errors and Testing</title>
+<meta name="description" content="Structure a FastAPI project with routers, return errors in one format, add CORS, test with TestClient and lifespan, and deploy it.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-structure/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fa-structure">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="FastAPI Project Structure, Errors and Testing">
+<meta property="og:description" content="Structure a FastAPI project with routers, return errors in one format, add CORS, test with TestClient and lifespan, and deploy it.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-structure/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FastAPI Project Structure, Errors and Testing">
+<meta name="twitter:description" content="Structure a FastAPI project with routers, return errors in one format, add CORS, test with TestClient and lifespan, and deploy it.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"FastAPI","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fastapi/"},{"@type":"ListItem","position":4,"name":"Routers, errors, middleware and testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-structure/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Routers, errors, middleware and testing","description":"Structure a FastAPI project with routers, return errors in one format, add CORS, test with TestClient and lifespan, and deploy it.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-structure/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#007e7e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../fastapi/">FastAPI</a><span>/</span><span>Real apps</span></nav><h1>Routers, errors, middleware and testing</h1><p class="lmeta"><span>Lesson 7 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>The last part is "how would you build this for production?": files, a common error format, CORS, tests and deployment.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p><code>main.py</code> is the <b>table of contents</b>, not the book. Each chapter has its own router.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Files</h3>
+<pre><code>app/
+  main.py        creates the app and includes the routers
+  config.py      settings from the environment
+  db.py
+  orders/  router.py  schemas.py  models.py  service.py
+  users/   …
+tests/</code></pre>
+<pre><code>from fastapi import APIRouter, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+class AppError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status, self.code, self.message = status, code, message
+
+router = APIRouter(prefix="/orders", tags=["orders"])
+
+@router.get("/{order_id}")
+def read_order(order_id: int):
+    raise AppError(404, "order_not_found", f"No order {order_id}")
+
+def create_app() -&gt; FastAPI:
+    app = FastAPI()
+    app.include_router(router)
+    app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"], allow_credentials=True, allow_methods=["*"])
+
+    @app.middleware("http")
+    async def server_header(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["x-app"] = "orders"
+        return response
+
+    @app.exception_handler(AppError)
+    async def handle(request: Request, err: AppError):
+        return JSONResponse({"error": {"code": err.code, "message": err.message}}, err.status)
+
+    return app</code></pre>
+<p>Services raise <code>AppError</code> and don't need to know about HTTP exceptions. One handler creates the answer.</p>
+<h3>Tests</h3>
+<pre><code>from fastapi.testclient import TestClient
+
+def test_unknown_order():
+    with TestClient(create_app()) as client:
+        res = client.get("/orders/7")
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "order_not_found"</code></pre>
+<p><code>with</code> also runs <code>lifespan</code>. Without it, startup code doesn't run. For async tests use <code>httpx.AsyncClient</code> with <code>ASGITransport</code>.</p>
+<h3>WebSockets and streaming</h3>
+<p><code>@app.websocket("/ws")</code> gives you <code>accept</code>, <code>receive_text</code> and <code>send_text</code>. With several workers you need Redis to reach clients on other processes. <code>StreamingResponse</code> sends data piece by piece, for example the answer of a language model.</p>
+<h3>Deployment</h3>
+<p><code>fastapi run</code> or Uvicorn with several workers, in a container behind a proxy. On Kubernetes, use one process per container and more containers.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Everything in <code>main.py</code></b><p>Fine for ten routes. After that, use routers.</p></div><div class="pit"><b>CORS with <code>"*"</code> and credentials</b><p>Name the exact origins.</p></div><div class="pit"><b><code>TestClient</code> without <code>with</code></b><p><code>lifespan</code> doesn't run, and <code>app.state</code> is empty.</p></div><div class="pit"><b>WebSocket connections in a list in memory</b><p>Only clients of the same process get the message.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you structure a large FastAPI project?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>By feature, with a router, schemas, models and service in each folder. <code>create_app</code> puts them together.</p></div></details><details class="iq"><summary><span>How do you return errors in one format?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>My own exception class and one <code>exception_handler</code>. I also replace the handler for <code>RequestValidationError</code>, so 422 errors look the same.</p></div></details><details class="iq"><summary><span>How do you test a FastAPI app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>TestClient</code> and <code>dependency_overrides</code> for the database or the user. pytest fixtures create the app fresh for each test.</p></div></details><details class="iq"><summary><span>In what order does middleware run?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The one added last is the outermost. It sees the request first and the response last.</p></div></details><details class="iq"><summary><span>How do you deploy FastAPI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A container with Uvicorn, as many processes as CPU cores or one per container, behind a load balancer, with health checks and a graceful stop.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a FastAPI mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="fastapi">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>One router per feature.</li><li>One exception handler, one format.</li><li><code>with TestClient(app)</code> runs the startup code.</li><li>The middleware added last is the outermost.</li></ol></div></div></section><nav class="pnav"><a href="../fa-db/"><span>Previous lesson</span><b>Databases with SQLAlchemy</b></a><a href="../quiz-fastapi/"><span>Last lesson done</span><b>Take the FastAPI quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in FastAPI</h2><ul><li><a href="../fa-params/">Parameters, bodies and response models</a></li><li><a href="../fa-pydantic/">Pydantic in depth</a></li><li><a href="../fa-depends/">Dependencies</a></li><li><a href="../fa-async/">Async, lifespan and background work</a></li><li><a href="../fa-auth/">Authentication with OAuth2 and JWT</a></li><li><a href="../fa-db/">Databases with SQLAlchemy</a></li><li><a href="../questions-fastapi/">FastAPI interview questions</a></li><li><a href="../quiz-fastapi/">FastAPI quiz</a></li><li><a href="../cards-fastapi/">FastAPI flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

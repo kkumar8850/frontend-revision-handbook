@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue Transition and TransitionGroup Explained</title>
+<meta name="description" content="Vue transitions explained: the six classes, out-in mode, animating lists with TransitionGroup, FLIP and reduced motion. With a playground.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-transition/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-transition">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vue Transition and TransitionGroup Explained">
+<meta property="og:description" content="Vue transitions explained: the six classes, out-in mode, animating lists with TransitionGroup, FLIP and reduced motion. With a playground.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-transition/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vue Transition and TransitionGroup Explained">
+<meta name="twitter:description" content="Vue transitions explained: the six classes, out-in mode, animating lists with TransitionGroup, FLIP and reduced motion. With a playground.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Frontend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vue/"},{"@type":"ListItem","position":4,"name":"Transitions and animations","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-transition/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Transitions and animations","description":"Vue transitions explained: the six classes, out-in mode, animating lists with TransitionGroup, FLIP and reduced motion. With a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-transition/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>Components</span></nav><h1>Transitions and animations</h1><p class="lmeta"><span>Lesson 10 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Transitions are one of Vue's nicest features and easy to get slightly wrong. You may be asked which classes Vue adds, or how to animate a list when items move.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A <b>stage exit</b>. Without a transition the actor vanishes. With one, Vue says "start walking", waits until the actor has left, and only then removes them.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The six classes</h3>
+<p><code>&lt;Transition name="fade"&gt;</code> adds classes at the right moment:</p>
+<div class="tbl"><table><thead><tr><th></th><th>Start</th><th>During</th><th>End</th></tr></thead><tbody><tr><td>Entering</td><td><code>fade-enter-from</code></td><td><code>fade-enter-active</code></td><td><code>fade-enter-to</code></td></tr><tr><td>Leaving</td><td><code>fade-leave-from</code></td><td><code>fade-leave-active</code></td><td><code>fade-leave-to</code></td></tr></tbody></table></div>
+<pre><code>.fade-enter-active, .fade-leave-active { transition: opacity .2s, transform .2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(6px); }</code></pre>
+<p>Put the <code>transition</code> on the <code>-active</code> classes and the hidden look on <code>enter-from</code> and <code>leave-to</code>. Vue listens for the end of the transition and then removes the element.</p>
+<h3>What triggers it</h3>
+<p><code>v-if</code>, <code>v-show</code>, a changed <code>&lt;component :is&gt;</code>, or a changed <code>key</code>. The key is useful: <code>&lt;Transition&gt;&lt;p :key="message"&gt;{{ message }}&lt;/p&gt;&lt;/Transition&gt;</code> animates every new message.</p>
+<p><code>mode="out-in"</code> lets the old element leave before the new one enters. Without a mode, both are on the page at the same time.</p>
+<h3>Lists</h3>
+<p><code>&lt;TransitionGroup&gt;</code> works for several elements. Each needs a key. It adds <code>-move</code> classes, so items slide to their new places:</p>
+<pre><code>.list-move, .list-enter-active, .list-leave-active { transition: all .3s; }
+.list-enter-from, .list-leave-to { opacity: 0; transform: translateX(20px); }
+.list-leave-active { position: absolute; }</code></pre>
+<p>The last line takes leaving items out of the layout, so the others can move at once. For moving, Vue uses the <b>FLIP</b> method: it notes the old place, lets the layout change, then animates from the old place with <code>transform</code>.</p>
+<h3>Performance and comfort</h3>
+<p>Animate <code>transform</code> and <code>opacity</code>. <code>height</code>, <code>top</code> and <code>width</code> make the browser lay out the page on each frame. Respect <code>prefers-reduced-motion</code>.</p>
+<h3>Page transitions</h3>
+<pre><code>&lt;RouterView v-slot="{ Component, route }"&gt;
+  &lt;Transition name="fade" mode="out-in"&gt;
+    &lt;component :is="Component" :key="route.path" /&gt;
+  &lt;/Transition&gt;
+&lt;/RouterView&gt;</code></pre></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Index as key in a TransitionGroup</b><p>Vue can't tell which item moved, so the wrong ones animate.</p></div><div class="pit"><b>Two root elements in <code>&lt;Transition&gt;</code></b><p>It accepts one at a time. Use <code>v-if</code> and <code>v-else</code> with keys, or a wrapper.</p></div><div class="pit"><b>Forgetting <code>position: absolute</code> on leaving items</b><p>The others wait and then jump.</p></div><div class="pit"><b>Animating height</b><p>It's not smooth on long pages. Use <code>transform</code>, or a grid row from <code>0fr</code> to <code>1fr</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does <code>&lt;Transition&gt;</code> work?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>When its child is inserted or removed, Vue adds enter or leave classes for the start, the active phase and the end. On leaving, it waits for the CSS to finish before removing the element.</p></div></details><details class="iq"><summary><span><code>Transition</code> vs <code>TransitionGroup</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Transition handles one element at a time. TransitionGroup handles keyed lists, supports move animations and can render a wrapper with <code>tag</code>.</p></div></details><details class="iq"><summary><span>What does <code>mode="out-in"</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The old element finishes leaving before the new one enters. It's the usual choice for tabs and pages.</p></div></details><details class="iq"><summary><span>How do list items animate to a new place?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With the FLIP method: Vue measures old and new positions, moves items back with a transform, then removes the transform with the <code>-move</code> class's transition.</p></div></details><details class="iq"><summary><span>Can you use JavaScript animations?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Yes, through hooks such as <code>@enter="(el, done) =&gt; …"</code>, calling <code>done</code> at the end. Set <code>:css="false"</code> so Vue doesn't look for CSS transitions.</p></div></details><details class="iq"><summary><span>How do you keep animations smooth and accessible?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Animate only transform and opacity, keep them short, and switch them off for people who prefer reduced motion.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>-active</code> holds the transition, <code>-from</code> and <code>-to</code> the states.</li><li>A changed key starts a transition.</li><li>Lists need TransitionGroup and stable keys.</li><li>Leaving items should be <code>position: absolute</code>.</li><li>Respect reduced motion.</li></ol></div></div></section><nav class="pnav"><a href="../vu-directives/"><span>Previous lesson</span><b>Custom directives and plugins</b></a><a href="../vu-router/"><span>Next lesson</span><b>Vue Router</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-computed/">computed, watch and watchEffect</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-slots/">Slots, Teleport and KeepAlive</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-directives/">Custom directives and plugins</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-pinia/">State management with Pinia</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-options/">Options API, Vue 2 and migration</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

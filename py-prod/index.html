@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python in Production: Celery, Gunicorn, Packaging</title>
+<meta name="description" content="Ship a Python API: virtual environments, pyproject.toml, Gunicorn and Uvicorn workers, Docker images, Celery tasks, settings and logs.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-prod/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-prod">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python in Production: Celery, Gunicorn, Packaging">
+<meta property="og:description" content="Ship a Python API: virtual environments, pyproject.toml, Gunicorn and Uvicorn workers, Docker images, Celery tasks, settings and logs.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-prod/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python in Production: Celery, Gunicorn, Packaging">
+<meta name="twitter:description" content="Ship a Python API: virtual environments, pyproject.toml, Gunicorn and Uvicorn workers, Docker images, Celery tasks, settings and logs.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/python/"},{"@type":"ListItem","position":4,"name":"Packaging, Celery and production","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-prod/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Packaging, Celery and production","description":"Ship a Python API: virtual environments, pyproject.toml, Gunicorn and Uvicorn workers, Docker images, Celery tasks, settings and logs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-prod/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Backend with Python</span></nav><h1>Packaging, Celery and production</h1><p class="lmeta"><span>Lesson 15 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"It works on my machine" is a packaging problem, and many Python teams have had it. You should know virtual environments, lockfiles, background jobs, and how to run an app with several workers.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A virtual environment is a <b>lunch box for each project</b>. Without one, everybody cooks in the same pot, and one person's chilli ruins everyone's soup.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Project setup</h3>
+<p><code>pyproject.toml</code> describes the project and its dependencies. <b>uv</b> is now the common tool: it manages Python versions, environments and lockfiles.</p>
+<pre><code>uv init shop
+uv add fastapi sqlalchemy
+uv add --dev pytest ruff
+uv run pytest
+uv sync --locked          # CI: exactly what the lockfile says</code></pre>
+<p><code>venv</code> with <code>pip</code> does the same by hand, and Poetry is another popular choice. <code>ruff</code> checks and formats the code, and mypy or Pyright checks the types.</p>
+<h3>Running it</h3>
+<p>One worker process uses one core. Start several:</p>
+<pre><code>uvicorn shop.main:app --host 0.0.0.0 --port 8000 --workers 4</code></pre>
+<p>In Kubernetes, teams often run one worker per container and more containers. Nothing may live only in memory, because each worker has its own.</p>
+<h3>A small image</h3>
+<pre><code>FROM python:3.14-slim
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
+COPY . .
+RUN useradd app
+USER app
+CMD ["/app/.venv/bin/uvicorn", "shop.main:app", "--host", "0.0.0.0"]</code></pre>
+<p>Dependencies are copied <b>before</b> the code, so Docker can reuse that layer when only the code changes.</p>
+<h3>Background work with Celery</h3>
+<pre><code>@celery.task(bind=True, autoretry_for=(ConnectionError,), retry_backoff=True, max_retries=5, acks_late=True)
+def send_invoice(self, order_id: int):
+    order = load(order_id)
+    if order.invoice_sent:       # safe to run twice
+        return
+    ...</code></pre>
+<ul><li>A <b>broker</b> (Redis or RabbitMQ) holds the messages, and <b>workers</b> process them. Celery Beat starts scheduled jobs.</li><li>Pass <b>ids, not objects</b>. The data may have changed by the time the job runs.</li><li>Jobs can run twice, so make them idempotent.</li></ul>
+<p>FastAPI's <code>BackgroundTasks</code> run in the same process and are lost when it restarts. They're fine for small things.</p>
+<h3>Configuration and logs</h3>
+<p>Read settings from the environment with <code>pydantic-settings</code> and fail at startup if one is missing. Use the <code>logging</code> module with JSON output, not <code>print</code>. <code>logger.exception("…")</code> inside <code>except</code> adds the traceback. Never log passwords or tokens.</p>
+<h3>Newer Python</h3>
+<p>3.14 evaluates annotations lazily and officially supports the free-threaded build. 3.15, from October 2026, adds explicit <b>lazy imports</b>, a built-in <code>frozendict</code>, and UTF-8 as the default encoding. Libraries need some time, so many teams wait a few months.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>pip install</code> into the system Python</b><p>Projects break each other, and perhaps the operating system's tools.</p></div><div class="pit"><b>Dependencies without a lockfile</b><p>Every deploy may install something different.</p></div><div class="pit"><b>ORM objects as Celery arguments</b><p>They go stale or can't be serialised. Send the id.</p></div><div class="pit"><b>Queuing a job before the transaction is committed</b><p>The worker can't find the row yet. Use an after-commit hook.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why use virtual environments?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each project gets its own packages and versions, so they can't conflict with each other or with the system.</p></div></details><details class="iq"><summary><span>What is <code>pyproject.toml</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The standard file for a project's metadata, dependencies and tool settings. Exact versions are in a separate lockfile.</p></div></details><details class="iq"><summary><span>How does Celery work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The app puts a message with the task name and arguments into a broker. Worker processes take messages, run the function and optionally store the result. Failed tasks can be retried with growing delays.</p></div></details><details class="iq"><summary><span>How many workers should a web app have?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For sync workers a common start is two per core plus one, and for async about one per core. Then measure, because memory and database connections set the limit.</p></div></details><details class="iq"><summary><span>How do you handle secrets and settings?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>From environment variables or a secret manager, checked at startup with typed settings. Never in the repository.</p></div></details><details class="iq"><summary><span>How do you deploy a Python API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A container image built from a lockfile, several workers or replicas, health checks, migrations as a separate step before the rollout, logs and metrics collected centrally.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>One environment per project, with a lockfile.</li><li>Copy dependencies before code in Docker.</li><li>Several workers means no state in memory.</li><li>Pass ids to jobs, and make them repeatable.</li><li>Check settings at startup.</li></ol></div></div></section><nav class="pnav"><a href="../py-testing/"><span>Previous lesson</span><b>Testing with pytest</b></a><a href="../py-output/"><span>Next lesson</span><b>Predict the output: Python</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

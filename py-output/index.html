@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Output Questions with Answers Explained</title>
+<meta name="description" content="Nine Python output questions with explained answers: default arguments, late binding, list multiplication, += on lists, finally and class attributes.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-output/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-output">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python Output Questions with Answers Explained">
+<meta property="og:description" content="Nine Python output questions with explained answers: default arguments, late binding, list multiplication, += on lists, finally and class attributes.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-output/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python Output Questions with Answers Explained">
+<meta name="twitter:description" content="Nine Python output questions with explained answers: default arguments, late binding, list multiplication, += on lists, finally and class attributes.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/python/"},{"@type":"ListItem","position":4,"name":"Predict the output: Python","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-output/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Predict the output: Python","description":"Nine Python output questions with explained answers: default arguments, late binding, list multiplication, += on lists, finally and class attributes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-output/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Interview practice</span></nav><h1>Predict the output: Python</h1><p class="lmeta"><span>Lesson 16 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Written tests for Python roles are full of these. Nearly all of them are about names and objects, late binding, or code that runs once when you expect it to run every time.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>For each line ask two questions: <b>which object is this, and when does this line run?</b> Those two answer almost every puzzle.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Say your answer aloud before you open each one.</p>
+<h3>1. The default list</h3>
+<pre><code>def f(x, seen=[]):
+    seen.append(x)
+    return seen
+
+print(f(1), f(2), f(3, []))</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>[1, 2] [1, 2] [3]</code>. The first two calls return the <b>same list</b>, and it's printed after both have changed it.</p></details>
+<h3>2. Late binding</h3>
+<pre><code>print([f() for f in [lambda: i * 2 for i in range(3)]])</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>[4, 4, 4]</code>. Each lambda reads <code>i</code> when it's called, and by then it's 2.</p></details>
+<h3>3. One list, many rows</h3>
+<pre><code>a = [[]] * 3
+a[0].append(1)
+print(a)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>[[1], [1], [1]]</code>. All three items are the same inner list.</p></details>
+<h3>4. += on a list</h3>
+<pre><code>a = [1]
+b = a
+b += [2]
+print(a, b)
+b = b + [3]
+print(a, b)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>[1, 2] [1, 2]</code>, then <code>[1, 2] [1, 2, 3]</code>. <code>+=</code> changes the list in place. <code>b + [3]</code> creates a new one.</p></details>
+<h3>5. Removing while looping</h3>
+<pre><code>nums = [1, 2, 2, 3]
+for n in nums:
+    if n == 2:
+        nums.remove(n)
+print(nums)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>[1, 2, 3]</code>. After the removal everything moves one place to the left, and the second 2 is skipped.</p></details>
+<h3>6. finally wins</h3>
+<pre><code>def f():
+    try:
+        return "try"
+    finally:
+        return "finally"
+
+print(f())</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>finally</code>. A <code>return</code> in <code>finally</code> replaces the first one. Python 3.14 and later also give a warning about it.</p></details>
+<h3>7. Class or instance</h3>
+<pre><code>class A:
+    n = 0
+
+x, y = A(), A()
+x.n += 1
+print(x.n, y.n, A.n)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>1 0 0</code>. Reading finds the class attribute, and the assignment creates a new one on the instance <code>x</code>.</p></details>
+<h3>8. True is a number</h3>
+<pre><code>print({1: "a", True: "b", 1.0: "c"})
+print(True + True, isinstance(True, int))</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>{1: 'c'}</code>, then <code>2 True</code>. The three keys are equal and have the same hash. The first key stays, and the last value wins.</p></details>
+<h3>9. Empty all</h3>
+<pre><code>print(all([]), any([]), bool("False"), [] == False)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><b>Prints:</b> <code>True False True False</code>. <code>all</code> finds nothing that's false. A text that isn't empty is true. An empty list is falsy, but it isn't equal to <code>False</code>.</p></details></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Thinking that <code>+=</code> always makes a new object</b><p>For lists it changes the existing one. For strings and numbers it creates a new one.</p></div><div class="pit"><b>Assuming that a loop variable is private to the loop</b><p>It still exists afterwards.</p></div><div class="pit"><b>Forgetting that <code>print</code> runs after all its arguments were evaluated</b><p>That's why puzzle 1 shows the same list twice.</p></div><div class="pit"><b>Answering "an error" when unsure</b><p>Follow which object each name points to.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why does a default list keep its values?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's created once, when the function is defined, and stored with the function. Every call without that argument uses the same list.</p></div></details><details class="iq"><summary><span><code>a += b</code> vs <code>a = a + b</code> for lists?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>+=</code> calls <code>__iadd__</code> and extends the same list, so other names see it. <code>a + b</code> creates a new list and points the name to it.</p></div></details><details class="iq"><summary><span>Why does <code>True</code> overwrite the key <code>1</code> in a dict?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>bool</code> is a subclass of <code>int</code>. <code>True == 1</code>, and both have the same hash, so they're the same key.</p></div></details><details class="iq"><summary><span>Why shouldn't you remove items while looping over a list?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The loop uses an index. After a removal the next item takes the current place and is skipped. Build a new list with a comprehension.</p></div></details><details class="iq"><summary><span>Why is <code>all([])</code> true?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>all</code> looks for an item that's false and finds none. <code>any</code> looks for a true one and finds none, so it's false.</p></div></details><details class="iq"><summary><span>What happens with <code>x.n += 1</code> when <code>n</code> is a class attribute?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It reads the class value, adds one and stores the result on the instance. The class and other instances don't change.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Ask which object a name points to.</li><li>Defaults and class bodies run once.</li><li>Closures read variables late.</li><li><code>+=</code> changes lists in place.</li><li><code>True</code> equals 1.</li></ol></div></div></section><nav class="pnav"><a href="../py-prod/"><span>Previous lesson</span><b>Packaging, Celery and production</b></a><a href="../py-machine/"><span>Next lesson</span><b>Coding round: problems and patterns</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

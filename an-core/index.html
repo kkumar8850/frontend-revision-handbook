@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansible Basics: Playbooks, Modules, Handlers, Idempotent</title>
+<meta name="description" content="How Ansible works without an agent: inventory, modules, playbooks, handlers and idempotent tasks, with a simulation you can run.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="an-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Ansible Basics: Playbooks, Modules, Handlers, Idempotent">
+<meta property="og:description" content="How Ansible works without an agent: inventory, modules, playbooks, handlers and idempotent tasks, with a simulation you can run.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-core/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ansible Basics: Playbooks, Modules, Handlers, Idempotent">
+<meta name="twitter:description" content="How Ansible works without an agent: inventory, modules, playbooks, handlers and idempotent tasks, with a simulation you can run.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Ansible","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ansible/"},{"@type":"ListItem","position":4,"name":"Ansible basics: inventory, playbooks, modules","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Ansible basics: inventory, playbooks, modules","description":"How Ansible works without an agent: inventory, modules, playbooks, handlers and idempotent tasks, with a simulation you can run.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d33507">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../ansible/">Ansible</a><span>/</span><span>Core</span></nav><h1>Ansible basics: inventory, playbooks, modules</h1><p class="lmeta"><span>Lesson 1 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Ansible is in most DevOps job descriptions with real servers. The first questions are "how does it work without an agent?" and "what does idempotent mean?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Ansible is a <b>visiting craftsman with a checklist</b>. He comes by SSH, looks at each point, fixes only what's wrong, and leaves nothing behind.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The parts</h3>
+<div class="tbl"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Control node</b></td><td>The computer where Ansible runs</td></tr><tr><td><b>Inventory</b></td><td>The list of servers, in groups</td></tr><tr><td><b>Module</b></td><td>A tool for one task: <code>apt</code>, <code>copy</code>, <code>service</code></td></tr><tr><td><b>Task</b></td><td>One call of a module</td></tr><tr><td><b>Play</b></td><td>Tasks for one group of hosts</td></tr><tr><td><b>Playbook</b></td><td>A file with one or more plays</td></tr></tbody></table></div>
+<p>No agent is installed. Ansible copies small Python programs over SSH, runs them and removes them. Servers need Python and an SSH login.</p>
+<pre><code># inventory.ini
+[web]
+web1.example.com
+web2.example.com
+
+[db]
+db1.example.com
+
+[prod:children]
+web
+db
+
+[web:vars]
+http_port=8080</code></pre>
+<pre><code>- name: Set up the web servers
+  hosts: web
+  become: true
+  vars:
+    app_user: shop
+  tasks:
+    - name: Create the user
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        system: true
+
+    - name: Write the configuration
+      ansible.builtin.template:
+        src: app.conf.j2
+        dest: /etc/shop/app.conf
+        owner: "{{ app_user }}"
+        mode: "0640"
+      notify: Restart the app
+
+    - name: Start the app at boot
+      ansible.builtin.systemd_service:
+        name: shop
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart the app
+      ansible.builtin.systemd_service:
+        name: shop
+        state: restarted</code></pre>
+<h3>Idempotent</h3>
+<p>The task says which <b>state</b> you want. If it's already there, the result is <code>ok</code> and nothing happens. Otherwise it's <code>changed</code>. A second run should show <code>changed=0</code>.</p>
+<p>A <b>handler</b> runs once at the end of the play, and only if a task reported a change.</p>
+<h3>Commands</h3>
+<pre><code>ansible all -i inventory.ini -m ping
+ansible-playbook -i inventory.ini site.yml --check --diff
+ansible-playbook -i inventory.ini site.yml --limit web1.example.com</code></pre>
+<p><code>--check --diff</code> shows what would change. It's the plan of Ansible.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>shell</code> and <code>command</code> for everything</b><p>They always report <code>changed</code>. Use a real module, or add <code>creates:</code> or <code>changed_when:</code>.</p></div><div class="pit"><b>A handler doesn't run after an error</b><p>The play stopped before its end. The next run sees no change any more, so the restart never happens. Use <code>--force-handlers</code> or fix it by hand.</p></div><div class="pit"><b><code>mode: 644</code> without quotes</b><p>YAML can read it as a normal number. Write <code>"0644"</code>.</p></div><div class="pit"><b><code>ping</code> as a network test</b><p>The <code>ping</code> module tests the login and Python, not ICMP.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does Ansible work without an agent?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It connects over SSH, copies small programs to the server, runs them with Python and reads their result as JSON.</p></div></details><details class="iq"><summary><span>What does idempotent mean in Ansible?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>You can run a playbook again and again, and it only changes what differs from the desired state.</p></div></details><details class="iq"><summary><span>What is a handler?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A task that's started by <code>notify</code>, runs once at the end of the play, and only if something changed. Typical for restarting a service.</p></div></details><details class="iq"><summary><span>Playbook vs play vs task vs role?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A playbook contains plays, a play connects hosts with tasks, a task calls a module, and a role is a reusable package of tasks, files and defaults.</p></div></details><details class="iq"><summary><span>Ad-hoc command vs playbook?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Ad-hoc is one quick command on many servers. A playbook is stored, reviewed and repeatable.</p></div></details><details class="iq"><summary><span>What does <code>become</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It runs tasks as another user, normally root through sudo.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Ansible mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="ansible">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>SSH and Python, no agent.</li><li>Describe states, not commands.</li><li>Handlers run once and only after changes.</li><li><code>--check --diff</code> before the real run.</li></ol></div></div></section><nav class="pnav"><a href="../ansible/"><span>Back to</span><b>Ansible</b></a><a href="../an-vars/"><span>Next lesson</span><b>Variables, conditions and templates</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Ansible</h2><ul><li><a href="../an-vars/">Variables, conditions and templates</a></li><li><a href="../an-roles/">Roles, Vault and structure</a></li><li><a href="../an-scale/">Rolling updates and many servers</a></li><li><a href="../questions-ansible/">Ansible interview questions</a></li><li><a href="../quiz-ansible/">Ansible quiz</a></li><li><a href="../cards-ansible/">Ansible flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

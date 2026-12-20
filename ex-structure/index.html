@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express Project Structure and Testing with Supertest</title>
+<meta name="description" content="Organise an Express project by feature, pass dependencies in, separate app.js from server.js, and test the API over HTTP with supertest.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-structure/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ex-structure">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Express Project Structure and Testing with Supertest">
+<meta property="og:description" content="Organise an Express project by feature, pass dependencies in, separate app.js from server.js, and test the API over HTTP with supertest.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-structure/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Express Project Structure and Testing with Supertest">
+<meta name="twitter:description" content="Organise an Express project by feature, pass dependencies in, separate app.js from server.js, and test the API over HTTP with supertest.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Express and Fastify","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/express/"},{"@type":"ListItem","position":4,"name":"Structure and testing of an Express app","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-structure/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Structure and testing of an Express app","description":"Organise an Express project by feature, pass dependencies in, separate app.js from server.js, and test the API over HTTP with supertest.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-structure/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#047b93">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Express</span></nav><h1>Structure and testing of an Express app</h1><p class="lmeta"><span>Lesson 5 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you organise an Express project?" has no official answer, and that's the point. Interviewers want to hear how you keep it testable when it grows.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of a <b>restaurant</b>. The waiter (route) takes the order and brings the plate. The cook (service) knows the recipes. The store room (repository) has the ingredients. A cook who also serves tables can't be replaced.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>By feature</h3>
+<pre><code>src/
+  orders/   orders.routes.js  orders.service.js  orders.repo.js  orders.test.js
+  users/    …
+  shared/   errors.js  validate.js
+  app.js    builds the app
+  server.js connects to the database and listens</code></pre>
+<h3>Pass dependencies in</h3>
+<pre><code>export const createOrderService = ({ repo, mail }) =&gt; ({
+  async place(userId, items) {
+    if (!items.length) throw new AppError(422, 'empty', 'An order needs items');
+    const order = await repo.save({ userId, items, total: items.reduce((s, i) =&gt; s + i.price * i.qty, 0) });
+    await mail.send(userId, `Order ${order.id} received`);
+    return order;
+  },
+});
+
+export function createApp({ orders }) {
+  const app = express();
+  app.use(express.json());
+  app.post('/orders', async (req, res) =&gt; res.status(201).json(await orders.place(req.get('x-user'), req.body.items)));
+  app.use(errorHandler);
+  return app;
+}</code></pre>
+<p><code>createApp</code> doesn't connect to anything and doesn't listen. A test can give it whatever it needs.</p>
+<h3>Test over HTTP</h3>
+<pre><code>import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import request from 'supertest';
+
+test('places an order', async () =&gt; {
+  const sent = [];
+  const orders = createOrderService({
+    repo: { save: async o =&gt; ({ id: 1, ...o }) },
+    mail: { send: async (...args) =&gt; sent.push(args) },
+  });
+  const res = await request(createApp({ orders }))
+    .post('/orders').set('x-user', 'u1').send({ items: [{ price: 50, qty: 2 }] });
+
+  assert.equal(res.status, 201);
+  assert.equal(res.body.total, 100);
+  assert.equal(sent.length, 1);
+});</code></pre>
+<p><code>supertest</code> starts the app on a free port and stops it afterwards.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>app.listen</code> in the same file as the app</b><p>Importing it in a test opens a port.</p></div><div class="pit"><b>Services that take <code>req</code> and <code>res</code></b><p>You can't call them from a job or a test.</p></div><div class="pit"><b>Importing the database directly everywhere</b><p>Replacing it in tests needs tricks with the module system.</p></div><div class="pit"><b>Folders by type in a large app</b><p>One change touches <code>controllers</code>, <code>services</code>, <code>models</code> and <code>routes</code>. Group by feature.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you structure a large Express app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>By feature, with thin routes, services for the rules and repositories for data. <code>app.js</code> builds the app and <code>server.js</code> starts it.</p></div></details><details class="iq"><summary><span>How do you do dependency injection without a framework?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With functions that take their dependencies and return the service. One file puts everything together at startup.</p></div></details><details class="iq"><summary><span>How do you test an Express API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Mostly over HTTP with supertest against the real app and a test database. Business rules with many cases get unit tests on the service.</p></div></details><details class="iq"><summary><span>When would you move from Express to NestJS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When several teams build many services and every project invents its own structure. For a small API the extra concepts cost more than they give.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Build the app in one file and start it in another.</li><li>Services know nothing about HTTP.</li><li>Pass dependencies in.</li><li>Test through HTTP.</li></ol></div></div></section><nav class="pnav"><a href="../ex-security/"><span>Previous lesson</span><b>Cookies, CORS and secure defaults</b></a><a href="../fs-core/"><span>Next lesson</span><b>Fastify: schemas, hooks and plugins</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-app/">Express basics: routing, requests and responses</a></li><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-security/">Cookies, CORS and secure defaults</a></li><li><a href="../fs-core/">Fastify: schemas, hooks and plugins</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular Machine Coding: Searchable Table with Signals</title>
+<meta name="description" content="Angular machine coding walkthrough: a table with search, sorting and pagination using signals, the bugs to avoid and what to say out loud.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ng-machine/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-machine">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular Machine Coding: Searchable Table with Signals">
+<meta property="og:description" content="Angular machine coding walkthrough: a table with search, sorting and pagination using signals, the bugs to avoid and what to say out loud.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ng-machine/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Machine Coding: Searchable Table with Signals">
+<meta name="twitter:description" content="Angular machine coding walkthrough: a table with search, sorting and pagination using signals, the bugs to avoid and what to say out loud.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Frontend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/angular/"},{"@type":"ListItem","position":4,"name":"Machine coding: a searchable table","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ng-machine/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Machine coding: a searchable table","description":"Angular machine coding walkthrough: a table with search, sorting and pagination using signals, the bugs to avoid and what to say out loud.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ng-machine/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Interview practice</span></nav><h1>Machine coding: a searchable table</h1><p class="lmeta"><span>Lesson 25 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Angular machine coding rounds usually give you 45 to 60 minutes for a small screen with data. A table with search, sorting and pages is the most common one, and it maps neatly to signals.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of a <b>water filter with stages</b>: all rows go in at the top, then search, then sort, then the page. Each stage only knows the one before it, so you can test and explain them one at a time.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Before you type</h3>
+<p>Ask a few things: how many rows, does the server or the browser do the filtering, and should the state be in the URL? Then say your plan: a few signals for what the user controls, and a chain of <code>computed</code> for the rest.</p>
+<h3>The solution</h3>
+<pre><code>import { Component, computed, input, linkedSignal, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+interface Product { id: number; name: string; price: number }
+type Column = 'name' | 'price';
+
+@Component({
+  selector: 'app-product-table',
+  imports: [CurrencyPipe],
+  template: `
+    &lt;label&gt;Search &lt;input type="search" [value]="query()" (input)="query.set($any($event.target).value)" /&gt;&lt;/label&gt;
+    &lt;p role="status"&gt;{{ sorted().length }} products&lt;/p&gt;
+
+    &lt;table&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          @for (c of columns; track c) {
+            &lt;th [attr.aria-sort]="sort().by === c ? (sort().up ? 'ascending' : 'descending') : null"&gt;
+              &lt;button type="button" (click)="sortBy(c)"&gt;{{ c }}&lt;/button&gt;
+            &lt;/th&gt;
+          }
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        @for (p of rows(); track p.id) {
+          &lt;tr&gt;&lt;td&gt;{{ p.name }}&lt;/td&gt;&lt;td&gt;{{ p.price | currency: 'INR' }}&lt;/td&gt;&lt;/tr&gt;
+        } @empty {
+          &lt;tr&gt;&lt;td colspan="2"&gt;No products match “{{ query() }}”.&lt;/td&gt;&lt;/tr&gt;
+        }
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)"&gt;Previous&lt;/button&gt;
+    Page {{ page() }} of {{ pages() }}
+    &lt;button type="button" [disabled]="page() === pages()" (click)="page.set(page() + 1)"&gt;Next&lt;/button&gt;
+  `,
+})
+export class ProductTable {
+  products = input.required&lt;Product[]&gt;();
+  pageSize = input(10);
+
+  readonly columns: Column[] = ['name', 'price'];
+  query = signal('');
+  sort = signal&lt;{ by: Column; up: boolean }&gt;({ by: 'name', up: true });
+
+  filtered = computed(() =&gt; {
+    const q = this.query().trim().toLowerCase();
+    return q ? this.products().filter(p =&gt; p.name.toLowerCase().includes(q)) : this.products();
+  });
+  sorted = computed(() =&gt; {
+    const { by, up } = this.sort();
+    const dir = up ? 1 : -1;
+    return this.filtered().toSorted((a, b) =&gt;
+      dir * (by === 'price' ? a.price - b.price : a.name.localeCompare(b.name)),
+    );
+  });
+  pages = computed(() =&gt; Math.max(1, Math.ceil(this.sorted().length / this.pageSize())));
+  page = linkedSignal({ source: this.sorted, computation: () =&gt; 1 });
+  rows = computed(() =&gt; {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.sorted().slice(start, start + this.pageSize());
+  });
+
+  sortBy(by: Column) {
+    this.sort.update(s =&gt; ({ by, up: s.by === by ? !s.up : true }));
+  }
+}</code></pre>
+<h3>Why it scores well</h3>
+<ul><li><b>Nothing is stored twice.</b> Only the query, the sort and the page are state.</li><li><b>The page resets by itself.</b> <code>linkedSignal</code> goes back to page 1 whenever the filtered or sorted list changes. Forgetting this is the most common bug in this task.</li><li><b>No input is changed.</b> <code>toSorted</code> returns a new array. <code>sort()</code> would reorder the parent's data.</li><li><b>It's accessible.</b> Real buttons, <code>aria-sort</code>, and a status message with the number of results.</li></ul>
+<h3>If there's time</h3>
+<p>Put the state in query params, debounce the search if the server filters, add a loading and an error state, use virtual scrolling for thousands of rows, and write one test: search for something on page 3 and expect page 1.</p>
+<h3>Other tasks to practice</h3>
+<p>A typeahead with <code>switchMap</code>, a nested comment tree with a recursive component, a star rating with <code>ControlValueAccessor</code>, a multi-step form, and a countdown timer that cleans up.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Keeping <code>filteredProducts</code> as a separate signal set by hand</b><p>It gets out of step. Derive it.</p></div><div class="pit"><b><code>this.products().sort()</code></b><p>It changes the parent's array.</p></div><div class="pit"><b>Staying on page 5 after a search</b><p>The table looks empty. Reset the page.</p></div><div class="pit"><b>Writing silently for 40 minutes</b><p>Explain what you're doing, and get a basic version working early.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you approach a machine coding task?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Clarify for two minutes, list the state and what can be derived, get the simplest version working, then add features in order of value. I talk through decisions and leave time for edge cases.</p></div></details><details class="iq"><summary><span>Client-side or server-side filtering?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Client-side for a few hundred rows that are already loaded. For large or changing data, the server filters, sorts and pages, and the component sends those as query params.</p></div></details><details class="iq"><summary><span>How do you keep table state in the URL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Read the query params as inputs with <code>withComponentInputBinding</code> and update them with <code>router.navigate</code> and <code>queryParamsHandling: 'merge'</code>. Refresh, back and sharing then work.</p></div></details><details class="iq"><summary><span>How do you make the search fast with 10,000 rows?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Debounce the input, filter in a <code>computed</code> so it runs only when needed, and render only the visible rows with pages or virtual scrolling. Rendering is usually slower than filtering.</p></div></details><details class="iq"><summary><span>How would you make the table reusable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Columns as an input with a key, a label and an optional cell template, a generic row type, and outputs for row actions. Data loading stays outside.</p></div></details><details class="iq"><summary><span>What would you test?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>That searching resets the page, that sorting twice reverses the order, the empty state, and that the last page shows the remaining rows.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>List the state, then derive everything else.</li><li>Filter, sort, then slice.</li><li>Reset the page when the list changes.</li><li>Never sort an input in place.</li><li>Get it working first, then improve it aloud.</li></ol></div></div></section><nav class="pnav"><a href="../ng-output/"><span>Previous lesson</span><b>Predict the output: Angular and RxJS</b></a><a href="../quiz-angular/"><span>Last lesson done</span><b>Take the Angular quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

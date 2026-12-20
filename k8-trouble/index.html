@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Troubleshooting: CrashLoopBackOff, Pending</title>
+<meta name="description" content="A fixed order for debugging pods: CrashLoopBackOff, ImagePullBackOff, Pending, empty endpoints, 502 after rollouts and DNS problems.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-trouble/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="k8-trouble">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Kubernetes Troubleshooting: CrashLoopBackOff, Pending">
+<meta property="og:description" content="A fixed order for debugging pods: CrashLoopBackOff, ImagePullBackOff, Pending, empty endpoints, 502 after rollouts and DNS problems.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-trouble/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes Troubleshooting: CrashLoopBackOff, Pending">
+<meta name="twitter:description" content="A fixed order for debugging pods: CrashLoopBackOff, ImagePullBackOff, Pending, empty endpoints, 502 after rollouts and DNS problems.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/kubernetes/"},{"@type":"ListItem","position":4,"name":"Kubernetes troubleshooting","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-trouble/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Kubernetes troubleshooting","description":"A fixed order for debugging pods: CrashLoopBackOff, ImagePullBackOff, Pending, empty endpoints, 502 after rollouts and DNS problems.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-trouble/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#685de6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../kubernetes/">Kubernetes</a><span>/</span><span>Interview practice</span></nav><h1>Kubernetes troubleshooting</h1><p class="lmeta"><span>Lesson 13 of 13</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"A pod is in CrashLoopBackOff. What do you do?" is asked in every Kubernetes interview. A fixed order of commands makes you calm and fast.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Go <b>from outside to inside</b>: what's the status, what do the events say, what did the container say before it died?</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The first four commands</h3>
+<pre><code>kubectl get pods -o wide
+kubectl describe pod orders-7d9f      # events at the end
+kubectl logs orders-7d9f --previous   # output of the crashed container
+kubectl get events --sort-by=.lastTimestamp</code></pre>
+<h3>Status and usual cause</h3>
+<div class="tbl"><table><thead><tr><th>Status</th><th>Usual cause</th></tr></thead><tbody><tr><td><b>Pending</b></td><td>No node has enough room, a taint, or a volume in another zone</td></tr><tr><td><b>ImagePullBackOff</b></td><td>Wrong name or tag, or no access to the registry</td></tr><tr><td><b>CrashLoopBackOff</b></td><td>The app ends again and again. The waiting time grows up to five minutes</td></tr><tr><td><b>CreateContainerConfigError</b></td><td>A ConfigMap or Secret is missing</td></tr><tr><td><b>OOMKilled</b></td><td>Over the memory limit</td></tr><tr><td><b>Running</b>, but 0/1 ready</td><td>The readiness probe fails</td></tr><tr><td><b>Terminating</b> for a long time</td><td>A finalizer, or the node is gone</td></tr></tbody></table></div>
+<h3>Say the diagnosis before you open it</h3>
+<p>**1. CrashLoopBackOff, and <code>logs</code> is empty.**</p>
+<details class="ans"><summary>Show the answer</summary><p>Look at the previous container with <code>--previous</code> and at the exit code in <code>describe</code>. 127 means a wrong command, 137 memory. With no output at all, the entrypoint is often wrong.</p></details>
+<p><b>2. The pod is ready, but the Service gives no answer.</b></p>
+<details class="ans"><summary>Show the answer</summary><p><code>kubectl get endpointslices -l kubernetes.io/service-name=orders</code>. If it's empty, the labels don't match. If it has addresses, check <code>targetPort</code>, and whether the app listens on <code>0.0.0.0</code>. <code>kubectl port-forward pod/orders-7d9f 8080:3000</code> tests the pod directly.</p></details>
+<p><b>3. After a rollout some users see 502 for a few seconds.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The old pods stop before the load balancer knows it. Add a <code>preStop</code> pause and a graceful shutdown. Also check that the readiness probe is honest.</p></details>
+<p><b>4. All pods on one node are stuck, and the node is NotReady.</b></p>
+<details class="ans"><summary>Show the answer</summary><p><code>kubectl describe node</code> shows conditions such as DiskPressure or MemoryPressure. Or the kubelet has stopped: <code>journalctl -u kubelet</code> on the node.</p></details>
+<p><b>5. DNS works only sometimes.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Check the CoreDNS pods and their load. Names outside the cluster are first tried with every search domain, which multiplies the queries. A dot at the end of the name, or a local DNS cache, helps.</p></details>
+<h3>Tools</h3>
+<pre><code>kubectl debug -it orders-7d9f --image=busybox:1.37 --target=api
+kubectl run tmp --rm -it --image=busybox:1.37 -- sh
+kubectl top pods --sort-by=memory
+kubectl rollout history deploy/orders</code></pre></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Deleting the pod immediately</b><p>The logs and events that explain the problem are gone too.</p></div><div class="pit"><b>Looking only at <code>kubectl logs</code></b><p>Scheduling, image and volume problems are in the events.</p></div><div class="pit"><b>Waiting too long to look</b><p>Events are deleted after about an hour.</p></div><div class="pit"><b>Repairing inside the container</b><p>The next pod has the same problem.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you debug CrashLoopBackOff?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>describe</code> for events and the exit code, <code>logs --previous</code> for the last words, then configuration, Secrets, probes and memory. If needed I start the image with a shell.</p></div></details><details class="iq"><summary><span>What causes ImagePullBackOff?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A wrong image name or tag, a private registry without credentials, or a limit of the registry. The event has the exact message.</p></div></details><details class="iq"><summary><span>A Service doesn't work. How do you search?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Pod directly with port-forward, then endpoints, labels and <code>targetPort</code>, then DNS and network policies, and finally the Gateway or Ingress.</p></div></details><details class="iq"><summary><span>Pod is Running but not Ready?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The readiness probe fails. I check its path and port, and what the app needs to be ready.</p></div></details><details class="iq"><summary><span>How do you debug an image without a shell?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>kubectl debug</code> and a temporary container that shares the process namespace.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Kubernetes mock interview with your voice.</p><a class="cta" href="../kubernetes-mock-interview/" data-mock="kubernetes">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>describe</code> and its events first.</li><li><code>logs --previous</code> after a crash.</li><li>Empty endpoints mean labels or readiness.</li><li>Save the traces before you delete.</li></ol></div></div></section><nav class="pnav"><a href="../k8-upgrade/"><span>Previous lesson</span><b>Cluster upgrades, backup and etcd</b></a><a href="../quiz-kubernetes/"><span>Last lesson done</span><b>Take the Kubernetes quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Kubernetes</h2><ul><li><a href="../k8-arch/">How Kubernetes works</a></li><li><a href="../k8-kubectl/">Working fast with kubectl</a></li><li><a href="../k8-work/">Pods, Deployments and other workloads</a></li><li><a href="../k8-net/">Services, DNS and the Gateway API</a></li><li><a href="../k8-config/">Configuration, Secrets and storage</a></li><li><a href="../k8-health/">Probes, rollouts and resources</a></li><li><a href="../k8-scale/">Scaling and scheduling</a></li><li><a href="../k8-secure/">RBAC and pod security</a></li><li><a href="../k8-helm/">Helm, Kustomize and GitOps</a></li><li><a href="../k8-argo/">Argo CD in practice</a></li><li><a href="../k8-ops/">Custom resources, operators and service mesh</a></li><li><a href="../k8-upgrade/">Cluster upgrades, backup and etcd</a></li><li><a href="../questions-kubernetes/">Kubernetes interview questions</a></li><li><a href="../quiz-kubernetes/">Kubernetes quiz</a></li><li><a href="../cards-kubernetes/">Kubernetes flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

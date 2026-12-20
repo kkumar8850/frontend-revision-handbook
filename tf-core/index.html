@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Plan and Apply, Resource vs Data Explained</title>
+<meta name="description" content="What terraform init, plan and apply do, how to read -/+ in a plan, resources vs data sources, and OpenTofu. Includes a tiny plan to run.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/tf-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="tf-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Terraform Plan and Apply, Resource vs Data Explained">
+<meta property="og:description" content="What terraform init, plan and apply do, how to read -/+ in a plan, resources vs data sources, and OpenTofu. Includes a tiny plan to run.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/tf-core/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terraform Plan and Apply, Resource vs Data Explained">
+<meta name="twitter:description" content="What terraform init, plan and apply do, how to read -/+ in a plan, resources vs data sources, and OpenTofu. Includes a tiny plan to run.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Terraform","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/terraform/"},{"@type":"ListItem","position":4,"name":"Infrastructure as code with Terraform","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/tf-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Infrastructure as code with Terraform","description":"What terraform init, plan and apply do, how to read -/+ in a plan, resources vs data sources, and OpenTofu. Includes a tiny plan to run.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/tf-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b240b5">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../terraform/">Terraform</a><span>/</span><span>Core</span></nav><h1>Infrastructure as code with Terraform</h1><p class="lmeta"><span>Lesson 1 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What happens during plan and apply?" tests the basis. It's also the moment to say why you use code instead of clicking.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Terraform is an <b>architect with three documents</b>: the plan you want (code), the book of what was built (state) and a look at the building (the real cloud). It compares them and writes a list of work.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>terraform {
+  required_version = "~&gt; 1.15"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+variable "env" {
+  type = string
+  validation {
+    condition     = contains(["staging", "prod"], var.env)
+    error_message = "env must be staging or prod."
+  }
+}
+
+data "aws_caller_identity" "current" {}
+
+resource "aws_s3_bucket" "invoices" {
+  bucket = "shop-invoices-${var.env}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket_versioning" "invoices" {
+  bucket = aws_s3_bucket.invoices.id
+  versioning_configuration { status = "Enabled" }
+}
+
+output "bucket" {
+  value = aws_s3_bucket.invoices.bucket
+}</code></pre>
+<div class="tbl"><table><thead><tr><th>Block</th><th>Meaning</th></tr></thead><tbody><tr><td><code>resource</code></td><td>Terraform creates and manages it</td></tr><tr><td><code>data</code></td><td>Only read something that exists</td></tr><tr><td><code>variable</code>, <code>output</code></td><td>Input and output</td></tr><tr><td><code>locals</code></td><td>Names for intermediate values</td></tr></tbody></table></div>
+<h3>The steps</h3>
+<ol><li><code>terraform init</code> loads providers and connects the state.</li><li><code>terraform plan</code> reads the real state, compares it and shows what would change.</li><li><code>terraform apply</code> does it.</li></ol>
+<div class="tbl"><table><thead><tr><th>Sign in the plan</th><th>Meaning</th></tr></thead><tbody><tr><td><code>+</code></td><td>Create</td></tr><tr><td><code>~</code></td><td>Change in place</td></tr><tr><td><code>-/+</code></td><td><b>Delete and create again</b></td></tr><tr><td><code>-</code></td><td>Delete</td></tr></tbody></table></div>
+<p>The versioning block uses <code>aws_s3_bucket.invoices.id</code>. From this, Terraform knows the <b>order</b> and builds a graph. What doesn't depend on each other is created in parallel. You rarely need <code>depends_on</code>.</p>
+<h3>Terraform and OpenTofu</h3>
+<p>Since 2023 Terraform has a more restrictive licence (BSL). <b>OpenTofu</b> is the open-source fork under the Linux Foundation. Language and commands are nearly the same, and some newer functions differ.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Not reading the plan</b><p><code>-/+</code> on a database means: the data is gone. Look for "must be replaced".</p></div><div class="pit"><b>Changes by hand in the console</b><p>The next apply takes them back, or fails.</p></div><div class="pit"><b>No version limits</b><p>A new major version of the provider changes things by surprise. Commit <code>.terraform.lock.hcl</code> as well.</p></div><div class="pit"><b><code>-target</code> as a habit</b><p>You see only a part, and the rest drifts apart.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is infrastructure as code?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Infrastructure is described in files, versioned, reviewed and created automatically. Environments can be repeated, and every change has a history.</p></div></details><details class="iq"><summary><span>What happens during <code>terraform plan</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Terraform reads the state, asks the provider for the real objects, compares both with the code and shows the differences.</p></div></details><details class="iq"><summary><span>Declarative vs imperative?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>In Terraform you describe the result. A script describes the steps. Running Terraform twice changes nothing the second time.</p></div></details><details class="iq"><summary><span><code>resource</code> vs <code>data</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A resource is created and managed. A data source only reads something that was created elsewhere.</p></div></details><details class="iq"><summary><span>How does Terraform know the order?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>From references between resources. It builds a dependency graph and works in parallel where possible.</p></div></details><details class="iq"><summary><span>Terraform vs OpenTofu vs CloudFormation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Terraform and OpenTofu work with many providers. CloudFormation is only for AWS, and AWS keeps its state. OpenTofu is the open-source fork of Terraform.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Terraform mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="terraform">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Code, state and reality are compared.</li><li>Always read the plan.</li><li>References give the order.</li><li>Fix the versions.</li></ol></div></div></section><nav class="pnav"><a href="../terraform/"><span>Back to</span><b>Terraform</b></a><a href="../tf-state/"><span>Next lesson</span><b>State: the part that goes wrong</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Terraform</h2><ul><li><a href="../tf-state/">State: the part that goes wrong</a></li><li><a href="../tf-lang/">Loops, conditions and lifecycle</a></li><li><a href="../tf-modules/">Modules and environments</a></li><li><a href="../tf-build/">Build a small network step by step</a></li><li><a href="../tf-team/">Terraform in a team, drift and Ansible</a></li><li><a href="../tf-trouble/">Terraform problems: what would you do?</a></li><li><a href="../questions-terraform/">Terraform interview questions</a></li><li><a href="../quiz-terraform/">Terraform quiz</a></li><li><a href="../cards-terraform/">Terraform flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

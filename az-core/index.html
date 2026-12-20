@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Entra ID, RBAC, Managed Identity and Policy</title>
+<meta name="description" content="How Azure is organised: tenant, subscription, resource group, RBAC, managed identities and Policy, with a table for people who know AWS.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/az-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="az-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Azure Entra ID, RBAC, Managed Identity and Policy">
+<meta property="og:description" content="How Azure is organised: tenant, subscription, resource group, RBAC, managed identities and Policy, with a table for people who know AWS.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/az-core/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Azure Entra ID, RBAC, Managed Identity and Policy">
+<meta name="twitter:description" content="How Azure is organised: tenant, subscription, resource group, RBAC, managed identities and Policy, with a table for people who know AWS.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Azure","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/azure/"},{"@type":"ListItem","position":4,"name":"Azure structure, Entra ID and RBAC","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/az-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Azure structure, Entra ID and RBAC","description":"How Azure is organised: tenant, subscription, resource group, RBAC, managed identities and Policy, with a table for people who know AWS.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/az-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#156ce5">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../azure/">Azure</a><span>/</span><span>Foundations</span></nav><h1>Azure structure, Entra ID and RBAC</h1><p class="lmeta"><span>Lesson 1 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many Indian and European companies run on Azure. The first questions are about the hierarchy, and about how an app signs in without a password.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Azure is a <b>company building</b>. The tenant is the company, subscriptions are the floors with their own bill, resource groups are the rooms, and resources are the furniture.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The hierarchy</h3>
+<div class="tbl"><table><thead><tr><th>Level</th><th>Purpose</th></tr></thead><tbody><tr><td><b>Tenant</b> (Entra ID)</td><td>Users, groups and apps of the organisation</td></tr><tr><td><b>Management group</b></td><td>Rules for many subscriptions</td></tr><tr><td><b>Subscription</b></td><td>Border for bills and limits</td></tr><tr><td><b>Resource group</b></td><td>Things with the same life: created and deleted together</td></tr><tr><td><b>Resource</b></td><td>A database, a network, a virtual machine</td></tr></tbody></table></div>
+<p>Permissions and policies are <b>inherited</b> from top to bottom.</p>
+<h3>Coming from AWS</h3>
+<div class="tbl"><table><thead><tr><th>AWS</th><th>Azure</th></tr></thead><tbody><tr><td>Account</td><td>Subscription</td></tr><tr><td>IAM role for a service</td><td><b>Managed identity</b></td></tr><tr><td>IAM policy</td><td>Role assignment (RBAC)</td></tr><tr><td>Service control policy</td><td>Azure Policy</td></tr><tr><td>VPC, security group</td><td>VNet, NSG</td></tr><tr><td>EC2, Auto Scaling group</td><td>Virtual machine, VM scale set</td></tr><tr><td>EKS, Fargate, Lambda</td><td>AKS, Container Apps, Functions</td></tr><tr><td>S3</td><td>Blob Storage</td></tr><tr><td>CloudWatch, CloudTrail</td><td>Azure Monitor, Activity Log</td></tr><tr><td>CloudFormation</td><td>Bicep, ARM templates</td></tr></tbody></table></div>
+<h3>RBAC</h3>
+<p>A role assignment has three parts: <b>who</b> (user, group, identity), <b>what</b> (role) and <b>where</b> (scope).</p>
+<pre><code>az role assignment create \
+  --assignee "$PRINCIPAL_ID" \
+  --role "Storage Blob Data Reader" \
+  --scope "$STORAGE_ACCOUNT_ID"</code></pre>
+<ul><li><b>Owner</b>: everything, including giving permissions</li><li><b>Contributor</b>: everything, except giving permissions</li><li><b>Reader</b>: only look</li></ul>
+<p>Contributor on a storage account may manage it. To read the files with your own sign-in, you need a <b>data role</b> such as <code>Storage Blob Data Reader</code>.</p>
+<h3>Managed identity</h3>
+<p>An identity for a resource, without a password. Azure renews the credentials.</p>
+<div class="tbl"><table><thead><tr><th>Type</th><th>Lives</th><th>Use</th></tr></thead><tbody><tr><td><b>System-assigned</b></td><td>With its resource</td><td>One app, simple</td></tr><tr><td><b>User-assigned</b></td><td>On its own</td><td>Several apps, or permissions that must exist before</td></tr></tbody></table></div>
+<p>GitHub and other systems outside use <b>workload identity federation</b>: they show their own token, and no secret is stored.</p>
+<h3>Azure Policy</h3>
+<p>RBAC says <b>who</b> may do something. Policy says <b>what</b> is allowed at all: only certain regions, required tags, no public addresses. Effects include <code>Deny</code>, <code>Audit</code> and <code>DeployIfNotExists</code>.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>App registration with a secret for an app in Azure</b><p>The secret expires on a Sunday. Use a managed identity.</p></div><div class="pit"><b>Everything in one resource group</b><p>You can't delete or protect parts of it. Group by life, such as app, data and network.</p></div><div class="pit"><b>Owner for everyone "for now"</b><p>Give Contributor on one resource group, and use Privileged Identity Management for admin rights on demand.</p></div><div class="pit"><b>Deleting a resource group</b><p>Everything in it is gone. A <b>lock</b> (<code>CanNotDelete</code>) protects important ones.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is the hierarchy in Azure?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Tenant, management groups, subscriptions, resource groups and resources. Permissions and policies are inherited downwards.</p></div></details><details class="iq"><summary><span>What is a managed identity?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>An identity in Entra ID for an Azure resource. Azure manages its credentials, so the app needs no secret.</p></div></details><details class="iq"><summary><span>System-assigned vs user-assigned identity?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>System-assigned belongs to one resource and is deleted with it. User-assigned is independent and can be used by several.</p></div></details><details class="iq"><summary><span>RBAC vs Azure Policy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>RBAC controls who may do which actions. Policy controls which properties resources may have, whoever creates them.</p></div></details><details class="iq"><summary><span>What is a resource group?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A container for resources with the same life cycle. Deleting it deletes everything inside. It's also a scope for permissions.</p></div></details><details class="iq"><summary><span>Owner vs Contributor?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Both can manage all resources. Only the Owner can give permissions to others.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Azure mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="azure">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Tenant, subscription, group, resource.</li><li>Who, what, where.</li><li>Managed identity instead of secrets.</li><li>Policy limits what's possible.</li></ol></div></div></section><nav class="pnav"><a href="../azure/"><span>Back to</span><b>Azure</b></a><a href="../az-net/"><span>Next lesson</span><b>Azure networking</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Azure</h2><ul><li><a href="../az-net/">Azure networking</a></li><li><a href="../az-compute/">Compute, AKS and storage</a></li><li><a href="../az-devops/">Azure DevOps and Bicep</a></li><li><a href="../az-trouble/">Azure situations: what would you do?</a></li><li><a href="../questions-azure/">Azure interview questions</a></li><li><a href="../quiz-azure/">Azure quiz</a></li><li><a href="../cards-azure/">Azure flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

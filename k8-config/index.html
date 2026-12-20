@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes ConfigMap vs Secret, PV vs PVC Explained</title>
+<meta name="description" content="Give pods their configuration: ConfigMaps, what makes Secrets safe, external vaults, persistent volumes, claims and access modes.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-config/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="k8-config">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Kubernetes ConfigMap vs Secret, PV vs PVC Explained">
+<meta property="og:description" content="Give pods their configuration: ConfigMaps, what makes Secrets safe, external vaults, persistent volumes, claims and access modes.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-config/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes ConfigMap vs Secret, PV vs PVC Explained">
+<meta name="twitter:description" content="Give pods their configuration: ConfigMaps, what makes Secrets safe, external vaults, persistent volumes, claims and access modes.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/kubernetes/"},{"@type":"ListItem","position":4,"name":"Configuration, Secrets and storage","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-config/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Configuration, Secrets and storage","description":"Give pods their configuration: ConfigMaps, what makes Secrets safe, external vaults, persistent volumes, claims and access modes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/k8-config/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#685de6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../kubernetes/">Kubernetes</a><span>/</span><span>Core</span></nav><h1>Configuration, Secrets and storage</h1><p class="lmeta"><span>Lesson 5 of 13</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Are Kubernetes Secrets secure?" is a favourite trap. "Where does the data of a database pod live?" follows right after.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A ConfigMap is a <b>notice board</b>, a Secret is a <b>closed envelope</b>. Closed, not locked: anyone who may open it can read it.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>ConfigMap and Secret</h3>
+<p>Both are key-value stores that you give to a pod as <b>variables</b> or as <b>files</b>.</p>
+<pre><code>apiVersion: v1
+kind: Pod
+metadata: { name: demo }
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/demo:1.0
+      env:
+        - name: DB_PASSWORD
+          valueFrom: { secretKeyRef: { name: db, key: password } }
+      volumeMounts:
+        - { name: config, mountPath: /etc/app, readOnly: true }
+  volumes:
+    - name: config
+      configMap: { name: app-config }</code></pre>
+<div class="tbl"><table><thead><tr><th></th><th>As a variable</th><th>As a file</th></tr></thead><tbody><tr><td>After a change</td><td>Old value until the pod restarts</td><td>Updated after a short time</td></tr><tr><td>Seen by</td><td>Child processes, sometimes logs</td><td>Only whoever reads the file</td></tr></tbody></table></div>
+<h3>How safe is a Secret?</h3>
+<p>Values are <b>base64</b>, which is a way of writing and not encryption. Protect them like this:</p>
+<ul><li>Turn on <b>encryption at rest</b> for etcd.</li><li>Use RBAC, so that only a few may read Secrets. Anyone who may create pods in the namespace can also read them.</li><li>Keep the real values in a vault, such as AWS Secrets Manager or HashiCorp Vault. The <b>External Secrets Operator</b> copies them in.</li><li>In Git store only encrypted ones (SOPS, Sealed Secrets).</li></ul>
+<h3>Storage</h3>
+<div class="tbl"><table><thead><tr><th>Object</th><th>Meaning</th></tr></thead><tbody><tr><td><b>PersistentVolumeClaim</b></td><td>"I need 10 GB"</td></tr><tr><td><b>PersistentVolume</b></td><td>The real disk</td></tr><tr><td><b>StorageClass</b></td><td>How disks are created automatically</td></tr></tbody></table></div>
+<pre><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }</code></pre>
+<p><b>ReadWriteOnce</b> means one node can use it, and a cloud disk is usually like that. <b>ReadWriteMany</b> needs a network file system such as EFS.</p>
+<p><code>emptyDir</code> is a temporary folder. It lives as long as the pod.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Secrets in Git as base64</b><p>Everyone with access can decode them in a second.</p></div><div class="pit"><b>A changed ConfigMap without any effect</b><p>Variables are read at the start. Put a hash of the config into the pod's annotations, so a change causes a rollout. Helm and Kustomize can do that.</p></div><div class="pit"><b>The reclaim policy <code>Delete</code></b><p>When you delete the claim, the disk goes too. Use <code>Retain</code> for important data.</p></div><div class="pit"><b>A pod is stuck because its volume is attached elsewhere</b><p>A ReadWriteOnce disk must first be released by the old node.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>ConfigMap vs Secret?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Both hold configuration. Secrets are for sensitive data: they can be encrypted in etcd, have their own permissions and are kept in memory on the node. They aren't encrypted by default.</p></div></details><details class="iq"><summary><span>Are Kubernetes Secrets encrypted?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Not by default, only encoded with base64. You turn on encryption at rest, restrict access and ideally use an external vault.</p></div></details><details class="iq"><summary><span>How does an app notice a changed ConfigMap?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Files are updated after a while, and the app must read them again. Variables only change with a new pod.</p></div></details><details class="iq"><summary><span>PV vs PVC?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The claim is the request of an app. The volume is the actual storage that fulfils it.</p></div></details><details class="iq"><summary><span>Would you run a database in Kubernetes?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With a good operator it works. I'd ask who takes care of backups, upgrades and failover. For most teams a managed database is cheaper in the end.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Kubernetes mock interview with your voice.</p><a class="cta" href="../kubernetes-mock-interview/" data-mock="kubernetes">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>base64 isn't encryption.</li><li>Variables change only with a restart.</li><li>Claims ask for storage, volumes are the storage.</li><li>Real secrets live in a vault.</li></ol></div></div></section><nav class="pnav"><a href="../k8-net/"><span>Previous lesson</span><b>Services, DNS and the Gateway API</b></a><a href="../k8-health/"><span>Next lesson</span><b>Probes, rollouts and resources</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Kubernetes</h2><ul><li><a href="../k8-arch/">How Kubernetes works</a></li><li><a href="../k8-kubectl/">Working fast with kubectl</a></li><li><a href="../k8-work/">Pods, Deployments and other workloads</a></li><li><a href="../k8-net/">Services, DNS and the Gateway API</a></li><li><a href="../k8-health/">Probes, rollouts and resources</a></li><li><a href="../k8-scale/">Scaling and scheduling</a></li><li><a href="../k8-secure/">RBAC and pod security</a></li><li><a href="../k8-helm/">Helm, Kustomize and GitOps</a></li><li><a href="../k8-argo/">Argo CD in practice</a></li><li><a href="../k8-ops/">Custom resources, operators and service mesh</a></li><li><a href="../k8-upgrade/">Cluster upgrades, backup and etcd</a></li><li><a href="../k8-trouble/">Kubernetes troubleshooting</a></li><li><a href="../questions-kubernetes/">Kubernetes interview questions</a></li><li><a href="../quiz-kubernetes/">Kubernetes quiz</a></li><li><a href="../cards-kubernetes/">Kubernetes flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

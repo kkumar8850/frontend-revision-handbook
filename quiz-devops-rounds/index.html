@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Scenarios and Rounds Quiz: 12 MCQs with Answers</title>
+<meta name="description" content="Take a 12-question quiz on DevOps scenarios: first steps in an outage, design choices, retries, dry runs and STAR answers.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/quiz-devops-rounds/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="quiz-devops-rounds">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="DevOps Scenarios and Rounds Quiz: 12 MCQs with Answers">
+<meta property="og:description" content="Take a 12-question quiz on DevOps scenarios: first steps in an outage, design choices, retries, dry runs and STAR answers.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/quiz-devops-rounds/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DevOps Scenarios and Rounds Quiz: 12 MCQs with Answers">
+<meta name="twitter:description" content="Take a 12-question quiz on DevOps scenarios: first steps in an outage, design choices, retries, dry runs and STAR answers.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"DevOps Scenarios and Rounds","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops-rounds/"},{"@type":"ListItem","position":4,"name":"Quiz","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/quiz-devops-rounds/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#9d4acc">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../devops-rounds/">DevOps Scenarios and Rounds</a><span>/</span><span>Quiz</span></nav><h1>DevOps Scenarios and Rounds quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap"><div class="qcard"><p class="qn">Question 1 of 12</p><p class="qp">Errors rise right after a release. What do you do first?</p><ol><li>Debug in production</li><li>Roll back</li><li>Add servers</li><li>Write to the customers' lawyers</li></ol></div><div class="qcard"><p class="qn">Question 2 of 12</p><p class="qp">&quot;Nobody deployed anything.&quot; What do you ask?</p><ol><li>Nothing</li><li>What else changed: config, certificates, traffic, nodes?</li><li>Who's guilty?</li><li>When's lunch?</li></ol></div><div class="qcard"><p class="qn">Question 3 of 12</p><p class="qp">The database disk will be full in 50 minutes. First step?</p><ol><li>Find the cause</li><li>Delete logs by hand</li><li>Enlarge the disk</li><li>Restart</li></ol></div><div class="qcard"><p class="qn">Question 4 of 12</p><p class="qp">A colleague deleted rows by mistake. Where do you restore the backup?</p><ol><li>Over the production database</li><li>Into a second database</li><li>On a laptop</li><li>Nowhere</li></ol></div><div class="qcard"><p class="qn">Question 5 of 12</p><p class="qp">How do you begin a design interview?</p><ol><li>With Kubernetes</li><li>With questions and numbers</li><li>With costs</li><li>With a logo</li></ol></div><div class="qcard"><p class="qn">Question 6 of 12</p><p class="qp">Four services, no operations team. What fits first?</p><ol><li>Kubernetes with a mesh</li><li>A managed container service</li><li>Own hardware</li><li>Three clouds</li></ol></div><div class="qcard"><p class="qn">Question 7 of 12</p><p class="qp">What are the three parts of a good decision?</p><ol><li>Tool, version, logo</li><li>Choice, reason, price</li><li>Who, when, where</li><li>Fast, cheap, new</li></ol></div><div class="qcard"><p class="qn">Question 8 of 12</p><p class="qp">Your script gets status 404. Should it retry?</p><ol><li>Yes</li><li>No</li><li>Forever</li><li>Only once an hour</li></ol></div><div class="qcard"><p class="qn">Question 9 of 12</p><p class="qp">Why add a random part to retry pauses?</p><ol><li>For security</li><li>So that clients don't all come back together</li><li>It's required by HTTP</li><li>To save memory</li></ol></div><div class="qcard"><p class="qn">Question 10 of 12</p><p class="qp">What should a dangerous cleanup script do by default?</p><ol><li>Delete quickly</li><li>Only show what it would delete</li><li>Ask the CEO</li><li>Nothing</li></ol></div><div class="qcard"><p class="qn">Question 11 of 12</p><p class="qp">Which part of a STAR answer is the longest?</p><ol><li>Situation</li><li>Task</li><li>Action</li><li>Result</li></ol></div><div class="qcard"><p class="qn">Question 12 of 12</p><p class="qp">Developers want speed, operations want stability. What helps to decide?</p><ol><li>Seniority</li><li>A vote</li><li>An error budget</li><li>A longer meeting</li></ol></div></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in DevOps Scenarios and Rounds</h2><ul><li><a href="../dv-cases/">Production scenarios</a></li><li><a href="../dv-design/">Designing a platform</a></li><li><a href="../dv-code/">The scripting round</a></li><li><a href="../dv-talk/">Your experience: culture and behaviour</a></li><li><a href="../questions-devops-rounds/">DevOps Scenarios and Rounds interview questions</a></li><li><a href="../cards-devops-rounds/">DevOps Scenarios and Rounds flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

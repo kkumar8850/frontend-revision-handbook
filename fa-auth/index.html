@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI JWT Authentication with OAuth2 Explained</title>
+<meta name="description" content="Build a FastAPI login that passes review: Argon2 hashes, short JWTs, a current_user dependency, safe error messages and cookies vs tokens.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-auth/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fa-auth">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="FastAPI JWT Authentication with OAuth2 Explained">
+<meta property="og:description" content="Build a FastAPI login that passes review: Argon2 hashes, short JWTs, a current_user dependency, safe error messages and cookies vs tokens.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-auth/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FastAPI JWT Authentication with OAuth2 Explained">
+<meta name="twitter:description" content="Build a FastAPI login that passes review: Argon2 hashes, short JWTs, a current_user dependency, safe error messages and cookies vs tokens.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"FastAPI","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fastapi/"},{"@type":"ListItem","position":4,"name":"Authentication with OAuth2 and JWT","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-auth/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Authentication with OAuth2 and JWT","description":"Build a FastAPI login that passes review: Argon2 hashes, short JWTs, a current_user dependency, safe error messages and cookies vs tokens.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fa-auth/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#007e7e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../fastapi/">FastAPI</a><span>/</span><span>Real apps</span></nav><h1>Authentication with OAuth2 and JWT</h1><p class="lmeta"><span>Lesson 5 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Login is the most common FastAPI take-home task. The reviewer checks the hash, the token's lifetime and what happens with a wrong one.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Login is the <b>reception of a hotel</b>. You show your passport once and get a key card (the token). The doors only check the card, and it stops working at checkout.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>from datetime import UTC, datetime, timedelta
+from typing import Annotated
+import jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from pwdlib import PasswordHash
+
+SECRET = "read-this-from-the-environment-please"
+hasher = PasswordHash.recommended()
+USERS = {"asha": {"name": "asha", "hash": hasher.hash("secret"), "role": "admin"}}
+DUMMY = hasher.hash("nobody")
+
+app = FastAPI()
+bearer = OAuth2PasswordBearer(tokenUrl="login")
+
+@app.post("/login")
+def login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
+    user = USERS.get(form.username)
+    ok = hasher.verify(form.password, user["hash"] if user else DUMMY)
+    if not user or not ok:
+        raise HTTPException(401, "Wrong name or password")
+    expires = datetime.now(UTC) + timedelta(minutes=15)
+    return {"access_token": jwt.encode({"sub": user["name"], "exp": expires}, SECRET, "HS256"), "token_type": "bearer"}
+
+def current_user(token: Annotated[str, Depends(bearer)]) -&gt; dict:
+    try:
+        name = jwt.decode(token, SECRET, algorithms=["HS256"])["sub"]
+    except (jwt.InvalidTokenError, KeyError):
+        raise HTTPException(401, "Invalid token", {"WWW-Authenticate": "Bearer"})
+    user = USERS.get(name)
+    if not user:
+        raise HTTPException(401, "Invalid token")
+    return user
+
+CurrentUser = Annotated[dict, Depends(current_user)]
+
+@app.get("/me")
+def me(user: CurrentUser):
+    return {"name": user["name"], "role": user["role"]}</code></pre>
+<ul><li><code>OAuth2PasswordBearer</code> only <b>reads</b> the token from the header and adds the login button to <code>/docs</code>. It doesn't check anything.</li><li>The password is sent as a <b>form</b>, not as JSON, because the OAuth2 standard says so.</li><li><code>algorithms=["HS256"]</code> is fixed. Never take the algorithm from the token.</li><li>The <code>DUMMY</code> hash makes a login with an unknown name take as long as one with a wrong password. So nobody can find out which names exist.</li></ul>
+<h3>For a browser app</h3>
+<p>A token in <code>localStorage</code> can be read by any injected script. An <code>HttpOnly</code> cookie can't. With cookies you need CSRF protection, for example <code>SameSite=Lax</code>.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A secret in the code</b><p>Everyone with the repository can create valid tokens. Read it from the environment.</p></div><div class="pit"><b>Sensitive data in the JWT</b><p>It's only signed. Anyone can decode it.</p></div><div class="pit"><b>Tokens that live for a month</b><p>You can't take them back. Use 15 minutes and a refresh token that's stored on the server.</p></div><div class="pit"><b>"User not found" at login</b><p>It tells attackers which accounts exist.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you implement JWT authentication in FastAPI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A login endpoint checks the hash and signs a short-lived token. A dependency decodes it, loads the user and raises 401 on any problem. Protected routes depend on it.</p></div></details><details class="iq"><summary><span>What does <code>OAuth2PasswordBearer</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It takes the token from the <code>Authorization</code> header, answers 401 if it's missing, and describes the login in the OpenAPI docs.</p></div></details><details class="iq"><summary><span>How do you add roles?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A dependency that takes the allowed roles, uses the current user and raises 403.</p></div></details><details class="iq"><summary><span>How do you sign out a user with a JWT?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Keep access tokens short and delete the refresh token on the server. For an immediate effect, check a blocklist or a version number on the user.</p></div></details><details class="iq"><summary><span>Why not SHA-256 for passwords?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It's made to be fast, so attackers can try billions per second. Argon2 and bcrypt are slow on purpose.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a FastAPI mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="fastapi">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Slow hash, short token, fixed algorithm.</li><li>One dependency gives you the user.</li><li>The same error for a wrong name and a wrong password.</li><li>A JWT is signed, not secret.</li></ol></div></div></section><nav class="pnav"><a href="../fa-async/"><span>Previous lesson</span><b>Async, lifespan and background work</b></a><a href="../fa-db/"><span>Next lesson</span><b>Databases with SQLAlchemy</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in FastAPI</h2><ul><li><a href="../fa-params/">Parameters, bodies and response models</a></li><li><a href="../fa-pydantic/">Pydantic in depth</a></li><li><a href="../fa-depends/">Dependencies</a></li><li><a href="../fa-async/">Async, lifespan and background work</a></li><li><a href="../fa-db/">Databases with SQLAlchemy</a></li><li><a href="../fa-structure/">Routers, errors, middleware and testing</a></li><li><a href="../questions-fastapi/">FastAPI interview questions</a></li><li><a href="../quiz-fastapi/">FastAPI quiz</a></li><li><a href="../cards-fastapi/">FastAPI flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

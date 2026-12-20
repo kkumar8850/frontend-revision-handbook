@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansible Roles, Vault and Dynamic Inventory Explained</title>
+<meta name="description" content="Structure an Ansible project with roles, collections and an inventory per environment, encrypt secrets with Vault, and test with Molecule.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-roles/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="an-roles">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Ansible Roles, Vault and Dynamic Inventory Explained">
+<meta property="og:description" content="Structure an Ansible project with roles, collections and an inventory per environment, encrypt secrets with Vault, and test with Molecule.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-roles/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ansible Roles, Vault and Dynamic Inventory Explained">
+<meta name="twitter:description" content="Structure an Ansible project with roles, collections and an inventory per environment, encrypt secrets with Vault, and test with Molecule.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Ansible","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ansible/"},{"@type":"ListItem","position":4,"name":"Roles, Vault and structure","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-roles/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Roles, Vault and structure","description":"Structure an Ansible project with roles, collections and an inventory per environment, encrypt secrets with Vault, and test with Molecule.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-roles/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d33507">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../ansible/">Ansible</a><span>/</span><span>Larger setups</span></nav><h1>Roles, Vault and structure</h1><p class="lmeta"><span>Lesson 3 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you organise a large Ansible project, and where are the passwords?" shows whether you've used it beyond one playbook.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A role is a <b>moving box with a label</b>. Everything for "nginx" is in one box, always in the same order, and you can carry it into any flat.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A role</h3>
+<pre><code>roles/nginx/
+  defaults/main.yml     settings with default values
+  tasks/main.yml        what happens
+  handlers/main.yml     restarts
+  templates/            Jinja2 files
+  files/                fixed files
+  meta/main.yml         dependencies</code></pre>
+<pre><code># site.yml
+- hosts: web
+  become: true
+  roles:
+    - common
+    - role: nginx
+      vars: { nginx_port: 8080 }</code></pre>
+<p>Start every variable of a role with its name, such as <code>nginx_port</code>. There are no separate namespaces, and <code>port</code> in two roles collides.</p>
+<p><b>Collections</b> are packages with roles and modules, such as <code>community.postgresql</code>. List them with a version in <code>requirements.yml</code>, and install them with <code>ansible-galaxy collection install -r requirements.yml</code>.</p>
+<h3>The whole project</h3>
+<pre><code>inventories/
+  staging/  hosts.yml  group_vars/
+  prod/     hosts.yml  group_vars/
+roles/
+site.yml
+requirements.yml
+ansible.cfg</code></pre>
+<p>Each environment has its own inventory. So you can't hit production by mistake with the staging file.</p>
+<h3>Vault</h3>
+<pre><code>ansible-vault create group_vars/prod/vault.yml
+ansible-vault edit group_vars/prod/vault.yml
+ansible-playbook site.yml --vault-password-file ~/.vault_pass</code></pre>
+<p>The file is encrypted in Git. A good habit: <code>vault_db_password</code> in the encrypted file, and <code>db_password: "{{ vault_db_password }}"</code> in the open one. So a search finds every variable.</p>
+<p>Vault encrypts <b>files</b>. It doesn't rotate secrets, and nobody sees who read them. For that you need HashiCorp Vault or a cloud service, which Ansible can read with a lookup.</p>
+<p>Add <code>no_log: true</code> to tasks with secrets. Otherwise they can appear in the output.</p>
+<h3>Dynamic inventory</h3>
+<p>In the cloud, servers come and go. A plugin asks AWS or Azure for the current list and groups it by tags:</p>
+<pre><code># aws_ec2.yml
+plugin: amazon.aws.aws_ec2
+regions: [ap-south-1]
+filters: { instance-state-name: running }
+keyed_groups:
+  - { key: tags.Role, prefix: role }</code></pre>
+<h3>Testing</h3>
+<p><code>ansible-lint</code> finds bad habits, <code>--syntax-check</code> finds typing mistakes, and <b>Molecule</b> runs a role in a container, twice: the second run must change nothing.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>One huge playbook</b><p>Nobody dares to change it. Cut it into roles.</p></div><div class="pit"><b>The vault password in the repository</b><p>Then the encryption is worth nothing.</p></div><div class="pit"><b>A static IP list in an autoscaling world</b><p>It's wrong after an hour. Use a dynamic inventory.</p></div><div class="pit"><b>Collections without a version</b><p>A new major version changes your servers by surprise.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a role?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A fixed folder structure with tasks, handlers, templates and defaults for one purpose. It can be reused and shared.</p></div></details><details class="iq"><summary><span>What is Ansible Vault?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Encryption of files or single values with a password, so that secrets can be in Git.</p></div></details><details class="iq"><summary><span>Ansible Vault vs HashiCorp Vault?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Ansible Vault encrypts files. HashiCorp Vault is a server that hands out secrets, with permissions, logs and an expiry time.</p></div></details><details class="iq"><summary><span>What is a dynamic inventory?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A plugin that asks a source, such as AWS, for the servers at the start of each run, and creates groups from their tags.</p></div></details><details class="iq"><summary><span>How do you test roles?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Lint, syntax check, and Molecule in a container, including a second run that must show no changes.</p></div></details><details class="iq"><summary><span>What is Ansible Galaxy?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The public place for roles and collections, and the command that installs them.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Ansible mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="ansible">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>One role, one purpose.</li><li>Prefix variables with the role's name.</li><li>An inventory for each environment.</li><li>Vault for files, a secret server for more.</li></ol></div></div></section><nav class="pnav"><a href="../an-vars/"><span>Previous lesson</span><b>Variables, conditions and templates</b></a><a href="../an-scale/"><span>Next lesson</span><b>Rolling updates and many servers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Ansible</h2><ul><li><a href="../an-core/">Ansible basics: inventory, playbooks, modules</a></li><li><a href="../an-vars/">Variables, conditions and templates</a></li><li><a href="../an-scale/">Rolling updates and many servers</a></li><li><a href="../questions-ansible/">Ansible interview questions</a></li><li><a href="../quiz-ansible/">Ansible quiz</a></li><li><a href="../cards-ansible/">Ansible flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

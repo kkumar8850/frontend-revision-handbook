@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue Slots, Scoped Slots, Teleport and KeepAlive</title>
+<meta name="description" content="Vue slots explained: named and scoped slots with a live example, plus Teleport for modals, KeepAlive for tabs and async components.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-slots/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-slots">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vue Slots, Scoped Slots, Teleport and KeepAlive">
+<meta property="og:description" content="Vue slots explained: named and scoped slots with a live example, plus Teleport for modals, KeepAlive for tabs and async components.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-slots/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vue Slots, Scoped Slots, Teleport and KeepAlive">
+<meta name="twitter:description" content="Vue slots explained: named and scoped slots with a live example, plus Teleport for modals, KeepAlive for tabs and async components.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Frontend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vue/"},{"@type":"ListItem","position":4,"name":"Slots, Teleport and KeepAlive","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-slots/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Slots, Teleport and KeepAlive","description":"Vue slots explained: named and scoped slots with a live example, plus Teleport for modals, KeepAlive for tabs and async components.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/vu-slots/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>Components</span></nav><h1>Slots, Teleport and KeepAlive</h1><p class="lmeta"><span>Lesson 6 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Slots are how reusable Vue components stay flexible. The scoped slot is the part candidates often can't explain, and it's the basis of every table and list component.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A normal slot is a <b>picture frame</b> you fill. A scoped slot is a <b>cake shop</b>: the shop bakes the cake (the data) and hands it to you, and you decide the decoration.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Named and scoped slots</h3>
+<pre><code>&lt;script setup lang="ts" generic="T extends { id: number }"&gt;
+defineProps&lt;{ items: T[] }&gt;()
+defineSlots&lt;{
+  header?(): unknown
+  default(props: { item: T; index: number }): unknown
+  empty?(): unknown
+}&gt;()
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;slot name="header" /&gt;
+  &lt;ul v-if="items.length"&gt;
+    &lt;li v-for="(item, index) in items" :key="item.id"&gt;
+      &lt;slot :item="item" :index="index" /&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;slot v-else name="empty"&gt;&lt;p&gt;Nothing here yet.&lt;/p&gt;&lt;/slot&gt;
+&lt;/template&gt;</code></pre>
+<p>The parent decides how each row looks:</p>
+<pre><code>&lt;DataList :items="users"&gt;
+  &lt;template #header&gt;&lt;h2&gt;Users&lt;/h2&gt;&lt;/template&gt;
+  &lt;template #default="{ item }"&gt;
+    &lt;strong&gt;{{ item.name }}&lt;/strong&gt; {{ item.email }}
+  &lt;/template&gt;
+&lt;/DataList&gt;</code></pre>
+<p>Slot content is compiled in the <b>parent's scope</b>: it sees the parent's variables. The values in <code>#default="{ item }"</code> are the child passing data back. Content inside <code>&lt;slot&gt;</code> is the fallback.</p>
+<h3>Built-in components</h3>
+<div class="tbl"><table><thead><tr><th>Component</th><th>Does</th><th>Watch out for</th></tr></thead><tbody><tr><td><code>&lt;Teleport to="body"&gt;</code></td><td>Renders elsewhere in the DOM, for dialogs and toasts</td><td>Props, events and provide still follow the component tree</td></tr><tr><td><code>&lt;KeepAlive&gt;</code></td><td>Keeps inactive components in memory</td><td>Use <code>onActivated</code> and <code>onDeactivated</code>, and limit with <code>max</code></td></tr><tr><td><code>&lt;Transition&gt;</code></td><td>Adds classes while entering and leaving</td><td>One element at a time. Lists need <code>&lt;TransitionGroup&gt;</code></td></tr><tr><td><code>&lt;Suspense&gt;</code></td><td>Shows a fallback while async children load</td><td>Still experimental</td></tr></tbody></table></div>
+<h3>Dynamic and async components</h3>
+<p><code>&lt;component :is="tabs[current]" /&gt;</code> switches components. <code>defineAsyncComponent(() =&gt; import('./Chart.vue'))</code> loads one only when it's first rendered.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Expecting slot content to see the child's data</b><p>It can't. The child must pass it as slot props.</p></div><div class="pit"><b>KeepAlive with everything in it</b><p>Memory grows and timers keep running. Set <code>max</code> and pause work in <code>onDeactivated</code>.</p></div><div class="pit"><b>Objects in a ref for <code>:is</code></b><p>Vue warns when a component definition is made reactive. Use <code>shallowRef</code> or a plain map.</p></div><div class="pit"><b>A modal without Teleport</b><p>A parent with <code>overflow: hidden</code> or a <code>transform</code> clips it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What are slots?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Places in a component where the parent can insert its own markup. A component can have a default slot and several named ones, each with fallback content.</p></div></details><details class="iq"><summary><span>What is a scoped slot?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A slot that passes data from the child to the parent's content, such as the current row. The child controls the data and loop, and the parent controls how it looks.</p></div></details><details class="iq"><summary><span>Slots vs props?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Props pass data, slots pass markup. If you're adding props such as <code>iconLeft</code> and <code>titleHtml</code>, a slot is usually cleaner.</p></div></details><details class="iq"><summary><span>When do you use Teleport?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For dialogs, menus and toasts that must escape a parent's overflow or stacking context. It moves the DOM, while the component relationship stays the same.</p></div></details><details class="iq"><summary><span>What does KeepAlive do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It keeps a component's instance and DOM when you switch away, so form input and scroll position survive. The hooks <code>onActivated</code> and <code>onDeactivated</code> run instead of mounting again.</p></div></details><details class="iq"><summary><span>Scoped slots vs composables for sharing logic?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Composables share logic without adding components, so they're the default choice. Scoped slots are right when the component also owns markup or rendering, as in a virtual list.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Slots pass markup, and scoped slots also pass data back.</li><li>Slot content sees the parent's scope.</li><li>Teleport moves DOM, not the component relationship.</li><li>KeepAlive needs a limit and pause logic.</li><li>Load heavy components with <code>defineAsyncComponent</code>.</li></ol></div></div></section><nav class="pnav"><a href="../vu-comm/"><span>Previous lesson</span><b>Props, emits, v-model and provide/inject</b></a><a href="../vu-lifecycle/"><span>Next lesson</span><b>Lifecycle hooks and template refs</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-computed/">computed, watch and watchEffect</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-directives/">Custom directives and plugins</a></li><li><a href="../vu-transition/">Transitions and animations</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-pinia/">State management with Pinia</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-options/">Options API, Vue 2 and migration</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

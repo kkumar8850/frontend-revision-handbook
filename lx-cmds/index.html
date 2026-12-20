@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Command Output Questions: top, free, ss, dig</title>
+<meta name="description" content="Eight terminal outputs to read: top, free, ss, curl, dig, ls, dmesg and vmstat. Say what is wrong before you open the answer.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-cmds/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-cmds">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Linux Command Output Questions: top, free, ss, dig">
+<meta property="og:description" content="Eight terminal outputs to read: top, free, ss, curl, dig, ls, dmesg and vmstat. Say what is wrong before you open the answer.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-cmds/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linux Command Output Questions: top, free, ss, dig">
+<meta name="twitter:description" content="Eight terminal outputs to read: top, free, ss, curl, dig, ls, dmesg and vmstat. Say what is wrong before you open the answer.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/linux/"},{"@type":"ListItem","position":4,"name":"Read the output: what's going on here?","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-cmds/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Read the output: what's going on here?","description":"Eight terminal outputs to read: top, free, ss, curl, dig, ls, dmesg and vmstat. Say what is wrong before you open the answer.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-cmds/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>Interview practice</span></nav><h1>Read the output: what's going on here?</h1><p class="lmeta"><span>Lesson 8 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Some interviewers show a terminal and ask "what do you see?" It tests whether you can read numbers, not only whether you know commands.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Every output has <b>one line that matters</b>. Find it first and ignore the rest.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Say what you see, and what you'd do next.</p>
+<p>**1. <code>top</code>**</p>
+<pre><code>load average: 14.2, 9.8, 4.1
+%Cpu(s):  6.0 us, 3.0 sy, 0.0 id, 91.0 wa</code></pre>
+<p>The server has 4 cores.</p>
+<details class="ans"><summary>Show the answer</summary><p>The CPU is hardly calculating: 91% <code>wa</code> means waiting for the disk. The load is rising (4 → 10 → 14). Next: <code>iostat -x 1</code> and <code>iotop</code> to find the disk and the process that's writing.</p></details>
+<p>**2. <code>free -m</code>**</p>
+<pre><code>        total   used   free  shared  buff/cache  available
+Mem:     7950   2100    180      40        5670       5500</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>Everything is fine. Only 180 MB are <code>free</code>, but 5,500 MB are <code>available</code>, because the file cache can be given back.</p></details>
+<p>**3. <code>ss -tan</code>**</p>
+<pre><code>State        Recv-Q  Send-Q   Local Address:Port
+CLOSE-WAIT   1       0        10.0.1.5:3000      (2,914 lines like this)</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>The other side has closed the connection, but the app never does. That's a bug in the app: it forgets to close sockets. It ends with "too many open files". A lot of <code>TIME-WAIT</code>, on the other hand, is usually normal.</p></details>
+<p>**4. <code>curl -v https://api.example.com</code>**</p>
+<pre><code>* Connected to api.example.com (203.0.113.7) port 443
+* SSL certificate problem: unable to get local issuer certificate</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>DNS and network work. The server doesn't send the intermediate certificate, or the issuer is unknown to this machine. Check with <code>openssl s_client -connect api.example.com:443 -showcerts</code>.</p></details>
+<p>**5. <code>dig</code>**</p>
+<pre><code>;; -&gt;&gt;HEADER&lt;&lt;- status: NXDOMAIN</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>The name doesn't exist. <code>SERVFAIL</code> would be something else: the responsible server has a problem. An empty answer with <code>NOERROR</code> means that the name exists, but not with this record type.</p></details>
+<p>**6. <code>ls -l</code>**</p>
+<pre><code>-rw-r--r-- 1 root root  512 May  4 10:12 app.log</code></pre>
+<p>The app runs as user <code>app</code> and reports "permission denied".</p>
+<details class="ans"><summary>Show the answer</summary><p>Only root may write. Someone probably started the app once as root, and it created the file. <code>chown app:app app.log</code>, and always start it as its own user.</p></details>
+<p>**7. <code>dmesg</code>**</p>
+<pre><code>Out of memory: Killed process 2214 (java) total-vm:9211412kB</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>The kernel ended Java because memory ran out. Either a leak, or the heap is set too large for this server. The <code>-Xmx</code> value plus other memory must fit.</p></details>
+<p>**8. <code>vmstat 1</code>**</p>
+<pre><code> r  b   swpd   free   si   so    us sy id wa
+ 9  0 812000  60000  4200 3900   20 15  5 60</code></pre>
+<details class="ans"><summary>Show the answer</summary><p><code>si</code> and <code>so</code> are permanently high: the server is swapping pages in and out. It needs more memory or fewer processes.</p></details></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Reading only the first number of the load</b><p>The three together show the direction: rising or falling.</p></div><div class="pit"><b>Comparing load without the number of cores</b><p>8 is a lot on 2 cores and little on 32.</p></div><div class="pit"><b>Saying what you see but not what you'd do</b><p>Always add the next command.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What do the three load values mean?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The average over 1, 5 and 15 minutes. If the first is the highest, the load is growing.</p></div></details><details class="iq"><summary><span>What does <code>wa</code> mean in top?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The share of time in which the CPU had nothing to do because it was waiting for a disk.</p></div></details><details class="iq"><summary><span>CLOSE_WAIT vs TIME_WAIT?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>CLOSE_WAIT: the other side has closed and our app hasn't yet, which is often a bug. TIME_WAIT: closed normally, and the kernel keeps it for a short time.</p></div></details><details class="iq"><summary><span>NXDOMAIN vs SERVFAIL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>NXDOMAIN: the name doesn't exist. SERVFAIL: the name server couldn't answer.</p></div></details><details class="iq"><summary><span>How do you see what a process is doing right now?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>strace -p PID</code> shows system calls, <code>lsof -p PID</code> its files, and <code>perf top</code> where the CPU time goes.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Find the line that matters.</li><li>Load only together with cores.</li><li><code>wa</code> is the disk, <code>si</code> and <code>so</code> are swap.</li><li>Always name the next step.</li></ol></div></div></section><nav class="pnav"><a href="../lx-web/"><span>Previous lesson</span><b>TLS, reverse proxies and Nginx</b></a><a href="../lx-trouble/"><span>Next lesson</span><b>&quot;The server is slow&quot;: finding the cause</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-proc/">Processes, signals and systemd</a></li><li><a href="../lx-disk/">Disks, file systems and boot</a></li><li><a href="../lx-bash/">Shell scripts that don't break</a></li><li><a href="../lx-ssh/">SSH and server access</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-web/">TLS, reverse proxies and Nginx</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

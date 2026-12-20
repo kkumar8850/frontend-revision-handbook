@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansible Rolling Updates: serial, forks, delegate_to</title>
+<meta name="description" content="Update hundreds of servers without downtime using serial, health checks and the load balancer, make Ansible faster, and compare the tools.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-scale/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="an-scale">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Ansible Rolling Updates: serial, forks, delegate_to">
+<meta property="og:description" content="Update hundreds of servers without downtime using serial, health checks and the load balancer, make Ansible faster, and compare the tools.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-scale/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ansible Rolling Updates: serial, forks, delegate_to">
+<meta name="twitter:description" content="Update hundreds of servers without downtime using serial, health checks and the load balancer, make Ansible faster, and compare the tools.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Ansible","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ansible/"},{"@type":"ListItem","position":4,"name":"Rolling updates and many servers","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-scale/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Rolling updates and many servers","description":"Update hundreds of servers without downtime using serial, health checks and the load balancer, make Ansible faster, and compare the tools.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/an-scale/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d33507">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../ansible/">Ansible</a><span>/</span><span>Larger setups</span></nav><h1>Rolling updates and many servers</h1><p class="lmeta"><span>Lesson 4 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"You have 200 servers and must update them without downtime" is the question where Ansible knowledge becomes practical.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Don't repair <b>all lifts at the same time</b>. Take one out, put up the sign, repair it, test it, and only then take the next one.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A rolling update</h3>
+<pre><code>- name: Update the app
+  hosts: web
+  become: true
+  serial: ["1", "25%"]
+  max_fail_percentage: 10
+
+  pre_tasks:
+    - name: Take the server out of the load balancer
+      ansible.builtin.command: /usr/local/bin/lb disable {{ inventory_hostname }}
+      delegate_to: lb1.example.com
+
+  tasks:
+    - name: Install the new version
+      ansible.builtin.apt:
+        name: "shop={{ shop_version }}"
+        state: present
+        update_cache: true
+      notify: Restart the app
+
+    - name: Restart now and not at the end
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait until it's healthy
+      ansible.builtin.uri: { url: "http://localhost:8080/health" }
+      register: health
+      until: health.status == 200
+      retries: 20
+      delay: 3
+
+  post_tasks:
+    - name: Put it back
+      ansible.builtin.command: /usr/local/bin/lb enable {{ inventory_hostname }}
+      delegate_to: lb1.example.com
+
+  handlers:
+    - name: Restart the app
+      ansible.builtin.systemd_service: { name: shop, state: restarted }</code></pre>
+<div class="tbl"><table><thead><tr><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td><code>serial</code></td><td>First 1 server, then 25% at a time</td></tr><tr><td><code>max_fail_percentage</code></td><td>Stop when too many fail in one group</td></tr><tr><td><code>delegate_to</code></td><td>Run this task on another machine</td></tr><tr><td><code>run_once</code></td><td>Only once for all, such as a database migration</td></tr></tbody></table></div>
+<h3>Making it faster</h3>
+<ul><li><code>forks</code> in <code>ansible.cfg</code>: the default is <b>5 servers at a time</b>. 50 is fine for a strong control node.</li><li><code>pipelining = true</code> saves SSH operations.</li><li>Turn off facts, or cache them.</li><li>Install packages as one list instead of in a loop.</li><li><code>strategy: free</code> doesn't wait for the slowest server after each task.</li></ul>
+<h3>Ansible or something else?</h3>
+<div class="tbl"><table><thead><tr><th>Task</th><th>Tool</th></tr></thead><tbody><tr><td>Create networks and servers</td><td>Terraform</td></tr><tr><td>Configure existing servers</td><td><b>Ansible</b></td></tr><tr><td>Same server image for all</td><td>Packer, often with Ansible</td></tr><tr><td>Apps in containers</td><td>Kubernetes, not Ansible</td></tr><tr><td>Continuous correction by an agent</td><td>Puppet, Chef</td></tr></tbody></table></div>
+<p>Ansible only acts when you start it. If somebody changes a server on Tuesday, it stays that way until the next run. A nightly run in check mode shows such differences.</p>
+<p>For teams there's <b>AWX</b> or the Ansible Automation Platform: a web page, permissions, schedules and logs.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>No <code>serial</code></b><p>All servers restart at once, and the service is down.</p></div><div class="pit"><b>Handlers without <code>flush_handlers</code></b><p>The health check runs before the restart and tests the old version.</p></div><div class="pit"><b>Migration without <code>run_once</code></b><p>It runs on every server at the same time.</p></div><div class="pit"><b>Ansible as a deployment tool for Kubernetes</b><p>It works, but Helm or GitOps do it better.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you update 200 servers without downtime?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With <code>serial</code> in small groups: take them out of the load balancer, update, check their health, put them back, and stop when too many fail.</p></div></details><details class="iq"><summary><span>How do you make Ansible faster?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>More forks, pipelining, fewer facts, package lists instead of loops, and the free strategy where the order between servers doesn't matter.</p></div></details><details class="iq"><summary><span>What does <code>delegate_to</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It runs a task for the current host on another machine, such as on the load balancer.</p></div></details><details class="iq"><summary><span>Ansible vs Puppet or Chef?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Ansible needs no agent and pushes changes over SSH when you start it. Puppet and Chef use agents that fetch and correct the state regularly.</p></div></details><details class="iq"><summary><span>When do you use Ansible and when Terraform?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Terraform creates the infrastructure and knows its state. Ansible configures the systems on it.</p></div></details><details class="iq"><summary><span>What does <code>run_once</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The task runs on only one host of the group, for example for a migration.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Ansible mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="ansible">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>serial</code> for updates in groups.</li><li>Check the health before the next one.</li><li><code>flush_handlers</code> before the check.</li><li>Raise <code>forks</code> for many servers.</li></ol></div></div></section><nav class="pnav"><a href="../an-roles/"><span>Previous lesson</span><b>Roles, Vault and structure</b></a><a href="../quiz-ansible/"><span>Last lesson done</span><b>Take the Ansible quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Ansible</h2><ul><li><a href="../an-core/">Ansible basics: inventory, playbooks, modules</a></li><li><a href="../an-vars/">Variables, conditions and templates</a></li><li><a href="../an-roles/">Roles, Vault and structure</a></li><li><a href="../questions-ansible/">Ansible interview questions</a></li><li><a href="../quiz-ansible/">Ansible quiz</a></li><li><a href="../cards-ansible/">Ansible flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

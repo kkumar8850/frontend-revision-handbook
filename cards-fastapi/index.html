@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI Flashcards: 21 Quick Revision Cards</title>
+<meta name="description" content="Revise FastAPI with 21 flashcards: quick cards on parameters, Pydantic, dependencies, async, authentication, databases and testing.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-fastapi/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cards-fastapi">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="FastAPI Flashcards: 21 Quick Revision Cards">
+<meta property="og:description" content="Revise FastAPI with 21 flashcards: quick cards on parameters, Pydantic, dependencies, async, authentication, databases and testing.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-fastapi/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FastAPI Flashcards: 21 Quick Revision Cards">
+<meta name="twitter:description" content="Revise FastAPI with 21 flashcards: quick cards on parameters, Pydantic, dependencies, async, authentication, databases and testing.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"FastAPI","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/fastapi/"},{"@type":"ListItem","position":4,"name":"Flashcards","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-fastapi/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#007e7e">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../fastapi/">FastAPI</a><span>/</span><span>Flashcards</span></nav><h1>FastAPI flashcards</h1></header><section class="band"><div class="wrap"><dl><dt><b>Hide the password in the answer</b></dt><dd>A separate output model</dd><dt><b>Declare a header parameter</b></dt><dd><code>Annotated[str, Header()]</code></dd><dt><b>Status for a value with the wrong type</b></dt><dd>422</dd><dt><b>Model to dictionary in version 2</b></dt><dd><code>model_dump()</code></dd><dt><b>Create a model from an ORM object</b></dt><dd><code>from_attributes=True</code></dd><dt><b>Refuse unknown fields</b></dt><dd><code>extra="forbid"</code></dd><dt><b>Cleanup in a dependency</b></dt><dd>After <code>yield</code>, in <code>finally</code></dd><dt><b>Replace a dependency in tests</b></dt><dd><code>app.dependency_overrides</code></dd><dt><b>Check for all routes of a router</b></dt><dd><code>APIRouter(dependencies=[…])</code></dd><dt><b>Call blocking code from an async endpoint</b></dt><dd><code>run_in_threadpool</code></dd><dt><b>Create shared resources at startup</b></dt><dd><code>lifespan</code></dd><dt><b>Default size of the thread pool</b></dt><dd>40 threads</dd><dt><b>401 or 403 for an expired token?</b></dt><dd>401</dd><dt><b>Login form type in OAuth2</b></dt><dd>Form data, not JSON</dd><dt><b>Hash for passwords</b></dt><dd>Argon2 or bcrypt</dd><dt><b>Session per request</b></dt><dd>A dependency with <code>yield</code></dd><dt><b>Load a list relation in advance</b></dt><dd><code>selectinload</code></dd><dt><b>Migration tool for SQLAlchemy</b></dt><dd>Alembic</dd><dt><b>Group routes under a prefix</b></dt><dd><code>APIRouter(prefix="/orders")</code></dd><dt><b>Turn your own exception into a response</b></dt><dd><code>@app.exception_handler</code></dd><dt><b>Send data piece by piece</b></dt><dd><code>StreamingResponse</code></dd></dl></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in FastAPI</h2><ul><li><a href="../fa-params/">Parameters, bodies and response models</a></li><li><a href="../fa-pydantic/">Pydantic in depth</a></li><li><a href="../fa-depends/">Dependencies</a></li><li><a href="../fa-async/">Async, lifespan and background work</a></li><li><a href="../fa-auth/">Authentication with OAuth2 and JWT</a></li><li><a href="../fa-db/">Databases with SQLAlchemy</a></li><li><a href="../fa-structure/">Routers, errors, middleware and testing</a></li><li><a href="../questions-fastapi/">FastAPI interview questions</a></li><li><a href="../quiz-fastapi/">FastAPI quiz</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

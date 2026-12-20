@@ -5,41 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontend Coding and Behavioural Rounds: Prep Lessons</title>
 <meta name="description" content="Prepare for frontend coding and behavioural rounds: Big-O, coding patterns, trees, machine coding tasks, STAR answers and lead-level project deep dives.">
-<link rel="canonical" href="__SITE_URL__rounds/">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/rounds/">
 <meta name="robots" content="index, follow">
 <meta name="route" content="rounds">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Frontend Revision Handbook">
+<meta property="og:site_name" content="Interview Revision">
 <meta property="og:title" content="Frontend Coding and Behavioural Rounds: Prep Lessons">
 <meta property="og:description" content="Prepare for frontend coding and behavioural rounds: Big-O, coding patterns, trees, machine coding tasks, STAR answers and lead-level project deep dives.">
-<meta property="og:url" content="__SITE_URL__rounds/">
-<meta property="og:image" content="__SITE_URL__og-image.png">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/rounds/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Frontend Revision Handbook: free visual lessons from HTML to React, Next.js and system design">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Frontend Coding and Behavioural Rounds: Prep Lessons">
 <meta name="twitter:description" content="Prepare for frontend coding and behavioural rounds: Big-O, coding patterns, trees, machine coding tasks, STAR answers and lead-level project deep dives.">
-<meta name="twitter:image" content="__SITE_URL__og-image.png">
-<meta name="theme-color" content="#0b1f4b">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=0a1fe11ab0">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Coding and Behavioural Rounds","item":"__SITE_URL__rounds/"}]}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Frontend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/frontend/"},{"@type":"ListItem","position":3,"name":"Coding and Behavioural Rounds","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/rounds/"}]}</script>
 </head>
-<body>
+<body data-page="topic">
 <header class="topbar">
 <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
-<a class="brand" href="../" aria-label="Frontend Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Frontend Revision</span></a>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
 <button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
 <button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
 </header>
@@ -48,11 +47,17 @@
 <ol class="route" id="route"></ol>
 <p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
 </nav>
-<main class="main" id="main">
-<header class="mhead band"><div class="wrap"><nav class="crumbs"><a href="../">Home</a><span>/</span><span>14. Coding and Behavioural Rounds</span></nav><p class="mnum">Module 14 of 15</p><h1>Coding and Behavioural Rounds</h1><p class="lead">The rest of the interview loop: Big-O, the coding patterns that come up most, trees and recursion, machine coding walkthroughs, behavioural answers with STAR, and senior and lead conversations.</p></div></header><section class="band"><div class="wrap"><div class="ov"><div class="ovp"><p class="ovn">Part 1</p><h2 style="font-size:19px">Algorithms for frontend</h2><ol><li><a href="../ir-complexity/"><span class="mono">14.1</span><span>Big-O for frontend engineers</span></a><p class="ovd">Many companies still include a data structures round for frontend roles, usually at easy to medium level. You'll nearly always…</p></li><li><a href="../ir-patterns/"><span class="mono">14.2</span><span>Coding patterns: hash map, two pointers, sliding window, stack</span></a><p class="ovd">Most easy and medium array and string questions use one of about five patterns. Recognising the pattern from the wording is…</p></li><li><a href="../ir-trees/"><span class="mono">14.3</span><span>Trees and recursion: DOM, menus and nested data</span></a><p class="ovd">Frontend data is full of trees: the DOM, nested comments, file explorers, menus, JSON. That makes tree questions the most…</p></li></ol></div><div class="ovp"><p class="ovn">Part 2</p><h2 style="font-size:19px">Machine coding</h2><ol><li><a href="../ir-otp/"><span class="mono">14.4</span><span>Machine coding: OTP input and star rating</span></a><p class="ovd">Small widgets are favourites in machine coding rounds because they look easy and hide many details: paste, backspace, keyboard…</p></li><li><a href="../ir-explorer/"><span class="mono">14.5</span><span>Machine coding: file explorer and nested comments</span></a><p class="ovd">A recursive UI is the most common medium-level machine coding task. It checks data modelling, recursion, immutable updates and…</p></li><li><a href="../ir-vanilla/"><span class="mono">14.6</span><span>Machine coding without a framework</span></a><p class="ovd">Some companies ask for a widget in plain JavaScript to check that you understand the DOM and not just React. You need a small…</p></li></ol></div><div class="ovp"><p class="ovn">Part 3</p><h2 style="font-size:19px">Conversations</h2><ol><li><a href="../ir-behaviour/"><span class="mono">14.7</span><span>Behavioural interviews with STAR</span></a><p class="ovd">Strong engineers fail these rounds because they improvise. Most companies ask the same dozen questions, and they count as much…</p></li><li><a href="../ir-lead/"><span class="mono">14.8</span><span>Senior and lead rounds: project deep dives and leadership</span></a><p class="ovd">For senior and lead roles, the deciding conversation is often &quot;walk me through a project you led&quot;. They're checking the size of…</p></li></ol></div><div class="ovp"><p class="ovn">Review</p><h2 style="font-size:19px">Questions, flashcards and quiz</h2><ol><li><a href="../questions-rounds/"><span class="mono">?</span><span>50 interview questions</span></a></li><li><a href="../cards-rounds/"><span class="mono">F</span><span>32 flashcards</span></a></li><li><a href="../quiz-rounds/"><span class="mono">Q</span><span>10 quiz questions</span></a></li></ol></div></div></div></section><nav class="pnav"><a href="../sysdesign/"><span>Previous module</span><b>Frontend System Design</b></a><a href="../scenarios/" style="text-align:right"><span>Next module</span><b>Real-World Scenarios</b></a></nav>
-<footer class="foot"><p>Frontend Revision Handbook. Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+<main class="main" id="main" style="--mc:#b93ca9">
+<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><span>Coding and Behavioural Rounds</span></nav><h1 style="--w:11" class="two">Coding and Behavioural Rounds</h1><p class="lead">The rest of the interview loop: Big-O, the coding patterns that come up most, trees and recursion, machine coding walkthroughs, behavioural answers with STAR, and senior and lead conversations.</p>
+  <div class="mh-f"><a class="cta" href="../ir-complexity/">Start: Big-O for frontend engineers</a>
+  <a class="cta ghost" href="../mock-interview/" data-mock="rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a>
+  <ul class="mtools"><li><a href="../questions-rounds/">50 interview questions</a></li><li><a href="../quiz-rounds/">Quiz</a></li><li><a href="../cards-rounds/">32 flashcards</a></li></ul></div></header>
+  <div class="mparts"><div class="mp-h"><span class="lcells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>8 lessons in 3 parts</p></div>
+  <section class="mp"><h2>Algorithms for frontend</h2><ol start="1"><li><a href="../ir-complexity/"><i aria-hidden="true">1</i><b>Big-O for frontend engineers</b><span>Many companies still include a data structures round for frontend roles, usually at easy to medium level.</span></a></li><li><a href="../ir-patterns/"><i aria-hidden="true">2</i><b>Coding patterns: hash map, two pointers, sliding window, stack</b><span>Most easy and medium array and string questions use one of about five patterns.</span></a></li><li><a href="../ir-trees/"><i aria-hidden="true">3</i><b>Trees and recursion: DOM, menus and nested data</b><span>Frontend data is full of trees: the DOM, nested comments, file explorers, menus, JSON.</span></a></li></ol></section><section class="mp"><h2>Machine coding</h2><ol start="4"><li><a href="../ir-otp/"><i aria-hidden="true">4</i><b>Machine coding: OTP input and star rating</b><span>Small widgets are favourites in machine coding rounds because they look easy and hide many details: paste, backspace, keyboard support, accessibility.</span></a></li><li><a href="../ir-explorer/"><i aria-hidden="true">5</i><b>Machine coding: file explorer and nested comments</b><span>A recursive UI is the most common medium-level machine coding task.</span></a></li><li><a href="../ir-vanilla/"><i aria-hidden="true">6</i><b>Machine coding without a framework</b><span>Some companies ask for a widget in plain JavaScript to check that you understand the DOM and not just React.</span></a></li></ol></section><section class="mp"><h2>Conversations</h2><ol start="7"><li><a href="../ir-behaviour/"><i aria-hidden="true">7</i><b>Behavioural interviews with STAR</b><span>Strong engineers fail these rounds because they improvise.</span></a></li><li><a href="../ir-lead/"><i aria-hidden="true">8</i><b>Senior and lead rounds: project deep dives and leadership</b><span>For senior and lead roles, the deciding conversation is often &quot;walk me through a project you led&quot;.</span></a></li></ol></section></div>
+  <nav class="pnav" aria-label="Module navigation"><a href="../sysdesign/"><span>Previous topic</span><b>Frontend System Design</b></a><a href="../scenarios/"><span>Next topic</span><b>Real-World Scenarios</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=49cee73412"></script>
+<script defer src="../app.js?v=9d992e8f68"></script>
 </body>
 </html>

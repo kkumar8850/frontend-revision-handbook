@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS Route 53, CloudFront and WAF Interview Questions</title>
+<meta name="description" content="The way from the browser to AWS, with a visual: Route 53 routing, CloudFront cache keys, protecting the origin, and WAF.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-edge/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="aw-edge">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="AWS Route 53, CloudFront and WAF Interview Questions">
+<meta property="og:description" content="The way from the browser to AWS, with a visual: Route 53 routing, CloudFront cache keys, protecting the origin, and WAF.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-edge/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWS Route 53, CloudFront and WAF Interview Questions">
+<meta name="twitter:description" content="The way from the browser to AWS, with a visual: Route 53 routing, CloudFront cache keys, protecting the origin, and WAF.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aws/"},{"@type":"ListItem","position":4,"name":"Route 53, CloudFront and WAF","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-edge/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Route 53, CloudFront and WAF","description":"The way from the browser to AWS, with a visual: Route 53 routing, CloudFront cache keys, protecting the origin, and WAF.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/aw-edge/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8f6b02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../aws/">AWS</a><span>/</span><span>Services</span></nav><h1>Route 53, CloudFront and WAF</h1><p class="lmeta"><span>Lesson 4 of 10</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What happens between the browser and your load balancer?" and "how do you make a site fast worldwide?" lead to DNS, the CDN and protection at the edge.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>CloudFront is a chain of <b>kiosks</b> all over the world. The popular newspapers are already there. Only for a rare one does someone run to the printing house.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Route 53</h3>
+<div class="tbl"><table><thead><tr><th>Routing</th><th>Sends users to</th></tr></thead><tbody><tr><td>Simple</td><td>One target</td></tr><tr><td><b>Weighted</b></td><td>Targets by share, such as 90 to 10</td></tr><tr><td><b>Latency</b></td><td>The region with the fastest answer</td></tr><tr><td><b>Failover</b></td><td>The second one, if the health check of the first fails</td></tr><tr><td>Geolocation</td><td>A target by country</td></tr></tbody></table></div>
+<p>An <b>alias</b> record points to AWS resources, works at the root of a domain (<code>example.com</code>) and is free. A <code>CNAME</code> can't do that.</p>
+<h3>CloudFront</h3>
+<ol><li>The browser asks the nearest edge location.</li><li><b>Hit</b>: the answer comes from there in a few milliseconds.</li><li><b>Miss</b>: CloudFront asks the origin (S3 or load balancer), answers and keeps a copy.</li></ol>
+<p>Two things decide whether it helps:</p>
+<ul><li>The <b>cache key</b>: what makes an answer different? If you include all cookies and headers, almost every request is a miss.</li><li>The <b>lifetime</b>: <code>Cache-Control</code> from the origin. For files with a hash in the name one year, and for <code>index.html</code> almost nothing.</li></ul>
+<p>An <b>invalidation</b> deletes files early. File names with a hash are better, because nothing has to be deleted.</p>
+<p>CloudFront also helps with answers that <b>can't</b> be cached: the connection ends near the user, and the rest goes through Amazon's network.</p>
+<h3>Protecting the origin</h3>
+<p>Nobody should be able to go around CloudFront. S3: <b>Origin Access Control</b>. Load balancer: in a private subnet with VPC origins, or a secret header that only CloudFront sends.</p>
+<h3>Protection</h3>
+<ul><li><b>AWS WAF</b> checks HTTP: SQL injection, known attackers, rate limits by address. Begin in <b>count</b> mode to see what would be blocked.</li><li><b>Shield Standard</b> protects against network floods and is included.</li></ul>
+<h3>Small code at the edge</h3>
+<p><b>CloudFront Functions</b> for very short things such as redirects and headers. <b>Lambda@Edge</b> for more, such as reading the body or calling other services.</p>
+<p>Certificates for CloudFront must be in ACM in the region <b>us-east-1</b>.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Personal pages in the cache</b><p>User A sees the data of user B. Use <code>private, no-store</code>, and don't cache paths with a login.</p></div><div class="pit"><b>Forwarding all headers and cookies</b><p>The hit rate falls to zero. Pass on only what's needed.</p></div><div class="pit"><b>Invalidating everything after each release</b><p>It's slow and loads the origin. Use hashes in the file names.</p></div><div class="pit"><b>The certificate is in Mumbai</b><p>CloudFront doesn't see it. It must be in us-east-1.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What does a CDN do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It keeps copies near the users, takes load off the origin and shortens the way, also for dynamic answers.</p></div></details><details class="iq"><summary><span>Alias vs CNAME in Route 53?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An alias points to AWS resources, is free and works at the root of a domain. A CNAME points to any name but not at the root.</p></div></details><details class="iq"><summary><span>How do you raise the cache hit rate?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A small cache key, long lifetimes for files with a hash, the same order of query parameters, and Origin Shield for many regions.</p></div></details><details class="iq"><summary><span>How do you move traffic from one region to another?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With weighted routing step by step, or with failover routing and health checks. Keep the TTL low.</p></div></details><details class="iq"><summary><span>How do you protect an app against bots and floods?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>CloudFront in front, WAF with managed rules and rate limits, Shield, and an origin that can't be reached directly.</p></div></details><details class="iq"><summary><span>CloudFront vs Global Accelerator?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>CloudFront caches and understands HTTP. Global Accelerator gives fixed addresses and a fast network way for TCP and UDP, without a cache.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a AWS mock interview with your voice.</p><a class="cta" href="../aws-mock-interview/" data-mock="aws">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The cache key decides about hits.</li><li>Hash in the name instead of invalidation.</li><li>Close the direct way to the origin.</li><li>WAF first counts, then blocks.</li></ol></div></div></section><nav class="pnav"><a href="../aw-compute/"><span>Previous lesson</span><b>EC2, containers and Lambda</b></a><a href="../aw-storage/"><span>Next lesson</span><b>S3, EBS and EFS</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in AWS</h2><ul><li><a href="../aw-iam/">Accounts, regions and IAM</a></li><li><a href="../aw-vpc/">VPC: subnets, gateways and security groups</a></li><li><a href="../aw-compute/">EC2, containers and Lambda</a></li><li><a href="../aw-storage/">S3, EBS and EFS</a></li><li><a href="../aw-data/">Databases, queues and events</a></li><li><a href="../aw-serverless/">Serverless: API Gateway, Step Functions, events</a></li><li><a href="../aw-ops/">CloudWatch, CloudTrail and security services</a></li><li><a href="../aw-design/">Designing for availability and cost</a></li><li><a href="../aw-trouble/">AWS situations: what would you do?</a></li><li><a href="../questions-aws/">AWS interview questions</a></li><li><a href="../quiz-aws/">AWS quiz</a></li><li><a href="../cards-aws/">AWS flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

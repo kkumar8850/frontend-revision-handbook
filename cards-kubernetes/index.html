@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Flashcards: 39 Quick Revision Cards</title>
+<meta name="description" content="Revise Kubernetes with 39 flashcards: quick cards on architecture, workloads, networking, probes, scaling, security and kubectl commands.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-kubernetes/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cards-kubernetes">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Kubernetes Flashcards: 39 Quick Revision Cards">
+<meta property="og:description" content="Revise Kubernetes with 39 flashcards: quick cards on architecture, workloads, networking, probes, scaling, security and kubectl commands.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-kubernetes/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes Flashcards: 39 Quick Revision Cards">
+<meta name="twitter:description" content="Revise Kubernetes with 39 flashcards: quick cards on architecture, workloads, networking, probes, scaling, security and kubectl commands.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/kubernetes/"},{"@type":"ListItem","position":4,"name":"Flashcards","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cards-kubernetes/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#685de6">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../kubernetes/">Kubernetes</a><span>/</span><span>Flashcards</span></nav><h1>Kubernetes flashcards</h1></header><section class="band"><div class="wrap"><dl><dt><b>Database of the cluster</b></dt><dd>etcd</dd><dt><b>Agent on each node</b></dt><dd>kubelet</dd><dt><b>Loop of compare and correct</b></dt><dd>Reconciliation</dd><dt><b>Documentation of a field</b></dt><dd><code>kubectl explain</code></dd><dt><b>Replace all pods step by step</b></dt><dd><code>kubectl rollout restart</code></dd><dt><b>Difference between file and cluster</b></dt><dd><code>kubectl diff -f</code></dd><dt><b>One pod on every node</b></dt><dd>DaemonSet</dd><dt><b>Runs to the end once</b></dt><dd>Job</dd><dt><b>Fixed names and volumes</b></dt><dd>StatefulSet</dd><dt><b>Default Service type</b></dt><dd>ClusterIP</dd><dt><b>Successor of Ingress</b></dt><dd>Gateway API</dd><dt><b>Address of service x in namespace y</b></dt><dd><code>x.y.svc.cluster.local</code></dd><dt><b>Temporary folder of a pod</b></dt><dd><code>emptyDir</code></dd><dt><b>Request for storage</b></dt><dd>PersistentVolumeClaim</dd><dt><b>Brings vault secrets into the cluster</b></dt><dd>External Secrets Operator</dd><dt><b>Go back to the last version</b></dt><dd><code>kubectl rollout undo</code></dd><dt><b>Requests equal limits</b></dt><dd>Class Guaranteed</dd><dt><b>Pause before SIGTERM</b></dt><dd><code>preStop</code></dd><dt><b>Scale by queue length</b></dt><dd>KEDA</dd><dt><b>Protects during node upgrades</b></dt><dd>PodDisruptionBudget</dd><dt><b>Why is a pod Pending?</b></dt><dd><code>kubectl describe pod</code></dd><dt><b>Test a permission</b></dt><dd><code>kubectl auth can-i</code></dd><dt><b>Strictest pod security level</b></dt><dd><code>restricted</code></dd><dt><b>Cloud rights without keys on EKS</b></dt><dd>EKS Pod Identity or IRSA</dd><dt><b>Roll back automatically on failure</b></dt><dd><code>helm upgrade --atomic</code></dd><dt><b>Apply a Kustomize folder</b></dt><dd><code>kubectl apply -k</code></dd><dt><b>Difference between Git and cluster</b></dt><dd>Drift</dd><dt><b>Delete what's no longer in Git</b></dt><dd><code>prune</code></dd><dt><b>One template for many clusters</b></dt><dd>ApplicationSet</dd><dt><b>Job before the sync</b></dt><dd><code>PreSync</code> hook</dd><dt><b>Teaches the API a new kind</b></dt><dd>CustomResourceDefinition</dd><dt><b>Object hangs in Terminating because of a…</b></dt><dd>Finalizer</dd><dt><b>Encryption between services without code</b></dt><dd>mTLS through a service mesh</dd><dt><b>Move pods away from a node</b></dt><dd><code>kubectl drain</code></dd><dt><b>Backup of cluster and volumes</b></dt><dd>Velero</dd><dt><b>Kubernetes releases per year</b></dt><dd>Three</dd><dt><b>Output of the crashed container</b></dt><dd><code>kubectl logs --previous</code></dd><dt><b>Test a pod without its Service</b></dt><dd><code>kubectl port-forward</code></dd><dt><b>Container for debugging in a running pod</b></dt><dd><code>kubectl debug</code></dd></dl></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Kubernetes</h2><ul><li><a href="../k8-arch/">How Kubernetes works</a></li><li><a href="../k8-kubectl/">Working fast with kubectl</a></li><li><a href="../k8-work/">Pods, Deployments and other workloads</a></li><li><a href="../k8-net/">Services, DNS and the Gateway API</a></li><li><a href="../k8-config/">Configuration, Secrets and storage</a></li><li><a href="../k8-health/">Probes, rollouts and resources</a></li><li><a href="../k8-scale/">Scaling and scheduling</a></li><li><a href="../k8-secure/">RBAC and pod security</a></li><li><a href="../k8-helm/">Helm, Kustomize and GitOps</a></li><li><a href="../k8-argo/">Argo CD in practice</a></li><li><a href="../k8-ops/">Custom resources, operators and service mesh</a></li><li><a href="../k8-upgrade/">Cluster upgrades, backup and etcd</a></li><li><a href="../k8-trouble/">Kubernetes troubleshooting</a></li><li><a href="../questions-kubernetes/">Kubernetes interview questions</a></li><li><a href="../quiz-kubernetes/">Kubernetes quiz</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

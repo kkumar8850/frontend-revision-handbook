@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selenium Architecture and Locators: CSS vs XPath</title>
+<meta name="description" content="What happens when Selenium clicks, how Selenium Manager finds drivers, choosing stable locators, and CSS vs XPath with common tasks.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/sl-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sl-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Selenium Architecture and Locators: CSS vs XPath">
+<meta property="og:description" content="What happens when Selenium clicks, how Selenium Manager finds drivers, choosing stable locators, and CSS vs XPath with common tasks.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/sl-core/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selenium Architecture and Locators: CSS vs XPath">
+<meta name="twitter:description" content="What happens when Selenium clicks, how Selenium Manager finds drivers, choosing stable locators, and CSS vs XPath with common tasks.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/software-testing/"},{"@type":"ListItem","position":3,"name":"Selenium","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/selenium/"},{"@type":"ListItem","position":4,"name":"How Selenium works, and good locators","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/sl-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"How Selenium works, and good locators","description":"What happens when Selenium clicks, how Selenium Manager finds drivers, choosing stable locators, and CSS vs XPath with common tasks.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/sl-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#058333">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../selenium/">Selenium</a><span>/</span><span>Core</span></nav><h1>How Selenium works, and good locators</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Selenium is still the most requested automation tool in job ads. The first questions: "What happens when you call <code>click()</code>?" and "Which locator do you choose?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Selenium is a <b>remote control</b>, WebDriver is the infrared language, and each browser has its own receiver, the driver.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>What happens</h3>
+<pre><code>your test → Selenium library → HTTP → chromedriver → Chrome</code></pre>
+<p>Your code sends commands in the <b>W3C WebDriver</b> standard. The driver (chromedriver, geckodriver) translates them for its browser. That's why every command is a small network request.</p>
+<p><b>Selenium Manager</b> has found and downloaded the right driver by itself since 4.6. You don't need <code>System.setProperty</code> any more.</p>
+<pre><code>import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+public class FirstTest {
+    public static void main(String[] args) {
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new", "--window-size=1400,900");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://shop.example.com/login");
+            driver.findElement(By.id("email")).sendKeys("asha@example.com");
+            driver.findElement(By.name("password")).sendKeys("secret");
+            driver.findElement(By.cssSelector("button[type='submit']")).click();
+            System.out.println(driver.getTitle());
+        } finally {
+            driver.quit();
+        }
+    }
+}</code></pre>
+<h3>Locators, best first</h3>
+<ol><li><code>data-testid</code> or a stable <b>id</b></li><li><code>name</code></li><li><b>CSS</b>: <code>form#login button[type='submit']</code></li><li>Link text, if it doesn't change</li><li><b>XPath</b>, when you need text or have to go upwards</li><li>Never: <code>/html/body/div[3]/div[2]/span</code></li></ol>
+<div class="tbl"><table><thead><tr><th>Task</th><th>CSS</th><th>XPath</th></tr></thead><tbody><tr><td>Attribute</td><td><code>input[name='q']</code></td><td><code>//input[@name='q']</code></td></tr><tr><td>Begins with</td><td><code>[id^='user-']</code></td><td><code>//*[starts-with(@id,'user-')]</code></td></tr><tr><td>Contains text</td><td>not possible</td><td><code>//button[contains(normalize-space(),'Save')]</code></td></tr><tr><td>Parent</td><td><code>tr:has(td.sold)</code></td><td><code>//td[@class='sold']/parent::tr</code></td></tr><tr><td>Second child</td><td><code>li:nth-child(2)</code></td><td><code>//li[2]</code></td></tr></tbody></table></div>
+<h3>A row by its content</h3>
+<p><code>//tr[td[normalize-space()='Asha']]//button[text()='Delete']</code> finds the Delete button in Asha's row. This pattern is asked again and again.</p>
+<h3>findElement and findElements</h3>
+<p><code>findElement</code> throws <code>NoSuchElementException</code> if nothing is there. <code>findElements</code> gives an empty list. Use the second to check that something does <b>not</b> exist.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Copying XPath from the browser's tools</b><p>It's a long path that breaks with the next change of the layout.</p></div><div class="pit"><b>Ids such as <code>input-4821</code></b><p>They're generated and change. Use a fixed part or another attribute.</p></div><div class="pit"><b><code>close()</code> instead of <code>quit()</code></b><p><code>close</code> only closes the window. The driver keeps running and fills the memory.</p></div><div class="pit"><b>Implicit trust in CSS classes</b><p>They change with the design. Ask for <code>data-testid</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does Selenium work?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The library sends W3C WebDriver commands over HTTP to the browser's driver, and the driver controls the browser.</p></div></details><details class="iq"><summary><span>Which locator do you prefer?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A test id or stable id, then name, then CSS. XPath if I need text or the parent.</p></div></details><details class="iq"><summary><span>CSS vs XPath?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>CSS is shorter and easy to read. XPath can search for text and go to the parent in all browsers. The difference in speed hardly matters today.</p></div></details><details class="iq"><summary><span>Absolute vs relative XPath?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Absolute begins at the root with <code>/html</code> and breaks with every change. Relative begins with <code>//</code> and searches for features.</p></div></details><details class="iq"><summary><span><code>findElement</code> vs <code>findElements</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The first throws an exception if nothing is found. The second returns an empty list.</p></div></details><details class="iq"><summary><span><code>close</code> vs <code>quit</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>close</code> closes the current window. <code>quit</code> ends the whole session and the driver.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Selenium mock interview with your voice.</p><a class="cta" href="../selenium-mock-interview/" data-mock="selenium">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Test, library, driver, browser.</li><li>Stable ids before everything else.</li><li>XPath for text and parents.</li><li>Always <code>quit()</code>, in <code>finally</code>.</li></ol></div></div></section><nav class="pnav"><a href="../selenium/"><span>Back to</span><b>Selenium</b></a><a href="../sl-waits/"><span>Next lesson</span><b>Waits: the reason most tests are flaky</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Selenium</h2><ul><li><a href="../sl-waits/">Waits: the reason most tests are flaky</a></li><li><a href="../sl-actions/">Frames, windows, alerts, uploads, shadow DOM</a></li><li><a href="../sl-testng/">TestNG and JUnit: structure, data, parallel</a></li><li><a href="../sl-grid/">Grid, headless, BiDi and what's new</a></li><li><a href="../sl-trouble/">Selenium problems: what would you do?</a></li><li><a href="../questions-selenium/">Selenium interview questions</a></li><li><a href="../quiz-selenium/">Selenium quiz</a></li><li><a href="../cards-selenium/">Selenium flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

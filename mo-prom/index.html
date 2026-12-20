@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus and PromQL: rate, Counter vs Gauge, Alerts</title>
+<meta name="description" content="Prometheus for interviews: pull, counters and gauges, the four PromQL queries you need, alert rules, cardinality, and how rate works.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/mo-prom/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="mo-prom">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Prometheus and PromQL: rate, Counter vs Gauge, Alerts">
+<meta property="og:description" content="Prometheus for interviews: pull, counters and gauges, the four PromQL queries you need, alert rules, cardinality, and how rate works.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/mo-prom/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prometheus and PromQL: rate, Counter vs Gauge, Alerts">
+<meta name="twitter:description" content="Prometheus for interviews: pull, counters and gauges, the four PromQL queries you need, alert rules, cardinality, and how rate works.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Monitoring and Incidents","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/monitoring/"},{"@type":"ListItem","position":4,"name":"Prometheus and PromQL","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/mo-prom/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Prometheus and PromQL","description":"Prometheus for interviews: pull, counters and gauges, the four PromQL queries you need, alert rules, cardinality, and how rate works.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/mo-prom/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#c34a02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../monitoring/">Monitoring and Incidents</a><span>/</span><span>Signals</span></nav><h1>Prometheus and PromQL</h1><p class="lmeta"><span>Lesson 2 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Prometheus is the standard in the Kubernetes world. "What does <code>rate</code> do?" and "pull or push?" come up nearly every time.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Prometheus is a <b>meter reader</b>. He walks by every 15 seconds, reads the number on the meter and writes it down. How much was used, he calculates from the differences.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>How it works</h3>
+<ol><li>The app shows its values at <code>/metrics</code>.</li><li>Prometheus <b>fetches</b> them regularly (pull).</li><li>Rules calculate and check. The <b>Alertmanager</b> groups alarms and sends them.</li><li><b>Grafana</b> draws the graphs.</li></ol>
+<pre><code># TYPE http_requests_total counter
+http_requests_total{method="GET",status="200"} 10234
+http_requests_total{method="GET",status="500"} 17</code></pre>
+<div class="tbl"><table><thead><tr><th>Type</th><th>Behaviour</th><th>Example</th></tr></thead><tbody><tr><td><b>Counter</b></td><td>Only goes up, starts at 0 after a restart</td><td>Requests</td></tr><tr><td><b>Gauge</b></td><td>Goes up and down</td><td>Memory, queue length</td></tr><tr><td><b>Histogram</b></td><td>Counts in buckets</td><td>Duration</td></tr></tbody></table></div>
+<h3>The four queries you need</h3>
+<pre><code># requests per second, for each service
+sum by (service) (rate(http_requests_total[5m]))
+
+# share of errors
+sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+
+# p95 of the duration
+histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+
+# will the disk be full in 4 hours?
+predict_linear(node_filesystem_avail_bytes[1h], 4 * 3600) &lt; 0</code></pre>
+<ul><li><code>rate</code> gives the growth <b>per second</b> over a time range and handles restarts. A counter without <code>rate</code> is rarely useful.</li><li>**First <code>rate</code>, then <code>sum</code>**. The other way round, a restart of one server looks like a jump.</li><li>For <code>histogram_quantile</code> with classic buckets, the label <code>le</code> must be kept.</li></ul>
+<h3>An alarm</h3>
+<pre><code>groups:
+  - name: orders
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{service="orders",status=~"5.."}[5m]))
+            / sum(rate(http_requests_total{service="orders"}[5m])) &gt; 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 2% of the orders API requests fail"
+          runbook: https://wiki.example.com/runbooks/orders-errors</code></pre>
+<p><code>for: 10m</code> waits until the problem has lasted for ten minutes. A single peak doesn't wake anyone.</p>
+<h3>Limits</h3>
+<p>One Prometheus stores on one machine, usually for a few weeks. For longer times and many clusters there's Thanos, Mimir or VictoriaMetrics. Short jobs that end before they're fetched use the Pushgateway.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>rate</code> over a window that's too short</b><p>It needs at least two values. Take four times the fetch interval or more.</p></div><div class="pit"><b>Labels with endless values</b><p>Every combination is its own time series. Ids and full URLs are forbidden.</p></div><div class="pit"><b>Alarm without <code>for</code></b><p>It flutters on every short peak.</p></div><div class="pit"><b>A missing metric</b><p>If the app is completely down, there are no errors either. Also set an alarm on <code>up == 0</code> or <code>absent(…)</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does Prometheus collect data?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It fetches <code>/metrics</code> from its targets at a fixed interval. It finds the targets automatically, for example through the Kubernetes API.</p></div></details><details class="iq"><summary><span>Pull vs push?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With pull, Prometheus knows at once when a target doesn't answer, and apps don't need to know the monitoring. Push fits short jobs and networks that can't be reached.</p></div></details><details class="iq"><summary><span>Counter vs gauge?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A counter only rises and is used with <code>rate</code>. A gauge is a current value that goes up and down.</p></div></details><details class="iq"><summary><span><code>rate</code> vs <code>irate</code> vs <code>increase</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>rate</code> is the average per second over the window, <code>irate</code> uses only the last two values, and <code>increase</code> is the total growth in the window.</p></div></details><details class="iq"><summary><span>What is cardinality?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The number of different time series, so all combinations of labels. Too many make Prometheus slow and use a lot of memory.</p></div></details><details class="iq"><summary><span>What does the Alertmanager do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It groups, silences and forwards alarms, and suppresses follow-up alarms when a larger one is already active.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Monitoring and Incidents mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="monitoring">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Pull from <code>/metrics</code>.</li><li>Counters always with <code>rate</code>.</li><li>First <code>rate</code>, then <code>sum</code>.</li><li>Few label values.</li></ol></div></div></section><nav class="pnav"><a href="../mo-basics/"><span>Previous lesson</span><b>Metrics, logs and traces</b></a><a href="../mo-grafana/"><span>Next lesson</span><b>Dashboards and alert routing</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Monitoring and Incidents</h2><ul><li><a href="../mo-basics/">Metrics, logs and traces</a></li><li><a href="../mo-grafana/">Dashboards and alert routing</a></li><li><a href="../mo-logs/">Logging and tracing in practice</a></li><li><a href="../mo-slo/">SLOs, error budgets and good alerts</a></li><li><a href="../mo-incident/">Incidents and postmortems</a></li><li><a href="../mo-load/">Load tests and capacity</a></li><li><a href="../questions-monitoring/">Monitoring and Incidents interview questions</a></li><li><a href="../quiz-monitoring/">Monitoring and Incidents quiz</a></li><li><a href="../cards-monitoring/">Monitoring and Incidents flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

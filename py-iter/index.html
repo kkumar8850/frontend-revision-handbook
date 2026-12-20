@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Generators vs Iterators: yield Explained</title>
+<meta name="description" content="Iterable vs iterator vs generator in Python, how yield pauses a function, yield from, itertools, and reading a file larger than memory.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-iter/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-iter">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python Generators vs Iterators: yield Explained">
+<meta property="og:description" content="Iterable vs iterator vs generator in Python, how yield pauses a function, yield from, itertools, and reading a file larger than memory.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-iter/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python Generators vs Iterators: yield Explained">
+<meta name="twitter:description" content="Iterable vs iterator vs generator in Python, how yield pauses a function, yield from, itertools, and reading a file larger than memory.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/python/"},{"@type":"ListItem","position":4,"name":"Iterators and generators","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-iter/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Iterators and generators","description":"Iterable vs iterator vs generator in Python, how yield pauses a function, yield from, itertools, and reading a file larger than memory.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/py-iter/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Going deeper</span></nav><h1>Iterators and generators</h1><p class="lmeta"><span>Lesson 7 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Read a 50 GB log file on a laptop" is a generator question. So is "what's the difference between an iterable and an iterator?", which many people can't answer cleanly.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A list is a <b>cooked buffet</b>: everything is on the table. A generator is a <b>cook who makes one dish at a time</b> when you ask, and remembers where he stopped.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Two words</h3>
+<ul><li>An <b>iterable</b> can give you an iterator: it has <code>__iter__</code>. Lists, strings, files and dicts.</li><li>An <b>iterator</b> gives the next item: it has <code>__next__</code> and raises <code>StopIteration</code> at the end. It can be used <b>once</b>.</li></ul>
+<p><code>for x in things</code> calls <code>iter(things)</code>, then <code>next()</code> until <code>StopIteration</code>.</p>
+<h3>Generators</h3>
+<p>A function with <code>yield</code> returns a generator. Nothing in it runs until the first <code>next()</code>.</p>
+<pre><code>def read_errors(path):
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if " 500 " in line:
+                yield line.rstrip()
+
+def batches(items, size):
+    batch = []
+    for item in items:
+        batch.append(item)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+for group in batches(read_errors("access.log"), 1000):
+    save(group)</code></pre>
+<p>Only one batch is in memory, whatever the size of the file. Generators connect like pipes, each pulling from the one before.</p>
+<h3>yield from and itertools</h3>
+<p><code>yield from other()</code> passes on everything from another generator, which is handy for trees. <code>itertools</code> has the building blocks: <code>islice</code>, <code>chain</code>, <code>groupby</code>, <code>batched</code>, <code>count</code>.</p>
+<p><code>groupby</code> only groups <b>neighbours</b>, so sort by the same key first.</p>
+<h3>List or generator</h3>
+<div class="tbl"><table><thead><tr><th>List</th><th>Generator</th></tr></thead><tbody><tr><td>Small data</td><td>Large or endless data</td></tr><tr><td>Used several times</td><td>Used once</td></tr><tr><td>Needs <code>len</code> or an index</td><td>Only one pass</td></tr></tbody></table></div>
+<h3>Your own iterable</h3>
+<p>Write <code>__iter__</code> as a generator. Then every loop gets a fresh iterator:</p>
+<pre><code>class Tree:
+    def __init__(self, value, children=()):
+        self.value, self.children = value, children
+    def __iter__(self):
+        yield self.value
+        for child in self.children:
+            yield from child</code></pre></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using a generator twice</b><p>The second time it's empty. Create it again, or make a list.</p></div><div class="pit"><b><code>len(generator)</code></b><p>It has no length. Count with <code>sum(1 for _ in g)</code>, which uses it up.</p></div><div class="pit"><b><code>list(file)</code> for large files</b><p>You load everything. Loop over the file.</p></div><div class="pit"><b><code>groupby</code> without sorting</b><p>The same key appears in several groups.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Iterable vs iterator?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An iterable can be looped over and returns a new iterator from <code>__iter__</code>. An iterator gives one item at a time with <code>__next__</code>, remembers its place and is used up after one pass.</p></div></details><details class="iq"><summary><span>What is a generator?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A function with <code>yield</code>. Calling it returns an iterator. It runs to the next <code>yield</code>, hands out a value and pauses with its variables intact.</p></div></details><details class="iq"><summary><span>Why use generators?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They use almost no memory, start giving results at once and can describe endless sequences. Pipelines of them are easy to read.</p></div></details><details class="iq"><summary><span><code>yield</code> vs <code>return</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>return</code> ends the function. <code>yield</code> gives a value and pauses, and the function continues at the next request. A <code>return</code> in a generator ends the iteration.</p></div></details><details class="iq"><summary><span>How would you process a file larger than memory?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Loop over the file object, which reads line by line, filter with generators and write in batches.</p></div></details><details class="iq"><summary><span>What does <code>yield from</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It passes on all values of another iterable. It replaces a loop with <code>yield</code> and is common in recursive code such as walking a tree.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Iterables create iterators, and iterators are used once.</li><li>Generators run only when asked.</li><li>They keep memory flat.</li><li>Loop over files directly.</li><li>Sort before <code>groupby</code>.</li></ol></div></div></section><nav class="pnav"><a href="../py-decorators/"><span>Previous lesson</span><b>Decorators</b></a><a href="../py-typing/"><span>Next lesson</span><b>Type hints and Pydantic</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

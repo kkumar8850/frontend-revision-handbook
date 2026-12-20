@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express 5 Routing: req.params vs req.query vs req.body</title>
+<meta name="description" content="Read params, query and body in Express, build a router for one resource, put routes in the right order, and learn what changed in Express 5.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-app/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ex-app">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Express 5 Routing: req.params vs req.query vs req.body">
+<meta property="og:description" content="Read params, query and body in Express, build a router for one resource, put routes in the right order, and learn what changed in Express 5.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-app/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Express 5 Routing: req.params vs req.query vs req.body">
+<meta name="twitter:description" content="Read params, query and body in Express, build a router for one resource, put routes in the right order, and learn what changed in Express 5.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Express and Fastify","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/express/"},{"@type":"ListItem","position":4,"name":"Express basics: routing, requests and responses","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-app/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Express basics: routing, requests and responses","description":"Read params, query and body in Express, build a router for one resource, put routes in the right order, and learn what changed in Express 5.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/ex-app/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#047b93">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Express</span></nav><h1>Express basics: routing, requests and responses</h1><p class="lmeta"><span>Lesson 1 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Express questions start simple: "how do you read a query parameter?" Then they check whether you know what changed in Express 5.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An Express app is a <b>list of rules</b>, read from top to bottom. Each rule says "if the method and path match, run this function". The first function that answers ends the search.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Where the data comes from</h3>
+<div class="tbl"><table><thead><tr><th>You want</th><th>Read</th><th>Example</th></tr></thead><tbody><tr><td>Part of the path</td><td><code>req.params.id</code></td><td><code>/users/42</code></td></tr><tr><td>After the <code>?</code></td><td><code>req.query.page</code></td><td><code>/users?page=2</code></td></tr><tr><td>The body</td><td><code>req.body</code></td><td>JSON or a form</td></tr><tr><td>A header</td><td><code>req.get('authorization')</code></td><td></td></tr></tbody></table></div>
+<p>Everything in <code>params</code> and <code>query</code> is a <b>string</b>, and a query value can also be an array or missing. Check it before you use it.</p>
+<h3>A router for one resource</h3>
+<pre><code>import { Router } from 'express';
+
+const users = [{ id: 1, name: 'Asha' }, { id: 2, name: 'Ravi' }];
+export const usersRouter = Router();
+
+usersRouter.get('/', (req, res) =&gt; {
+  const search = String(req.query.search ?? '').toLowerCase();
+  res.json(users.filter(u =&gt; u.name.toLowerCase().includes(search)));
+});
+
+usersRouter.get('/:id', (req, res) =&gt; {
+  const user = users.find(u =&gt; u.id === Number(req.params.id));
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  res.json(user);
+});
+
+usersRouter.post('/', (req, res) =&gt; {
+  const user = { id: users.length + 1, name: req.body.name };
+  users.push(user);
+  res.status(201).location(`/users/${user.id}`).json(user);
+});</code></pre>
+<pre><code>app.use(express.json());
+app.use('/users', usersRouter);</code></pre>
+<p>A <code>Router</code> is a small app. It has its own routes and middleware, and you mount it under a path.</p>
+<h3>What changed in Express 5</h3>
+<ul><li>A rejected promise in a handler goes to the error handler by itself.</li><li>Wildcards need a name: <code>/files/*path</code> instead of <code>/files/*</code>.</li><li>Optional parts use braces: <code>/users{/:id}</code> instead of <code>/users/:id?</code>.</li><li><code>req.query</code> can't be reassigned any more.</li><li><code>req.body</code> is <code>undefined</code> if no parser ran. It used to be <code>{}</code>.</li></ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>/users/:id</code> registered before <code>/users/me</code></b><p>"me" is taken as an id. Put fixed paths first.</p></div><div class="pit"><b>Forgetting <code>express.json()</code></b><p><code>req.body</code> is undefined, and reading a field throws.</p></div><div class="pit"><b>No <code>return</code> after an early answer</b><p>The code goes on and tries to send a second response.</p></div><div class="pit"><b>Comparing <code>req.params.id === 42</code></b><p>The param is a string, so it's never equal.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span><code>req.params</code>, <code>req.query</code> and <code>req.body</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>params</code> are named parts of the path, <code>query</code> is everything after the question mark, and <code>body</code> is the parsed content of the request. The first two contain strings.</p></div></details><details class="iq"><summary><span><code>app.use</code> vs <code>app.get</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>app.use</code> matches any method and every path that starts with the given one. <code>app.get</code> matches only GET and the whole path.</p></div></details><details class="iq"><summary><span>What is <code>express.Router</code> for?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It groups the routes and middleware of one feature. You mount it with a prefix, so each feature lives in its own file.</p></div></details><details class="iq"><summary><span><code>res.send</code> vs <code>res.json</code> vs <code>res.end</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>json</code> turns a value into JSON and sets the content type. <code>send</code> chooses the type from the value. <code>end</code> finishes without doing anything else.</p></div></details><details class="iq"><summary><span>What's new in Express 5?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Async errors are forwarded automatically, wildcard and optional paths have a new syntax, and several old methods were removed. The upgrade is mostly changing paths.</p></div></details><details class="iq"><summary><span>How do you serve static files?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>With <code>express.static('public')</code>. In production a CDN or a proxy such as Nginx usually does it, because it's faster and keeps Node free.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Routes are checked from top to bottom.</li><li>Params and query values are strings.</li><li>One router per feature.</li><li>Fixed paths before paths with parameters.</li><li>Express 5 forwards async errors.</li></ol></div></div></section><nav class="pnav"><a href="../express/"><span>Back to</span><b>Express and Fastify</b></a><a href="../ex-middleware/"><span>Next lesson</span><b>Writing your own middleware</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-security/">Cookies, CORS and secure defaults</a></li><li><a href="../ex-structure/">Structure and testing of an Express app</a></li><li><a href="../fs-core/">Fastify: schemas, hooks and plugins</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Find a Performance Bottleneck</title>
+<meta name="description" content="Read performance results: find the knee, match signs with causes, and solve five cases such as N+1 queries and full connection pools.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pf-analyse/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pf-analyse">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="How to Find a Performance Bottleneck">
+<meta property="og:description" content="Read performance results: find the knee, match signs with causes, and solve five cases such as N+1 queries and full connection pools.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pf-analyse/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Find a Performance Bottleneck">
+<meta name="twitter:description" content="Read performance results: find the knee, match signs with causes, and solve five cases such as N+1 queries and full connection pools.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/software-testing/"},{"@type":"ListItem","position":3,"name":"Performance Testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/performance-testing/"},{"@type":"ListItem","position":4,"name":"Finding the bottleneck","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pf-analyse/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Finding the bottleneck","description":"Read performance results: find the knee, match signs with causes, and solve five cases such as N+1 queries and full connection pools.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pf-analyse/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#c6348d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../performance-testing/">Performance Testing</a><span>/</span><span>Results</span></nav><h1>Finding the bottleneck</h1><p class="lmeta"><span>Lesson 4 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Response time doubles from 300 users on. How do you proceed?" Running a tool is easy. Reading the result is the job.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A system is a <b>garden hose with several thin spots</b>. Only the thinnest counts. If you widen it, the next one shows.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Read the curve</h3>
+<p>As the load rises, look at three lines:</p>
+<ol><li>Throughput rises evenly, time stays the same: <b>healthy</b>.</li><li>Throughput flattens, time rises: the <b>knee</b>. That's the limit.</li><li>Throughput falls, errors rise: <b>overload</b>.</li></ol>
+<h3>What's full at the knee?</h3>
+<div class="tbl"><table><thead><tr><th>Sign</th><th>Suspect</th><th>Next step</th></tr></thead><tbody><tr><td>CPU of the app at 100%</td><td>Calculation, JSON, loops</td><td>Profiler, flame graph</td></tr><tr><td>CPU low, time high</td><td><b>Waiting</b>: database, lock, other service</td><td>Traces, thread dump</td></tr><tr><td>Database CPU high</td><td>Missing index, N+1</td><td>Slow query log, <code>EXPLAIN</code></td></tr><tr><td>"Timeout waiting for connection"</td><td>Pool too small, or connections held too long</td><td>Pool metrics</td></tr><tr><td>Memory rises steadily</td><td>Leak</td><td>Heap dumps, compare two</td></tr><tr><td>Regular short pauses</td><td>Garbage collection</td><td>GC log</td></tr><tr><td>All fine, still slow</td><td>Network, load generator, limits</td><td>Test from elsewhere</td></tr></tbody></table></div>
+<p>"CPU low but slow" is the most common case, and it always means: somebody's waiting.</p>
+<h3>Method</h3>
+<ol><li>Have I measured correctly? Check generator, errors, data.</li><li>From when? Which endpoint? Only some servers?</li><li>Follow one slow request with a <b>trace</b>.</li><li>One suspicion, <b>one</b> change, the same test again.</li><li>Write down before and after.</li></ol>
+<h3>Try it: what's the cause?</h3>
+<p><b>1. 10 products: 60 ms. 1,000 products: 4 seconds. The database shows 1,001 queries.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>N+1: one query for the list and one for each product. Load everything with a JOIN or with <code>IN (…)</code>.</p></details>
+<p><b>2. Everything's fast, but every 10 minutes there's a peak of 5 seconds.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Something regular: a cache expires and everyone rebuilds it at once, a scheduled job, or garbage collection. Compare the times. For caches: renew before expiry, and only once.</p></details>
+<p><b>3. From exactly 100 simultaneous users, the time rises like a staircase. The CPU is at 20%.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>A limit with a round number: connection pool, threads or workers. Look at its waiting queue. Don't just raise it: first ask why each connection is used for so long.</p></details>
+<p><b>4. Two servers instead of one bring hardly any more throughput.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The bottleneck is shared: the database, a lock, an external service. Or the load balancer sends nearly everything to one server.</p></details>
+<p><b>5. The test is great, and production is slow.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Too little data, cache always warm, no other users, short distance, few different products. Rebuild it from real logs.</p></details>
+<h3>The report</h3>
+<p>One page: goal, result (met or not), one graph, the bottleneck, a suggestion with cost, risks. Raw data in the appendix.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Changing five things at once</b><p>You don't know what helped, and something probably harmed.</p></div><div class="pit"><b>Buying a larger server first</b><p>It doesn't help against locks and N+1.</p></div><div class="pit"><b>The first run counts</b><p>Caches are cold and code isn't compiled yet. Warm up first, but know the cold value too.</p></div><div class="pit"><b>Only reporting numbers</b><p>Say what they mean and what should be done.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Response time doubles from 300 users. How do you proceed?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Check the measurement, look at which resource is full at this point, follow a slow request with a trace, change one thing, and repeat.</p></div></details><details class="iq"><summary><span>The CPU is low, but the answers are slow. Why?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Requests are waiting for a database, locks, a full pool or another service. Traces and thread dumps show where.</p></div></details><details class="iq"><summary><span>How do you find a memory leak?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A soak test, then compare two heap dumps and see which objects increase and who holds them.</p></div></details><details class="iq"><summary><span>How do you recognise the saturation point?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Throughput no longer rises although the load does, and response times climb.</p></div></details><details class="iq"><summary><span>What belongs in a performance report?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Goals and results, test conditions, a graph, the bottleneck with evidence, recommendations and risks.</p></div></details><details class="iq"><summary><span>Test and production differ. What could be the reason?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Amount of data, cache, network, hardware, other load and unrealistic usage.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Performance Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="performance-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Search for the knee.</li><li>Low CPU and slow means waiting.</li><li>One change per run.</li><li>The report ends with a recommendation.</li></ol></div></div></section><nav class="pnav"><a href="../pf-k6/"><span>Previous lesson</span><b>k6, Gatling and tests in the pipeline</b></a><a href="../quiz-performance-testing/"><span>Last lesson done</span><b>Take the Performance Testing quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Performance Testing</h2><ul><li><a href="../pf-basics/">Performance testing: terms and test types</a></li><li><a href="../pf-jmeter/">JMeter: what you have to know</a></li><li><a href="../pf-k6/">k6, Gatling and tests in the pipeline</a></li><li><a href="../questions-performance-testing/">Performance Testing interview questions</a></li><li><a href="../quiz-performance-testing/">Performance Testing quiz</a></li><li><a href="../cards-performance-testing/">Performance Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>

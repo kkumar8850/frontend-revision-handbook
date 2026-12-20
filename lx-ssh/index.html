@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH Keys, Bastion, Tunnels and Hardening Explained</title>
+<meta name="description" content="How SSH keys work, jumping through a bastion, local and remote tunnels, rsync, hardening sshd, and certificates for many servers.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-ssh/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-ssh">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SSH Keys, Bastion, Tunnels and Hardening Explained">
+<meta property="og:description" content="How SSH keys work, jumping through a bastion, local and remote tunnels, rsync, hardening sshd, and certificates for many servers.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-ssh/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSH Keys, Bastion, Tunnels and Hardening Explained">
+<meta name="twitter:description" content="How SSH keys work, jumping through a bastion, local and remote tunnels, rsync, hardening sshd, and certificates for many servers.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3038533952">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"DevOps","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/linux/"},{"@type":"ListItem","position":4,"name":"SSH and server access","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-ssh/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"SSH and server access","description":"How SSH keys work, jumping through a bastion, local and remote tunnels, rsync, hardening sshd, and certificates for many servers.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/lx-ssh/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>Networking</span></nav><h1>SSH and server access</h1><p class="lmeta"><span>Lesson 5 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Everyone uses SSH daily, so the questions go deeper: how do keys work, how do you get through a bastion, and how do you lock down a server?</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Your public key is a <b>padlock</b> that you can give to everyone. The private key opens it and never leaves your pocket.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Keys</h3>
+<pre><code>ssh-keygen -t ed25519 -C "asha@laptop"
+ssh-copy-id app@server1.example.com</code></pre>
+<p>The public key goes into <code>~/.ssh/authorized_keys</code> on the server. When you sign in, the server sends something to sign, and only the private key can do that. The key itself is never sent.</p>
+<p>SSH is strict about permissions: <code>700</code> for <code>~/.ssh</code> and <code>600</code> for private keys and <code>authorized_keys</code>.</p>
+<h3>~/.ssh/config</h3>
+<pre><code>Host bastion
+  HostName bastion.example.com
+  User asha
+
+Host app-*
+  User app
+  ProxyJump bastion
+  IdentityFile ~/.ssh/id_ed25519</code></pre>
+<p><code>ssh app-1</code> then goes through the bastion by itself. Your private key stays on your computer.</p>
+<h3>Tunnels</h3>
+<pre><code>ssh -L 5433:db.internal:5432 bastion     # the remote database on local port 5433
+ssh -R 8080:localhost:3000 server1       # your local app, reachable on the server</code></pre>
+<p><code>-L</code> brings something from there to you. <code>-R</code> brings something from you to there.</p>
+<h3>Copying</h3>
+<p><code>rsync -avz --delete ./dist/ app@server1:/srv/app/</code> only sends what's different. With a slash at the end of <code>./dist/</code> the <b>content</b> is copied, without it the folder itself.</p>
+<h3>Locking down a server</h3>
+<p>In <code>/etc/ssh/sshd_config</code>:</p>
+<pre><code>PermitRootLogin no
+PasswordAuthentication no
+AllowUsers app deploy</code></pre>
+<p>Check with <code>sshd -t</code>, reload, and <b>keep your session open</b> while you test a second one.</p>
+<h3>At larger scale</h3>
+<p>Copying keys to 300 servers doesn't work: who removes them when somebody leaves? Better: <b>SSH certificates</b> with a short life, or access without SSH, such as AWS Session Manager. Both are tied to single sign-on and are logged.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Agent forwarding (<code>-A</code>) to strange servers</b><p>An admin there can use your key while you're connected. Use <code>ProxyJump</code>.</p></div><div class="pit"><b>The same private key for the whole team</b><p>You can't see who it was, and can't lock out one person.</p></div><div class="pit"><b>Accepting "host key changed" without thinking</b><p>It can be a new server, or an attack. Check the fingerprint.</p></div><div class="pit"><b>Moving the port and feeling safe</b><p>It only reduces noise in the log. Keys and no passwords are what protects.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does SSH key authentication work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The server knows the public key. The client signs a challenge with the private key, and the server checks the signature. No secret is sent.</p></div></details><details class="iq"><summary><span>What is a bastion host?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A single, well-protected server through which you reach the private ones. With <code>ProxyJump</code> it happens automatically.</p></div></details><details class="iq"><summary><span>Local vs remote port forwarding?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>-L</code> makes a remote service available locally. <code>-R</code> makes a local service available on the remote side.</p></div></details><details class="iq"><summary><span>How do you harden SSH?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Only keys, no root, only certain users, reachable only from a VPN or bastion, current software, and logs.</p></div></details><details class="iq"><summary><span>"Permission denied (publickey)": how do you look for the reason?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>ssh -v</code> shows which keys are offered. Then user name, <code>authorized_keys</code>, its permissions, and the log on the server.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The private key never leaves your computer.</li><li><code>ProxyJump</code> instead of agent forwarding.</li><li>700 for the folder, 600 for the keys.</li><li>Test a second session before you close the first.</li></ol></div></div></section><nav class="pnav"><a href="../lx-bash/"><span>Previous lesson</span><b>Shell scripts that don't break</b></a><a href="../lx-net/"><span>Next lesson</span><b>Networking: IP, ports, DNS and load balancers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-proc/">Processes, signals and systemd</a></li><li><a href="../lx-disk/">Disks, file systems and boot</a></li><li><a href="../lx-bash/">Shell scripts that don't break</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-web/">TLS, reverse proxies and Nginx</a></li><li><a href="../lx-cmds/">Read the output: what's going on here?</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=9d992e8f68"></script>
+</body>
+</html>
