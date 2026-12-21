@@ -47,10 +47,10 @@ const PFILM={
           if(p>.75){S.sc.carry='';}S.dr[i].op=pfSeg(p,.7,.9);S.kp.nod=pfSeg(p,.6,1);S.kp.say='Got it, saved.';S.kp.sop=pfSeg(p,.3,.5);}});
         from=f.KX;
       }else{
-        P.push({d:2000,c:'They found the pair: 4 at index 3 and 7 at index 4 add up to 11.',f:(S,p)=>{S.sc.x=f.KX;S.glass.op=1-pfSeg(p,0,.2);S.dr[3].glow=1;S.dr[3].out=1;S.kp.sop=1;
+        P.push({d:2000,c:'They found the pair: 4 at index 3 and 7 at index 4 add up to 11.',f:(S,p)=>{S.sc.x=f.KX;S.glass.op=1-pfSeg(p,0,.2);S.dr[3].glow=1;S.dr[3].out=1;S.kp.sop=1-pfSeg(p,.1,.25);
           S.sc.jump=Math.abs(Math.sin(Math.PI*2*p))*(1-p*.3);S.kp.jump=Math.abs(Math.sin(Math.PI*2*p+.6))*(1-p*.3);S.conf=p;S.arc=pfEase(pfSeg(p,.1,.6));
           S.cells[3].ok=pfSeg(p,.1,.4);S.cells[4].ok=pfSeg(p,.1,.4);}});
-        P.push({d:2400,c:'Return [3, 4]. Scout walked the array once, so the time is O(n).',f:(S,p)=>{S.sc.x=f.KX;S.dr[3].glow=1;S.dr[3].out=1;S.kp.sop=1;S.arc=1;S.cells[3].ok=1;S.cells[4].ok=1;S.conf=1+p;S.ans=pfEase(pfSeg(p,0,.3));}});
+        P.push({d:2400,c:'Return [3, 4]. Scout walked the array once, so the time is O(n).',f:(S,p)=>{S.sc.x=f.KX;S.dr[3].glow=1;S.dr[3].out=1;S.kp.sop=0;S.arc=1;S.cells[3].ok=1;S.cells[4].ok=1;S.conf=1+p;S.ans=pfEase(pfSeg(p,0,.3));}});
       }
     });
     return P;
@@ -103,7 +103,7 @@ const PFILM={
       cab.attr('opacity',S.cab);
       S.dr.forEach((s,k)=>{dr[k].d.attr('opacity',s.op).attr('transform',`translate(${-26*s.out},0)`);dr[k].b.attr('fill',mix(C.cell,C.okbg,s.glow)).attr('stroke',mix(C.line,C.ok,s.glow));});
       glass.attr('transform',`translate(${470-4},${S.glass.y+16})`).attr('opacity',S.glass.op);
-      const sJ=S.sc.jump*34,kJ=S.kp.jump*34,carrying=!!S.sc.carry&&S.sc.cfree<1;
+      const sJ=S.sc.jump*34,kJ=S.kp.jump*34,carrying=!!S.sc.carry&&S.sc.cfree===0;
       pose(sc,S.sc.x,S.sc.hop+sJ,S.sc.w,carrying);
       const shake=Math.sin(S.kp.shake*Math.PI*6)*5*(S.kp.shake<1?1:0),nod=Math.sin(S.kp.nod*Math.PI*4)*4*(S.kp.nod<1?1:0);
       pose(kp,f.KPX,kJ,0,false,`translate(${shake},${nod})`);kp.p.attr('opacity',S.kp.op);
@@ -111,7 +111,7 @@ const PFILM={
       const cx=S.sc.cfree>0?S.sc.cx:S.sc.x,cy=S.sc.cfree>0?S.sc.cy:GY-118-S.sc.hop-sJ;
       card.attr('transform',`translate(${cx},${cy})`).attr('opacity',S.sc.carry?1:0);cardT.text(S.sc.carry);
       const bx=Math.max(130,Math.min(500,S.sc.x));sb.b.attr('transform',`translate(${bx},${GY-170-S.sc.hop})`).attr('opacity',S.sc.bop);sb.t.text(S.sc.bub);
-      kb.b.attr('transform',`translate(${f.KPX-72},${GY-190-kJ})`).attr('opacity',S.kp.sop);kb.t.text(S.kp.say);
+      kb.b.attr('transform',`translate(${f.KPX-80},${GY-155-kJ})`).attr('opacity',S.kp.sop);kb.t.text(S.kp.say);
       conf.forEach((r,k)=>{const t=S.conf,ok=t>0&&t<2;if(!ok){r.attr('opacity',0);return;}const x0=300+((k*97)%300)-80,sp=.5+((k*37)%10)/10;
         r.attr('opacity',t>1.6?(2-t)/.4:1).attr('transform',`translate(${x0+Math.sin(t*6+k)*14},${-20+t*170*sp}) rotate(${t*360*sp+k*40})`);});
     };
