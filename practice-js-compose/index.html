@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Compose functions","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-compose/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Compose functions (JavaScript)","description":"Write compose in JavaScript to combine functions right to left, and check it with tests that run in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-compose/"}]</script>
 </head>
 <body data-page="code">
@@ -51,7 +51,7 @@
 <main class="main" id="main">
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Frontend classics</span></nav><h1>Compose functions</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lv cx-lv-e">Easy</span></p></header>
   <div class="cx" data-pr="compose"><div class="cx-q"><div class="prose"><p>Write <code>compose(...fns)</code>. <code>compose(f, g, h)(x)</code> returns <code>f(g(h(x)))</code>. With no functions it returns the input unchanged.</p></div>
-  
+  <div class="viz pv" data-viz="pv-compose"><p class="viz-t">Watch a value pass through composed functions</p><p class="viz-s">compose(f, g, h)(3) = f(g(h(3))). The value starts at the right, with h.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>compose runs the functions from right to left, like reduceRight.</li><li>3 goes to h first.</li><li>h adds 1: 4.</li><li>h passes 4 on to g.</li><li>g doubles it: 8.</li><li>g passes 8 on to f.</li><li>f subtracts 1: 7.</li><li>The result is 7. With no functions at all, compose returns the input unchanged.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Runs right to left</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>reduceRight walks the list from the end.</p></details></div>
@@ -68,6 +68,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

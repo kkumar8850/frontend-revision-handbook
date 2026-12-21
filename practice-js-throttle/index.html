@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Throttle","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-throttle/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Throttle (JavaScript)","description":"Write throttle in JavaScript with tests you run in the browser: run a function at most once per time window, starting with the first call.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-throttle/"}]</script>
 </head>
 <body data-page="code">
@@ -54,7 +54,7 @@
 <ul><li>The first call runs straight away.</li><li>Calls during the next <code>wait</code> ms are ignored.</li><li>Pass on the arguments and <code>this</code>.</li></ul>
 <pre>const onScroll = throttle(() => console.log('scroll'), 100);
 // scrolling fires 30 events in 100 ms: 'scroll' prints once</pre></div>
-  
+  <div class="viz pv" data-viz="pv-throttle"><p class="viz-t">Watch Sam and Gus throttle scroll events</p><p class="viz-s">onScroll = throttle(fn, 100). Gus lets one call through, then ignores calls for 100 ms.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Sam scrolls, which fires lots of events. Gus lets fn run at most once every 100 ms.</li><li>Event 1 arrives and the gate is open.</li><li>fn runs now, and the gate closes for 100 ms.</li><li>Event 2 comes too soon.</li><li>Gus ignores it: less than 100 ms since the last run.</li><li>Event 3 comes too soon.</li><li>Gus ignores it: less than 100 ms since the last run.</li><li>Event 4 comes too soon.</li><li>Gus ignores it: less than 100 ms since the last run.</li><li>100 ms have passed since the last run, so the gate opens again.</li><li>Event 5 arrives and the gate is open.</li><li>fn runs now, and the gate closes for 100 ms.</li><li>Event 6 comes too soon.</li><li>Gus ignores it: less than 100 ms since the last run.</li><li>6 events, 2 runs. Compare Date.now() with the last run, and skip calls inside the wait.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>The first call runs straight away, the rest of the window is ignored</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Remember when fn last ran, or keep a flag that says you are waiting.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>If the window is still open, return without calling fn.</p></details></div>
@@ -77,6 +77,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Unwrap a promise type","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Unwrap a promise type (TypeScript)","description":"Write your own Awaited type in TypeScript with conditional types and infer, unwrapping nested promises. Checked by the real compiler.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]</script>
 </head>
 <body data-page="code">
@@ -54,7 +54,7 @@
 <pre>MyAwaited&lt;Promise&lt;string&gt;&gt;          // string
 MyAwaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt; // number
 MyAwaited&lt;boolean&gt;                  // boolean</pre></div>
-  
+  <div class="viz pv" data-viz="pv-ts-awaited"><p class="viz-t">Watch Una unwrap a promise type</p><p class="viz-s">type MyAwaited&lt;T&gt; = T extends Promise&lt;infer U&gt; ? MyAwaited&lt;U&gt; : T.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>T is Promise&lt;Promise&lt;number&gt;&gt;, a gift box inside a gift box.</li><li>Is T a Promise? Yes. infer U takes what is inside: Promise&lt;number&gt;.</li><li>MyAwaited&lt;U&gt; asks again. U is a Promise too, so open it: number.</li><li>number is not a Promise, so the recursion stops there.</li><li>A type that is not a promise, like boolean, stays the same.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Unwraps a promise</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>A conditional type with infer pulls a type out: T extends Promise&lt;infer U&gt; ? U : T.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Call MyAwaited again on U to unwrap more levels.</p></details></div>
@@ -67,6 +67,6 @@ MyAwaited&lt;boolean&gt;                  // boolean</pre></div>
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

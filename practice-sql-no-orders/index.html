@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Customers who never ordered","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-no-orders/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Customers who never ordered (SQL)","description":"Find rows with no match in another table in SQL using LEFT JOIN or NOT EXISTS. Write the query and run it on a real database in your browser.","learningResourceType":"Practice problem","programmingLanguage":"SQL","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-no-orders/"}]</script>
 </head>
 <body data-page="code">
@@ -51,7 +51,7 @@
 <main class="main" id="main">
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>SQL</span></nav><h1>Customers who never ordered</h1><p class="cx-meta"><span class="cx-lang cx-sql">SQL</span><span class="cx-lv cx-lv-e">Easy</span></p></header>
   <div class="cx" data-pr="sql-no-orders"><div class="cx-q"><div class="prose"><p>Return the <code>name</code> of every customer with no rows in <code>orders</code>, sorted by name.</p></div>
-  <div class="viz pv" data-viz="pv-sql-no-orders"><p class="viz-t">Watch the query, row by row</p><p class="viz-s">NOT EXISTS looks for a matching order for each customer. Customers with no match are kept.</p><details class="pv-all"><summary>Read all 7 steps as text</summary><ol><li>The problem: list the customers who have no rows in orders, sorted by name.</li><li>NOT EXISTS checks each customer: is there any order whose customer_id equals this customer’s id?</li><li>Asha (id 1) has orders 1 and 3, so an order exists. Skip Asha.</li><li>Ravi (id 2): no order has customer_id 2, so NOT EXISTS is true. Keep Ravi.</li><li>Meera (id 3) has order 2. Skip Meera.</li><li>John (id 4) has no orders. Keep John.</li><li>ORDER BY name gives John, Ravi. Avoid NOT IN here: one NULL customer_id in orders makes NOT IN return no rows at all.</li></ol></details></div>
+  <div class="viz pv" data-viz="pv-sql-no-orders"><p class="viz-t">Watch Nia find customers who never ordered</p><p class="viz-s">WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id).</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>For each customer, Nia asks: is there any order with this customer’s id?</li><li>Asha (1) has orders 1 and 3. An order exists: skip.</li><li>Ravi (2): no order has customer 2. Keep him.</li><li>Meera (3) has order 2. Skip.</li><li>John (4): no orders. Keep him.</li><li>ORDER BY name: John, Ravi.</li><li>Avoid NOT IN here: one NULL customer_id in orders makes NOT IN return no rows at all.</li></ol></details></div>
   <details class="cx-db"><summary>Tables and sample data</summary><pre><code>CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
 CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER);
 INSERT INTO customers VALUES (1, 'Asha'), (2, 'Ravi'), (3, 'Meera'), (4, 'John');
@@ -71,6 +71,6 @@ FROM customers;
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

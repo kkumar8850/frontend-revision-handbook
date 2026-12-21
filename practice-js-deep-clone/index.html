@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Deep clone","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-deep-clone/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Deep clone (JavaScript)","description":"Write a deep clone in JavaScript that copies nested objects, arrays and Dates and survives circular references. Run tests in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-deep-clone/"}]</script>
 </head>
 <body data-page="code">
@@ -56,7 +56,7 @@
 const b = deepClone(a);
 b.list[1].x = 99;
 a.list[1].x; // 2</pre></div>
-  
+  <div class="viz pv" data-viz="pv-deep-clone"><p class="viz-t">Watch Cora make a deep copy</p><p class="viz-s">b = deepClone(a), where a = { n: 1, list: [1, { x: 2 }] }. Cora copies every level.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Cora copies a level by level, so the copy shares nothing with the original.</li><li>a is an object: make a new { } and note a → b in seen.</li><li>n is a number. Primitives are copied as they are.</li><li>list is an array: make a new [ ] and copy its items.</li><li>1 is a number: copy it as it is.</li><li>list[1] is an object: another new { }.</li><li>x is a number: copy it.</li><li>Now change the copy: b.list[1].x = 99.</li><li>The original still says x: 2, because nothing is shared.</li><li>If an object points back to itself, seen already has its copy, so the loop stops there.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Copies nested objects and arrays</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Recursion handles the nesting: clone each key or item with deepClone.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>For circular references, keep a Map from each original object to its copy. Check it before you copy.</p></details><details class="cx-hint"><summary>Hint 3</summary><p>Put the new object in the Map before you copy its children.</p></details></div>
@@ -79,6 +79,6 @@ a.list[1].x; // 2</pre></div>
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

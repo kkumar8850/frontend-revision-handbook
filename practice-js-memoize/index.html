@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Memoize","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-memoize/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Memoize (JavaScript)","description":"Write memoize in JavaScript to cache results by arguments and skip repeat work. Practise with tests that run in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-memoize/"}]</script>
 </head>
 <body data-page="code">
@@ -52,7 +52,7 @@
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Frontend classics</span></nav><h1>Memoize</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lv cx-lv-e">Easy</span></p></header>
   <div class="cx" data-pr="memoize"><div class="cx-q"><div class="prose"><p>Write <code>memoize(fn)</code>. It returns a function that caches results, so calling it again with the same arguments returns the cached value without calling <code>fn</code>.</p>
 <p>Use <code>JSON.stringify(args)</code> as the cache key.</p></div>
-  
+  <div class="viz pv" data-viz="pv-memoize"><p class="viz-t">Watch Mo the cache save Chef some work</p><p class="viz-s">fast = memoize(slowSquare). The first call is slow; the same call again comes from the cache.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Kai asks for answers. Mo keeps a cache so Chef never does the same work twice.</li><li>Kai calls f(4).</li><li>Mo makes the key &quot;[4]&quot; and checks the cache. It is not there.</li><li>So Mo calls the real function. Chef works it out slowly.</li><li>Chef returns 16. Mo stores &quot;[4]&quot; → 16 before passing it on.</li><li>Kai calls f(4) again.</li><li>Mo finds &quot;[4]&quot; in the cache and answers at once. Chef is not called.</li><li>f(5) is a new key, so Chef works once more and Mo saves it.</li><li>Same arguments, same key, no extra work. That is memoization.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Same arguments call fn once</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Keep a Map in the closure.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Check map.has(key), not the value, so cached 0, false or undefined still count.</p></details></div>
@@ -74,6 +74,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"DeepReadonly","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-deep-readonly/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"DeepReadonly (TypeScript)","description":"Write a DeepReadonly type in TypeScript that makes every nested property readonly. Your answer is checked by the real compiler.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-deep-readonly/"}]</script>
 </head>
 <body data-page="code">
@@ -53,7 +53,7 @@
   <div class="cx" data-pr="ts-deep-readonly"><div class="cx-q"><div class="prose"><p>Write <code>DeepReadonly&lt;T&gt;</code>. Every property at every level becomes <code>readonly</code>. Functions stay as they are.</p>
 <pre>type C = DeepReadonly&lt;{ a: { b: number[] } }&gt;;
 // { readonly a: { readonly b: readonly number[] } }</pre></div>
-  
+  <div class="viz pv" data-viz="pv-ts-deep-readonly"><p class="viz-t">Watch Rhea lock every level</p><p class="viz-s">DeepReadonly&lt;{ a: { b: number[] }; f: () =&gt; void }&gt;. Every property, at every depth, becomes readonly.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Rhea visits each property. If it is an object, she goes inside and does the same.</li><li>a: add readonly. Its value is an object, so recurse into it.</li><li>b: add readonly, and the array becomes readonly number[] too.</li><li>f is a function. T[K] extends Function, so it stays as it is.</li><li>Now any write fails at compile time, even deep down.</li><li>Recursion makes it reach every level.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Top level is readonly</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>A mapped type with the readonly modifier: { readonly [K in keyof T]: ... }.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Call DeepReadonly again for each property. Use a conditional type to stop at functions: T[K] extends Function ? T[K] : DeepReadonly&lt;T[K]&gt;.</p></details></div>
@@ -68,6 +68,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

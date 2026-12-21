@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Highest paid employee in each department","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-top-earner-dept/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Highest paid employee in each department (SQL)","description":"Find the top earner in each department in SQL with a window function, keeping ties. Write the query and run it on a real database in your browser.","learningResourceType":"Practice problem","programmingLanguage":"SQL","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-top-earner-dept/"}]</script>
 </head>
 <body data-page="code">
@@ -51,7 +51,7 @@
 <main class="main" id="main">
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>SQL</span></nav><h1>Highest paid employee in each department</h1><p class="cx-meta"><span class="cx-lang cx-sql">SQL</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="sql-top-earner-dept"><div class="cx-q"><div class="prose"><p>Return <code>department</code>, <code>name</code> and <code>salary</code> for the highest paid employee in each department. If two people tie, return both. Sort by department, then name.</p></div>
-  
+  <div class="viz pv" data-viz="pv-sql-top-earner-dept"><p class="viz-t">Watch Ray rank salaries in each department</p><p class="viz-s">RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC), then keep rank 1.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>PARTITION BY splits the rows into one group per department. Each group is ranked on its own.</li><li>ORDER BY salary DESC inside each group.</li><li>Asha and John tie at 90000, so RANK gives both 1. Ravi is 3, because RANK skips 2.</li><li>In Sales, Meera is 1 and Zoya is 2.</li><li>WHERE rnk = 1 keeps the top of each group, ties included.</li><li>Engineering: Asha and John. Sales: Meera. ROW_NUMBER would wrongly drop one of the tied pair.</li></ol></details></div>
   <details class="cx-db"><summary>Tables and sample data</summary><pre><code>CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT);
 CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, salary INTEGER, dept_id INTEGER);
 INSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales');
@@ -77,6 +77,6 @@ JOIN departments d ON d.id = e.dept_id;
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Maximum subarray sum","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-max-subarray/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Maximum subarray sum (JavaScript)","description":"Find the maximum subarray sum in JavaScript with Kadane’s algorithm in O(n). Write it and run tests in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-max-subarray/"}]</script>
 </head>
 <body data-page="code">
@@ -53,7 +53,7 @@
   <div class="cx" data-pr="max-subarray"><div class="cx-q"><div class="prose"><p>Write <code>maxSubArray(nums)</code>. Return the largest sum of any non-empty run of neighbouring items.</p>
 <pre>maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]); // 6, from [4, -1, 2, 1]
 maxSubArray([-3, -1, -2]);                   // -1</pre></div>
-  
+  <div class="viz pv" data-viz="pv-max-subarray"><p class="viz-t">Watch Kay find the best run of numbers</p><p class="viz-s">maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) with Kadane’s algorithm.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Kay walks once. At each number: keep adding to the run, or start a new run here?</li><li>1 beats -2 + 1, so start a new run at 1.</li><li>1 + -3 = -2 beats -3, so keep the run. Best is still 1.</li><li>4 beats -2 + 4, so start fresh at 4. Best is now 4.</li><li>4 + -1 = 3. Keep going.</li><li>3 + 2 = 5. New best.</li><li>5 + 1 = 6. New best!</li><li>6 + -5 = 1 still beats -5, so keep it. Best stays 6.</li><li>1 + 4 = 5. Best stays 6.</li><li>The best run is [4, -1, 2, 1] with sum 6, found in one pass: O(n).</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>The example</li><li>All negative</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>At each item, either extend the run that ends before it or start a new run here.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Track the best run ending here, and the best seen so far.</p></details></div>
@@ -75,6 +75,6 @@ maxSubArray([-3, -1, -2]);                   // -1</pre></div>
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

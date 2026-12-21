@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Promise.all","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-promise-all/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Promise.all (JavaScript)","description":"Write your own Promise.all in JavaScript: keep results in order, accept plain values and reject on the first failure. Tests run in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-promise-all/"}]</script>
 </head>
 <body data-page="code">
@@ -52,7 +52,7 @@
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Frontend classics</span></nav><h1>Promise.all</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="promise-all"><div class="cx-q"><div class="prose"><p>Write <code>promiseAll(items)</code>, which works like <code>Promise.all</code>.</p>
 <ul><li>Resolve with an array of results in the same order as <code>items</code>, not the order they finish.</li><li>Items may be plain values as well as promises.</li><li>Reject as soon as any item rejects.</li><li>An empty array resolves to <code>[]</code>.</li></ul></div>
-  
+  <div class="viz pv" data-viz="pv-promise-all"><p class="viz-t">Watch three tasks race into Promise.all</p><p class="viz-s">promiseAll([taskA, taskB, taskC]). They finish in any order; the results keep the original order.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Three tasks start at the same time. Each one will bring back a result.</li><li>They run. Task 2 is the fastest.</li><li>Task 2 finishes first. Pia puts its result in slot 2, not slot 0.</li><li>Task 0 finishes next and goes in slot 0.</li><li>Task 1 finishes last and fills slot 1.</li><li>All 3 done, so resolve. The order matches the input, not the finish order.</li><li>If any task rejects, Promise.all rejects straight away. An empty list resolves to [].</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Keeps the original order</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Return new Promise((resolve, reject) =&gt; ...).</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Wrap each item in Promise.resolve so plain values work too.</p></details><details class="cx-hint"><summary>Hint 3</summary><p>Count finished items. Write each result to results[i], and resolve when the count reaches the length.</p></details></div>
@@ -80,6 +80,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Split into chunks with a generator","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-py-chunked/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Split into chunks with a generator (Python)","description":"Write a Python generator that splits any iterable into chunks of n items, lazily. Tests run with real Python in your browser.","learningResourceType":"Practice problem","programmingLanguage":"Python","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-py-chunked/"}]</script>
 </head>
 <body data-page="code">
@@ -52,7 +52,7 @@
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Python</span></nav><h1>Split into chunks with a generator</h1><p class="cx-meta"><span class="cx-lang cx-py">Python</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="py-chunked"><div class="cx-q"><div class="prose"><p>Write a generator <code>chunked(iterable, n)</code> that yields lists of <code>n</code> items. The last chunk can be shorter. It must work on any iterable, including an endless one, and read items only as they are needed.</p>
 <pre>list(chunked(range(7), 3))  # [[0, 1, 2], [3, 4, 5], [6]]</pre></div>
-  
+  <div class="viz pv" data-viz="pv-py-chunked"><p class="viz-t">Watch Pax pack items into chunks</p><p class="viz-s">list(chunked(range(7), 3)) gives [[0, 1, 2], [3, 4, 5], [6]].</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>chunked reads one item at a time and fills a chunk of 3.</li><li>Read 0.</li><li>Read 1.</li><li>Read 2.</li><li>The chunk is full: yield [0, 1, 2], then start a new one.</li><li>Read 3.</li><li>Read 4.</li><li>Read 5.</li><li>Full again: yield [3, 4, 5].</li><li>Read 6.</li><li>The iterable runs out with one item in the chunk.</li><li>The last, shorter chunk is yielded too: [6].</li><li>Only what is needed is read, so it works on an endless iterable too.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>The example</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Use yield inside the function to make it a generator.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Build a list, yield it when it reaches n items, and yield what is left at the end if it isn't empty.</p></details></div>
@@ -75,6 +75,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

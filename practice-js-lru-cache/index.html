@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"LRU cache","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-lru-cache/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"LRU cache (JavaScript)","description":"Build an LRU cache in JavaScript with get and put in constant time using a Map. Practise the classic interview problem with tests.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-lru-cache/"}]</script>
 </head>
 <body data-page="code">
@@ -57,7 +57,7 @@ c.put(1, 'a'); c.put(2, 'b');
 c.get(1);      // 'a'
 c.put(3, 'c'); // removes key 2
 c.get(2);      // -1</pre></div>
-  
+  <div class="viz pv" data-viz="pv-lru-cache"><p class="viz-t">Watch Lu run an LRU cache</p><p class="viz-s">c = new LRUCache(2). Lu keeps the newest items and drops the one used longest ago.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Lu has room for 2 items. The left end is the oldest, the right end the newest.</li><li>put(1, &quot;a&quot;).</li><li>put(2, &quot;b&quot;) goes in as the newest.</li><li>get(1) returns &quot;a&quot;, and reading it makes key 1 the newest.</li><li>put(3, &quot;c&quot;) makes 3 items, one over capacity.</li><li>The oldest is key 2, so Lu drops it.</li><li>get(2) returns -1 because key 2 is gone.</li><li>A Map keeps insertion order, so delete + set moves a key to the newest end.</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>The example</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>A Map remembers insertion order, and map.keys().next().value is the oldest key.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>To mark a key as recent, delete it and set it again.</p></details></div>
@@ -93,6 +93,6 @@ c.get(2);      // -1</pre></div>
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>

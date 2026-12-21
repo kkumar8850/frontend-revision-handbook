@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=7cc37c8832">
+<link rel="stylesheet" href="../app.css?v=79141d536d">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Top k frequent elements","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-py-top-k/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Top k frequent elements (Python)","description":"Find the k most frequent elements in Python with Counter and a heap. Practise the interview question with tests in your browser.","learningResourceType":"Practice problem","programmingLanguage":"Python","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-py-top-k/"}]</script>
 </head>
 <body data-page="code">
@@ -52,7 +52,7 @@
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Python</span></nav><h1>Top k frequent elements</h1><p class="cx-meta"><span class="cx-lang cx-py">Python</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="py-top-k"><div class="cx-q"><div class="prose"><p>Write <code>top_k_frequent(nums, k)</code>. Return the <code>k</code> values that appear most often, most frequent first. There are no ties at the boundary.</p>
 <pre>top_k_frequent([1, 1, 1, 2, 2, 3], 2)  # [1, 2]</pre></div>
-  
+  <div class="viz pv" data-viz="pv-py-top-k"><p class="viz-t">Watch Cy count and pick the top values</p><p class="viz-s">top_k_frequent([1, 1, 1, 2, 2, 3], 2) with collections.Counter.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Counter goes through the list and counts each value.</li><li>1 → count 1.</li><li>1 → count 2.</li><li>1 → count 3.</li><li>2 → count 1.</li><li>2 → count 2.</li><li>3 → count 1.</li><li>most_common sorts by count: 1 (3 times), 2 (twice), 3 (once).</li><li>Take the first 2 values: [1, 2].</li></ol></details></div>
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>The example</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>collections.Counter counts for you.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Counter.most_common(k) returns (value, count) pairs, most common first.</p></details></div>
@@ -70,6 +70,6 @@ def top_k_frequent(nums, k):
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=36606df6be"></script>
+<script defer src="../app.js?v=625688c6da"></script>
 </body>
 </html>
