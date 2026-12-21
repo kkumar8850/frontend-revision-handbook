@@ -10,7 +10,7 @@ const prTitle=p=>{const L=PR_LANG[p.lang],a=`${p.t} in ${L}: Coding Interview Pr
 const PR_HUB_TITLE='Coding Interview Problems: JavaScript, Python, SQL';
 const prHubDesc=()=>`${PROBS.length} coding interview problems in JavaScript, TypeScript, Python and SQL. Write code in your browser, run the tests and get hints. Free, no sign-up.`;
 const PR_IDE_TITLE='Online Compiler: JavaScript, TypeScript, Python, SQL';
-const PR_IDE_DESC='Free online compiler for JavaScript, TypeScript, Python and SQL. Write code and run it in your browser, with a sample database for SQL practice. No sign-up.';
+const PR_IDE_DESC='Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.';
 const PR_IDE_LANGS=[['js','JavaScript'],['ts','TypeScript'],['py','Python'],['sql','SQL']];
 // The blank compiler that the Practice link opens.
 function compilerHTML(x){
