@@ -155,6 +155,6 @@ const PVIZ={
 };
 
 // The server-rendered shell. The browser replaces it with the animation and its controls.
-function pvHTML(x,p){const v=PVIZ[p.id];if(!v)return'';
+function pvHTML(x,p){const fm=typeof PFILM==='object'&&PFILM[p.id];if(fm)return `<div class="viz pv" data-viz="pv-${p.id}"><p class="viz-t">${x.esc(fm.title)}</p><p class="viz-s">${x.esc(fm.sub)}</p>${pfSteps(x.esc,p.id)}</div>`;const v=PVIZ[p.id];if(!v)return'';
   return `<div class="viz pv" data-viz="pv-${p.id}"><p class="viz-t">${x.esc(v.title)}</p><p class="viz-s">${x.esc(v.sub)}</p>${pvSteps(x.esc,v)}</div>`;}
 const pvSteps=(esc,v)=>`<details class="pv-all"><summary>Read all ${v.frames.length} steps as text</summary><ol>${v.frames.map(f=>`<li>${esc(f.c)}</li>`).join('')}</ol></details>`;

@@ -475,3 +475,24 @@ function pvMount(el,id){
   show(0,false);
 }
 for(const id in PVIZ)VIZ['pv-'+id]=el=>pvMount(el,id);
+
+// Playing animations (pfilm.js): a film with Play/Pause and a scrubber. It starts by itself
+// the first time it scrolls into view, unless the reader prefers reduced motion.
+function pfMount(el,id){
+  const F=PFILM[id],P=F.phases();let dur=0;P.forEach(p=>{p.s=dur;dur+=p.d;});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fmt=t=>{const s=Math.round(t/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+  el.innerHTML=`<p class="viz-t">${esc(F.title)}</p><p class="viz-s">${esc(F.sub)}</p><div class="pv-stage"><svg viewBox="0 0 ${F.w} ${F.h}" role="img" aria-label="${esc(F.title)}"></svg></div><p class="step-note pv-cap"></p><div class="pf-bar"><button class="btn pri" data-a="play">Play</button><input type="range" min="0" max="${dur}" step="10" value="0" aria-label="Animation position"><span class="cnt"></span></div>${pfSteps(esc,id)}`;
+  const g=d3.select(el).select('svg').append('g').attr('font-family','"JetBrains Mono",ui-monospace,monospace');
+  const draw=F.build(g),cap=el.querySelector('.pv-cap'),btn=el.querySelector('[data-a=play]'),rng=el.querySelector('input'),cnt=el.querySelector('.cnt');
+  let cur=0,raf=0,from=0,lastCap='';
+  const at=t=>{cur=t;const S=F.init();let c=P[0].c;for(const ph of P){if(ph.s>t)break;ph.f(S,Math.min(1,(t-ph.s)/ph.d));c=ph.c;}draw(S);if(c!==lastCap){cap.textContent=c;lastCap=c;}rng.value=t;cnt.textContent=fmt(t)+' / '+fmt(dur);};
+  const label=()=>{btn.textContent=raf?'Pause':cur>=dur?'Play again':'Play';};
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;label();};
+  const loop=now=>{if(!el.isConnected){stop();return;}const t=Math.min(dur,now-from);at(t);if(t>=dur){raf=0;label();return;}raf=requestAnimationFrame(loop);};
+  const play=()=>{if(cur>=dur)cur=0;from=performance.now()-cur;raf=requestAnimationFrame(loop);label();};
+  btn.onclick=()=>raf?stop():play();
+  rng.oninput=()=>{stop();at(+rng.value);label();};
+  at(reduce?dur:0);label();
+  if(!reduce&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(!raf&&cur===0)play();}},{threshold:.5});io.observe(el.querySelector('svg'));}
+}
+for(const id in PFILM)VIZ['pv-'+id]=el=>pfMount(el,id);
