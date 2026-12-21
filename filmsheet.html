@@ -2180,7 +2180,7 @@ pfAdd('sql-running-total',(()=>{
       ['GROUP BY runs first, then the window adds the daily totals in order.',2300,['set','r2',{hl:0}],['set','r0',{ok:1}],['set','r1',{ok:1}],['set','r2',{ok:1}],['hush','tess'],['party']]]};
 })());
 
-const fr=[.3,.62,.97],o=document.getElementById('o');
+addEventListener('hashchange',()=>location.reload());const fr=[.3,.62,.97],o=document.getElementById('o');
 for(const id of (location.hash.length>1?location.hash.slice(1).split(','):Object.keys(PFILM))){const F=PFILM[id],P=F.phases();let dur=0;P.forEach(p=>{p.s=dur;dur+=p.d;});
  const box=document.createElement('div');box.className='f';box.id=id;box.innerHTML='<h3>'+id+' · '+F.title+'</h3><div class=r></div>';o.appendChild(box);
  for(const q of fr){const t=dur*q,c=document.createElement('div');box.querySelector('.r').appendChild(c);
