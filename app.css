@@ -1044,7 +1044,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-rel li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .cx-rel li span{color:var(--mute);font-size:14.5px}
 /* Problem animations */
-.cx .pv{margin:28px 0 8px;border-radius:20px}
+.cx .pv{margin:28px 0 8px;border-radius:20px;padding:22px 18px}
 .pv-stage{margin-top:14px}
 .pv-stage svg{display:block;width:100%;height:auto;max-height:420px}
 .pv .pv-cap{min-height:3.2em}
