@@ -49,25 +49,20 @@
 <p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
 </nav>
 <main class="main" id="main" style="--mc:#6b7702">
-<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../js/">JavaScript</a><span>/</span><span>Language core</span></nav><h1>Objects, arrays and collections</h1><p class="lmeta"><span>Lesson 5 of 18</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>JavaScript's <b>keyed collections</b> are <code>Map</code>, <code>Set</code>, <code>WeakMap</code> and <code>WeakSet</code>. A <code>Map</code> holds key-value pairs with keys of any type, keeps insertion order and has a <code>size</code>, and a <code>Set</code> holds unique values. Use a plain object for records whose shape you know in advance, and a <code>Map</code> when the keys come from data at run time.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Immutability, copying and collection choice are behind most state bugs in React and Redux, and behind performance problems in large lists. Interviewers ask about mutation vs non-mutation array methods, Map vs Object, freezing, and how to update nested state correctly.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Variables don't hold objects; they hold <b>addresses</b>. Copying a variable copies the address, so two names point at the same house. Mutating changes the house everyone points at; creating a new object builds a new house with a new address, which is exactly the signal React uses to decide that something changed.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th><th>Set</th><th>WeakMap</th></tr></thead><tbody>
-<tr><td>Holds</td><td>Key-value pairs</td><td>Key-value pairs</td><td>Unique values</td><td>Key-value pairs</td></tr>
-<tr><td>Keys</td><td>Strings and symbols</td><td>Any value</td><td>Not applicable</td><td>Objects and non-registered symbols</td></tr>
-<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td><td><code>set.size</code></td><td>Not available</td></tr>
-<tr><td>Loop with <code>for...of</code></td><td>No, use <code>Object.entries</code></td><td>Yes, in insertion order</td><td>Yes, in insertion order</td><td>No</td></tr>
-<tr><td><code>JSON.stringify</code></td><td>Works</td><td>Gives <code>{}</code></td><td>Gives <code>{}</code></td><td>Gives <code>{}</code></td></tr>
-</tbody></table></div>
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../js/">JavaScript</a><span>/</span><span>Language core</span></nav><h1>Objects, arrays and collections</h1><p class="lmeta"><span>Lesson 5 of 18</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>JavaScript's <b>keyed collections</b> are <code>Map</code>, <code>Set</code>, <code>WeakMap</code> and <code>WeakSet</code>. A <code>Map</code> holds key-value pairs with keys of any type, keeps insertion order and has a <code>size</code>, and a <code>Set</code> holds unique values. Use a plain object for records whose shape you know in advance, and a <code>Map</code> when the keys come from data at run time.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Immutability, copying and collection choice are behind most state bugs in React and Redux, and behind performance problems in large lists. Interviewers ask about mutation vs non-mutation array methods, Map vs Object, freezing, and how to update nested state correctly.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Variables don't hold objects; they hold <b>addresses</b>. Copying a variable copies the address, so two names point at the same house. Mutating changes the house everyone points at; creating a new object builds a new house with a new address, which is exactly the signal React uses to decide that something changed.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
 <ul>
 <li><b>Property descriptors:</b> each property has <code>value</code>, <code>writable</code>, <code>enumerable</code> and <code>configurable</code> flags, or <code>get</code>/<code>set</code> accessors. Set them with <code>Object.defineProperty</code>.</li>
 <li><code>Object.freeze</code> stops all changes; <code>seal</code> stops adding and removing properties but allows edits; <code>preventExtensions</code> only stops adding. All of them are <b>shallow</b>: nested objects can still change.</li>
 <li><b>Property order:</b> integer-like keys come first in ascending order, then string keys in insertion order, then symbols.</li>
 <li><code>for...in</code> walks enumerable string keys, <b>including inherited ones</b>. <code>Object.keys</code>, <code>values</code> and <code>entries</code> return own keys only.</li>
 </ul>
-<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th></tr></thead><tbody>
-<tr><td>Key types</td><td>strings and symbols</td><td>anything, including objects</td></tr>
-<tr><td>Order</td><td>the rules above</td><td>insertion order</td></tr>
-<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td></tr>
-<tr><td>Frequent add and delete</td><td>slower</td><td>optimised for it</td></tr>
-<tr><td>JSON</td><td>native</td><td>needs conversion</td></tr>
+<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th><th>Set</th><th>WeakMap</th></tr></thead><tbody>
+<tr><td>Holds</td><td>key-value pairs</td><td>key-value pairs</td><td>unique values</td><td>key-value pairs</td></tr>
+<tr><td>Key types</td><td>strings and symbols</td><td>anything, including objects</td><td>not applicable</td><td>objects and non-registered symbols</td></tr>
+<tr><td>Order</td><td>the rules above</td><td>insertion order</td><td>insertion order</td><td>not iterable</td></tr>
+<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td><td><code>set.size</code></td><td>not available</td></tr>
+<tr><td>Frequent add and delete</td><td>slower</td><td>optimised for it</td><td>optimised for it</td><td>optimised for it</td></tr>
+<tr><td>JSON</td><td>native</td><td>needs conversion</td><td>needs conversion</td><td>can't be converted</td></tr>
 </tbody></table></div>
 <ul>
 <li><code>Set</code> holds unique values: <code>[...new Set(arr)]</code> dedupes. Newer set methods include <code>union</code>, <code>intersection</code> and <code>difference</code>.</li>
@@ -80,6 +75,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=c635dcb200"></script>
+<script defer src="../app.js?v=df9cd92e82"></script>
 </body>
 </html>
