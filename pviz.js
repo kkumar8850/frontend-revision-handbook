@@ -33,8 +33,8 @@ const PVIZ={
       c.append('rect').attr('width',64).attr('height',56).attr('rx',10).attr('fill',PVC.cell).attr('stroke',PVC.line).attr('stroke-width',2);
       c.append('text').attr('x',32).attr('y',36).attr('text-anchor','middle').attr('font-size',28).attr('font-weight',600).attr('fill',PVC.ink).text(d=>d.v);
       c.append('text').attr('x',32).attr('y',80).attr('text-anchor','middle').attr('font-size',16).attr('fill',PVC.mute).text(d=>d.k);return c;});
-    const inAns=d=>f.ans&&(d.k===3||d.k===4);
-    cell.select('rect').transition(T).attr('stroke',d=>inAns(d)?PVC.ok:d.k===f.i?PVC.yel:PVC.line).attr('fill',d=>inAns(d)?PVC.okbg:d.k===f.i?'#2b3354':PVC.cell);
+    const inAns=d=>f.ans&&(d.k===3||d.k===4),mate=d=>f.found!=null&&!f.ans&&N.indexOf(f.found)===d.k;
+    cell.select('rect').transition(T).attr('stroke',d=>inAns(d)||mate(d)?PVC.ok:d.k===f.i?PVC.yel:PVC.line).attr('fill',d=>inAns(d)?PVC.okbg:d.k===f.i?'#2b3354':PVC.cell);
     cell.transition(T).style('opacity',d=>f.ans&&!inAns(d)?.4:1);
     // The i pointer.
     const ptr=pvOnce(g,'pv-ptr',s=>{s.append('path').attr('d','M32 0 L42 14 L22 14 Z').attr('fill',PVC.yel);s.append('text').attr('x',32).attr('y',34).attr('text-anchor','middle').attr('font-size',19).attr('fill',PVC.yel).text('i');});
@@ -78,19 +78,19 @@ const PVIZ={
     ];
   })(),
   draw(g,f,T){
-    const x=t=>136+t*(474/1200),Y={c:78,t:150,r:222};
+    const x=t=>136+t*(474/1200),Y={c:98,t:162,r:228};
     pvOnce(g,'pv-fix',s=>{
       pvTxt(s,16,Y.c+5,'save() call');pvTxt(s,16,Y.t+5,'timer');pvTxt(s,16,Y.r+5,'save runs');
       s.append('line').attr('x1',x(0)).attr('x2',x(1200)).attr('y1',262).attr('y2',262).attr('stroke',PVC.line);
       [0,200,400,600,800,1000,1200].forEach(t=>{s.append('line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',258).attr('y2',266).attr('stroke',PVC.line);pvTxt(s,x(t),284,t+(t?'':' ms'),{anchor:'middle',size:15});});
     });
     // The "now" line.
-    const nw=pvOnce(g,'pv-now',s=>{s.append('line').attr('y1',44).attr('y2',262).attr('stroke',PVC.yel).attr('stroke-dasharray','4 4');s.append('text').attr('y',36).attr('text-anchor','middle').attr('font-size',16).attr('fill',PVC.yel);});
+    const nw=pvOnce(g,'pv-now',s=>{s.append('line').attr('y1',30).attr('y2',262).attr('stroke',PVC.yel).attr('stroke-dasharray','4 4');s.append('text').attr('y',22).attr('text-anchor','middle').attr('font-size',16).attr('fill',PVC.yel);});
     nw.transition(T).attr('transform',`translate(${x(f.now==null?0:f.now)},0)`).style('opacity',f.now==null?0:1);
     nw.select('text').text(f.now==null?'':f.now+' ms');
     // Calls.
     const cl=g.selectAll('g.pv-call').data(f.calls.slice(0,f.k),d=>d[0]).join(e=>{const c=e.append('g').attr('class','pv-call').attr('transform',d=>`translate(${x(d[0])},${Y.c})`).style('opacity',0);
-      c.append('circle').attr('r',7).attr('fill',PVC.teal);c.append('text').attr('y',-14).attr('text-anchor','middle').attr('font-size',16).attr('fill',PVC.ink).text(d=>`"${d[1]}"`);return c;},u=>u,x=>x.transition(T).style('opacity',0).remove());
+      c.append('circle').attr('r',7).attr('fill',PVC.teal);c.append('text').attr('y',(d,k)=>k%2?-34:-14).attr('text-anchor','middle').attr('font-size',16).attr('fill',PVC.ink).text(d=>`"${d[1]}"`);return c;},u=>u,x=>x.transition(T).style('opacity',0).remove());
     cl.transition(T).style('opacity',1);
     // Timers: a live timer is a dashed bar, a cancelled one is cut short with a cross, a finished one is green.
     const tm=g.selectAll('g.pv-tm').data(f.tm,d=>d[0]).join(e=>{const t=e.append('g').attr('class','pv-tm').attr('transform',d=>`translate(${x(d[0])},${Y.t-13})`);
@@ -105,7 +105,7 @@ const PVIZ={
     const rn=g.selectAll('g.pv-run').data(f.runs,d=>d[0]).join(e=>{const r=e.append('g').attr('class','pv-run').attr('transform',d=>`translate(${x(d[0])},${Y.r})`).style('opacity',0);
       r.append('circle').attr('r',9).attr('fill',PVC.ok);r.append('text').attr('y',-16).attr('text-anchor','middle').attr('font-size',16).attr('font-weight',600).attr('fill',PVC.ok).text(d=>`save("${d[1]}")`);return r;},u=>u,x=>x.transition(T).style('opacity',0).remove());
     rn.transition(T).style('opacity',1);
-    const sm=pvOnce(g,'pv-sum',s=>pvTxt(s,610,36,'5 calls → 2 runs',{anchor:'end',fill:PVC.ok,size:19,weight:700}));
+    const sm=pvOnce(g,'pv-sum',s=>pvTxt(s,610,22,'5 calls → 2 runs',{anchor:'end',fill:PVC.ok,size:19,weight:700}));
     sm.transition(T).style('opacity',f.end?1:0);
   }
 },
