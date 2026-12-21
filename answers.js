@@ -1,6 +1,6 @@
 // Short answers shown at the top of a lesson, plus optional text added before (pre) or after (post) its body, a repeated paragraph to remove from it (drop), text to swap (rep) and extra pitfalls (pit).
 // Keep each answer to two or three sentences that answer the lesson's main question directly.
-const ANS={
+const SHORT_ANS={
 'js-loop':{
 ans:`<p>JavaScript runs one task at a time. After each task, the browser runs every queued <b>microtask</b> (promise callbacks, the code after an <code>await</code>, <code>queueMicrotask</code>) before it renders or starts the next <b>task</b>, such as a <code>setTimeout</code> callback. That's why a resolved promise's callback always logs before a <code>setTimeout(fn, 0)</code> callback.</p>`,
 pre:`<div class="tbl"><table><thead><tr><th>Callback</th><th>Queue</th><th>When it runs</th></tr></thead><tbody>
@@ -108,7 +108,7 @@ post:`<p>To group an array, <code>Object.groupBy(items, fn)</code> returns a pla
 're-ts':{
 post:`<p>For when to use <code>interface</code> or <code>type</code> in general, see <a href="../ts-objects/">Interfaces, type aliases and object types</a>.</p>`}
 };
-M.forEach(m=>m.secs.forEach(s=>{const a=ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.rep)a.rep.forEach(([o,n])=>{if(s.body.includes(o))s.body=s.body.replace(o,n);});if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);}));
+M.forEach(m=>m.secs.forEach(s=>{const a=SHORT_ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.rep)a.rep.forEach(([o,n])=>{if(s.body.includes(o))s.body=s.body.replace(o,n);});if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);}));
 // A note shown under the heading of a module's interview questions page.
 const QNOTE={
 'testing':`<p>These questions cover testing JavaScript and frontend code. For Vitest setup and Vitest vs Jest, see <a href="../te-unit/">Unit tests with Vitest and Jest</a>. Testing Python code? See <a href="../py-testing/">pytest interview questions</a>.</p>`
