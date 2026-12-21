@@ -4,12 +4,13 @@
 // - app.js keeps the code plus a light copy of the lesson data: ids, titles, quizzes and flashcards.
 // - The long lesson text (body, answers, pitfalls, playgrounds and so on) moves to data/<module>.json,
 //   which the app fetches the first time a page of that module is opened.
+//   A topic's interview guide (guides.js) is in the same file.
 // - Search fetches every module first, because it needs all the text. The mock interview fetches the chosen topics.
 // - d3 loads only when a page has a visual.
 const fs = require('fs');
 const crypto = require('crypto');
 
-const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js'];
+const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js', 'guides.js'];
 const CODE_FILES = ['seo.js', 'pages.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
@@ -42,10 +43,11 @@ module.exports = function buildSplit(D, OUT) {
       heavy[s.id] = h;
       return light;
     });
+    if (m.guide) heavy.__guide = m.guide;   // shown on the topic page only
     const json = JSON.stringify(heavy);
     ver[m.id] = hash(json);
     fs.writeFileSync(OUT + 'data/' + m.id + '.json', json);
-    return Object.assign({}, m, { secs });
+    return Object.assign({}, m, { secs, guide: undefined });
   });
 
   // 3. The code, with small patches that wait for data and load d3 on demand.
@@ -74,7 +76,7 @@ module.exports = function buildSplit(D, OUT) {
 const DV=${JSON.stringify(ver)};const __got={},__wait={};
 function __load(id){if(__got[id])return Promise.resolve();if(__wait[id])return __wait[id];
   const base=PATHMODE?BASE:'';
-  return __wait[id]=fetch(base+'data/'+id+'.json?v='+DV[id]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{const m=M.find(x=>x.id===id);m.secs.forEach(s=>Object.assign(s,d[s.id]||{}));__got[id]=1;SIDX=null;}).catch(e=>{delete __wait[id];throw e;});}
+  return __wait[id]=fetch(base+'data/'+id+'.json?v='+DV[id]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{const m=M.find(x=>x.id===id);m.secs.forEach(s=>Object.assign(s,d[s.id]||{}));m.guide=d.__guide;__got[id]=1;SIDX=null;}).catch(e=>{delete __wait[id];throw e;});}
 function __haveAll(){return M.every(m=>__got[m.id]);}
 function __loadAll(){return Promise.all(M.map(m=>__load(m.id)));}
 function __need(h){const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}

@@ -215,6 +215,13 @@ function subjectHTML(x,t){const e=x.esc,{ms,n,q,o}=trackStats(x,t),plan=planFor(
 
 // Module overview page, shared by the app and the pre-rendered page. x is the same object the homepage uses.
 const firstSentence=h=>{const t=String(h||'').replace(/<\/?(code|b|i|em|strong|span|a)[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();const m=t.match(/^.+?[.!?](?=["”)]?\s+["“A-Z\d]|["”)]?$)["”)]?/);return (m?m[0]:t).trim();};
+// The interview guide under the lesson list (guides.js). The heading says "<topic> interviews", or g.name where that doesn't read well.
+const guideHTML=(x,m)=>{const g=m.guide,e=x.esc;if(!g)return '';
+  return `<section class="mg" aria-label="Interview guide"><h2>What to expect in ${e(g.name||m.title+' interviews')}</h2><p class="mg-a">${g.ask}</p>
+  <h3>What’s expected at each level</h3><dl>${[['Junior',g.j],['Mid-level',g.m],['Senior',g.s]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <h3>Short on time? Start with these</h3><ol>${g.path.map(([id,w])=>`<li><a href="${x.H(id)}">${e(m.secs.find(s=>s.id===id).h)}</a>: ${w}.</li>`).join('')}</ol>
+  <h3>A common mistake</h3><p>${g.slip}</p></section>
+  `;};
 function moduleHTML(x,m){
   const e=x.esc,T=trackOf(m.id),{prev,next}=trackMods(x.M,m),seen=m.secs.filter(s=>x.vis.includes(s.id)).length,un=s=>!x.vis.includes(s.id),lastSeen=m.secs.reduce((a,s,k)=>un(s)?a:k,-1),go=m.secs.slice(lastSeen+1).find(un)||m.secs.find(un)||m.secs[0],sc=x.sc[m.id];
   const w=Math.max(...m.title.split(/[\s-]/).map(y=>y.length),7);
@@ -224,7 +231,7 @@ function moduleHTML(x,m){
   <ul class="mtools"><li><a href="${x.H('questions-'+m.id)}">${hCount(m)} interview questions</a></li><li><a href="${x.H('quiz-'+m.id)}">Quiz${sc!=null?`, best ${sc}/${m.quiz.length}`:''}</a></li>${m.cards&&m.cards.length?`<li><a href="${x.H('cards-'+m.id)}">${m.cards.length} flashcards</a></li>`:''}</ul></div></header>
   <div class="mparts"><div class="mp-h">${cellsHTML(x,m)}<p>${seen?`${seen} of ${m.secs.length} lessons opened`:`${m.secs.length} lessons in ${m.groups.length} ${m.groups.length===1?'part':'parts'}`}</p></div>
   ${m.groups.map(([g,ls])=>`<section class="mp"><h2>${e(g)}</h2><ol start="${m.secs.indexOf(ls[0])+1}">${ls.map(s=>`<li${x.vis.includes(s.id)?' class="seen"':''}><a href="${x.H(s.id)}"><i aria-hidden="true">${m.secs.indexOf(s)+1}</i><b>${e(s.h)}${x.vis.includes(s.id)?'<span class="vh"> (opened)</span>':''}</b><span>${e(firstSentence(s.why||s.body))}</span></a></li>`).join('')}</ol></section>`).join('')}</div>
-  <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
+  ${guideHTML(x,m)}<nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
 
 // The kind of page an address shows. The design hangs on it: body[data-page].
 const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';

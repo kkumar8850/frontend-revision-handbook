@@ -48,6 +48,11 @@ body[data-page=info] .prose{font-size:19px;line-height:1.65;max-width:68ch;margi
 .mp a{position:relative;display:grid;grid-template-columns:64px minmax(0,6fr) minmax(0,6fr) 28px;gap:6px 24px;align-items:baseline;padding:24px 0;color:var(--ink);text-decoration:none}.mp i{font:700 20px/1 var(--disp);font-style:normal;color:var(--mci);font-variant-numeric:tabular-nums}
 .mp b{font:700 clamp(23px,2.3vw,33px)/1.1 var(--disp);letter-spacing:-.026em}.mp a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--mci)}.mp span:not(.vh){color:var(--mute);line-height:1.5;font-size:16.5px}
 .mp .seen a::after{content:"";justify-self:center;align-self:center;width:8px;height:16px;border:solid var(--ok);border-width:0 3px 3px 0;transform:rotate(45deg)}
+/* Interview guide on a topic page */
+.mg{padding:clamp(56px,6vw,92px) var(--gut) 0}.mg h2{font-size:clamp(30px,3.2vw,44px);font-weight:750;letter-spacing:-.031em;line-height:1.04;margin:0 0 20px}.mg h3{font-size:clamp(22px,2vw,27px);font-weight:700;letter-spacing:-.022em;margin:44px 0 12px}
+.mg p,.mg ol{font-size:18px;line-height:1.65;max-width:70ch;margin:0}.mg .mg-a{font-size:20px;line-height:1.6}.mg ol{padding-left:1.3em}.mg li{padding:5px 0}.mg li a{font-weight:600}.mg li::marker{color:var(--mci);font-weight:700}
+.mg dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,3vw,48px)}.mg dl div{border-top:2px solid var(--ink);padding-top:14px}.mg dt{font:700 20px/1.25 var(--disp);letter-spacing:-.017em;color:var(--mci)}.mg dd{margin:8px 0 0;font-size:17px;line-height:1.55}
+@media(max-width:800px){.mg dl{grid-template-columns:minmax(0,1fr)}}
 /* Previous and next */
 .pnav,.doc .pnav{gap:24px clamp(32px,5vw,80px);padding:28px var(--px) 0;margin-top:clamp(56px,6vw,88px);max-width:none;position:relative}.pnav::before{content:"";position:absolute;inset:0 var(--px) auto;height:2px;background:var(--ink)}body[data-page=topic] .pnav{--px:var(--gut)}
 .pnav a{border:0;border-radius:0;padding:0}.pnav a:last-child{text-align:right}.pnav span{font-size:16.5px}.pnav b{display:block;margin-top:6px;color:var(--ink);font:700 clamp(24px,2.9vw,42px)/1.04 var(--disp);letter-spacing:-.03em;overflow-wrap:anywhere}.pnav a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}

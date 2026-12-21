@@ -27,6 +27,14 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.
 
+## Topic pages
+
+`guides.js` holds the interview guide shown under the lesson list of a topic: what the round tests, what's expected at each level, where to start and a common mistake. A topic without an entry has no guide.
+
+## What search engines see
+
+Quiz and flashcard pages carry `noindex` and are left out of the sitemap (`noindex` in `gh_build.js`). Everything else can be indexed.
+
 ## Coding problems
 
 `problems.js` holds the problems, `coding_pages.js` their pages and `coding.js` the editor and the test runner.

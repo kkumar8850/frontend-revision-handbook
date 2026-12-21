@@ -25,7 +25,7 @@ const shellA = nonScript.indexOf('<header class="topbar">'), mainOpen = nonScrip
 const shellNav = nonScript.slice(shellA, mainOpen);
 
 // 2. Load lesson data the same way the app does
-let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
+let src = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js', 'guides.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
 const eng = fs.readFileSync(D + 'engine.js', 'utf8');
 src += '\n' + eng.slice(eng.indexOf('const GROUPS='), eng.indexOf('const OPEN=new Set()')) + '\nmodule.exports=M;module.exports.MC=MC;';
 const TMP = require('os').tmpdir() + '/ghdata.js';
@@ -51,6 +51,9 @@ for (const s of M.flatMap(m => m.secs)) if ((LV[s.id] || '').length !== (s.iq ||
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = M.find(y => y.id === k || y.secs.some(s => s.id === id)); return m && m.id; };
 const OG = ['og-image.png?v=4', SITE + ': visual lessons and a voice mock interview for frontend, backend, DevOps and testing'];
+// Quizzes and flashcards are practice tools with little text of their own, and lessons and questions pages cover the same ground.
+// They stay on the site but out of search results and the sitemap, so search engines spend their time on the pages that answer something.
+const noindex = id => /^(quiz|cards)-/.test(id);
 function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
@@ -64,7 +67,7 @@ function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="${noindex(id) ? 'noindex' : 'index'}, follow">
 <meta name="route" content="${id}">
 <meta property="og:type" content="${id === 'home' ? 'website' : 'article'}">
 <meta property="og:site_name" content="${SITE}">
@@ -253,6 +256,6 @@ fs.writeFileSync(OUT + 'fonts/fonts.css', fontCss.replace(/url\(fonts\//g, 'url(
 fs.writeFileSync(OUT + '.nojekyll', '');
 fs.writeFileSync(OUT + 'app.css', css + '\n');
 fs.writeFileSync(OUT + 'app.js', appJs);
-fs.writeFileSync(OUT + 'routes.txt', routes.map(r => r + ' ' + dates[r][1]).join('\n') + '\n');
+fs.writeFileSync(OUT + 'routes.txt', routes.filter(r => !noindex(r)).map(r => r + ' ' + dates[r][1]).join('\n') + '\n');
 fs.writeFileSync(LM, '{\n' + Object.keys(dates).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(dates[k])).join(',\n') + '\n}\n');
-console.log('pages:', routes.length, 'app.js', appJs.length, '(single file was ' + fullJs.length + ')', 'app.css', css.length);
+console.log('pages:', routes.length, '(' + routes.filter(r => !noindex(r)).length + ' in the sitemap)', 'app.js', appJs.length, '(single file was ' + fullJs.length + ')', 'app.css', css.length);
