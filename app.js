@@ -2083,7 +2083,7 @@ const PFILM={
     const el=(p,tag,a)=>{const e=p.append(tag);for(const k in a)e.attr(k,a[k]);return e;};
     const txt=(p,x,y,s,size,fill,w)=>el(p,'text',{x,y,'font-size':size||16,fill:fill||C.mute,'font-weight':w||400}).text(s);
     const head=g.append('g');txt(head,40,50,'nums');txt(head,f.MX,50,'seen (a Map)');
-    const tgt=txt(g,408,50,'target = 11',19,C.ink,600).attr('text-anchor','end');
+    const tgt=txt(g,408,26,'target = 11',19,C.ink,600).attr('text-anchor','end');
     const rowG=f.N.slice(0,4).map((v,k)=>{const r=el(g,'g',{transform:`translate(${f.MX},${f.my(k)})`});
       const b=el(r,'rect',{width:156,height:32,rx:8,fill:C.cell,stroke:C.line,'stroke-width':1.5});txt(r,16,22,`${v}  →  ${k}`,19,C.ink);return{r,b};});
     const scan=el(g,'rect',{x:f.MX-4,width:164,height:40,rx:10,fill:'none','stroke-width':3});
