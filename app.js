@@ -10,7 +10,9 @@ function __loadAll(){return Promise.all(M.map(m=>__load(m.id)));}
 function __need(h){const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}
 let __failed=false;
 function __fail(e){console.error(e);if(__failed)return;__failed=true;const n=document.createElement('p');n.className='viz-s';n.setAttribute('role','alert');n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:var(--bg,#fff);padding:10px 14px;border:1px solid currentColor;border-radius:8px;margin:0';n.textContent='Some lesson content could not load. Check your connection and reload the page.';document.body.appendChild(n);}
-function __ready(h){const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}
+const PV='2d0372a712';let __gotP=false,__waitP=null;
+function __loadP(){if(__gotP)return Promise.resolve();return __waitP||(__waitP=fetch((PATHMODE?BASE:'')+'data/practice.json?v='+PV).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{PROBS.forEach(p=>Object.assign(p,d[p.id]||{}));__gotP=true;}).catch(e=>{__waitP=null;throw e;}));}
+function __ready(h){if(/^practice-/.test(h)&&!__gotP){__loadP().then(()=>route(),__fail);return false;}const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}
 let __d3p=null;
 function __d3(){if(window.d3)return Promise.resolve();return __d3p||(__d3p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';s.onload=ok;s.onerror=()=>{__d3p=null;no(new Error('d3 failed to load'));};document.head.appendChild(s);}));}
 
@@ -655,7 +657,7 @@ function planHTML(x,p){
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
-const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
+const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
 const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -727,9 +729,9 @@ function moduleHTML(x,m){
   <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
 
 // The kind of page an address shows. The design hangs on it: body[data-page].
-const kindOf=(M,id)=>id==='home'?'home':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
+const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Coding practice</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
 const MOCK_Q={"frontend-mock-interview":[["j","What does the DOCTYPE actually do?","html-head"],["j","What does !important do, and when is it acceptable?","css-cascade"],["j","What are the primitive types in JavaScript?","js-types"],["j","What happens during DNS lookup?","br-nav"],["m","Why does <p><div></div></p> cause a hydration error in React?","html-parse"],["m","What does :has() enable?","css-selectors"],["m","What is the temporal dead zone and why does it exist?","js-scope"],["m","Which HTTP methods are idempotent and why does it matter?","br-net"],["s","How would you test accessibility in CI and manually?","html-a11yp"],["s","How do design tokens fit into a design system?","css-arch"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","What is layer promotion, and can it go wrong?","br-render"]],"backend-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What is express.Router for?","ex-app"],["j","Why is a mutable default argument a problem?","py-basics"],["j","What does the lockfile do?","nd-modules"],["m","How do you limit concurrency?","nd-async"],["m","How do you write a middleware with options?","ex-middleware"],["m","What can be a dictionary key?","py-collections"],["m","What are streams and why use them?","nd-streams"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How would you speed up a slow Python script?","py-memory"],["s","What must you change to run several instances?","nd-scale"],["s","How do you prevent overselling?","py-db"]],"devops-mock-interview":[["j","What does chmod 644 mean?","lx-files"],["j","How do containers talk to each other?","dk-run"],["j","What's the structure of a workflow?","ci-actions"],["j","What does the kubelet do?","k8-arch"],["m","What is a zombie process?","lx-proc"],["m","Which Linux features make containers possible?","dk-what"],["m","Why \"build once, deploy many\"?","ci-pipeline"],["m","What is a DaemonSet for?","k8-work"],["s","How do you decide that a canary is bad?","ci-deploy"],["s","Would you run a database in Kubernetes?","k8-config"],["s","How do you move traffic from one region to another?","aw-edge"],["s","How do you secure a CI/CD pipeline?","ci-secure"]],"qa-mock-interview":[["j","What does \"tests wear out\" mean?","mt-basics"],["j","What do you check in an API test?","ap-basics"],["j","How do you find duplicates?","sq-select"],["j","How does Selenium work?","sl-core"],["m","What is pairwise testing?","mt-design"],["m","How do you run Postman tests in CI?","ap-postman"],["m","How do you get the newest order for each customer?","sq-joins"],["m","What causes a StaleElementReferenceException?","sl-waits"],["s","What is a breaking change?","ap-adv"]],"javascript-mock-interview":[["j","What are the primitive types in JavaScript?","js-types"],["j","What is an IIFE, and do we still need it?","js-scope"],["j","What are the differences between arrow functions and regular functions?","js-funcs"],["j","Which array methods mutate and which return new arrays?","js-objects"],["m","What are the rules that determine this?","js-this"],["m","What does class syntax give you beyond constructor functions?","js-classes"],["m","How does async/await relate to the event loop?","js-loop"],["m","What is the difference between returning and awaiting a promise inside try?","js-async"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","Why add jitter to exponential backoff?","js-asyncpat"],["s","How do you find a memory leak?","js-memory"],["s","How do you deduplicate concurrent identical requests?","js-asyncpat"]],"react-mock-interview":[["j","What is JSX and what does it compile to?","re-jsx"],["j","What is the Virtual DOM, really?","re-phases"],["j","Why doesn’t state update immediately after calling the setter?","re-state"],["j","Why does React need keys in lists?","re-keys"],["m","When does a React component re-render?","re-rerender"],["m","How would you debug a slow React page?","re-perf"],["m","What is a stale closure in React and how do you fix it?","re-hooks"],["m","What is useSyncExternalStore for?","re-morehooks"],["s","What’s your testing strategy for a React app?","re-testing"],["s","Why can't the commit phase be interrupted?","re-fiber"],["s","What would you check when upgrading a large app to React 19?","re-react19"],["s","How do you handle a chunk that fails to load?","re-suspense"]],"angular-mock-interview":[["j","What is a component in Angular?","ng-basics"],["j","How do components communicate in Angular?","ng-comm"],["j","What kinds of directives are there?","ng-directives"],["j","When does ngOnChanges run?","ng-lifecycle"],["m","When should you use effect?","ng-signals"],["m","How does change detection work in Angular?","ng-cd"],["m","How does hierarchical injection work?","ng-di"],["m","How do you avoid memory leaks with observables?","ng-rxjs"],["s","How do you refresh an expired token?","ng-http"],["s","How would you improve a slow Angular app?","ng-perf"],["s","How would you upgrade an app from Angular 14 to the current version?","ng-upgrade"],["s","How would you find out why the bundle is large?","ng-cli"]],"nodejs-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What does the lockfile do?","nd-modules"],["j","What happens if a middleware doesn't call next()?","nd-express"],["j","What makes an API RESTful?","nd-rest"],["m","How do you limit concurrency?","nd-async"],["m","What are streams and why use them?","nd-streams"],["m","How do you handle a CPU-heavy task in an API?","nd-scale"],["m","How do you sign out a user who has a JWT?","nd-auth"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How do you handle two users editing the same record?","nd-db"],["s","What is a cache stampede?","nd-cache"],["s","How do you debug a memory leak in Node?","nd-prod"]],"python-mock-interview":[["j","Why is a mutable default argument a problem?","py-basics"],["j","What are *args and **kwargs?","py-functions"],["j","What are dunder methods?","py-oop"],["j","What do else and finally do in a try statement?","py-errors"],["m","What can be a dictionary key?","py-collections"],["m","Why use functools.wraps?","py-decorators"],["m","How would you process a file larger than memory?","py-iter"],["m","How do you add types to an old codebase?","py-typing"],["s","How would you speed up a slow Python script?","py-memory"],["s","How do you prevent overselling?","py-db"],["s","How do you change a large table without downtime?","py-db"]],"kubernetes-mock-interview":[["j","What does the kubelet do?","k8-arch"],["j","How do you get YAML quickly?","k8-kubectl"],["j","Why do you need a Service?","k8-net"],["j","What does OOMKilled mean?","k8-health"],["m","What is a DaemonSet for?","k8-work"],["m","Are Kubernetes Secrets encrypted?","k8-config"],["m","What is a PodDisruptionBudget?","k8-scale"],["m","What is a service account?","k8-secure"],["s","How do you manage 50 apps?","k8-argo"],["s","When would you not use a service mesh?","k8-ops"],["s","How do you upgrade a cluster?","k8-upgrade"],["s","Would you run a database in Kubernetes?","k8-config"]],"aws-mock-interview":[["m","How does AWS evaluate permissions?","aw-iam"],["m","How does a server in a private subnet reach the internet?","aw-vpc"],["m","How do you reduce Lambda cold starts?","aw-compute"],["m","How do you raise the cache hit rate?","aw-edge"],["s","What is the saga pattern?","aw-serverless"],["s","How do you design a highly available web app on AWS?","aw-design"],["s","How do you move traffic from one region to another?","aw-edge"],["s","What happens if one zone fails?","aw-design"]],"selenium-mock-interview":[["j","How does Selenium work?","sl-core"],["j","Why is Thread.sleep bad?","sl-waits"],["j","How do you work with a frame?","sl-actions"],["j","Order of TestNG annotations?","sl-testng"],["m","How do you run 500 tests faster?","sl-grid"],["m","A test passes locally and fails in CI. What do you do?","sl-trouble"],["m","What causes a StaleElementReferenceException?","sl-waits"],["m","How do you reach elements in a shadow DOM?","sl-actions"]]};
 // Mock interview pages: the main one, one for each subject, and one for each topic people look for most.
 // Each entry becomes its own page with the interview set to those topics. Its sample questions come from mock_samples.js (made by samples_build.js).
@@ -869,7 +871,7 @@ function sideNav(cur){
   const mod=m=>{const op=OPEN.has(m.id),c=m.id===cur,link=(id,t,n)=>`<li><a class="qz" href="${H(id)}" data-l="${id}">${t}<em>${n}</em></a></li>`;
     return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot"></span><span class="rname">${esc(m.title)}</span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"${VIS.ids.includes(x.id)?' class="seen"':''}>${esc(x.h)}${VIS.ids.includes(x.id)?'<span class="vh"> (opened)</span>':''}</a></li>`).join('')).join('')}<li class="grp">Practice</li>${link('questions-'+m.id,'Interview questions',qCount(m))}${m.cards.length?link('cards-'+m.id,'Flashcards',m.cards.length):''}${link('quiz-'+m.id,'Quiz',SC[m.id]!=null?SC[m.id]+'/'+m.quiz.length:m.quiz.length)}</ul></li>`;};
-  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
+  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a><a href="${H('practice')}"${cur==='practice'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Coding practice</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
 }
 const modPage=m=>moduleHTML(homeX(),m);
 function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi,m.groups[gi]];}
@@ -881,7 +883,7 @@ function lessonPage(m,s){
   return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${H('home')}">Home</a><span>/</span><a href="${H(trackOf(m.id).id)}">${esc(trackOf(m.id).title)}</a><span>/</span><a href="${H(m.id)}">${esc(m.title)}</a><span>/</span><span>${esc(g[0])}</span></nav>
   <h1>${esc(s.h)}</h1><p class="lmeta"><span>Lesson ${i+1} of ${m.secs.length}</span><span>${mins} min read</span>${has?`<span>${has}</span>`:''}</p>
   <div class="lcells prog" aria-hidden="true">${m.secs.map((x,j)=>`<i class="${j===i?'now':VIS.ids.includes(x.id)?'on':''}"></i>`).join('')}</div>${onThisPage(s)}</header>
-  <section class="sec" id="${s.id}" ><div class="wrap">${lessonBody(s)}</div></section>
+  <section class="sec" id="${s.id}" ><div class="wrap">${lessonBody(s)}${prRelHTML({H,esc},s.id)}</div></section>
   <nav class="pnav" aria-label="Lesson navigation">${pv}${nx}</nav>`;
 }
 // Quiz questions are plain text. When one contains a whole snippet, show the snippet as code.
@@ -934,25 +936,25 @@ function route(){
   if(!m){m=M.find(x=>'quiz-'+x.id===h);if(m)qz=true;}
   let fc=false;if(!m){m=M.find(x=>'cards-'+x.id===h&&x.cards.length);if(m)fc=true;}
   let iqp=false;if(!m){m=M.find(x=>'questions-'+x.id===h);if(m)iqp=true;}
-  const info=!m&&PAGES[h]?h:null,sub=!m&&!info&&TRACKS.find(t=>t.id===h);
-  if(!m&&!info&&!sub&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
+  const info=!m&&PAGES[h]?h:null,sub=!m&&!info&&TRACKS.find(t=>t.id===h),cx=!m&&!info&&!sub&&codeRoute(h);
+  if(!m&&!info&&!sub&&!cx&&h!=='home'){if(PATHMODE){history.replaceState(null,'',H('home'));route();}else location.replace('#home');return;}
   if(RENDERED!==h){
     RENDERED=h;document.body.dataset.page=kindOf(M,h);delete document.body.dataset.iv;
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
-    $('#main').innerHTML=(info?infoPage(info):sub?subjectHTML(homeX(),sub):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
-    if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:sub?sub.seo:!m?(S.home||'Interview Revision'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):iqp?qTitle(m,qCount(m)):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
+    $('#main').innerHTML=(info?infoPage(info):cx?codeHTML(cx):sub?subjectHTML(homeX(),sub):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
+    if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:cx?codeTitle(cx):sub?sub.seo:!m?(S.home||'Interview Revision'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):iqp?qTitle(m,qCount(m)):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
     const __vz=[...document.querySelectorAll('[data-viz]')];if(__vz.length)__d3().then(()=>__vz.forEach(el=>{if(!el.isConnected)return;const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class="viz-s">This visual could not load.</p>';console.error(err)}}),()=>__vz.forEach(el=>{el.innerHTML='<p class="viz-s">This visual could not load. Check your connection and reload the page.</p>';}));
     if(qz)quiz(m);
     if(fc)mountCards(m);
-    if(les)mountLesson();if(sub)mountSubject(sub);else if(!m&&!info)mountHome();if(iqp)mountQuestions(m);if(info&&PAGES[info].mock)mountMock(PAGES[info].mock);
+    if(les)mountLesson();if(sub)mountSubject(sub);else if(!m&&!info&&!cx)mountHome();if(cx)mountCode(cx);if(iqp)mountQuestions(m);if(info&&PAGES[info].mock)mountMock(PAGES[info].mock);
     if(les)buildRail(les);enhanceCode();
     const r=$('#resetall');if(r)r.onclick=()=>{SC={};saveSC();RENDERED=null;route();};
     window.scrollTo(0,0);const at=PATHMODE&&location.hash.length>1&&document.getElementById(location.hash.slice(1));if(at)at.scrollIntoView();
   }
   ACTIVE=les?les.id:iqp?'questions-'+m.id:qz?'quiz-'+m.id:fc?'cards-'+m.id:null;
   if(m)OPEN.add(m.id);
-  if(PATHMODE)$('.brand').href=H('home');$('.tnav').innerHTML=navHTML(H,m?trackOf(m.id).id:sub?sub.id:info);
-  sideNav(m?m.id:info||'home');
+  if(PATHMODE)$('.brand').href=H('home');$('.tnav').innerHTML=navHTML(H,m?trackOf(m.id).id:sub?sub.id:cx?'practice':info);
+  sideNav(m?m.id:info||(cx?'practice':'home'));
   if(ACTIVE){const a=document.querySelector(`#route a[data-l="${ACTIVE}"]`);if(a){a.setAttribute('aria-current','page');const side=$('#side');if(window.innerWidth>900){const r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.top<sr.top+70||r.bottom>sr.bottom-20)side.scrollTop+=r.top-sr.top-sr.height/2;}}}
   closeMenu();
 }
@@ -1741,6 +1743,356 @@ function mountQuestions(m){
 }
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mock]');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();MOCKSET=b.dataset.mock||null;goTo(mockUrl(MOCKSET));},true);
+// Coding practice problems. The runner and pages are in code.js.
+// lv: e (easy), m (medium), h (hard). les: related lessons. fn: the name the tests call.
+// JS and TS tests are async function bodies that get t (t.eq, t.ok, t.sleep, t.rejects).
+// TS type tests (types) are checked by the compiler; each must compile without errors.
+// Python tests are statements, usually assert. SQL problems compare the reader's result with the solution's
+// on the sample data (db) and on a hidden second data set (db2).
+const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
+const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
+const PR_GROUPS=[['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['dsa','Arrays and strings','Hash maps, two pointers, sliding windows and stacks.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Functions, collections, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
+const PROBS=[{"id":"debounce","lang":"js","g":"fe","lv":"m","les":["js-impl","js-asyncpat"],"t":"Debounce","fn":"debounce"},{"id":"throttle","lang":"js","g":"fe","lv":"m","les":["js-impl","js-asyncpat"],"t":"Throttle","fn":"throttle"},{"id":"deep-clone","lang":"js","g":"fe","lv":"m","les":["js-values","js-impl"],"t":"Deep clone","fn":"deepClone"},{"id":"promise-all","lang":"js","g":"fe","lv":"m","les":["js-async"],"t":"Promise.all","fn":"promiseAll"},{"id":"flatten","lang":"js","g":"fe","lv":"e","les":["js-objects","js-impl"],"t":"Flatten an array","fn":"flatten"},{"id":"curry","lang":"js","g":"fe","lv":"m","les":["js-funcs","js-scope"],"t":"Curry","fn":"curry"},{"id":"memoize","lang":"js","g":"fe","lv":"e","les":["js-scope","js-impl"],"t":"Memoize","fn":"memoize"},{"id":"once","lang":"js","g":"fe","lv":"e","les":["js-scope"],"t":"Once","fn":"once"},{"id":"event-emitter","lang":"js","g":"fe","lv":"m","les":["js-patterns","nd-async"],"t":"Event emitter","fn":"EventEmitter"},{"id":"deep-equal","lang":"js","g":"fe","lv":"m","les":["js-values","js-types"],"t":"Deep equal","fn":"deepEqual"},{"id":"get-path","lang":"js","g":"fe","lv":"e","les":["js-objects"],"t":"Get a value by path","fn":"get"},{"id":"compose","lang":"js","g":"fe","lv":"e","les":["js-funcs"],"t":"Compose functions","fn":"compose"},{"id":"lru-cache","lang":"js","g":"fe","lv":"m","les":["nd-machine","js-objects"],"t":"LRU cache","fn":"LRUCache"},{"id":"retry","lang":"js","g":"fe","lv":"m","les":["js-asyncpat","js-async"],"t":"Retry with delay","fn":"retry"},{"id":"concurrency-limit","lang":"js","g":"fe","lv":"h","les":["js-asyncpat","js-async"],"t":"Run tasks with a concurrency limit","fn":"runWithLimit"},{"id":"bind","lang":"js","g":"fe","lv":"m","les":["js-this"],"t":"Polyfill for bind","fn":"myBind"},{"id":"two-sum","lang":"js","g":"dsa","lv":"e","les":["ir-patterns","ir-complexity"],"t":"Two sum","fn":"twoSum"},{"id":"valid-parentheses","lang":"js","g":"dsa","lv":"e","les":["ir-patterns"],"t":"Valid parentheses","fn":"isValid"},{"id":"longest-substring","lang":"js","g":"dsa","lv":"m","les":["ir-patterns"],"t":"Longest substring without repeating characters","fn":"lengthOfLongestSubstring"},{"id":"merge-intervals","lang":"js","g":"dsa","lv":"m","les":["ir-patterns"],"t":"Merge intervals","fn":"merge"},{"id":"max-subarray","lang":"js","g":"dsa","lv":"m","les":["ir-patterns","ir-complexity"],"t":"Maximum subarray sum","fn":"maxSubArray"},{"id":"binary-search","lang":"js","g":"dsa","lv":"e","les":["ir-complexity"],"t":"Binary search","fn":"binarySearch"},{"id":"ts-pick","lang":"ts","g":"ts","lv":"e","les":["ts-mapped","ts-utility"],"t":"Build Pick yourself"},{"id":"ts-deep-readonly","lang":"ts","g":"ts","lv":"m","les":["ts-mapped","ts-conditional"],"t":"DeepReadonly"},{"id":"ts-group-by","lang":"ts","g":"ts","lv":"m","les":["ts-generics"],"t":"Typed groupBy","fn":"groupBy"},{"id":"ts-pluck","lang":"ts","g":"ts","lv":"e","les":["ts-generics","ts-mapped"],"t":"Typed pluck","fn":"pluck"},{"id":"ts-awaited","lang":"ts","g":"ts","lv":"m","les":["ts-conditional"],"t":"Unwrap a promise type"},{"id":"py-reverse-words","lang":"py","g":"py","lv":"e","les":["py-machine","py-collections"],"t":"Reverse the words in a sentence","fn":"reverse_words"},{"id":"py-palindrome","lang":"py","g":"py","lv":"e","les":["py-machine"],"t":"Valid palindrome","fn":"is_palindrome"},{"id":"py-group-anagrams","lang":"py","g":"py","lv":"m","les":["py-collections","py-machine"],"t":"Group anagrams","fn":"group_anagrams"},{"id":"py-top-k","lang":"py","g":"py","lv":"m","les":["py-collections"],"t":"Top k frequent elements","fn":"top_k_frequent"},{"id":"py-flatten","lang":"py","g":"py","lv":"e","les":["py-iter","py-machine"],"t":"Flatten a nested list","fn":"flatten"},{"id":"py-merge-sorted","lang":"py","g":"py","lv":"e","les":["py-machine"],"t":"Merge two sorted lists","fn":"merge_sorted"},{"id":"py-memoize","lang":"py","g":"py","lv":"m","les":["py-decorators","py-functions"],"t":"Write a caching decorator","fn":"memoize"},{"id":"py-chunked","lang":"py","g":"py","lv":"m","les":["py-iter"],"t":"Split into chunks with a generator","fn":"chunked"},{"id":"sql-second-salary","lang":"sql","g":"sql","lv":"m","les":["sq-select","sq-joins"],"t":"Second highest salary"},{"id":"sql-above-manager","lang":"sql","g":"sql","lv":"e","les":["sq-joins"],"t":"Employees who earn more than their manager"},{"id":"sql-dept-summary","lang":"sql","g":"sql","lv":"e","les":["sq-select","sq-joins"],"t":"Headcount and average salary by department","ord":1},{"id":"sql-duplicate-emails","lang":"sql","g":"sql","lv":"e","les":["sq-select","sq-checks"],"t":"Find duplicate emails","ord":1},{"id":"sql-no-orders","lang":"sql","g":"sql","lv":"e","les":["sq-joins"],"t":"Customers who never ordered","ord":1},{"id":"sql-top-earner-dept","lang":"sql","g":"sql","lv":"m","les":["sq-joins"],"t":"Highest paid employee in each department","ord":1},{"id":"sql-running-total","lang":"sql","g":"sql","lv":"h","les":["sq-select"],"t":"Running total of sales by day","ord":1}];
+// Coding practice pages: the HTML for the hub and each problem. Used by the app (coding.js) and by gh_build.js,
+// so the pre-rendered page and the app show the same text. x = { H, esc }.
+const CODESVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PR_EXT={js:'solution.js',ts:'solution.ts',py:'solution.py',sql:'query.sql'};
+const prRoute=p=>'practice-'+(p.lang==='js'?'js-':'')+p.id;
+const prFind=id=>PROBS.find(p=>prRoute(p)===id);
+const prIsRoute=id=>id==='practice'||!!prFind(id);
+// Search titles: the long form when it fits in 60 characters, otherwise a shorter one.
+const prTitle=p=>{const L=PR_LANG[p.lang],a=`${p.t} in ${L}: Coding Interview Practice`,b=`${p.t} in ${L}: Practice Problem`,c=`${p.t} in ${L}`;return a.length<=60?a:b.length<=60?b:c.length<=60?c:p.t;};
+const PR_HUB_TITLE='Coding Practice: JavaScript, TypeScript, Python, SQL';
+const prHubDesc=()=>`${PROBS.length} coding interview problems in JavaScript, TypeScript, Python and SQL. Write code in your browser, run the tests and get hints. Free, no sign-up.`;
+const prLes=(M,id)=>{for(const m of M){const s=m.secs.find(y=>y.id===id);if(s)return s;}return null;};
+// Problems that practise a lesson, for the "Practise this" box on lesson pages.
+const prFor=lid=>PROBS.filter(p=>p.les.includes(lid));
+function prRelHTML(x,lid){
+  const ps=prFor(lid);if(!ps.length)return'';
+  return `<div class="cx-rel"><h2 class="lh">Practise this</h2><ul>${ps.map(p=>`<li><a href="${x.H(prRoute(p))}">${x.esc(p.t)}</a><span>${PR_LANG[p.lang]} · ${PR_LV[p.lv]}</span></li>`).join('')}</ul></div>`;
+}
+function prMeta(p){return `<p class="cx-meta"><span class="cx-lang cx-${p.lang}">${PR_LANG[p.lang]}</span><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span></p>`;}
+function codeHubHTML(x,done){
+  done=done||{};
+  const n=PROBS.length,cnt=k=>PROBS.filter(p=>p.lang===k).length;
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Coding practice</span></nav><h1>Coding practice</h1>
+  <p class="lead">${n} interview problems to solve in your browser. Write your code, run it, and check it against tests. Hints are there when you're stuck.</p></header>
+  <div class="sec cx-hub"><div class="pl-tabs cx-f" role="group" aria-label="Language"><button data-lang="" aria-pressed="true">All <i>${n}</i></button>${Object.keys(PR_LANG).map(k=>`<button data-lang="${k}" aria-pressed="false">${PR_LANG[k]} <i>${cnt(k)}</i></button>`).join('')}</div>
+  <p class="lbl cx-count" role="status"></p>
+  ${PR_GROUPS.map(([g,h,sub])=>{const ps=PROBS.filter(p=>p.g===g);return ps.length?`<section class="cx-g" data-g="${g}"><h2>${x.esc(h)}</h2><p class="cx-sub">${x.esc(sub)}</p><ol class="cx-list">${ps.map(p=>`<li data-lang="${p.lang}"><a href="${x.H(prRoute(p))}"><b>${x.esc(p.t)}</b><span class="cx-lang cx-${p.lang}">${PR_LANG[p.lang]}</span><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span>${done[p.id]?'<span class="cx-ok">Solved</span>':''}</a></li>`).join('')}</ol></section>`:'';}).join('')}
+  <div class="cx-how prose"><h2>How it works</h2><ul><li>Your code runs in your own browser. Nothing is sent to a server, and there's no account to make.</li><li><b>Run</b> checks your code against the examples and shows what it prints. <b>Submit</b> runs every test, including hidden ones.</li><li>TypeScript is checked by the real TypeScript compiler, Python runs on Pyodide and SQL runs on SQLite. Each one downloads once, the first time you use it.</li><li>Your code and your solved problems are saved in this browser.</li></ul></div></div>`;
+}
+function codePageHTML(x,p,M){
+  const i=PROBS.indexOf(p),prev=PROBS[i-1],next=PROBS[i+1],grp=PR_GROUPS.find(g=>g[0]===p.g);
+  const les=(p.les||[]).map(id=>prLes(M,id)).filter(Boolean);
+  const ex=(p.tests||[]).filter(t=>t.ex).concat((p.types||[]).filter(t=>t.ex));
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice')}">Coding practice</a><span>/</span><span>${x.esc(grp[1])}</span></nav><h1>${x.esc(p.t)}</h1>${prMeta(p)}</header>
+  <div class="cx" data-pr="${p.id}"><div class="cx-q"><div class="prose">${p.q}</div>
+  ${p.lang==='sql'?`<details class="cx-db"><summary>Tables and sample data</summary><pre><code>${x.esc(p.db)}</code></pre></details>`:''}
+  ${ex.length?`<h2 class="lh">Example tests</h2><ul class="cx-ex">${ex.map(t=>`<li>${x.esc(t.n)}</li>`).join('')}</ul>`:''}
+  <h2 class="lh">Hints</h2><div class="cx-hints">${p.hints.map((h,k)=>`<details class="cx-hint"><summary>Hint ${k+1}</summary><p>${x.esc(h)}</p></details>`).join('')}</div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>${x.esc(p.sol)}</code></pre><div class="prose">${p.why}</div></div></details>
+  ${les.length?`<p class="cx-les">Revise the idea: ${les.map(s=>`<a href="${x.H(s.id)}">${x.esc(s.h)}</a>`).join(', ')}</p>`:''}</div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span></div><pre class="cx-start"><code>${x.esc(p.start)}</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation">${prev?`<a href="${x.H(prRoute(prev))}"><span>Previous problem</span><b>${x.esc(prev.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}${next?`<a href="${x.H(prRoute(next))}"><span>Next problem</span><b>${x.esc(next.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}</nav>`;
+}
+// Coding practice: runs the reader's code in the browser and checks it against tests.
+// JavaScript runs in a Web Worker, so an endless loop can be stopped. TypeScript is checked by the real compiler
+// (typescript 6, loaded once in its own worker) and then runs as JavaScript. Python uses the Pyodide worker from
+// engine2.js. SQL runs on SQLite (sql.js) in a worker. Nothing is sent to a server.
+const CXKEY='fe-code-v1';let CXS={};try{CXS=JSON.parse(localStorage.getItem(CXKEY)||'{}')||{}}catch(e){CXS={}}
+const cxSave=()=>{try{localStorage.setItem(CXKEY,JSON.stringify(CXS))}catch(e){}};
+const cxDone=()=>{const d={};for(const k in CXS)if(CXS[k]&&CXS[k].s)d[k]=1;return d;};
+const TSV='6.0.3',SQLV='1.17.0';
+
+// ---- Workers. Each is written as a normal function and started from its source text. ----
+function cxJsWorker(){
+  const say=(t,a)=>postMessage({t,a});let lines=0,size=0;
+  const insp=(v,d,seen)=>{
+    if(typeof v==='string')return d?JSON.stringify(v):v;
+    if(typeof v==='function')return '[Function '+(v.name||'anonymous')+']';
+    if(typeof v==='bigint')return v+'n';
+    if(typeof v==='symbol')return v.toString();
+    if(v===null||typeof v!=='object')return Object.is(v,-0)?'-0':String(v);
+    if(seen.includes(v))return '[Circular]';
+    if(d>4)return Array.isArray(v)?'[Array]':'[Object]';
+    const s=seen.concat([v]),f=x=>insp(x,d+1,s);
+    if(v instanceof Error)return v.name+': '+v.message;
+    if(v instanceof Date)return isNaN(v)?'Invalid Date':v.toISOString();
+    if(Array.isArray(v))return '['+v.map(f).join(', ')+']';
+    if(v instanceof Map)return 'Map('+v.size+') {'+[...v].map(([k,x])=>f(k)+' => '+f(x)).join(', ')+'}';
+    if(v instanceof Set)return 'Set('+v.size+') {'+[...v].map(f).join(', ')+'}';
+    if(typeof v.then==='function')return 'Promise {…}';
+    const c=v.constructor&&v.constructor.name;
+    return (c&&c!=='Object'?c+' ':'')+'{'+Object.keys(v).map(k=>(/^[A-Za-z_$][\w$]*$/.test(k)?k:JSON.stringify(k))+': '+f(v[k])).join(', ')+'}';
+  };
+  const out=t=>(...a)=>{if(lines>=1500||size>=60000){if(lines<1e9){lines=1e9;say('error','Too much output. The rest is hidden.');}return;}const s=a.map(x=>insp(x,0,[])).join(' ');lines++;size+=s.length;say(t,s);};
+  console.log=console.info=console.debug=console.table=out('log');console.warn=out('warn');console.error=out('error');
+  self.addEventListener('error',e=>{e.preventDefault();say('error','Uncaught '+e.message);});
+  self.addEventListener('unhandledrejection',e=>{e.preventDefault();const r=e.reason;say('error','Unhandled rejection: '+(r&&r.message!==undefined?r.message:insp(r,1,[])));});
+  class Fail extends Error{}
+  const same=(a,b)=>{
+    if(Object.is(a,b))return true;
+    if(typeof a!=='object'||typeof b!=='object'||!a||!b)return false;
+    if(Array.isArray(a)!==Array.isArray(b))return false;
+    if(a instanceof Date||b instanceof Date)return a instanceof Date&&b instanceof Date&&a.getTime()===b.getTime();
+    const ka=Object.keys(a),kb=Object.keys(b);
+    return ka.length===kb.length&&ka.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&same(a[k],b[k]));
+  };
+  const T={
+    eq(a,b,m){if(!same(a,b))throw new Fail((m?m+'. ':'')+'Expected '+insp(b,1,[])+', got '+insp(a,1,[]));},
+    ok(c,m){if(!c)throw new Fail(m||'Expected true');},
+    sleep:ms=>new Promise(r=>setTimeout(r,ms)),
+    async rejects(p,part){let err,threw=false;try{await p;}catch(e){threw=true;err=e;}if(!threw)throw new Fail('Expected the promise to reject, but it resolved');const m=err&&err.message!==undefined?String(err.message):String(err);if(part&&!m.includes(part))throw new Fail('Expected the error to mention "'+part+'", got "'+m+'"');}
+  };
+  onmessage=async e=>{
+    const {code,tests}=e.data;let fns;
+    try{fns=new Function(code+'\n;return ['+tests.map(c=>'async t=>{'+c+'\n}').join(',\n')+'];')();}
+    catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
+    for(let i=0;i<fns.length;i++){
+      let r;
+      try{await Promise.race([fns[i](T),new Promise((_,no)=>setTimeout(()=>no(new Fail('This test took longer than 3 seconds')),3000))]);r={i,ok:true};}
+      catch(err){r={i,ok:false,m:err instanceof Fail?err.message:(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:insp(err,1,[]))};}
+      say('test',r);
+    }
+    say('done');
+  };
+}
+function cxTsWorker(){
+  const B='https://cdn.jsdelivr.net/npm/typescript@__TSV__/lib/';const libs={},parsed={};let ready=null;
+  const lib=async n=>{if(n in libs)return;libs[n]=null;const r=await fetch(B+n);if(!r.ok)throw new Error('HTTP '+r.status+' for '+n);const s=await r.text();libs[n]=s;await Promise.all([...s.matchAll(/\/\/\/\s*<reference lib="([^"]+)"/g)].map(m=>lib('lib.'+m[1].toLowerCase()+'.d.ts')));};
+  const init=()=>ready||(ready=(async()=>{importScripts(B+'typescript.js');await lib('lib.es2022.d.ts');})());
+  onmessage=async e=>{
+    const {id,code,types,prelude}=e.data;
+    try{await init();}catch(err){ready=null;postMessage({id,fail:String(err&&err.message||err)});return;}
+    const files={'/prelude.d.ts':prelude,'/main.ts':code,'/check.ts':types};
+    const text=f=>files[f]!=null?files[f]:libs[f.slice(1)];
+    const host={
+      getSourceFile(f,lang){if(files[f]!=null)return ts.createSourceFile(f,files[f],lang);const s=libs[f.slice(1)];if(s==null)return undefined;return parsed[f]||(parsed[f]=ts.createSourceFile(f,s,lang));},
+      getDefaultLibFileName:()=>'/lib.es2022.d.ts',writeFile(){},getCurrentDirectory:()=>'/',getDirectories:()=>[],
+      fileExists:f=>text(f)!=null,readFile:f=>text(f),getCanonicalFileName:f=>f,useCaseSensitiveFileNames:()=>true,getNewLine:()=>'\n'};
+    const prog=ts.createProgram(['/prelude.d.ts','/main.ts','/check.ts'],{target:ts.ScriptTarget.ES2022,lib:['lib.es2022.d.ts'],strict:true,noEmit:true,types:[]},host);
+    const ds=ts.getPreEmitDiagnostics(prog).map(d=>{const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):null;return {f:d.file?d.file.fileName:'',line:p?p.line+1:0,col:p?p.character+1:0,code:d.code,m:ts.flattenDiagnosticMessageText(d.messageText,'\n')};});
+    const js=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+    postMessage({id,ds,js});
+  };
+}
+function cxSqlWorker(){
+  const B='https://cdn.jsdelivr.net/npm/sql.js@__SQLV__/dist/';let SQL=null,ready=null;
+  const init=()=>ready||(ready=(async()=>{importScripts(B+'sql-wasm.js');SQL=await initSqlJs({locateFile:f=>B+f});})());
+  onmessage=async e=>{
+    const {id,setup,sql}=e.data;
+    try{await init();}catch(err){ready=null;postMessage({id,fail:String(err&&err.message||err)});return;}
+    const db=new SQL.Database();
+    try{
+      db.exec(setup);let cols=[],rows=[];
+      for(const st of db.iterateStatements(sql)){const c=st.getColumnNames(),r=[];while(st.step())r.push(st.get());if(c.length){cols=c;rows=r;}}
+      postMessage({id,cols,rows});
+    }catch(err){postMessage({id,err:String(err&&err.message||err)});}
+    finally{db.close();}
+  };
+}
+const CXURL={};
+const cxSrc=(k,f)=>CXURL[k]||(CXURL[k]=URL.createObjectURL(new Blob(['('+f.toString().replace('__TSV__',TSV).replace('__SQLV__',SQLV)+')()'],{type:'text/javascript'})));
+// A worker that answers each request by id. It stays alive between runs, because loading TypeScript or SQLite is slow.
+function cxRpc(k,f){
+  let w=null,n=0;const wait={};
+  const start=()=>{w=new Worker(cxSrc(k,f));w.onmessage=e=>{const d=e.data,r=wait[d.id];if(r){delete wait[d.id];r.ok(d);}};w.onerror=e=>{e.preventDefault();for(const i in wait){wait[i].ok({fail:e.message||'The worker failed to start'});delete wait[i];}w=null;};};
+  return{call(msg){if(!w)start();const id=++n;return new Promise(ok=>{wait[id]={ok};w.postMessage(Object.assign({id},msg));});},
+    stop(){if(w){w.terminate();w=null;}for(const i in wait){wait[i].ok({stopped:true});delete wait[i];}}};
+}
+const CXTS=cxRpc('ts',cxTsWorker),CXSQL=cxRpc('sql',cxSqlWorker);
+const CX_PRELUDE=`type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
+type Expect<T extends true> = T;
+declare var console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; table(...a: any[]): void };
+declare function setTimeout(fn: (...a: any[]) => void, ms?: number, ...args: any[]): number;
+declare function clearTimeout(id?: number): void;
+declare function setInterval(fn: (...a: any[]) => void, ms?: number, ...args: any[]): number;
+declare function clearInterval(id?: number): void;
+declare function queueMicrotask(fn: () => void): void;
+declare function structuredClone<T>(value: T): T;
+`;
+
+// Runs JavaScript (or compiled TypeScript) with the given test bodies. on(type, data) gets log, warn, error, test, crash and end.
+function cxRunJs(code,tests,on){
+  const w=new Worker(cxSrc('js',cxJsWorker));let over=false;
+  const end=why=>{if(over)return;over=true;clearTimeout(tm);w.terminate();on('end',why);};
+  const tm=setTimeout(()=>end('timeout'),Math.max(6000,tests.length*3200));
+  w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
+  w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
+  w.postMessage({code,tests});
+  return()=>end('stopped');
+}
+// The test bodies a run uses: the examples for Run, all of them for Submit.
+const cxPick=(list,all)=>(list||[]).filter(t=>all||t.ex);
+// TypeScript: compile, check the type tests, then run the runtime tests.
+async function cxCheckTs(p,code,all){
+  const types=cxPick(p.types,all);let src='',ranges=[],line=1;
+  types.forEach((t,i)=>{const n=t.c.split('\n').length;ranges.push([line,line+n-1,i]);src+=t.c+'\n';line+=n;});
+  const r=await CXTS.call({code,types:src,prelude:CX_PRELUDE});
+  if(r.fail||r.stopped)return r;
+  const mine=r.ds.filter(d=>d.f==='/main.ts'),bad={};
+  r.ds.filter(d=>d.f==='/check.ts').forEach(d=>{const g=ranges.find(x=>d.line>=x[0]&&d.line<=x[1]);if(g&&!bad[g[2]])bad[g[2]]=d.code===2578?'Expected a type error here, but the code was accepted.':d.m.split('\n')[0];});
+  return{js:r.js,mine,types:types.map((t,i)=>({n:t.n,ok:!bad[i],m:bad[i]}))};
+}
+// Python: the reader's code, then each test as a function, then one line with the results.
+function cxPyProgram(code,tests){
+  const ind=s=>s.split('\n').map(l=>'    '+l).join('\n');
+  return code+'\n\n'+`import json as _cx_json
+_cx_res = []
+def _cx_t(_cx_f):
+    try:
+        _cx_f()
+        _cx_res.append([True, ""])
+    except AssertionError as _cx_e:
+        _cx_res.append([False, "Assertion failed" + (": " + str(_cx_e) if str(_cx_e) else "")])
+    except Exception as _cx_e:
+        _cx_res.append([False, type(_cx_e).__name__ + ": " + str(_cx_e)])
+`+tests.map((t,i)=>`def _cx_f${i}():\n${ind(t.c)}\n_cx_t(_cx_f${i})\n`).join('')+`print("\\x01CXRES" + _cx_json.dumps(_cx_res))\n`;
+}
+function cxRunPy(code,tests,on){
+  if(PYRUN){pyStop();PYRUN({t:'done'});}
+  const p=pyWorker();let all='',over=false,timer=0;
+  const end=why=>{if(over)return;over=true;clearTimeout(timer);PYRUN=null;on('end',why);};
+  const go=()=>{on('status','Running…');p.w.postMessage(cxPyProgram(code,tests));timer=setTimeout(()=>{pyStop();end('timeout');},20000);};
+  PYRUN=d=>{if(over)return;
+    if(d.t==='ready')go();
+    else if(d.t==='log'){all+=d.a;}
+    else if(d.t==='error')on('error',d.a);
+    else if(d.t==='done'){const i=all.indexOf('\x01CXRES');if(i>=0){if(all.slice(0,i))on('log',all.slice(0,i).replace(/\n$/,''));JSON.parse(all.slice(i+6).split('\n')[0]).forEach((r,k)=>on('test',{i:k,ok:r[0],m:r[1]}));}else{if(all)on('log',all.replace(/\n$/,''));on('crash','Your code stopped with an error before the tests ran. The error is above.');}end('done');}
+    else if(d.t==='fail'){pyStop();end('fail');}};
+  if(p.ready)go();else on('status','Loading Python. This happens once per visit and downloads about 6 MB.');
+  return()=>{pyStop();end('stopped');};
+}
+const cxNorm=v=>typeof v==='number'?Math.round(v*1e6)/1e6:v;
+const cxRowKey=r=>JSON.stringify(r.map(cxNorm));
+function cxCompare(got,exp,ord){
+  if(got.err)return'Your query failed: '+got.err;
+  const gc=got.cols.map(c=>c.toLowerCase()),ec=exp.cols.map(c=>c.toLowerCase());
+  if(exp.rows.length&&gc.join()!==ec.join())return`Expected the columns ${exp.cols.join(', ')}, got ${got.cols.join(', ')||'none'}.`;
+  if(got.rows.length!==exp.rows.length)return`Expected ${exp.rows.length} row${exp.rows.length===1?'':'s'}, got ${got.rows.length}.`;
+  let g=got.rows.map(cxRowKey),x=exp.rows.map(cxRowKey);
+  if(!ord){g=g.slice().sort();x=x.slice().sort();}
+  for(let i=0;i<x.length;i++)if(g[i]!==x[i])return ord&&g.slice().sort().join()===x.slice().sort().join()?'The rows are right, but in the wrong order.':`Row ${i+1} is different. Expected ${x[i]}, got ${g[i]}.`;
+  return'';
+}
+function cxTable(r,max){
+  if(r.err)return'';
+  if(!r.cols.length)return'<p class="cx-note">The query returned no table.</p>';
+  const rows=r.rows.slice(0,max||50);
+  return`<div class="cx-tw"><table class="cx-t"><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v===null?'<i>NULL</i>':esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${r.cols.length}"><i>No rows</i></td></tr>`}</tbody></table></div>${r.rows.length>rows.length?`<p class="cx-note">Showing ${rows.length} of ${r.rows.length} rows.</p>`:''}`;
+}
+
+// ---- Pages ----
+function codeRoute(h){if(h==='practice')return{hub:true};const p=prFind(h);return p?{p}:null;}
+const codeHTML=r=>r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
+const codeTitle=r=>r.hub?PR_HUB_TITLE:prTitle(r.p);
+function mountCode(r){if(r.hub)mountHub();else mountProblem(r.p);}
+function mountHub(){
+  const f=$('.cx-f'),c=$('.cx-count');if(!f)return;
+  const show=lang=>{let n=0;document.querySelectorAll('.cx-list li').forEach(li=>{const on=!lang||li.dataset.lang===lang;li.hidden=!on;if(on)n++;});document.querySelectorAll('.cx-g').forEach(g=>{g.hidden=![...g.querySelectorAll('li')].some(li=>!li.hidden);});
+    const d=cxDone(),solved=PROBS.filter(p=>d[p.id]&&(!lang||p.lang===lang)).length;c.textContent=solved?`You've solved ${solved} of ${n}.`:'';};
+  f.onclick=e=>{const b=e.target.closest('button');if(!b)return;f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.lang);};
+  show('');
+}
+let CXSTOP=null;
+function mountProblem(p){
+  const host=$('#cx-ed');if(!host)return;
+  if(CXSTOP){CXSTOP();CXSTOP=null;}
+  const st=CXS[p.id]||(CXS[p.id]={});
+  const lock=$('.cx-sol'),lockNote=$('.cx-lock');
+  // The solution opens after the first Submit. Before that, opening it shows a short note instead.
+  const solb=lock&&lock.querySelector('.cx-solb');
+  const gate=()=>{if(!lock)return;lockNote.hidden=!!st.a;solb.hidden=!st.a;};
+  if(lock){gate();lock.addEventListener('toggle',gate);}
+  const pad=p.lang==='py'?'    ':'  ';
+  host.innerHTML=`<div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="run">Run</button><button class="btn pri" data-a="submit">Submit</button></div>
+  <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
+  <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><ol class="cx-res" aria-label="Test results"></ol><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to try the examples, or Submit to run every test.${navigator.platform&&/Mac/.test(navigator.platform)?' ⌘':' Ctrl'}+Enter runs.</pre></div></div></div>`;
+  const ta=host.querySelector('textarea'),log=host.querySelector('.pg-log'),res=host.querySelector('.cx-res'),sum=host.querySelector('.cx-sum'),tab=host.querySelector('.cx-tab');
+  const bRun=host.querySelector('[data-a=run]'),bSub=host.querySelector('[data-a=submit]'),bReset=host.querySelector('[data-a=reset]');
+  ta.value=st.c!=null?st.c:p.start;const fit=()=>{ta.rows=Math.max(12,Math.min(30,ta.value.split('\n').length+2));};fit();
+  let deb=0;ta.addEventListener('input',()=>{fit();clearTimeout(deb);deb=setTimeout(()=>{st.c=ta.value;cxSave();},400);});
+  let busy=null,mode='';
+  const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);};
+  const status=t=>{log.textContent=t;log.dataset.fresh=1;};
+  const row=(n,ok,m)=>{const li=document.createElement('li');li.className=ok?'pass':'fail';li.innerHTML=`<b>${ok?'Passed':'Failed'}</b> ${esc(n)}${m?`<span>${esc(m)}</span>`:''}`;res.append(li);};
+  const finish=(results,crashed)=>{
+    const total=results.length,ok=results.filter(r=>r.ok).length;busy=null;CXSTOP=null;bRun.textContent='Run';bSub.textContent='Submit';bRun.disabled=bSub.disabled=false;
+    if(log.dataset.fresh&&log.textContent==='Running…')log.textContent='';
+    if(mode==='submit'){st.a=1;gate();}
+    if(!total){sum.textContent=crashed?'':'Done';}
+    else if(ok===total){sum.textContent=mode==='submit'?`All ${total} tests passed`:`${ok} of ${total} examples passed`;sum.className='cx-sum good';if(mode==='submit'&&!st.s){st.s=1;}}
+    else{sum.textContent=`${ok} of ${total} ${mode==='submit'?'tests':'examples'} passed`;sum.className='cx-sum bad';}
+    if(mode==='submit'&&ok===total&&total)put(`Solved. ${PROBS.indexOf(p)<PROBS.length-1?'Try the next problem below, or compare your code with the solution.':'Compare your code with the solution.'}`,'');
+    if(!log.textContent)log.textContent=crashed?'':'The code finished without printing anything.';
+    st.c=ta.value;cxSave();
+  };
+  const run=async m=>{
+    if(busy){busy();return;}
+    mode=m;const all=m==='submit';res.innerHTML='';tab.innerHTML='';sum.textContent='';sum.className='cx-sum';status('Running…');
+    bRun.disabled=bSub.disabled=true;(all?bSub:bRun).disabled=false;(all?bSub:bRun).textContent='Stop';
+    const code=ta.value;st.c=code;cxSave();
+    const results=[];let stopped=false;
+    busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish(results,true);}};
+    if(p.lang==='js'||p.lang==='ts'){
+      let js=code,tests=cxPick(p.tests,all);
+      if(p.lang==='ts'){
+        status(CXTS.loaded?'Checking types…':'Loading the TypeScript compiler. This happens once per visit and downloads about 2 MB.');
+        const r=await cxCheckTs(p,code,all);if(stopped)return;CXTS.loaded=!r.fail;
+        if(r.fail){status('The TypeScript compiler could not be loaded. Check your connection and try again.');console.error(r.fail);finish(results,true);return;}
+        log.textContent='';delete log.dataset.fresh;
+        r.mine.forEach(d=>put(`Line ${d.line}:${d.col}  ${d.m}`,'error'));
+        const tc={n:'Your code compiles without type errors',ok:!r.mine.length,m:r.mine.length?r.mine.length+' type error'+(r.mine.length>1?'s':'')+', listed below':''};
+        results.push(tc);row(tc.n,tc.ok,tc.m);
+        r.types.forEach(t=>{results.push(t);row('Type test: '+t.n,t.ok,t.m);});
+        js=r.js;
+        if(!tests.length){finish(results);return;}
+        status('Running…');
+      }
+      const base=results.length;
+      CXSTOP=cxRunJs(js,tests.map(t=>t.c),(t,a)=>{
+        if(!host.isConnected)return;
+        if(t==='log'||t==='warn'||t==='error')put(a,t==='log'?'':t);
+        else if(t==='test'){const tt=tests[a.i];results.push({ok:a.ok});row(tt.n,a.ok,a.m);}
+        else if(t==='crash'){put(a,'error');tests.forEach(tt=>{results.push({ok:false});row(tt.n,false,'Your code did not run');});}
+        else if(t==='end'){if(a==='timeout'){put('Stopped: the code took too long. Look for a loop that never ends.','error');}if(a==='stopped')put('Stopped.','error');for(let i=results.length-base;i<tests.length;i++){results.push({ok:false});row(tests[i].n,false,a==='done'?'':'Did not finish');}finish(results,a!=='done');}
+      });
+    }else if(p.lang==='py'){
+      const tests=cxPick(p.tests,all);
+      CXSTOP=cxRunPy(code,tests,(t,a)=>{
+        if(!host.isConnected)return;
+        if(t==='status')status(a);
+        else if(t==='log')put(a,'');
+        else if(t==='error')put(a.replace(/\n$/,''),'error');
+        else if(t==='test'){results.push({ok:a.ok});row(tests[a.i].n,a.ok,a.m);}
+        else if(t==='crash'){put(a,'error');}
+        else if(t==='end'){if(a==='fail'){status('Python could not be loaded. Check your connection and try again.');}if(a==='timeout')put('Stopped after 20 seconds. Look for a loop that never ends.','error');if(a==='stopped')put('Stopped.','error');for(let i=results.length;i<tests.length;i++){results.push({ok:false});row(tests[i].n,false,'Did not run');}finish(results,a!=='done');}
+      });
+    }else{
+      if(!CXSQL.loaded)status('Loading SQLite. This happens once per visit and downloads about 1 MB.');
+      const sets=[['Sample data',p.db]].concat(all?[['Hidden data',p.db2]]:[]);
+      const tm=setTimeout(()=>{if(busy)busy();},20000);
+      for(const [n,db] of sets){
+        const got=await CXSQL.call({setup:db,sql:code});if(stopped)break;
+        if(got.fail){clearTimeout(tm);status('SQLite could not be loaded. Check your connection and try again.');console.error(got.fail);finish(results,true);return;}
+        CXSQL.loaded=true;
+        const exp=await CXSQL.call({setup:db,sql:p.sol});if(stopped)break;
+        if(n==='Sample data'){log.textContent='';delete log.dataset.fresh;if(got.err)put(got.err,'error');tab.innerHTML=cxTable(got);}
+        const m=cxCompare(got,exp,p.ord);results.push({ok:!m});row(n,!m,m);
+        if(m&&!got.err&&n==='Sample data'&&all)tab.innerHTML+=`<p class="cx-note">Expected result:</p>`+cxTable(exp);
+      }
+      clearTimeout(tm);if(!stopped)finish(results);
+    }
+  };
+  bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
+  let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
+  ta.onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy)run(e.shiftKey?'submit':'run');}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
+    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=p.lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
+  };
+}
 // Compares a spoken answer with the model answer, and measures how it was spoken. Everything runs in the browser.
 const IV_STOP=new Set(('a an the and or but if then else than so as at by for from in into of on off onto out over to up with without about after again against all also am any are aren be because been before being below between both can cannot could couldn did didn do does doesn doing don down during each either even ever every few further get gets getting give gives given go goes going got had has have having he her here hers him his how i ie eg etc is isn it its itself just keep keeps kept let lets like ll look lot made make makes making many may maybe me might mine more most much must my need needs needed never no nor not nothing now often one ones only other others our own part per put puts quite rather re really s said same say says see seen she should shouldn since some someone something still such t take takes taken tell than that their them themselves there these they thing things this those though three through thus time times together too two under until us use used uses useful using usually ve very via want wants was wasn way ways we well were what whatever when where whether which while who whole why will won would wouldn yes yet you your yours example means mean called good better best work works working first second new old know known while always sometimes instead able already another around enough far however').split(' '));
 // Words that count as the same idea. The first one is the form used for comparing.
