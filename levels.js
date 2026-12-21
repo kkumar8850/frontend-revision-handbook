@@ -3,7 +3,7 @@
 const LEVELS={j:'Junior',m:'Mid-level',s:'Senior'};
 const LVS=`
 html-head jmmjjm
-html-parse mmsjjj
+html-parse mmsjjm
 html-scripts jmmmmmj
 html-a11y mmmmjjj
 html-a11yp mmsmjm
@@ -36,7 +36,7 @@ js-classes mmjmjm
 js-values jmmmjj
 js-loop mmmmmmmj
 js-async jmmmmmjm
-js-asyncpat smsmsmm
+js-asyncpat smmmsmm
 js-iter mjmmmm
 js-errors jjmmjm
 js-modules mmjmmj
@@ -62,7 +62,7 @@ sec-xss mmsmmm
 sec-csrf mmmmmm
 sec-cors jmmmmm
 sec-csp smsmmm
-sec-more msmmmm
+sec-more mmmmmm
 sec-tls jmmjmj
 sec-3p mmmmsm
 sec-auth mmsjms
@@ -79,7 +79,7 @@ st-live jmmmm
 ca-layers mmmms
 ca-http mmmmmm
 ca-strategy smmmm
-ca-cdn jmsmsm
+ca-cdn jmsmmm
 ca-hints mmmmmm
 ca-sw mmsmmm
 ca-pwa mmmmjm
@@ -125,9 +125,9 @@ re-forms jmmjmm
 re-data mmmmmm
 re-react19 mmmsmmm
 re-new mmmmmm
-re-rsc jmmmjm
+re-rsc mmmmjm
 re-next jmjjm
-re-testing mjmsmjm
+re-testing mmmsmjm
 re-a11y mmmmmj
 re-security jmmmjm
 re-output jmmjmj
@@ -180,7 +180,7 @@ ng-output mmmmmm
 ng-machine mmmmmm
 vu-basics jjjjjj
 vu-reactivity mjjmmmj
-vu-computed jmmmjmm
+vu-computed jmmmmmm
 vu-forms jmmmjm
 vu-comm jmjmmm
 vu-slots jmjmmm
@@ -215,14 +215,14 @@ to-npm jjmmjm
 to-bundlers mmmmjj
 to-transpile jmmmmm
 to-lint jmmmsj
-to-cicd smmjmm
+to-cicd sjmjmm
 to-release smmssm
 sd-intro smmmms
 sd-req mmmmms
 sd-arch smmmss
 sd-api mmmsss
 sd-state msmmss
-sd-perf smssms
+sd-perf smmsms
 sd-feed smsmms
 sd-auto mmmmmm
 sd-chat ssmmmm
@@ -274,7 +274,7 @@ nd-db mjjmms
 nd-cache mmsmms
 nd-security mmmmjm
 nd-testing mmmmmj
-nd-prod mssmsm
+nd-prod mssmmm
 nd-output mmmjmm
 nd-machine mmmmsm
 ex-app jjjjmj
@@ -363,7 +363,7 @@ k8-kubectl jjjmj
 k8-work jmjmmm
 k8-net jjmmjm
 k8-config jmmms
-k8-health jmjmsj
+k8-health mmjmsj
 k8-scale mmmmms
 k8-secure mmmmsm
 k8-helm jmmmmj
@@ -411,7 +411,7 @@ ds-cloud smmmsm
 dv-cases mmmss
 dv-design ssssss
 dv-code jmmmm
-dv-talk mjmmjj
+dv-talk jjmmjj
 mt-basics jjjjjm
 mt-design jjjjmj
 mt-cases jmmjmm
@@ -425,7 +425,7 @@ sq-checks jjmmmj
 ap-basics jjjjjm
 ap-postman jjmjmm
 ap-auto jjjmmm
-ap-adv mmmmms
+ap-adv mmmmmm
 ap-cases mjmjj
 sl-core jjjjjj
 sl-waits jmmjj

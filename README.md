@@ -54,7 +54,24 @@ After each deployment, `indexnow.js` tells Bing and other IndexNow search engine
 ## Question levels and the mock interview
 
 - `levels.js` holds the level (junior, mid-level, senior) of every interview question, one letter per question in lesson order. Update it whenever you add, remove or reorder questions. The build stops if the counts don't match.
-- `interview.js` is the mock interview. `interview-score.js` compares an answer with the model answer and measures the voice. Speech uses the browser's own Web Speech API, so there is no server and no key.
+- `interview.js` is the mock interview: setup, questions, timer, results. Everything runs in the browser, with no server and no key. Speech becomes text with the browser's Web Speech API.
+- `interview-bank.js` holds the wording of the questions. A lesson's question like "What are the rules that determine this?" makes no sense on its own, so `IV_FIX` gives it a full wording, the code it needs, another topic or lesson link, or its own marking points. The key is `lesson|start of the lesson's question`. `IV_IMPL` holds the questions that are answered with code: the requirements, how each one is recognised, and a model solution. It also picks the questions, so that no idea comes up twice in one interview.
+- `interview-score.js` scores an answer. It looks for the ideas of each point of the model answer, knows many synonyms and phrases (`IV_SYN`, `IV_PHR`), and notices swapped sides in a comparison. It also measures the voice.
+
+### The interviewer's voice
+
+The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0) and are in `voice/`, one file for each line. A file's name is a hash of its text, so a changed question never plays an old recording. A line without a recording is spoken by the browser's own voice. After changing questions:
+
+    bash build.sh && node tools/voice_list.js      # what is missing or no longer used
+    python3 tools/voice_build.py kokoro-v1.0.onnx voices-v1.0.bin
+
+### Tests
+
+    bash build.sh && node gh_build.js
+    node --test tests/scoring.test.js tests/questions.test.js
+    python3 tests/interview_ui.py                  # needs pip install playwright
+
+`tests/answers.js` has right, partly right and wrong answers to real questions. Add to it when a score is wrong, before changing the scoring.
 
 ### Mock interview pages
 

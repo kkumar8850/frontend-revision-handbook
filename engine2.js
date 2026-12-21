@@ -224,6 +224,8 @@ function sIndex(){
   });
   // Subjects and coding problems. "dsa" finds the whole DSA group, and a problem is found by its name.
   TRACKS.forEach(t=>SIDX.push({id:t.id,t:t.title+(t.id==='dsa'?': data structures and algorithms':' interview preparation'),meta:t.groups.flatMap(g=>g[2]).length+' topics',mod:{id:''},tx:(t.lead+' '+t.title+(t.id==='dsa'?' dsa dsa dsa dsa dsa dsa algorithm algorithms coding round':'')).toLowerCase(),raw:t.lead}));
+  MOCKS.forEach(k=>SIDX.push({id:k.id,t:k.n+' mock interview',meta:'Answer by voice or typing',mod:{id:k.mods[0]},tx:'mock interview practice interview voice speak aloud simulator '+k.n.toLowerCase(),raw:k.p}));
+  SIDX.push({id:'mock-interview',t:'Mock interview',meta:'Answer by voice or typing',mod:{id:''},boost:60,tx:'mock interview practice interview simulator voice speak aloud speaking rehearse test yourself questions timer score',raw:'Hear each question, answer by voice or typing, and see your score at the end. Free, with no sign-up.'});
   SIDX.push({id:'practice-problems',t:'DSA and coding problems',meta:PROBS.length+' problems',mod:{id:''},tx:'dsa dsa dsa dsa dsa algorithm algorithms practice leetcode solve code javascript python typescript sql',raw:'Solve problems in your browser and run the tests.'});
   SIDX.push({id:'practice',t:'Online compiler',meta:'JavaScript, TypeScript, Python, SQL',mod:{id:''},tx:'run code editor practice playground javascript typescript python sql',raw:'Write and run code in your browser.'});
   PROBS.forEach(p=>{const g=PR_GROUPS.find(g=>g[0]===p.g),raw=(prIsDsa(p)?'DSA problem':'Coding problem')+' in '+prLangName(p)+'. '+g[1]+'.';SIDX.push({id:prRoute(p),t:p.t,meta:'Problem, '+PR_LV[p.lv].toLowerCase(),mod:{id:''},tx:(raw+' practice solve '+g[2]+(prIsDsa(p)?' algorithm':'')).toLowerCase(),raw});});
@@ -233,7 +235,7 @@ function sQuery(q){
   const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);if(!toks.length)return[];
   const out=[];for(const e of sIndex()){const tl=e.t.toLowerCase();let sc=0,ok=true;
     for(const t of toks){const inT=tl.includes(t);const n=e.tx.split(t).length-1;if(!inT&&!n){ok=false;break;}sc+=(inT?12:0)+Math.min(n,6);}
-    if(!ok)continue;if(tl.includes(q.toLowerCase().trim()))sc+=25;if(e.id===e.mod.id)sc+=2;out.push({e,sc});}
+    if(!ok)continue;if(tl.includes(q.toLowerCase().trim()))sc+=25;if(e.id===e.mod.id)sc+=2;if(e.boost)sc+=e.boost;out.push({e,sc});}
   return out.sort((a,b)=>b.sc-a.sc).slice(0,14).map(r=>r.e);
 }
 function snippet(e,q){if(!e.raw)return'';const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);const lr=e.raw.toLowerCase();let at=-1;for(const t of toks){at=lr.indexOf(t);if(at>=0)break;}

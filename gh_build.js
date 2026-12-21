@@ -239,6 +239,14 @@ const DIGIT = { 4: [[0, 5], [4, 5], [4, 5], [0, 9], [0, 9]], 0: [[1, 8], [0, 9],
 [4, 0, 4].forEach((d, k) => DIGIT[d].forEach((c, i) => { const n = k * 5 + i; for (let j = 0; j < c.length; j += 2) rects.push(`<rect x="${k * 340 + i * 60}" y="${c[j] * 36}" width="52" height="${(c[j + 1] - c[j]) * 36}" rx="6" fill="${spectrum[Math.floor(n * spectrum.length / 15)]}"/>`); }));
 fs.writeFileSync(OUT + '404.html', fs.readFileSync(D + '404.html', 'utf8').replace('__DIGITS__', `<svg class="d" viewBox="0 0 972 324" role="img" aria-label="404">${rects.join('')}</svg>`).replace('__LINKS__', TRACKS.map(t => `<li><a href="__SITE_URL__${t.id}/">${t.title}</a></li>`).join('')));
 for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, OUT + f);
+// The interviewer's recordings. A question without one is spoken by the browser instead, so a missing file is only worth a note.
+if (fs.existsSync(D + 'voice')) {
+  fs.mkdirSync(OUT + 'voice', { recursive: true });
+  const F = new Function(['interview-score.js', 'interview-bank.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ivAsk, ivSpeak, ivClip, IV_LINES };')();
+  const need = new Set(Object.values(F.IV_LINES).flat().concat(M.flatMap(m => m.secs.flatMap(s => s.iq.map(q => F.ivAsk({ m, s, q }).say)))).map(t => F.ivClip(F.ivSpeak(t)) + '.mp3'));
+  let miss = 0; for (const f of need) if (fs.existsSync(D + 'voice/' + f)) fs.copyFileSync(D + 'voice/' + f, OUT + 'voice/' + f); else miss++;
+  console.log('voice:', need.size - miss, 'recordings' + (miss ? ', ' + miss + ' missing (see tools/voice_build.py)' : ''));
+}
 fs.mkdirSync(OUT + 'fonts', { recursive: true });
 for (const f of fs.readdirSync(D + 'fonts')) if (f !== 'fonts.css') fs.copyFileSync(D + 'fonts/' + f, OUT + 'fonts/' + f);
 fs.writeFileSync(OUT + 'fonts/fonts.css', fontCss.replace(/url\(fonts\//g, 'url(') + '\n');   // for the 404 page, which has no app.css   // favicons and manifest live at the site root

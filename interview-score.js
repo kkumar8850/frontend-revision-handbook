@@ -84,7 +84,25 @@ inherit inheritance
 direction dimension dimensional dimensions
 target goal objective
 contract agreement
-penalty penalties consequences`.split('\n').flatMap(l=>{const w=l.split(' ');return w.map(x=>[x,w[0]]);}));
+penalty penalties consequences
+damage harm bad impact
+soon urgent urgency quickly
+event events
+interval period rate steady
+consumer worker reader
+number counter count amount
+expect expected normal
+beyond above exceed
+break breaks collapse
+limit limits capacity
+key keys names name
+listener handler attached
+environment environments
+percent part small share few
+idle quiet
+condition conditions rule rules
+temporary short-lived shortly
+original source`.split('\n').flatMap(l=>{const w=l.split(' ');return w.map(x=>[x,w[0]]);}));
 const ivStem=w=>{if(w.length<4||/\d/.test(w))return w;let x=w.replace(/ies$/,'y').replace(/(ss|x|ch|sh)es$/,'$1').replace(/([^su])s$/,'$1');
   if(/ing$/.test(x)&&x.length>5)x=x.slice(0,-3);else if(/ed$/.test(x)&&x.length>4)x=x.slice(0,-2);
   x=x.replace(/([bdfgklmnprt])\1$/,'$1').replace(/(ation|ition)$/,'at').replace(/(ly|ment)$/,'');return x.length>3?x.replace(/e$/,''):x;};
@@ -97,24 +115,84 @@ const ivContent=t=>ivWords(t).filter(w=>w.length>1&&!IV_STOP.has(w)&&!/^\d+$/.te
 function ivFreq(answers){const df={};answers.forEach(a=>{new Set(ivContent(ivText(a)).map(ivKey)).forEach(k=>{df[k]=(df[k]||0)+1;});});return{df,n:answers.length};}
 // Speech recognition often gets one or two letters of a technical word wrong.
 function ivNear(a,b,max){if(Math.abs(a.length-b.length)>max)return false;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<lo)lo=c[j];}if(lo>max)return false;p=c;}return p[b.length]<=max;}
-// lesson: the rest of the lesson's text. It gives credit for a right idea in other words than the model answer's.
-function ivScore(question,modelHtml,said,freq,lesson){
-  const model=ivText(modelHtml),asked=new Set(ivContent(ivText(question)).map(ivKey)),words=ivWords(said),keys=new Set(words.filter(w=>!IV_STOP.has(w)).map(ivKey)),list=[...keys].filter(k=>k.length>3),glued=words.join('');
-  const weight=k=>(.7+Math.min(3,Math.log((freq.n+2)/((freq.df[k]||0)+1))))*(asked.has(k)?.2:1);
-  // The first sentences of a model answer hold the definition, and the later ones examples and details.
-  const sents=model.split(/(?<=[.!?;:])\s+(?=[^\s])/).map(s=>s.trim()).filter(Boolean),early=i=>i<2?1:i<4?.7:.45;
-  const hitCache={};const hit=(k,raw)=>hitCache[k]??(hitCache[k]=keys.has(k)||raw.length>4&&glued.includes(raw)||k.length>4&&list.some(x=>x[0]===k[0]&&ivNear(x,k,k.length>8?2:1)));
-  const terms={};sents.forEach((x,i)=>ivContent(x).forEach(w=>{const k=ivKey(w);if(!terms[k])terms[k]={k,raw:w,w:weight(k)*early(i)};}));
-  const all=Object.values(terms).sort((a,b)=>b.w-a.w),top=all.slice(0,Math.min(16,Math.max(5,Math.round(all.length*.7))));
-  const total=top.reduce((t,x)=>t+x.w,0)||1,cover=top.reduce((t,x)=>t+(hit(x.k,x.raw)?x.w:0),0)/total;
-  const points=sents.filter(s=>new Set(ivContent(s).map(ivKey)).size>1).map(s=>{const t=[...new Map(ivContent(s).map(w=>[ivKey(w),w]))].map(([k,raw])=>({w:weight(k),h:hit(k,raw)})),sum=t.reduce((a,x)=>a+x.w,0)||1;return{s,got:t.reduce((a,x)=>a+(x.h?x.w:0),0)/sum>=.34};});
-  const pts=points.length?points.reduce((t,p,i)=>t+(p.got?early(i):0),0)/points.reduce((t,p,i)=>t+early(i),0):cover;
-  const L=lesson&&(lesson.ivk||(lesson.ivk=new Set(ivContent(ivText([lesson.why,lesson.model,lesson.body,(lesson.take||[]).join('. '),(lesson.iq||[]).map(q=>q[1]).join(' ')].join(' '))).map(ivKey)))),idf=k=>Math.log((freq.n+2)/((freq.df[k]||0)+1)),mine=[...keys].filter(k=>!asked.has(k)&&k.length>2),
-    about=L&&mine.length?mine.filter(k=>L.has(k)).length/mine.length:0,rich=L?mine.filter(k=>L.has(k)&&idf(k)>1).length:0,near=Math.max(0,(about-.45)/.4)*Math.min(1,rich/7);
-  // Nobody repeats a model answer word for word, so covering a bit more than half of its ideas counts as complete.
-  const score=words.length<3?0:Math.round(100*Math.min(1,Math.min(1,.65*Math.min(1,cover/.52)+.35*Math.min(1,pts/.8)+.35*Math.min(1,near))*Math.min(1,words.length/Math.min(10,ivWords(model).length*.6))));
-  const nice=x=>!asked.has(x.k)&&x.raw.length>2;
-  return{score,points,said:top.filter(x=>nice(x)&&hit(x.k,x.raw)).map(x=>x.raw).slice(0,8),missed:top.filter(x=>nice(x)&&!hit(x.k,x.raw)).map(x=>x.raw).slice(0,6)};
+// ---- Scoring ----
+// An answer is marked against the points of the model answer. A point counts when enough of its ideas are there: in the same words, in words that
+// mean the same (the lists above), or in everyday phrases for a technical term (the list below).
+// Phrases that say the same thing in more than one word. Both the model answer and the spoken answer go through this list first.
+const IV_PHR=[[/\bwrap\w* (a|the|your|another) function\b|\bfunction (in|inside|with) another( function| one)?\b/g,'takes function returns new function'],[/\blinear\b|\bone straight line\b/g,'straight'],[/\breplay\w*|\brewrit\w+|\bwrit\w+ (them |it )?again\b|\bput\w* (them |it )?on top\b/g,'writes again top'],[/\bextra commit\b|\bcommit of its own\b/g,'adds merge commit'],[/\b(has ?n[’']?t|have ?n[’']?t|not|never) been used\b[^.,;]*?(longest|long time|recently|a while)?/g,'leastrecent'],[/\bleast recently( used)?\b|\boldest use\b/g,'leastrecent'],[/\b(used )?(the )?least (often|frequently)( used)?\b|\bused rarely\b|\brarely used\b/g,'leastoften'],[/\btype[- ]?check\w*|\bswitch\w* checking off\b/g,'typecheck'],[/\b(check|test|find out|know|verify) (what|which)( type| kind)?( it is| it)\b|\bnarrow\w*( first| before)?/g,'narrow'],[/\b(can ?not|can[’']?t|could ?n[’']?t|never|not) (be )?(chang|modif|alter|edit|mutat)\w*/g,'immutable'],[/\b(does|do|will|did) ?(n[’']?t| not) (chang|modif|mutat|touch)\w*/g,'unchanged'],[/\bwithout (chang|modif|mutat|touch)\w*( anything)?/g,'unchanged'],[/\bleav\w+ (the )?(\w+ )?(alone|untouched|unchanged)/g,'unchanged'],[/\bstay\w* (untouched|unchanged|the same|as they are|as it is)/g,'unchanged'],[/\b(can|could) (be )?chang\w*/g,'mutable change'],
+[/\b(re-?render\w*|render\w* again|draw\w* again|new render)/g,'rerender'],[/\bcaus\w+ a render/g,'rerender'],[/\b(at|in) the same time\b|\bat once between\b|\bin parallel\b|\bside by side\b/g,'parallel'],[/\bone after (another|the other)\b|\bin sequence\b/g,'sequential'],[/\b(log|sign)(s|ged|ging|ing)?[- ](you |them |the user )?in\b/g,'login'],[/\bwho (you|they|somebody|someone|he|she|the user|a person|the person) (are|is|really is)\b|\bwho (somebody|someone|the user|a person) is\b/g,'identity'],[/\bnot (allowed|permitted)\b|\bno permission\b|\brefus\w+/g,'forbidden permission'],[/\bwhat (you|they|that person|the user|someone|he|she) (may|can|are allowed to|is allowed to) do\b/g,'permission'],[/\b(aren[’']?t|isn[’']?t|not) authenticated\b/g,'identity login'],
+[/\bgo(es)?( (up|down))? (and|or) down\b|\bup (and|or) down\b/g,'updown'],[/\bonly (goes up|rises|increases|grows|goes higher)\b|\bonly ever (increases|goes up)\b/g,'onlyup'],[/\b(as soon as|the moment|if|when|once) (any |a |just )?(single )?(one|1)( of them)? (fails|rejects|breaks|errors)\b/g,'failfast'],[/\bkey ?(press|stroke)\w*/g,'typing'],[/\b(gone|go|goes|went) quiet\b|\bpauses?\b|\bhas finished\b|\bstopp?(ed|s)?\b|\bdone typing\b|\bends? up typing\b/g,'pause stop'],[/\b(steady|fixed|regular|constant) (rate|interval|pace)\b|\bat most once\b|\bno more often than\b|\bevery (n|\d+) ?(ms|milliseconds|seconds)\b|\bonce every\b|\bonce per\b/g,'interval rate'],
+[/\b(one|single)[- ](dimension\w*|direction|line|axis)\b|\balong one\b/g,'onedimension'],[/\b(two|2)[- ](dimension\w*|directions)\b|\brows and columns\b|\brow and column\b/g,'twodimension row column'],[/\b(last|most recent|newest)( thing| one| item| element)?( you)?( put| added)?( in)?[ ,]*(is |comes |goes )?(the )?(first|first out)( one)?( out)?\b|\blast in\b|\blifo\b|\bnewest (item )?first\b/g,'lifo'],[/\bfirst come,? first served\b|\bfirst in,? first out\b|\bfifo\b|\boldest (one |item )?first\b/g,'fifo'],
+[/\b(whole|full|entire|complete)(ly)? (object|resource|thing|record)\b/g,'whole object'],[/\boverwrit\w+|\bswap\w* out\b/g,'replace'],[/\bthrow\w* (out|away)\b|\bget\w* rid of\b|\bfilter\w* out\b/g,'filter remove'],[/\bgiv\w+ (you )?back\b|\bhand\w* (out|back)\b/g,'return'],[/\bpick\w* (it |them )?up\b/g,'pull'],[/\bpub(lish)?[- ]?(and )?[- ]?sub(scribe)?\b/g,'push subscribers'],[/\beveryone (who is )?subscribed\b/g,'all subscribers'],[/\bslow\w* down\b/g,'slow'],[/\bkeep up\b/g,'overwhelm fast'],[/\bfill\w* up\b/g,'memory grow'],[/\bfaster than\b/g,'overwhelm fast'],
+[/\bclos\w+ the browser\b|\bbrowser (is )?closed\b|\brestart\w* the browser\b/g,'persist close browser'],[/\bstay\w* (there|forever|after)\b|\bpersist\w*|\bpermanent\w*|\buntil (it[’']?s |they[’']?re )?(cleared|deleted|removed)\b/g,'persist'],[/\b(per|only for one|one|single|that|only in one) tab\b/g,'singletab'],[/\b(every|all|across|between)( of the| the)? tabs?\b|\bacross all tabs\b/g,'alltabs'],[/\bvery same\b|\bexact(ly)? same\b|\bsame object\b/g,'sameobject'],[/\bunder the hood\b|\bbehind the scenes\b/g,'internally'],
+[/\bon purpose\b|\bdeliberate\w*|\bintentional\w*|\bexplicitly set\b/g,'purpose'],[/\b(nothing|not|never)( has)?( been)? (yet )?(assigned|given|set)( yet)?\b|\bwithout a value\b|\bno value yet\b/g,'unassigned missing'],[/\bcomes? from the parent\b|\bpassed (in |down )?(by|from) the parent\b/g,'parent passed'],[/\bread[- ]only\b/g,'immutable'],[/\bturn\w* off\b|\bswitch\w* off\b|\bdisabl\w+/g,'disable'],[/\b(as|because) needed\b/g,'on demand']];
+const ivNorm=t=>{let s=String(t).toLowerCase().replace(/’/g,"'");IV_PHR.forEach(([a,b])=>{s=s.replace(a,' '+b+' ');});return s;};
+// Sentences that tell the reader what to do, not what the answer is. They're never a point to cover.
+const IV_NOTE=/\b(lesson|see (above|below)|as shown|shown (above|below)|in the (visual|playground|table))\b|^(mention|name|say|show|explain|note|bonus|remember to|be ready|a good follow-up|in an interview)\b/i;
+const ivSents=t=>{const o=[];ivText(t).split(/(?<=[.!?])\s+(?=[^\s])|(?<=[a-z)”"]);\s+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(IV_NOTE.test(x)&&!/\bsays? (that|which|how|whether)\b/i.test(x))return;const n=new Set(ivContent(x).map(ivKey)).size;if(o.length&&(n<2||/^(for example|e\.g\.|such as)\b/i.test(x)))o[o.length-1]+=' '+x;else if(n)o.push(x);});return o;};
+const ivEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// "A or B" questions: the sides, as patterns that find their names in an answer.
+function ivSides(q){const m=/(?:difference between|choose between) (.+?)(?:,? (?:and when\b|and which\b|in (?!-)|on |for (?!\.)|when |inside ).*)?[?.]$/i.exec(ivText(q));if(!m)return null;
+  let n=m[1].split(/, | and /).map(t=>t.trim().replace(/^(a|an|the) /i,'')).filter(Boolean);if(n.length<2||n.length>4)return null;
+  if(n.every(x=>/^for\.\.\.(in|of)$/.test(x)))return n.map(x=>new RegExp('for[ .]*'+x.slice(-2)+'\\b','i'));
+  // event.target and event.currentTarget, useRef and useState: only the part that differs is said.
+  const dot=n.every(x=>/^\w+\.\w+/.test(x))&&new Set(n.map(x=>x.split('.')[0])).size===1;if(dot)n=n.map(x=>x.slice(x.indexOf('.')+1));
+  const w=n.map(t=>t.replace(/\(\)$/,'').split(/[\s-]+/).filter(Boolean)),own=w.map((l,i)=>l.filter(x=>!w.some((o,j)=>j!==i&&o.some(y=>y.toLowerCase()===x.toLowerCase()))));if(own.some(l=>!l.length))return null;
+  const r=own.map((l,i)=>{if(/^is$/i.test(n[i]))return /(?:^|\buse |\bthe )is\b|\bis (?=compares|checks|asks|tests|looks|only|for\b|returns|means)/i;if(/^\w+-\w+$/.test(n[i]))return new RegExp('(?<![a-z0-9])'+n[i].replace('-','[- ]?')+'(?![a-z0-9])','i');let k=l.filter(x=>!IV_STOP.has(x.toLowerCase())||l.length===1);if(k.length>1&&/^[A-Z]{2,}$/.test(k[0])&&/^[a-z]/.test(k[1]))k=k.slice(1);const x=k[0];if(!x||x.length<3&&IV_STOP.has(x.toLowerCase()))return null;
+    const u=/^use([A-Z]\w+)$/.exec(x);if(u)return new RegExp('(?<![a-z])(use ?)?'+u[1]+'s?(?![a-z])','i');
+    const st=ivStem(x.toLowerCase());return new RegExp('(?<![a-z0-9])('+ivEsc(x).replace(/\\\./g,'[ .]*').replace(/_/g,'[ _]?').replace(/([a-z])(?=[A-Z])/g,'$1 ?')+(/^[A-Za-z]?[a-z]{4,}$/.test(x)?'|'+ivEsc(st.replace(/e$/,''))+'(e|es|ed|ing|s|er|y)?':'')+')s?(?![a-z0-9])','i');});
+  return r.some(x=>!x)?null:r;}
+// What an answer says about each side: every part of a sentence belongs to the side that was named last, and to its subject when both are named ("a rebase adds no merge commit").
+function ivBySide(t,sides){const o=sides.map(()=>[]);let at=-1;String(t).split(/[.,;:!?]\s|[;!?]|\.$|\b(?:while|whereas|but|however|and)\b/i).forEach(p=>{if(!p)return;const h=sides.map((r,i)=>r.test(p)?i:-1).filter(i=>i>=0);if(h.length>1){const w=h.map(i=>[p.search(sides[i]),i]).sort((a,b)=>a[0]-b[0]);at=w[0][0]<14&&w[1][0]-w[0][0]>8&&!/^\W*(unlike|both|compared|the difference)\b|\b(than|unlike|or)\b/i.test(p)?w[0][1]:-1;}else if(h.length)at=h[0];if(at>=0)o[at].push(...ivContent(ivNorm(p.replace(sides[at],' '))));});return o;}
+
+// x: {q: the question as it's asked, model: the model answer, pts: [[point, pattern, weight]] when a question has its own criteria}
+const ivIdf=(k,freq)=>.6+Math.min(3.2,Math.log((freq.n+2)/((freq.df[k]||0)+1)));
+function ivPoints(x,freq){
+  if(x.pts)return x.pts.map(([t,re,w])=>({t,re:new RegExp(re,'i'),w:w||1}));
+  const asked=new Set(ivContent(ivText(x.q)).map(ivKey));
+  let s=ivSents(x.model);if(!s.length)s=[ivText(x.model)];if(s.length>6)s=s.slice(0,5).concat(s.slice(5).join(' '));
+  return s.map((t,i)=>{const m={};ivContent(ivNorm(t)).forEach(w=>{const k=ivKey(w);if(!m[k])m[k]={k,raw:w,w:ivIdf(k,freq)*(asked.has(k)?.22:1)};});return{t,terms:Object.values(m),w:i<2?1:i<4?.55:.3};}).filter(p=>p.terms.length);
+}
+// Is it code, pseudocode or a description?
+function ivCodeKind(t){const s=String(t),n=[/=>|\bfunction\b|\bdef\s+\w+\s*\(|\bclass\s+\w+|\btype\s+\w+/,/\w\s*\([^)]*\)/,/[{};]|:\s*$/m,/(^|\W)(const|let|var|return|if|for|while|infer|extends|await)\b/,/[^=]=[^=]/].filter(r=>r.test(s)).length;
+  if(n>=3&&/=>|\bfunction\b\s*\w*\s*[(<]|[\w\])}>]\s*[-+*|&?]{0,2}=\s*[\w([{<`'"!-]|\bdef\s+\w+\s*\(|\bclass\s+\w+[^.]*\{|\)\s*\{/.test(s))return'code';return (s.match(/^\s*(\d+[.)]|[-*])?\s*(if|for|while|loop|return|set|store|save|call|else|repeat|create|add|remove|start|function|get|wait|when|on)\b/gim)||[]).length>=3&&s.split('\n').filter(l=>l.trim()).length>=3?'pseudo':'words';}
+function ivCodeScore(x,said){
+  const kind=ivCodeKind(said),notes=[],norm=ivNorm(said),test=(p,t)=>new RegExp(p,'i').test(t);
+  const pts=x.pts.map(([t,c,w,wt])=>{const a=kind!=='words'&&test(c,said),b=test(w,said)||test(w,norm);return{s:t,w:wt||1,c:kind==='code'?(a?1:b?.4:0):kind==='pseudo'?(a||b?.85:0):b?.5:0};});
+  const score=Math.round(100*pts.reduce((a,p)=>a+p.w*p.c,0)/pts.reduce((a,p)=>a+p.w,0));
+  if(kind==='words')notes.push('You described a solution, but this question asks for code. A description counts up to 50%. Add code or pseudocode and check again.');
+  if(kind==='pseudo')notes.push('Marked as pseudocode, which counts up to 85%.');
+  if(kind==='code'&&x.js){try{new Function(said);}catch(e){if(e instanceof SyntaxError)notes.push('This code doesn’t run yet: '+e.message+'. It was marked by its content.');}}
+  return{score,own:true,kind,notes,points:pts.map(p=>({s:p.s,got:kind==='words'?p.c>=.5:p.c>=.85,part:p.c>0&&p.c<.85&&kind!=='words'}))};
+}
+function ivScore(x,said,freq){
+  if(x.impl)return ivCodeScore(x,said);
+  const norm=ivNorm(said),words=ivWords(said),raw=[...new Set(ivContent(said).concat(ivContent(norm)))],keys=new Set(raw.map(ivKey)),list=[...keys].filter(k=>k.length>3),glued=words.join('');
+  const has=(k,w)=>keys.has(k)||w.length>5&&glued.includes(w)?1:k.length>4&&list.some(y=>y[0]===k[0]&&ivNear(y,k,k.length>8?2:1))?.9:0;
+  const pts=ivPoints(x,freq).map(p=>{if(p.re)return{t:p.t,w:p.w,c:p.re.test(said)||p.re.test(norm)?1:0};const tot=p.terms.reduce((a,y)=>a+y.w,0)||1,got=p.terms.reduce((a,y)=>a+y.w*has(y.k,y.raw),0);
+    // A long sentence doesn't need more ideas than a short one: about three good ones are enough.
+    return{t:p.t,w:p.w,c:Math.min(1,got/Math.min(tot*.48,8))};});
+  const W=pts.reduce((a,p)=>a+p.w,0)||1,own=!!x.pts,v=pts.reduce((a,p)=>a+p.w*p.c,0)/W,notes=[];
+  // Nobody repeats a model answer in full, so most of the points are enough for a full score.
+  let score=Math.min(1,own?v:v/.7);
+  const n=raw.length;if(!own)score*=Math.min(1,(n+1.5)/Math.min(6,Math.max(3,ivContent(ivText(x.model)).length*.4)));   // two or three words can be right by chance
+  const lead=/^\s*(yes|no)\b/i,ma=lead.exec(ivText(x.model)),sa=lead.exec(said);
+  if(ma&&sa&&ma[1].toLowerCase()!==sa[1].toLowerCase()){score*=.3;notes.push(`The model answer starts with “${ma[1]}”, and yours with “${sa[1].toLowerCase()}”.`);}
+  // "Always" or "never", when the model answer says it depends.
+  const abs=/^\W*(?:(?:i (?:think|would say)|it is|it's)\W+)?(always|never)\b/i.exec(said);
+  if(abs&&!new RegExp('\\b'+abs[1]+'\\b','i').test(ivText(x.model))&&/\b(when|if|only|unless|otherwise|depends)\b/i.test(ivText(x.model))){score*=.4;notes.push(`You said “${abs[1].toLowerCase()}”, but the model answer says it depends.`);}
+  const sides=ivSides(x.q);
+  // An answer about one side of a comparison is half an answer.
+  if(sides&&!own){const mt=ivText(x.model),need=sides.filter(r=>r.test(mt)),h=need.filter(r=>r.test(said)).length;if(h<need.length)score=Math.min(score,h?.55:.75);}
+  // The question said back isn't an answer.
+  if(!own&&n){const qk=new Set(ivContent(ivText(x.q)).map(ivKey));if([...new Set(ivContent(said).map(ivKey))].filter(k=>!qk.has(k)).length<2&&ivContent(ivText(x.model)).filter(k=>!qk.has(ivKey(k))).length>3)score=Math.min(score,.2);}
+  if(sides){const m=ivBySide(ivText(x.model),sides),s=ivBySide(said,sides),keysOf=l=>new Set(l.map(ivKey)),S=s.map(keysOf);
+    const only=m.map((l,i)=>[...keysOf(l)].filter(k=>!m.some((o,j)=>j!==i&&keysOf(o).has(k)))),fit=(l,K)=>l.reduce((a,k)=>a+(K.has(k)?ivIdf(k,freq):0),0);
+    if(S.filter(K=>K.size).length>1){let right=0,swap=0;only.forEach((l,i)=>{right+=fit(l,S[i]);swap+=Math.max(...S.map((K,j)=>j===i?0:fit(l,K)));});
+      if(!right&&!own&&score>.4&&only.every(l=>l.length)){score=.4;notes.push('You named them, but what makes them different is missing.');}
+      if(swap>right*1.25&&swap-right>1.5){score*=.3;notes.push('It looks as if you mixed up the sides. Compare who does what in the model answer.');}}}
+  score=words.length<1?0:Math.round(100*Math.min(1,score));
+  return{score,own,notes,points:pts.map(p=>({s:p.t,got:p.c>=.6,part:p.c>=.25&&p.c<.6}))};
 }
 const ivVerdict=s=>s>=70?['good','Close to the model answer']:s>=40?['part','Part of the answer is there']:['low','Most of the answer is missing'];
 

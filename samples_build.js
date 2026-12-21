@@ -8,16 +8,17 @@ const M = require(tmp);
 const { LV } = new Function(R('levels.js') + '\nreturn { LV };')();
 const MOCKS = new Function(R('pages.js') + '\n' + R('mocks.js') + '\nreturn MOCKS;')();
 const text = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+const { ivAsk } = new Function(R('interview-score.js') + '\n' + R('interview-bank.js') + '\nreturn { ivAsk };')();   // the wording the interview uses, so a question makes sense on its own
 const out = {};
 for (const k of MOCKS) {
   const ms = k.mods.map(id => M.find(m => m.id === id)), list = [];
   for (const l of ['j', 'm', 's']) {
     // For each topic in turn, take one good question from a lesson that isn't used yet.
-    const by = ms.map(m => m.secs.flatMap(s => (s.iq || []).map((q, i) => [l, text(q[0]), s.id, (LV[s.id] || '')[i]])).filter(q => q[3] === l && /\?$/.test(q[1]) && q[1].length > 22 && q[1].length < 92 && !/[{};=]|\bvs\b|^(How|What|Why) (does|is|do) (it|they|that|this)\b|^[a-z]/.test(q[1])));
+    const by = ms.map(m => m.secs.flatMap(s => (s.iq || []).map((q, i) => [l, text(q[0]), s.id, (LV[s.id] || '')[i], () => ivAsk({ m, s, q })])).filter(q => q[3] === l && /\?$/.test(q[1]) && q[1].length > 22 && q[1].length < 92 && !/[{};=]|\bvs\b|^(How|What|Why) (does|is|do) (it|they|that|this)\b|^[a-z]/.test(q[1])));
     const used = new Set(list.map(q => q[2])), want = 4;
     for (let round = 0, got = 0; round < 12 && got < want; round++) {
-      const a = by[round % by.length], q = a.find(y => !used.has(y[2]) && !list.some(z => z[1] === y[1])) || (round > 7 && a.find(y => !list.some(z => z[1] === y[1])));
-      if (q) { used.add(q[2]); list.push(q.slice(0, 3)); got++; }
+      const a = by[round % by.length], q = a.find(y => !used.has(y[2]) && !list.some(z => z[1] === y[4]().text)) || (round > 7 && a.find(y => !list.some(z => z[1] === y[4]().text)));
+      if (q) { used.add(q[2]); list.push([q[0], q[4]().text, q[2]]); got++; }
     }
   }
   if (list.length < 6) throw new Error('samples_build.js: too few sample questions for ' + k.id);
