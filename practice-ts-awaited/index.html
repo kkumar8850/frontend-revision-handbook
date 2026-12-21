@@ -32,8 +32,8 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=24d5f9e4c8">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding practice","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice/"},{"@type":"ListItem","position":3,"name":"Unwrap a promise type","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Unwrap a promise type (TypeScript)","description":"Write your own Awaited type in TypeScript with conditional types and infer, unwrapping nested promises. Checked by the real compiler.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]</script>
+<link rel="stylesheet" href="../app.css?v=8ded0f8688">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Online compiler","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice/"},{"@type":"ListItem","position":3,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":4,"name":"Unwrap a promise type","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Unwrap a promise type (TypeScript)","description":"Write your own Awaited type in TypeScript with conditional types and infer, unwrapping nested promises. Checked by the real compiler.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-ts-awaited/"}]</script>
 </head>
 <body data-page="code">
 <header class="topbar">
@@ -49,7 +49,7 @@
 <p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
 </nav>
 <main class="main" id="main">
-<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice/">Coding practice</a><span>/</span><span>TypeScript</span></nav><h1>Unwrap a promise type</h1><p class="cx-meta"><span class="cx-lang cx-ts">TypeScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>TypeScript</span></nav><h1>Unwrap a promise type</h1><p class="cx-meta"><span class="cx-lang cx-ts">TypeScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="ts-awaited"><div class="cx-q"><div class="prose"><p>Write <code>MyAwaited&lt;T&gt;</code> without using <code>Awaited</code>. It gives the value a promise resolves to, unwrapping nested promises. A type that is not a promise stays the same.</p>
 <pre>MyAwaited&lt;Promise&lt;string&gt;&gt;          // string
 MyAwaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt; // number
@@ -63,9 +63,9 @@ MyAwaited&lt;boolean&gt;                  // boolean</pre></div>
   <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">solution.ts</span></div><pre class="cx-start"><code>type MyAwaited&lt;T&gt; = T;
 </code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
   <nav class="pnav" aria-label="Problem navigation"><a href="../practice-ts-pluck/"><span>Previous problem</span><b>Typed pluck</b></a><a href="../practice-py-reverse-words/"><span>Next problem</span><b>Reverse the words in a sentence</b></a></nav>
-<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Coding practice</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=a0406881ce"></script>
+<script defer src="../app.js?v=44c2ce06ed"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ backend 2026-12-19
 devops 2026-12-19
 software-testing 2026-12-19
 practice 2026-12-21
+practice-problems 2026-12-21
 practice-js-debounce 2026-12-21
 practice-js-throttle 2026-12-21
 practice-js-deep-clone 2026-12-21

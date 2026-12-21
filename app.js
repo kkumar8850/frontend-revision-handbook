@@ -731,7 +731,7 @@ function moduleHTML(x,m){
 // The kind of page an address shows. The design hangs on it: body[data-page].
 const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Coding practice</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a><a href="${link('practice-problems')}">Coding problems</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
 const MOCK_Q={"frontend-mock-interview":[["j","What does the DOCTYPE actually do?","html-head"],["j","What does !important do, and when is it acceptable?","css-cascade"],["j","What are the primitive types in JavaScript?","js-types"],["j","What happens during DNS lookup?","br-nav"],["m","Why does <p><div></div></p> cause a hydration error in React?","html-parse"],["m","What does :has() enable?","css-selectors"],["m","What is the temporal dead zone and why does it exist?","js-scope"],["m","Which HTTP methods are idempotent and why does it matter?","br-net"],["s","How would you test accessibility in CI and manually?","html-a11yp"],["s","How do design tokens fit into a design system?","css-arch"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","What is layer promotion, and can it go wrong?","br-render"]],"backend-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What is express.Router for?","ex-app"],["j","Why is a mutable default argument a problem?","py-basics"],["j","What does the lockfile do?","nd-modules"],["m","How do you limit concurrency?","nd-async"],["m","How do you write a middleware with options?","ex-middleware"],["m","What can be a dictionary key?","py-collections"],["m","What are streams and why use them?","nd-streams"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How would you speed up a slow Python script?","py-memory"],["s","What must you change to run several instances?","nd-scale"],["s","How do you prevent overselling?","py-db"]],"devops-mock-interview":[["j","What does chmod 644 mean?","lx-files"],["j","How do containers talk to each other?","dk-run"],["j","What's the structure of a workflow?","ci-actions"],["j","What does the kubelet do?","k8-arch"],["m","What is a zombie process?","lx-proc"],["m","Which Linux features make containers possible?","dk-what"],["m","Why \"build once, deploy many\"?","ci-pipeline"],["m","What is a DaemonSet for?","k8-work"],["s","How do you decide that a canary is bad?","ci-deploy"],["s","Would you run a database in Kubernetes?","k8-config"],["s","How do you move traffic from one region to another?","aw-edge"],["s","How do you secure a CI/CD pipeline?","ci-secure"]],"qa-mock-interview":[["j","What does \"tests wear out\" mean?","mt-basics"],["j","What do you check in an API test?","ap-basics"],["j","How do you find duplicates?","sq-select"],["j","How does Selenium work?","sl-core"],["m","What is pairwise testing?","mt-design"],["m","How do you run Postman tests in CI?","ap-postman"],["m","How do you get the newest order for each customer?","sq-joins"],["m","What causes a StaleElementReferenceException?","sl-waits"],["s","What is a breaking change?","ap-adv"]],"javascript-mock-interview":[["j","What are the primitive types in JavaScript?","js-types"],["j","What is an IIFE, and do we still need it?","js-scope"],["j","What are the differences between arrow functions and regular functions?","js-funcs"],["j","Which array methods mutate and which return new arrays?","js-objects"],["m","What are the rules that determine this?","js-this"],["m","What does class syntax give you beyond constructor functions?","js-classes"],["m","How does async/await relate to the event loop?","js-loop"],["m","What is the difference between returning and awaiting a promise inside try?","js-async"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","Why add jitter to exponential backoff?","js-asyncpat"],["s","How do you find a memory leak?","js-memory"],["s","How do you deduplicate concurrent identical requests?","js-asyncpat"]],"react-mock-interview":[["j","What is JSX and what does it compile to?","re-jsx"],["j","What is the Virtual DOM, really?","re-phases"],["j","Why doesn’t state update immediately after calling the setter?","re-state"],["j","Why does React need keys in lists?","re-keys"],["m","When does a React component re-render?","re-rerender"],["m","How would you debug a slow React page?","re-perf"],["m","What is a stale closure in React and how do you fix it?","re-hooks"],["m","What is useSyncExternalStore for?","re-morehooks"],["s","What’s your testing strategy for a React app?","re-testing"],["s","Why can't the commit phase be interrupted?","re-fiber"],["s","What would you check when upgrading a large app to React 19?","re-react19"],["s","How do you handle a chunk that fails to load?","re-suspense"]],"angular-mock-interview":[["j","What is a component in Angular?","ng-basics"],["j","How do components communicate in Angular?","ng-comm"],["j","What kinds of directives are there?","ng-directives"],["j","When does ngOnChanges run?","ng-lifecycle"],["m","When should you use effect?","ng-signals"],["m","How does change detection work in Angular?","ng-cd"],["m","How does hierarchical injection work?","ng-di"],["m","How do you avoid memory leaks with observables?","ng-rxjs"],["s","How do you refresh an expired token?","ng-http"],["s","How would you improve a slow Angular app?","ng-perf"],["s","How would you upgrade an app from Angular 14 to the current version?","ng-upgrade"],["s","How would you find out why the bundle is large?","ng-cli"]],"nodejs-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What does the lockfile do?","nd-modules"],["j","What happens if a middleware doesn't call next()?","nd-express"],["j","What makes an API RESTful?","nd-rest"],["m","How do you limit concurrency?","nd-async"],["m","What are streams and why use them?","nd-streams"],["m","How do you handle a CPU-heavy task in an API?","nd-scale"],["m","How do you sign out a user who has a JWT?","nd-auth"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How do you handle two users editing the same record?","nd-db"],["s","What is a cache stampede?","nd-cache"],["s","How do you debug a memory leak in Node?","nd-prod"]],"python-mock-interview":[["j","Why is a mutable default argument a problem?","py-basics"],["j","What are *args and **kwargs?","py-functions"],["j","What are dunder methods?","py-oop"],["j","What do else and finally do in a try statement?","py-errors"],["m","What can be a dictionary key?","py-collections"],["m","Why use functools.wraps?","py-decorators"],["m","How would you process a file larger than memory?","py-iter"],["m","How do you add types to an old codebase?","py-typing"],["s","How would you speed up a slow Python script?","py-memory"],["s","How do you prevent overselling?","py-db"],["s","How do you change a large table without downtime?","py-db"]],"kubernetes-mock-interview":[["j","What does the kubelet do?","k8-arch"],["j","How do you get YAML quickly?","k8-kubectl"],["j","Why do you need a Service?","k8-net"],["j","What does OOMKilled mean?","k8-health"],["m","What is a DaemonSet for?","k8-work"],["m","Are Kubernetes Secrets encrypted?","k8-config"],["m","What is a PodDisruptionBudget?","k8-scale"],["m","What is a service account?","k8-secure"],["s","How do you manage 50 apps?","k8-argo"],["s","When would you not use a service mesh?","k8-ops"],["s","How do you upgrade a cluster?","k8-upgrade"],["s","Would you run a database in Kubernetes?","k8-config"]],"aws-mock-interview":[["m","How does AWS evaluate permissions?","aw-iam"],["m","How does a server in a private subnet reach the internet?","aw-vpc"],["m","How do you reduce Lambda cold starts?","aw-compute"],["m","How do you raise the cache hit rate?","aw-edge"],["s","What is the saga pattern?","aw-serverless"],["s","How do you design a highly available web app on AWS?","aw-design"],["s","How do you move traffic from one region to another?","aw-edge"],["s","What happens if one zone fails?","aw-design"]],"selenium-mock-interview":[["j","How does Selenium work?","sl-core"],["j","Why is Thread.sleep bad?","sl-waits"],["j","How do you work with a frame?","sl-actions"],["j","Order of TestNG annotations?","sl-testng"],["m","How do you run 500 tests faster?","sl-grid"],["m","A test passes locally and fails in CI. What do you do?","sl-trouble"],["m","What causes a StaleElementReferenceException?","sl-waits"],["m","How do you reach elements in a shadow DOM?","sl-actions"]]};
 // Mock interview pages: the main one, one for each subject, and one for each topic people look for most.
 // Each entry becomes its own page with the interview set to those topics. Its sample questions come from mock_samples.js (made by samples_build.js).
@@ -871,7 +871,7 @@ function sideNav(cur){
   const mod=m=>{const op=OPEN.has(m.id),c=m.id===cur,link=(id,t,n)=>`<li><a class="qz" href="${H(id)}" data-l="${id}">${t}<em>${n}</em></a></li>`;
     return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot"></span><span class="rname">${esc(m.title)}</span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"${VIS.ids.includes(x.id)?' class="seen"':''}>${esc(x.h)}${VIS.ids.includes(x.id)?'<span class="vh"> (opened)</span>':''}</a></li>`).join('')).join('')}<li class="grp">Practice</li>${link('questions-'+m.id,'Interview questions',qCount(m))}${m.cards.length?link('cards-'+m.id,'Flashcards',m.cards.length):''}${link('quiz-'+m.id,'Quiz',SC[m.id]!=null?SC[m.id]+'/'+m.quiz.length:m.quiz.length)}</ul></li>`;};
-  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a><a href="${H('practice')}"${cur==='practice'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Coding practice</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
+  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a><a href="${H('practice')}"${cur==='practice'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Online compiler</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
 }
 const modPage=m=>moduleHTML(homeX(),m);
 function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi,m.groups[gi]];}
@@ -1753,17 +1753,91 @@ const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
 const PR_GROUPS=[['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['dsa','Arrays and strings','Hash maps, two pointers, sliding windows and stacks.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Functions, collections, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[{"id":"debounce","lang":"js","g":"fe","lv":"m","les":["js-impl","js-asyncpat"],"t":"Debounce","fn":"debounce"},{"id":"throttle","lang":"js","g":"fe","lv":"m","les":["js-impl","js-asyncpat"],"t":"Throttle","fn":"throttle"},{"id":"deep-clone","lang":"js","g":"fe","lv":"m","les":["js-values","js-impl"],"t":"Deep clone","fn":"deepClone"},{"id":"promise-all","lang":"js","g":"fe","lv":"m","les":["js-async"],"t":"Promise.all","fn":"promiseAll"},{"id":"flatten","lang":"js","g":"fe","lv":"e","les":["js-objects","js-impl"],"t":"Flatten an array","fn":"flatten"},{"id":"curry","lang":"js","g":"fe","lv":"m","les":["js-funcs","js-scope"],"t":"Curry","fn":"curry"},{"id":"memoize","lang":"js","g":"fe","lv":"e","les":["js-scope","js-impl"],"t":"Memoize","fn":"memoize"},{"id":"once","lang":"js","g":"fe","lv":"e","les":["js-scope"],"t":"Once","fn":"once"},{"id":"event-emitter","lang":"js","g":"fe","lv":"m","les":["js-patterns","nd-async"],"t":"Event emitter","fn":"EventEmitter"},{"id":"deep-equal","lang":"js","g":"fe","lv":"m","les":["js-values","js-types"],"t":"Deep equal","fn":"deepEqual"},{"id":"get-path","lang":"js","g":"fe","lv":"e","les":["js-objects"],"t":"Get a value by path","fn":"get"},{"id":"compose","lang":"js","g":"fe","lv":"e","les":["js-funcs"],"t":"Compose functions","fn":"compose"},{"id":"lru-cache","lang":"js","g":"fe","lv":"m","les":["nd-machine","js-objects"],"t":"LRU cache","fn":"LRUCache"},{"id":"retry","lang":"js","g":"fe","lv":"m","les":["js-asyncpat","js-async"],"t":"Retry with delay","fn":"retry"},{"id":"concurrency-limit","lang":"js","g":"fe","lv":"h","les":["js-asyncpat","js-async"],"t":"Run tasks with a concurrency limit","fn":"runWithLimit"},{"id":"bind","lang":"js","g":"fe","lv":"m","les":["js-this"],"t":"Polyfill for bind","fn":"myBind"},{"id":"two-sum","lang":"js","g":"dsa","lv":"e","les":["ir-patterns","ir-complexity"],"t":"Two sum","fn":"twoSum"},{"id":"valid-parentheses","lang":"js","g":"dsa","lv":"e","les":["ir-patterns"],"t":"Valid parentheses","fn":"isValid"},{"id":"longest-substring","lang":"js","g":"dsa","lv":"m","les":["ir-patterns"],"t":"Longest substring without repeating characters","fn":"lengthOfLongestSubstring"},{"id":"merge-intervals","lang":"js","g":"dsa","lv":"m","les":["ir-patterns"],"t":"Merge intervals","fn":"merge"},{"id":"max-subarray","lang":"js","g":"dsa","lv":"m","les":["ir-patterns","ir-complexity"],"t":"Maximum subarray sum","fn":"maxSubArray"},{"id":"binary-search","lang":"js","g":"dsa","lv":"e","les":["ir-complexity"],"t":"Binary search","fn":"binarySearch"},{"id":"ts-pick","lang":"ts","g":"ts","lv":"e","les":["ts-mapped","ts-utility"],"t":"Build Pick yourself"},{"id":"ts-deep-readonly","lang":"ts","g":"ts","lv":"m","les":["ts-mapped","ts-conditional"],"t":"DeepReadonly"},{"id":"ts-group-by","lang":"ts","g":"ts","lv":"m","les":["ts-generics"],"t":"Typed groupBy","fn":"groupBy"},{"id":"ts-pluck","lang":"ts","g":"ts","lv":"e","les":["ts-generics","ts-mapped"],"t":"Typed pluck","fn":"pluck"},{"id":"ts-awaited","lang":"ts","g":"ts","lv":"m","les":["ts-conditional"],"t":"Unwrap a promise type"},{"id":"py-reverse-words","lang":"py","g":"py","lv":"e","les":["py-machine","py-collections"],"t":"Reverse the words in a sentence","fn":"reverse_words"},{"id":"py-palindrome","lang":"py","g":"py","lv":"e","les":["py-machine"],"t":"Valid palindrome","fn":"is_palindrome"},{"id":"py-group-anagrams","lang":"py","g":"py","lv":"m","les":["py-collections","py-machine"],"t":"Group anagrams","fn":"group_anagrams"},{"id":"py-top-k","lang":"py","g":"py","lv":"m","les":["py-collections"],"t":"Top k frequent elements","fn":"top_k_frequent"},{"id":"py-flatten","lang":"py","g":"py","lv":"e","les":["py-iter","py-machine"],"t":"Flatten a nested list","fn":"flatten"},{"id":"py-merge-sorted","lang":"py","g":"py","lv":"e","les":["py-machine"],"t":"Merge two sorted lists","fn":"merge_sorted"},{"id":"py-memoize","lang":"py","g":"py","lv":"m","les":["py-decorators","py-functions"],"t":"Write a caching decorator","fn":"memoize"},{"id":"py-chunked","lang":"py","g":"py","lv":"m","les":["py-iter"],"t":"Split into chunks with a generator","fn":"chunked"},{"id":"sql-second-salary","lang":"sql","g":"sql","lv":"m","les":["sq-select","sq-joins"],"t":"Second highest salary"},{"id":"sql-above-manager","lang":"sql","g":"sql","lv":"e","les":["sq-joins"],"t":"Employees who earn more than their manager"},{"id":"sql-dept-summary","lang":"sql","g":"sql","lv":"e","les":["sq-select","sq-joins"],"t":"Headcount and average salary by department","ord":1},{"id":"sql-duplicate-emails","lang":"sql","g":"sql","lv":"e","les":["sq-select","sq-checks"],"t":"Find duplicate emails","ord":1},{"id":"sql-no-orders","lang":"sql","g":"sql","lv":"e","les":["sq-joins"],"t":"Customers who never ordered","ord":1},{"id":"sql-top-earner-dept","lang":"sql","g":"sql","lv":"m","les":["sq-joins"],"t":"Highest paid employee in each department","ord":1},{"id":"sql-running-total","lang":"sql","g":"sql","lv":"h","les":["sq-select"],"t":"Running total of sales by day","ord":1}];
+// The sample database for the SQL mode of the online compiler (code.js). It is built fresh for every run,
+// so readers can change it freely. PR_DB_TABLES describes it for the page.
+const PR_SAMPLE_DB=`CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT);
+INSERT INTO departments VALUES
+ (1, 'Engineering', 'Bengaluru'), (2, 'Sales', 'Mumbai'), (3, 'Marketing', 'Mumbai'),
+ (4, 'Finance', 'Pune'), (5, 'Support', 'Hyderabad'), (6, 'Legal', 'Delhi');
+
+CREATE TABLE employees (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, dept_id INTEGER REFERENCES departments(id),
+  manager_id INTEGER REFERENCES employees(id), salary INTEGER, hire_date TEXT, city TEXT);
+INSERT INTO employees VALUES
+ (1, 'Ananya Rao', 'ananya@example.com', 1, NULL, 3200000, '2017-04-03', 'Bengaluru'),
+ (2, 'Vikram Shah', 'vikram@example.com', 2, NULL, 2600000, '2018-01-15', 'Mumbai'),
+ (3, 'Priya Nair', 'priya@example.com', 1, 1, 2100000, '2019-07-01', 'Bengaluru'),
+ (4, 'Arjun Mehta', 'arjun@example.com', 1, 3, 1450000, '2021-02-10', 'Pune'),
+ (5, 'Sneha Iyer', 'sneha@example.com', 1, 3, 1450000, '2021-08-23', 'Chennai'),
+ (6, 'Rahul Verma', 'rahul@example.com', 2, 2, 1200000, '2020-05-11', 'Mumbai'),
+ (7, 'Kavya Reddy', 'kavya@example.com', 2, 2, 980000, '2022-03-07', 'Hyderabad'),
+ (8, 'Imran Khan', 'imran@example.com', 3, NULL, 1800000, '2019-11-18', 'Mumbai'),
+ (9, 'Neha Gupta', 'neha@example.com', 3, 8, 900000, '2023-01-09', 'Delhi'),
+ (10, 'Rohan Das', 'rohan@example.com', 4, NULL, 2200000, '2016-09-26', 'Pune'),
+ (11, 'Meera Pillai', 'meera@example.com', 4, 10, 1150000, '2020-12-01', 'Kochi'),
+ (12, 'Aditya Singh', 'aditya@example.com', 5, NULL, 1300000, '2018-06-04', 'Hyderabad'),
+ (13, 'Pooja Joshi', 'pooja@example.com', 5, 12, 650000, '2023-06-19', 'Hyderabad'),
+ (14, 'Karan Malhotra', 'karan@example.com', 5, 12, 700000, '2022-10-03', 'Delhi'),
+ (15, 'Divya Menon', 'priya@example.com', 1, 3, 1600000, '2020-04-20', 'Bengaluru'),
+ (16, 'Sameer Kulkarni', NULL, 1, 1, 2400000, '2018-03-12', 'Pune');
+
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, signup_date TEXT);
+INSERT INTO customers VALUES
+ (1, 'Aarav Traders', 'Mumbai', '2023-01-05'), (2, 'Bharat Foods', 'Delhi', '2023-02-11'),
+ (3, 'Chennai Textiles', 'Chennai', '2023-03-02'), (4, 'Deccan Books', 'Hyderabad', '2023-04-18'),
+ (5, 'Eastern Electronics', 'Kolkata', '2023-05-09'), (6, 'Fresh Farms', 'Pune', '2023-06-21'),
+ (7, 'Ganga Crafts', 'Varanasi', '2023-08-30'), (8, 'Himalaya Tea', 'Darjeeling', '2024-01-12');
+
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price INTEGER);
+INSERT INTO products VALUES
+ (1, 'Laptop', 'Electronics', 65000), (2, 'Phone', 'Electronics', 22000), (3, 'Headphones', 'Electronics', 3500),
+ (4, 'Office chair', 'Furniture', 12000), (5, 'Desk', 'Furniture', 18000), (6, 'Notebook pack', 'Stationery', 450),
+ (7, 'Pen set', 'Stationery', 300), (8, 'Water bottle', 'Home', 800), (9, 'Monitor', 'Electronics', 14000);
+
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT, status TEXT);
+INSERT INTO orders VALUES
+ (1, 1, '2024-01-03', 'delivered'), (2, 2, '2024-01-04', 'delivered'), (3, 1, '2024-01-10', 'delivered'),
+ (4, 3, '2024-01-15', 'cancelled'), (5, 4, '2024-02-01', 'delivered'), (6, 2, '2024-02-03', 'shipped'),
+ (7, 5, '2024-02-14', 'delivered'), (8, 1, '2024-02-20', 'shipped'), (9, 6, '2024-03-02', 'pending'),
+ (10, 4, '2024-03-05', 'delivered'), (11, NULL, '2024-03-06', 'pending'), (12, 3, '2024-03-08', 'delivered');
+
+CREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER);
+INSERT INTO order_items VALUES
+ (1, 1, 2), (1, 3, 2), (2, 6, 20), (2, 7, 10), (3, 4, 4), (3, 5, 2), (4, 2, 1), (5, 9, 3), (5, 3, 3),
+ (6, 8, 25), (7, 1, 1), (7, 2, 2), (8, 6, 50), (9, 5, 1), (10, 4, 6), (11, 7, 5), (12, 2, 3), (12, 8, 6);
+`;
+// [table, columns, what it holds]
+const PR_DB_TABLES=[
+ ['departments','id, name, city','6 departments'],
+ ['employees','id, name, email, dept_id, manager_id, salary, hire_date, city','16 employees, salaries in rupees a year'],
+ ['customers','id, name, city, signup_date','8 business customers'],
+ ['products','id, name, category, price','9 products, prices in rupees'],
+ ['orders','id, customer_id, order_date, status','12 orders'],
+ ['order_items','order_id, product_id, quantity','what each order contains']];
 // Coding practice pages: the HTML for the hub and each problem. Used by the app (coding.js) and by gh_build.js,
 // so the pre-rendered page and the app show the same text. x = { H, esc }.
 const CODESVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PR_EXT={js:'solution.js',ts:'solution.ts',py:'solution.py',sql:'query.sql'};
 const prRoute=p=>'practice-'+(p.lang==='js'?'js-':'')+p.id;
 const prFind=id=>PROBS.find(p=>prRoute(p)===id);
-const prIsRoute=id=>id==='practice'||!!prFind(id);
+const prIsRoute=id=>id==='practice'||id==='practice-problems'||!!prFind(id);
 // Search titles: the long form when it fits in 60 characters, otherwise a shorter one.
 const prTitle=p=>{const L=PR_LANG[p.lang],a=`${p.t} in ${L}: Coding Interview Practice`,b=`${p.t} in ${L}: Practice Problem`,c=`${p.t} in ${L}`;return a.length<=60?a:b.length<=60?b:c.length<=60?c:p.t;};
-const PR_HUB_TITLE='Coding Practice: JavaScript, TypeScript, Python, SQL';
+const PR_HUB_TITLE='Coding Interview Problems: JavaScript, Python, SQL';
 const prHubDesc=()=>`${PROBS.length} coding interview problems in JavaScript, TypeScript, Python and SQL. Write code in your browser, run the tests and get hints. Free, no sign-up.`;
+const PR_IDE_TITLE='Online Compiler: JavaScript, TypeScript, Python, SQL';
+const PR_IDE_DESC='Free online compiler for JavaScript, TypeScript, Python and SQL. Write code and run it in your browser, with a sample database for SQL practice. No sign-up.';
+const PR_IDE_LANGS=[['js','JavaScript'],['ts','TypeScript'],['py','Python'],['sql','SQL']];
+// The blank compiler that the Practice link opens.
+function compilerHTML(x){
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Online compiler</span></nav><h1>Online compiler</h1>
+  <p class="lead">Write and run JavaScript, TypeScript, Python or SQL in your browser. Your code stays on your device.</p></header>
+  <div class="sec ide" id="ide"><div class="ide-bar"><div class="pl-tabs ide-l" role="group" aria-label="Language">${PR_IDE_LANGS.map(([k,n],i)=>`<button data-lang="${k}" aria-pressed="${i===0}">${n}</button>`).join('')}</div></div>
+  <div class="ide-main"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.js</span></div><pre class="cx-start"><code>// The editor loads with JavaScript.</code></pre></div></div></div>
+  <div class="ide-db" hidden><h2 class="lh">Sample database</h2><p class="cx-sub">Every run starts from a fresh copy, so you can insert, update or delete freely. Click a table to see its rows.</p><ul class="ide-tables">${PR_DB_TABLES.map(([t,c,d])=>`<li><button class="ide-t" data-table="${t}"><b>${t}</b><span>${x.esc(c)}</span><i>${x.esc(d)}</i></button></li>`).join('')}</ul><details class="cx-db"><summary>The SQL that creates it</summary><pre><code>${x.esc(PR_SAMPLE_DB)}</code></pre></details></div>
+  <a class="ide-promo" href="${x.H('practice-problems')}"><b>Want a challenge?</b><span>Try ${PROBS.length} interview problems with tests, hints and solutions: debounce, Promise.all, two sum, SQL joins and more.</span></a>
+  <noscript><p>The compiler needs JavaScript. You can still read the <a href="${x.H('practice-problems')}">coding problems</a>.</p></noscript></div>`;
+}
 const prLes=(M,id)=>{for(const m of M){const s=m.secs.find(y=>y.id===id);if(s)return s;}return null;};
 // Problems that practise a lesson, for the "Practise this" box on lesson pages.
 const prFor=lid=>PROBS.filter(p=>p.les.includes(lid));
@@ -1775,18 +1849,18 @@ function prMeta(p){return `<p class="cx-meta"><span class="cx-lang cx-${p.lang}"
 function codeHubHTML(x,done){
   done=done||{};
   const n=PROBS.length,cnt=k=>PROBS.filter(p=>p.lang===k).length;
-  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Coding practice</span></nav><h1>Coding practice</h1>
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice')}">Online compiler</a><span>/</span><span>Coding problems</span></nav><h1>Coding problems</h1>
   <p class="lead">${n} interview problems to solve in your browser. Write your code, run it, and check it against tests. Hints are there when you're stuck.</p></header>
   <div class="sec cx-hub"><div class="pl-tabs cx-f" role="group" aria-label="Language"><button data-lang="" aria-pressed="true">All <i>${n}</i></button>${Object.keys(PR_LANG).map(k=>`<button data-lang="${k}" aria-pressed="false">${PR_LANG[k]} <i>${cnt(k)}</i></button>`).join('')}</div>
   <p class="lbl cx-count" role="status"></p>
   ${PR_GROUPS.map(([g,h,sub])=>{const ps=PROBS.filter(p=>p.g===g);return ps.length?`<section class="cx-g" data-g="${g}"><h2>${x.esc(h)}</h2><p class="cx-sub">${x.esc(sub)}</p><ol class="cx-list">${ps.map(p=>`<li data-lang="${p.lang}"><a href="${x.H(prRoute(p))}"><b>${x.esc(p.t)}</b><span class="cx-lang cx-${p.lang}">${PR_LANG[p.lang]}</span><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span>${done[p.id]?'<span class="cx-ok">Solved</span>':''}</a></li>`).join('')}</ol></section>`:'';}).join('')}
-  <div class="cx-how prose"><h2>How it works</h2><ul><li>Your code runs in your own browser. Nothing is sent to a server, and there's no account to make.</li><li><b>Run</b> checks your code against the examples and shows what it prints. <b>Submit</b> runs every test, including hidden ones.</li><li>TypeScript is checked by the real TypeScript compiler, Python runs on Pyodide and SQL runs on SQLite. Each one downloads once, the first time you use it.</li><li>Your code and your solved problems are saved in this browser.</li></ul></div></div>`;
+  <div class="cx-how prose"><h2>How it works</h2><ul><li>Your code runs in your own browser. Nothing is sent to a server, and there's no account to make.</li><li><b>Run</b> checks your code against the examples and shows what it prints. <b>Submit</b> runs every test, including hidden ones.</li><li>TypeScript is checked by the real TypeScript compiler, Python runs on Pyodide and SQL runs on SQLite. Each one downloads once, the first time you use it.</li><li>Your code and your solved problems are saved in this browser.</li></ul><p>To write anything you like, open the <a href="${x.H('practice')}">online compiler</a>.</p></div></div>`;
 }
 function codePageHTML(x,p,M){
   const i=PROBS.indexOf(p),prev=PROBS[i-1],next=PROBS[i+1],grp=PR_GROUPS.find(g=>g[0]===p.g);
   const les=(p.les||[]).map(id=>prLes(M,id)).filter(Boolean);
   const ex=(p.tests||[]).filter(t=>t.ex).concat((p.types||[]).filter(t=>t.ex));
-  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice')}">Coding practice</a><span>/</span><span>${x.esc(grp[1])}</span></nav><h1>${x.esc(p.t)}</h1>${prMeta(p)}</header>
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice-problems')}">Coding problems</a><span>/</span><span>${x.esc(grp[1])}</span></nav><h1>${x.esc(p.t)}</h1>${prMeta(p)}</header>
   <div class="cx" data-pr="${p.id}"><div class="cx-q"><div class="prose">${p.q}</div>
   ${p.lang==='sql'?`<details class="cx-db"><summary>Tables and sample data</summary><pre><code>${x.esc(p.db)}</code></pre></details>`:''}
   ${ex.length?`<h2 class="lh">Example tests</h2><ul class="cx-ex">${ex.map(t=>`<li>${x.esc(t.n)}</li>`).join('')}</ul>`:''}</div>
@@ -1794,7 +1868,7 @@ function codePageHTML(x,p,M){
   <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>${x.esc(p.sol)}</code></pre><div class="prose">${p.why}</div></div></details>
   ${les.length?`<p class="cx-les">Revise the idea: ${les.map(s=>`<a href="${x.H(s.id)}">${x.esc(s.h)}</a>`).join(', ')}</p>`:''}</div>
   <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span></div><pre class="cx-start"><code>${x.esc(p.start)}</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
-  <nav class="pnav" aria-label="Problem navigation">${prev?`<a href="${x.H(prRoute(prev))}"><span>Previous problem</span><b>${x.esc(prev.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}${next?`<a href="${x.H(prRoute(next))}"><span>Next problem</span><b>${x.esc(next.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}</nav>`;
+  <nav class="pnav" aria-label="Problem navigation">${prev?`<a href="${x.H(prRoute(prev))}"><span>Previous problem</span><b>${x.esc(prev.t)}</b></a>`:`<a href="${x.H('practice-problems')}"><span>Back to</span><b>All coding problems</b></a>`}${next?`<a href="${x.H(prRoute(next))}"><span>Next problem</span><b>${x.esc(next.t)}</b></a>`:`<a href="${x.H('practice-problems')}"><span>Back to</span><b>All coding problems</b></a>`}</nav>`;
 }
 // Coding practice: runs the reader's code in the browser and checks it against tests.
 // JavaScript runs in a Web Worker, so an endless loop can be stopped. TypeScript is checked by the real compiler
@@ -1830,6 +1904,13 @@ function cxJsWorker(){
   console.log=console.info=console.debug=console.table=out('log');console.warn=out('warn');console.error=out('error');
   self.addEventListener('error',e=>{e.preventDefault();say('error','Uncaught '+e.message);});
   self.addEventListener('unhandledrejection',e=>{e.preventDefault();const r=e.reason;say('error','Unhandled rejection: '+(r&&r.message!==undefined?r.message:insp(r,1,[])));});
+  // Count live timers, so the compiler can wait for them before it says the code has finished.
+  const ST=setTimeout,CT=clearTimeout,SI=setInterval,CI=clearInterval,live=new Set();let mainDone=false,ended=false;
+  const check=()=>{if(mainDone&&!ended&&!live.size){ended=true;say('done');}};
+  self.setTimeout=(f,ms,...a)=>{const id=ST(()=>{live.delete(id);try{if(typeof f==='function')f(...a);}finally{ST(check,0);}},ms);live.add(id);return id;};
+  self.clearTimeout=id=>{live.delete(id);CT(id);ST(check,0);};
+  self.setInterval=(f,ms,...a)=>{const id=SI(f,ms,...a);live.add(id);return id;};
+  self.clearInterval=id=>{live.delete(id);CI(id);ST(check,0);};
   class Fail extends Error{}
   const same=(a,b)=>{
     if(Object.is(a,b))return true;
@@ -1846,6 +1927,13 @@ function cxJsWorker(){
     async rejects(p,part){let err,threw=false;try{await p;}catch(e){threw=true;err=e;}if(!threw)throw new Fail('Expected the promise to reject, but it resolved');const m=err&&err.message!==undefined?String(err.message):String(err);if(part&&!m.includes(part))throw new Fail('Expected the error to mention "'+part+'", got "'+m+'"');}
   };
   onmessage=async e=>{
+    if(e.data.free){
+      // The online compiler: run the code as the body of an async function, so await works at the top level.
+      let run;try{run=new Function('return (async()=>{\n'+e.data.code+'\n})()');}
+      catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
+      try{await run();}catch(err){say('error','Uncaught '+(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:insp(err,1,[])));}
+      mainDone=true;ST(check,0);return;
+    }
     const {code,tests}=e.data;let fns;
     try{fns=new Function(code+'\n;return ['+tests.map(c=>'async t=>{'+c+'\n}').join(',\n')+'];')();}
     catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
@@ -1885,10 +1973,13 @@ function cxSqlWorker(){
     try{await init();}catch(err){ready=null;postMessage({id,fail:String(err&&err.message||err)});return;}
     const db=new SQL.Database();
     try{
-      db.exec(setup);let cols=[],rows=[];
-      for(const st of db.iterateStatements(sql)){const c=st.getColumnNames(),r=[];while(st.step())r.push(st.get());if(c.length){cols=c;rows=r;}}
-      postMessage({id,cols,rows});
-    }catch(err){postMessage({id,err:String(err&&err.message||err)});}
+      db.exec(setup);
+    }catch(err){db.close();postMessage({id,err:'The sample data failed to load: '+String(err&&err.message||err)});return;}
+    let cols=[],rows=[];const sets=[];
+    try{
+      for(const st of db.iterateStatements(sql)){const c=st.getColumnNames(),r=[];while(st.step())r.push(st.get());if(c.length){cols=c;rows=r;sets.push({cols:c,rows:r});}else sets.push({changes:db.getRowsModified()});}
+      postMessage({id,cols,rows,sets});
+    }catch(err){postMessage({id,err:String(err&&err.message||err),sets});}
     finally{db.close();}
   };
 }
@@ -1921,6 +2012,16 @@ function cxRunJs(code,tests,on){
   w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
   w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
   w.postMessage({code,tests});
+  return()=>end('stopped');
+}
+// The online compiler's JavaScript run. on(type, data) gets log, warn, error, crash and end.
+function cxRunFree(code,on){
+  const w=new Worker(cxSrc('js',cxJsWorker));let over=false;
+  const end=why=>{if(over)return;over=true;clearTimeout(tm);w.terminate();on('end',why);};
+  const tm=setTimeout(()=>end('timeout'),10000);
+  w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
+  w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
+  w.postMessage({free:true,code});
   return()=>end('stopped');
 }
 // The test bodies a run uses: the examples for Run, all of them for Submit.
@@ -1984,10 +2085,150 @@ function cxTable(r,max){
 }
 
 // ---- Pages ----
-function codeRoute(h){if(h==='practice')return{hub:true};const p=prFind(h);return p?{p}:null;}
-const codeHTML=r=>r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
-const codeTitle=r=>r.hub?PR_HUB_TITLE:prTitle(r.p);
-function mountCode(r){if(r.hub)mountHub();else mountProblem(r.p);}
+function codeRoute(h){if(h==='practice')return{ide:true};if(h==='practice-problems')return{hub:true};const p=prFind(h);return p?{p}:null;}
+const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
+const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:prTitle(r.p);
+function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else mountProblem(r.p);}
+// Tab, Enter and Ctrl+Enter in a code box. Shared by the compiler and the problem pages.
+function cxKeys(ta,lang,run){
+  const pad=lang==='py'?'    ':'  ';
+  ta.onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(e.shiftKey);}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
+    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
+  };
+}
+const IDE_START={
+js:`// Write any JavaScript and press Run (Ctrl+Enter).
+const nums = [5, 3, 8, 1];
+const sorted = [...nums].sort((a, b) => a - b);
+console.log('sorted:', sorted);
+
+// await works at the top level
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+await wait(200);
+console.log('done after 200 ms');
+`,
+ts:`// The TypeScript compiler checks your types, then the code runs.
+interface User {
+  name: string;
+  age: number;
+}
+
+const users: User[] = [
+  { name: 'Asha', age: 30 },
+  { name: 'Ravi', age: 25 },
+];
+
+function oldest(list: User[]): User {
+  return list.reduce((a, b) => (b.age > a.age ? b : a));
+}
+
+console.log(oldest(users).name);
+`,
+py:`# Write any Python and press Run (Ctrl+Enter).
+from collections import Counter
+
+words = "the cat and the hat and the bat".split()
+print(Counter(words).most_common(2))
+`,
+sql:`-- The sample database has departments, employees, customers,
+-- products, orders and order_items. Click a table below to see it.
+SELECT d.name AS department,
+       COUNT(e.id) AS people,
+       ROUND(AVG(e.salary)) AS avg_salary
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.id
+ORDER BY people DESC;
+`};
+const IDE_FILE={js:'main.js',ts:'main.ts',py:'main.py',sql:'query.sql'};
+function mountCompiler(){
+  const box=$('#ide');if(!box)return;
+  if(CXSTOP){CXSTOP();CXSTOP=null;}
+  const st=CXS.__ide||(CXS.__ide={lang:'js',c:{}});
+  let lang=IDE_START[st.lang]?st.lang:'js';
+  box.querySelector('.ide-main').innerHTML=`<div class="pg cxg ide-g"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name"></span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn pri" data-a="run">Run</button></div>
+  <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
+  <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output"></pre></div></div></div>`;
+  const ta=box.querySelector('textarea'),log=box.querySelector('.pg-log'),tab=box.querySelector('.cx-tab'),sum=box.querySelector('.cx-sum'),name=box.querySelector('.pg-name');
+  const bRun=box.querySelector('[data-a=run]'),bReset=box.querySelector('[data-a=reset]'),tabs=box.querySelector('.ide-l'),db=box.querySelector('.ide-db');
+  const idle=()=>{log.textContent='Press Run, or Ctrl+Enter, to run your code.';log.dataset.fresh=1;tab.innerHTML='';sum.textContent='';};
+  const show=()=>{
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+    name.textContent=IDE_FILE[lang];ta.value=st.c[lang]!=null?st.c[lang]:IDE_START[lang];ta.setAttribute('aria-label','Your '+PR_LANG[lang]+' code');
+    ta.rows=Math.max(16,Math.min(34,ta.value.split('\n').length+3));db.hidden=lang!=='sql';cxKeys(ta,lang,()=>{if(!busy)run();});idle();
+  };
+  let deb=0;ta.addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{st.c[lang]=ta.value;cxSave();},400);});
+  let busy=null;
+  const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);log.scrollTop=log.scrollHeight;};
+  const status=t=>{log.textContent=t;log.dataset.fresh=1;};
+  const finish=(note,ms)=>{busy=null;CXSTOP=null;bRun.textContent='Run';tabs.querySelectorAll('button').forEach(b=>b.disabled=false);
+    if(log.dataset.fresh&&/^(Running|Checking)/.test(log.textContent))log.textContent='';
+    if(!log.textContent&&!tab.innerHTML)log.textContent='The code finished without printing anything.';
+    sum.textContent=note||(ms!=null?'Finished in '+ms+' ms':'');sum.className='cx-sum'+(note?' bad':'');};
+  const run=async(code=ta.value)=>{
+    if(busy){busy();return;}
+    st.c[lang]=ta.value;cxSave();tab.innerHTML='';sum.textContent='';status('Running…');
+    bRun.textContent='Stop';tabs.querySelectorAll('button').forEach(b=>b.disabled=true);
+    let stopped=false;const t0=performance.now();
+    busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish('Stopped');}};
+    if(lang==='js'||lang==='ts'){
+      let js=code;
+      if(lang==='ts'){
+        status(CXTS.loaded?'Checking types…':'Loading the TypeScript compiler. This happens once per visit and downloads about 2 MB.');
+        const r=await CXTS.call({code,types:'',prelude:CX_PRELUDE});if(stopped)return;
+        if(r.fail){status('The TypeScript compiler could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
+        CXTS.loaded=true;log.textContent='';delete log.dataset.fresh;
+        const ds=r.ds.filter(d=>d.f==='/main.ts'&&d.code!==1375&&d.code!==1378);
+        ds.forEach(d=>put(`Type error, line ${d.line}:${d.col}  ${d.m}`,'warn'));
+        if(ds.length)put(`${ds.length} type error${ds.length>1?'s':''}. The code runs anyway, as it would after tsc with errors.`,'warn');
+        js=r.js;
+      }
+      const t1=performance.now();
+      CXSTOP=cxRunFree(js,(t,a)=>{
+        if(!box.isConnected)return;
+        if(t==='log'||t==='warn'||t==='error')put(a,t==='log'?'':t);
+        else if(t==='crash')put(a,'error');
+        else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. A loop or a timer may still be running.','error');if(a==='stopped')put('Stopped.','error');finish(a==='done'?'':a==='crash'?'Error':'Stopped',Math.round(performance.now()-t1));}
+      });
+    }else if(lang==='py'){
+      if(PYRUN){pyStop();PYRUN({t:'done'});}
+      const p=pyWorker();let over=false,timer=0;
+      const end=(why)=>{if(over)return;over=true;clearTimeout(timer);PYRUN=null;
+        if(why==='fail')status('Python could not be loaded. Check your connection and try again.');
+        if(why==='timeout')put('Stopped after 20 seconds. Look for a loop that never ends.','error');
+        if(why==='stopped')put('Stopped.','error');
+        finish(why==='done'?'':why==='fail'?'Not run':'Stopped',why==='done'?Math.round(performance.now()-t2):null);};
+      let t2=0,errs=false;
+      const go=()=>{status('Running…');t2=performance.now();p.w.postMessage(code);timer=setTimeout(()=>{pyStop();end('timeout');},20000);};
+      PYRUN=d=>{if(over||!box.isConnected)return;
+        if(d.t==='ready')go();else if(d.t==='log')put(d.a.replace(/\n$/,''),'');else if(d.t==='error'){errs=true;put(d.a.replace(/\n$/,''),'error');}
+        else if(d.t==='done'){end('done');if(errs)sum.textContent='Error',sum.className='cx-sum bad';}else if(d.t==='fail'){pyStop();end('fail');}};
+      CXSTOP=()=>{pyStop();end('stopped');};
+      if(p.ready)go();else status('Loading Python. This happens once per visit and downloads about 6 MB.');
+    }else{
+      if(!CXSQL.loaded)status('Loading SQLite. This happens once per visit and downloads about 1 MB.');
+      const tm=setTimeout(()=>{if(busy)busy();},15000);
+      const r=await CXSQL.call({setup:PR_SAMPLE_DB,sql:code});clearTimeout(tm);if(stopped)return;
+      if(r.fail){status('SQLite could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
+      CXSQL.loaded=true;log.textContent='';delete log.dataset.fresh;
+      const sets=r.sets||[];let html='';
+      sets.forEach((x,i)=>{if(x.cols){const n=x.rows.length;html+=`<p class="cx-note">${sets.length>1?'Result '+(i+1)+': ':''}${n} row${n===1?'':'s'}</p>`+cxTable(x,200);}});
+      tab.innerHTML=html;
+      const changed=sets.filter(x=>x.changes!=null).length;
+      if(changed&&!html)put(`Done. ${changed} statement${changed>1?'s':''} ran without returning rows. Add a SELECT to see the data.`,'');
+      if(r.err)put(r.err,'error');
+      if(!sets.length&&!r.err)put('There was no SQL to run.','');
+      finish(r.err?'Error':'',Math.round(performance.now()-t0));
+    }
+  };
+  bRun.onclick=()=>run();
+  tabs.onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.lang===lang)return;st.c[lang]=ta.value;lang=b.dataset.lang;st.lang=lang;cxSave();show();};
+  let armed=0;bReset.onclick=()=>{if(ta.value===IDE_START[lang])return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=IDE_START[lang];st.c[lang]=ta.value;cxSave();ta.focus();};
+  db.onclick=e=>{const b=e.target.closest('[data-table]');if(!b||busy)return;run('SELECT * FROM '+b.dataset.table+';');};
+  show();
+}
 function mountHub(){
   const f=$('.cx-f'),c=$('.cx-count');if(!f)return;
   const show=lang=>{let n=0;document.querySelectorAll('.cx-list li').forEach(li=>{const on=!lang||li.dataset.lang===lang;li.hidden=!on;if(on)n++;});document.querySelectorAll('.cx-g').forEach(g=>{g.hidden=![...g.querySelectorAll('li')].some(li=>!li.hidden);});
@@ -2005,7 +2246,6 @@ function mountProblem(p){
   const solb=lock&&lock.querySelector('.cx-solb');
   const gate=()=>{if(!lock)return;lockNote.hidden=!!st.a;solb.hidden=!st.a;};
   if(lock){gate();lock.addEventListener('toggle',gate);}
-  const pad=p.lang==='py'?'    ':'  ';
   host.innerHTML=`<div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="run">Run</button><button class="btn pri" data-a="submit">Submit</button></div>
   <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
   <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><ol class="cx-res" aria-label="Test results"></ol><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to try the examples, or Submit to run every test.${navigator.platform&&/Mac/.test(navigator.platform)?' ⌘':' Ctrl'}+Enter runs.</pre></div></div></div>`;
@@ -2087,11 +2327,7 @@ function mountProblem(p){
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
   let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
-  ta.onkeydown=e=>{
-    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy)run(e.shiftKey?'submit':'run');}
-    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
-    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=p.lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
-  };
+  cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }
 // Compares a spoken answer with the model answer, and measures how it was spoken. Everything runs in the browser.
 const IV_STOP=new Set(('a an the and or but if then else than so as at by for from in into of on off onto out over to up with without about after again against all also am any are aren be because been before being below between both can cannot could couldn did didn do does doesn doing don down during each either even ever every few further get gets getting give gives given go goes going got had has have having he her here hers him his how i ie eg etc is isn it its itself just keep keeps kept let lets like ll look lot made make makes making many may maybe me might mine more most much must my need needs needed never no nor not nothing now often one ones only other others our own part per put puts quite rather re really s said same say says see seen she should shouldn since some someone something still such t take takes taken tell than that their them themselves there these they thing things this those though three through thus time times together too two under until us use used uses useful using usually ve very via want wants was wasn way ways we well were what whatever when where whether which while who whole why will won would wouldn yes yet you your yours example means mean called good better best work works working first second new old know known while always sometimes instead able already another around enough far however').split(' '));
