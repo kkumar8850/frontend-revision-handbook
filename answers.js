@@ -1,4 +1,4 @@
-// Short answers shown at the top of a lesson, plus optional text added before (pre) or after (post) its body, and a repeated paragraph to remove from it (drop).
+// Short answers shown at the top of a lesson, plus optional text added before (pre) or after (post) its body, a repeated paragraph to remove from it (drop), text to swap (rep) and extra pitfalls (pit).
 // Keep each answer to two or three sentences that answer the lesson's main question directly.
 const ANS={
 'js-loop':{
@@ -90,18 +90,25 @@ def test_round():
 pit:[['An xfail test that starts passing','By default it doesn\u2019t fail the run, so a fixed bug can go unnoticed. Use <code>strict=True</code> or <code>xfail_strict</code>.']]},
 'js-objects':{
 ans:`<p>JavaScript's <b>keyed collections</b> are <code>Map</code>, <code>Set</code>, <code>WeakMap</code> and <code>WeakSet</code>. A <code>Map</code> holds key-value pairs with keys of any type, keeps insertion order and has a <code>size</code>, and a <code>Set</code> holds unique values. Use a plain object for records whose shape you know in advance, and a <code>Map</code> when the keys come from data at run time.</p>`,
-pre:`<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th><th>Set</th><th>WeakMap</th></tr></thead><tbody>
-<tr><td>Holds</td><td>Key-value pairs</td><td>Key-value pairs</td><td>Unique values</td><td>Key-value pairs</td></tr>
-<tr><td>Keys</td><td>Strings and symbols</td><td>Any value</td><td>Not applicable</td><td>Objects and non-registered symbols</td></tr>
-<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td><td><code>set.size</code></td><td>Not available</td></tr>
-<tr><td>Loop with <code>for...of</code></td><td>No, use <code>Object.entries</code></td><td>Yes, in insertion order</td><td>Yes, in insertion order</td><td>No</td></tr>
-<tr><td><code>JSON.stringify</code></td><td>Works</td><td>Gives <code>{}</code></td><td>Gives <code>{}</code></td><td>Gives <code>{}</code></td></tr>
-</tbody></table></div>`,
+rep:[[`<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th></tr></thead><tbody>
+<tr><td>Key types</td><td>strings and symbols</td><td>anything, including objects</td></tr>
+<tr><td>Order</td><td>the rules above</td><td>insertion order</td></tr>
+<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td></tr>
+<tr><td>Frequent add and delete</td><td>slower</td><td>optimised for it</td></tr>
+<tr><td>JSON</td><td>native</td><td>needs conversion</td></tr>
+</tbody></table></div>`,`<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th><th>Set</th><th>WeakMap</th></tr></thead><tbody>
+<tr><td>Holds</td><td>key-value pairs</td><td>key-value pairs</td><td>unique values</td><td>key-value pairs</td></tr>
+<tr><td>Key types</td><td>strings and symbols</td><td>anything, including objects</td><td>not applicable</td><td>objects and non-registered symbols</td></tr>
+<tr><td>Order</td><td>the rules above</td><td>insertion order</td><td>insertion order</td><td>not iterable</td></tr>
+<tr><td>Size</td><td><code>Object.keys(o).length</code></td><td><code>map.size</code></td><td><code>set.size</code></td><td>not available</td></tr>
+<tr><td>Frequent add and delete</td><td>slower</td><td>optimised for it</td><td>optimised for it</td><td>optimised for it</td></tr>
+<tr><td>JSON</td><td>native</td><td>needs conversion</td><td>needs conversion</td><td>can't be converted</td></tr>
+</tbody></table></div>`]],
 post:`<p>To group an array, <code>Object.groupBy(items, fn)</code> returns a plain object, and <code>Map.groupBy(items, fn)</code> returns a <code>Map</code>, which keeps keys of any type.</p>`},
 're-ts':{
 post:`<p>For when to use <code>interface</code> or <code>type</code> in general, see <a href="../ts-objects/">Interfaces, type aliases and object types</a>.</p>`}
 };
-M.forEach(m=>m.secs.forEach(s=>{const a=ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);}));
+M.forEach(m=>m.secs.forEach(s=>{const a=ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.rep)a.rep.forEach(([o,n])=>{if(s.body.includes(o))s.body=s.body.replace(o,n);});if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);}));
 // A note shown under the heading of a module's interview questions page.
 const QNOTE={
 'testing':`<p>These questions cover testing JavaScript and frontend code. For Vitest setup and Vitest vs Jest, see <a href="../te-unit/">Unit tests with Vitest and Jest</a>. Testing Python code? See <a href="../py-testing/">pytest interview questions</a>.</p>`
