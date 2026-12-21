@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'coding_pages.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'sample_db.js', 'coding_pages.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -159,20 +159,23 @@ for (const t of TRACKS) {
 
 // Coding practice: the hub and one page per problem
 {
-  if (known.has('practice') || PAGES.practice) throw new Error('coding practice: the id practice is already used');
+  for (const id of ['practice', 'practice-problems']) if (known.has(id) || PAGES[id]) throw new Error('coding practice: the id ' + id + ' is already used');
   const X = { H: id => L('../', id), esc };
   for (const p of PROBS) {
     const id = prRoute(p);
     if (known.has(id) || PAGES[id]) throw new Error('coding practice: the id ' + id + ' is already used');
     for (const l of p.les) if (!known.has(l)) throw new Error('problems.js: ' + p.id + ' links to the unknown lesson ' + l);
   }
-  write('practice', page({ id: 'practice', title: PR_HUB_TITLE, desc: prHubDesc(), depth: 1, body: codeHubHTML(X, {}),
-    ld: [crumbsLd([['Home', ''], ['Coding practice', 'practice/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Coding interview practice problems', itemListElement: PROBS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' })) }] }));
+  write('practice', page({ id: 'practice', title: PR_IDE_TITLE, desc: PR_IDE_DESC, depth: 1, body: compilerHTML(X),
+    ld: [crumbsLd([['Home', ''], ['Online compiler', 'practice/']]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Interview Revision online compiler', url: '__SITE_URL__practice/', description: PR_IDE_DESC, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript.', isAccessibleForFree: true, inLanguage: 'en', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, featureList: ['JavaScript', 'TypeScript with type checking', 'Python', 'SQL with a sample database'], publisher: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } }] }));
   routes.push('practice');
+  write('practice-problems', page({ id: 'practice-problems', title: PR_HUB_TITLE, desc: prHubDesc(), depth: 1, body: codeHubHTML(X, {}),
+    ld: [crumbsLd([['Home', ''], ['Online compiler', 'practice/'], ['Coding problems', 'practice-problems/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Coding interview practice problems', itemListElement: PROBS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' })) }] }));
+  routes.push('practice-problems');
   for (const p of PROBS) {
     const id = prRoute(p), title = prTitle(p);
     write(id, page({ id, title, desc: p.d, depth: 1, body: codePageHTML(X, p, M),
-      ld: [crumbsLd([['Home', ''], ['Coding practice', 'practice/'], [p.t, id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: p.t + ' (' + PR_LANG[p.lang] + ')', description: p.d, learningResourceType: 'Practice problem', programmingLanguage: PR_LANG[p.lang], inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + id + '/' }] }));
+      ld: [crumbsLd([['Home', ''], ['Online compiler', 'practice/'], ['Coding problems', 'practice-problems/'], [p.t, id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: p.t + ' (' + PR_LANG[p.lang] + ')', description: p.d, learningResourceType: 'Practice problem', programmingLanguage: PR_LANG[p.lang], inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + id + '/' }] }));
     routes.push(id);
   }
 }

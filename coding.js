@@ -32,6 +32,13 @@ function cxJsWorker(){
   console.log=console.info=console.debug=console.table=out('log');console.warn=out('warn');console.error=out('error');
   self.addEventListener('error',e=>{e.preventDefault();say('error','Uncaught '+e.message);});
   self.addEventListener('unhandledrejection',e=>{e.preventDefault();const r=e.reason;say('error','Unhandled rejection: '+(r&&r.message!==undefined?r.message:insp(r,1,[])));});
+  // Count live timers, so the compiler can wait for them before it says the code has finished.
+  const ST=setTimeout,CT=clearTimeout,SI=setInterval,CI=clearInterval,live=new Set();let mainDone=false,ended=false;
+  const check=()=>{if(mainDone&&!ended&&!live.size){ended=true;say('done');}};
+  self.setTimeout=(f,ms,...a)=>{const id=ST(()=>{live.delete(id);try{if(typeof f==='function')f(...a);}finally{ST(check,0);}},ms);live.add(id);return id;};
+  self.clearTimeout=id=>{live.delete(id);CT(id);ST(check,0);};
+  self.setInterval=(f,ms,...a)=>{const id=SI(f,ms,...a);live.add(id);return id;};
+  self.clearInterval=id=>{live.delete(id);CI(id);ST(check,0);};
   class Fail extends Error{}
   const same=(a,b)=>{
     if(Object.is(a,b))return true;
@@ -48,6 +55,13 @@ function cxJsWorker(){
     async rejects(p,part){let err,threw=false;try{await p;}catch(e){threw=true;err=e;}if(!threw)throw new Fail('Expected the promise to reject, but it resolved');const m=err&&err.message!==undefined?String(err.message):String(err);if(part&&!m.includes(part))throw new Fail('Expected the error to mention "'+part+'", got "'+m+'"');}
   };
   onmessage=async e=>{
+    if(e.data.free){
+      // The online compiler: run the code as the body of an async function, so await works at the top level.
+      let run;try{run=new Function('return (async()=>{\n'+e.data.code+'\n})()');}
+      catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
+      try{await run();}catch(err){say('error','Uncaught '+(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:insp(err,1,[])));}
+      mainDone=true;ST(check,0);return;
+    }
     const {code,tests}=e.data;let fns;
     try{fns=new Function(code+'\n;return ['+tests.map(c=>'async t=>{'+c+'\n}').join(',\n')+'];')();}
     catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
@@ -87,10 +101,13 @@ function cxSqlWorker(){
     try{await init();}catch(err){ready=null;postMessage({id,fail:String(err&&err.message||err)});return;}
     const db=new SQL.Database();
     try{
-      db.exec(setup);let cols=[],rows=[];
-      for(const st of db.iterateStatements(sql)){const c=st.getColumnNames(),r=[];while(st.step())r.push(st.get());if(c.length){cols=c;rows=r;}}
-      postMessage({id,cols,rows});
-    }catch(err){postMessage({id,err:String(err&&err.message||err)});}
+      db.exec(setup);
+    }catch(err){db.close();postMessage({id,err:'The sample data failed to load: '+String(err&&err.message||err)});return;}
+    let cols=[],rows=[];const sets=[];
+    try{
+      for(const st of db.iterateStatements(sql)){const c=st.getColumnNames(),r=[];while(st.step())r.push(st.get());if(c.length){cols=c;rows=r;sets.push({cols:c,rows:r});}else sets.push({changes:db.getRowsModified()});}
+      postMessage({id,cols,rows,sets});
+    }catch(err){postMessage({id,err:String(err&&err.message||err),sets});}
     finally{db.close();}
   };
 }
@@ -123,6 +140,16 @@ function cxRunJs(code,tests,on){
   w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
   w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
   w.postMessage({code,tests});
+  return()=>end('stopped');
+}
+// The online compiler's JavaScript run. on(type, data) gets log, warn, error, crash and end.
+function cxRunFree(code,on){
+  const w=new Worker(cxSrc('js',cxJsWorker));let over=false;
+  const end=why=>{if(over)return;over=true;clearTimeout(tm);w.terminate();on('end',why);};
+  const tm=setTimeout(()=>end('timeout'),10000);
+  w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
+  w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
+  w.postMessage({free:true,code});
   return()=>end('stopped');
 }
 // The test bodies a run uses: the examples for Run, all of them for Submit.
@@ -186,10 +213,150 @@ function cxTable(r,max){
 }
 
 // ---- Pages ----
-function codeRoute(h){if(h==='practice')return{hub:true};const p=prFind(h);return p?{p}:null;}
-const codeHTML=r=>r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
-const codeTitle=r=>r.hub?PR_HUB_TITLE:prTitle(r.p);
-function mountCode(r){if(r.hub)mountHub();else mountProblem(r.p);}
+function codeRoute(h){if(h==='practice')return{ide:true};if(h==='practice-problems')return{hub:true};const p=prFind(h);return p?{p}:null;}
+const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
+const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:prTitle(r.p);
+function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else mountProblem(r.p);}
+// Tab, Enter and Ctrl+Enter in a code box. Shared by the compiler and the problem pages.
+function cxKeys(ta,lang,run){
+  const pad=lang==='py'?'    ':'  ';
+  ta.onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(e.shiftKey);}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
+    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
+  };
+}
+const IDE_START={
+js:`// Write any JavaScript and press Run (Ctrl+Enter).
+const nums = [5, 3, 8, 1];
+const sorted = [...nums].sort((a, b) => a - b);
+console.log('sorted:', sorted);
+
+// await works at the top level
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+await wait(200);
+console.log('done after 200 ms');
+`,
+ts:`// The TypeScript compiler checks your types, then the code runs.
+interface User {
+  name: string;
+  age: number;
+}
+
+const users: User[] = [
+  { name: 'Asha', age: 30 },
+  { name: 'Ravi', age: 25 },
+];
+
+function oldest(list: User[]): User {
+  return list.reduce((a, b) => (b.age > a.age ? b : a));
+}
+
+console.log(oldest(users).name);
+`,
+py:`# Write any Python and press Run (Ctrl+Enter).
+from collections import Counter
+
+words = "the cat and the hat and the bat".split()
+print(Counter(words).most_common(2))
+`,
+sql:`-- The sample database has departments, employees, customers,
+-- products, orders and order_items. Click a table below to see it.
+SELECT d.name AS department,
+       COUNT(e.id) AS people,
+       ROUND(AVG(e.salary)) AS avg_salary
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.id
+ORDER BY people DESC;
+`};
+const IDE_FILE={js:'main.js',ts:'main.ts',py:'main.py',sql:'query.sql'};
+function mountCompiler(){
+  const box=$('#ide');if(!box)return;
+  if(CXSTOP){CXSTOP();CXSTOP=null;}
+  const st=CXS.__ide||(CXS.__ide={lang:'js',c:{}});
+  let lang=IDE_START[st.lang]?st.lang:'js';
+  box.querySelector('.ide-main').innerHTML=`<div class="pg cxg ide-g"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name"></span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn pri" data-a="run">Run</button></div>
+  <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
+  <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output"></pre></div></div></div>`;
+  const ta=box.querySelector('textarea'),log=box.querySelector('.pg-log'),tab=box.querySelector('.cx-tab'),sum=box.querySelector('.cx-sum'),name=box.querySelector('.pg-name');
+  const bRun=box.querySelector('[data-a=run]'),bReset=box.querySelector('[data-a=reset]'),tabs=box.querySelector('.ide-l'),db=box.querySelector('.ide-db');
+  const idle=()=>{log.textContent='Press Run, or Ctrl+Enter, to run your code.';log.dataset.fresh=1;tab.innerHTML='';sum.textContent='';};
+  const show=()=>{
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+    name.textContent=IDE_FILE[lang];ta.value=st.c[lang]!=null?st.c[lang]:IDE_START[lang];ta.setAttribute('aria-label','Your '+PR_LANG[lang]+' code');
+    ta.rows=Math.max(16,Math.min(34,ta.value.split('\n').length+3));db.hidden=lang!=='sql';cxKeys(ta,lang,()=>{if(!busy)run();});idle();
+  };
+  let deb=0;ta.addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{st.c[lang]=ta.value;cxSave();},400);});
+  let busy=null;
+  const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);log.scrollTop=log.scrollHeight;};
+  const status=t=>{log.textContent=t;log.dataset.fresh=1;};
+  const finish=(note,ms)=>{busy=null;CXSTOP=null;bRun.textContent='Run';tabs.querySelectorAll('button').forEach(b=>b.disabled=false);
+    if(log.dataset.fresh&&/^(Running|Checking)/.test(log.textContent))log.textContent='';
+    if(!log.textContent&&!tab.innerHTML)log.textContent='The code finished without printing anything.';
+    sum.textContent=note||(ms!=null?'Finished in '+ms+' ms':'');sum.className='cx-sum'+(note?' bad':'');};
+  const run=async(code=ta.value)=>{
+    if(busy){busy();return;}
+    st.c[lang]=ta.value;cxSave();tab.innerHTML='';sum.textContent='';status('Running…');
+    bRun.textContent='Stop';tabs.querySelectorAll('button').forEach(b=>b.disabled=true);
+    let stopped=false;const t0=performance.now();
+    busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish('Stopped');}};
+    if(lang==='js'||lang==='ts'){
+      let js=code;
+      if(lang==='ts'){
+        status(CXTS.loaded?'Checking types…':'Loading the TypeScript compiler. This happens once per visit and downloads about 2 MB.');
+        const r=await CXTS.call({code,types:'',prelude:CX_PRELUDE});if(stopped)return;
+        if(r.fail){status('The TypeScript compiler could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
+        CXTS.loaded=true;log.textContent='';delete log.dataset.fresh;
+        const ds=r.ds.filter(d=>d.f==='/main.ts'&&d.code!==1375&&d.code!==1378);
+        ds.forEach(d=>put(`Type error, line ${d.line}:${d.col}  ${d.m}`,'warn'));
+        if(ds.length)put(`${ds.length} type error${ds.length>1?'s':''}. The code runs anyway, as it would after tsc with errors.`,'warn');
+        js=r.js;
+      }
+      const t1=performance.now();
+      CXSTOP=cxRunFree(js,(t,a)=>{
+        if(!box.isConnected)return;
+        if(t==='log'||t==='warn'||t==='error')put(a,t==='log'?'':t);
+        else if(t==='crash')put(a,'error');
+        else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. A loop or a timer may still be running.','error');if(a==='stopped')put('Stopped.','error');finish(a==='done'?'':a==='crash'?'Error':'Stopped',Math.round(performance.now()-t1));}
+      });
+    }else if(lang==='py'){
+      if(PYRUN){pyStop();PYRUN({t:'done'});}
+      const p=pyWorker();let over=false,timer=0;
+      const end=(why)=>{if(over)return;over=true;clearTimeout(timer);PYRUN=null;
+        if(why==='fail')status('Python could not be loaded. Check your connection and try again.');
+        if(why==='timeout')put('Stopped after 20 seconds. Look for a loop that never ends.','error');
+        if(why==='stopped')put('Stopped.','error');
+        finish(why==='done'?'':why==='fail'?'Not run':'Stopped',why==='done'?Math.round(performance.now()-t2):null);};
+      let t2=0,errs=false;
+      const go=()=>{status('Running…');t2=performance.now();p.w.postMessage(code);timer=setTimeout(()=>{pyStop();end('timeout');},20000);};
+      PYRUN=d=>{if(over||!box.isConnected)return;
+        if(d.t==='ready')go();else if(d.t==='log')put(d.a.replace(/\n$/,''),'');else if(d.t==='error'){errs=true;put(d.a.replace(/\n$/,''),'error');}
+        else if(d.t==='done'){end('done');if(errs)sum.textContent='Error',sum.className='cx-sum bad';}else if(d.t==='fail'){pyStop();end('fail');}};
+      CXSTOP=()=>{pyStop();end('stopped');};
+      if(p.ready)go();else status('Loading Python. This happens once per visit and downloads about 6 MB.');
+    }else{
+      if(!CXSQL.loaded)status('Loading SQLite. This happens once per visit and downloads about 1 MB.');
+      const tm=setTimeout(()=>{if(busy)busy();},15000);
+      const r=await CXSQL.call({setup:PR_SAMPLE_DB,sql:code});clearTimeout(tm);if(stopped)return;
+      if(r.fail){status('SQLite could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
+      CXSQL.loaded=true;log.textContent='';delete log.dataset.fresh;
+      const sets=r.sets||[];let html='';
+      sets.forEach((x,i)=>{if(x.cols){const n=x.rows.length;html+=`<p class="cx-note">${sets.length>1?'Result '+(i+1)+': ':''}${n} row${n===1?'':'s'}</p>`+cxTable(x,200);}});
+      tab.innerHTML=html;
+      const changed=sets.filter(x=>x.changes!=null).length;
+      if(changed&&!html)put(`Done. ${changed} statement${changed>1?'s':''} ran without returning rows. Add a SELECT to see the data.`,'');
+      if(r.err)put(r.err,'error');
+      if(!sets.length&&!r.err)put('There was no SQL to run.','');
+      finish(r.err?'Error':'',Math.round(performance.now()-t0));
+    }
+  };
+  bRun.onclick=()=>run();
+  tabs.onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.lang===lang)return;st.c[lang]=ta.value;lang=b.dataset.lang;st.lang=lang;cxSave();show();};
+  let armed=0;bReset.onclick=()=>{if(ta.value===IDE_START[lang])return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=IDE_START[lang];st.c[lang]=ta.value;cxSave();ta.focus();};
+  db.onclick=e=>{const b=e.target.closest('[data-table]');if(!b||busy)return;run('SELECT * FROM '+b.dataset.table+';');};
+  show();
+}
 function mountHub(){
   const f=$('.cx-f'),c=$('.cx-count');if(!f)return;
   const show=lang=>{let n=0;document.querySelectorAll('.cx-list li').forEach(li=>{const on=!lang||li.dataset.lang===lang;li.hidden=!on;if(on)n++;});document.querySelectorAll('.cx-g').forEach(g=>{g.hidden=![...g.querySelectorAll('li')].some(li=>!li.hidden);});
@@ -207,7 +374,6 @@ function mountProblem(p){
   const solb=lock&&lock.querySelector('.cx-solb');
   const gate=()=>{if(!lock)return;lockNote.hidden=!!st.a;solb.hidden=!st.a;};
   if(lock){gate();lock.addEventListener('toggle',gate);}
-  const pad=p.lang==='py'?'    ':'  ';
   host.innerHTML=`<div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="run">Run</button><button class="btn pri" data-a="submit">Submit</button></div>
   <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
   <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><ol class="cx-res" aria-label="Test results"></ol><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to try the examples, or Submit to run every test.${navigator.platform&&/Mac/.test(navigator.platform)?' ⌘':' Ctrl'}+Enter runs.</pre></div></div></div>`;
@@ -289,9 +455,5 @@ function mountProblem(p){
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
   let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
-  ta.onkeydown=e=>{
-    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy)run(e.shiftKey?'submit':'run');}
-    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
-    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=p.lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
-  };
+  cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }

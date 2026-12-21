@@ -74,4 +74,24 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-rel ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .cx-rel li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .cx-rel li span{color:var(--mute);font-size:14.5px}
+/* The online compiler */
+.ide{margin-top:8px}
+.ide-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.ide-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}
+.ide-g textarea{min-height:420px;max-height:none}
+.ide-g .pg-log{max-height:none;flex:1}
+.ide-g .cx-tw{max-height:420px}
+.ide-db{margin-top:8px}
+.ide-db .lh{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;margin:36px 0 8px}
+.ide-tables{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ide-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.ide-t:hover{border-color:var(--ink)}
+.ide-t b{font:600 15px "JetBrains Mono",monospace}
+.ide-t span{font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--mute)}
+.ide-t i{font-style:normal;font-size:14px;color:var(--mute)}
+.ide-promo{display:block;margin-top:40px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;max-width:760px}
+.ide-promo:hover{border-color:var(--ink)}
+.ide-promo b{display:block;font-size:18px;margin-bottom:4px}
+.ide-promo span{color:var(--mute)}
+@media(max-width:900px){.ide-g{grid-template-columns:minmax(0,1fr)}.ide-g textarea{min-height:300px}.ide-g .pg-log{min-height:120px}}
 </style>
