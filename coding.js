@@ -134,7 +134,7 @@ async function cxCheckTs(p,code,all){
   const r=await CXTS.call({code,types:src,prelude:CX_PRELUDE});
   if(r.fail||r.stopped)return r;
   const mine=r.ds.filter(d=>d.f==='/main.ts'),bad={};
-  r.ds.filter(d=>d.f==='/check.ts').forEach(d=>{const g=ranges.find(x=>d.line>=x[0]&&d.line<=x[1]);if(g&&!bad[g[2]])bad[g[2]]=d.code===2578?'Expected a type error here, but the code was accepted.':d.m.split('\n')[0];});
+  r.ds.filter(d=>d.f==='/check.ts').forEach(d=>{const g=ranges.find(x=>d.line>=x[0]&&d.line<=x[1]);if(g&&!bad[g[2]])bad[g[2]]=d.code===2578?'Expected a type error here, but the code was accepted.':d.code===2344&&/'false'.*'true'/.test(d.m)?'The types are not what this test expects.':d.m.split('\n')[0];});
   return{js:r.js,mine,types:types.map((t,i)=>({n:t.n,ok:!bad[i],m:bad[i]}))};
 }
 // Python: the reader's code, then each test as a function, then one line with the results.
@@ -227,7 +227,7 @@ function mountProblem(p){
     else if(ok===total){sum.textContent=mode==='submit'?`All ${total} tests passed`:`${ok} of ${total} examples passed`;sum.className='cx-sum good';if(mode==='submit'&&!st.s){st.s=1;}}
     else{sum.textContent=`${ok} of ${total} ${mode==='submit'?'tests':'examples'} passed`;sum.className='cx-sum bad';}
     if(mode==='submit'&&ok===total&&total)put(`Solved. ${PROBS.indexOf(p)<PROBS.length-1?'Try the next problem below, or compare your code with the solution.':'Compare your code with the solution.'}`,'');
-    if(!log.textContent)log.textContent=crashed?'':'The code finished without printing anything.';
+    if(!log.textContent)log.textContent=crashed||p.lang==='sql'?'':'The code finished without printing anything.';
     st.c=ta.value;cxSave();
   };
   const run=async m=>{
@@ -281,7 +281,7 @@ function mountProblem(p){
         CXSQL.loaded=true;
         const exp=await CXSQL.call({setup:db,sql:p.sol});if(stopped)break;
         if(n==='Sample data'){log.textContent='';delete log.dataset.fresh;if(got.err)put(got.err,'error');tab.innerHTML=cxTable(got);}
-        const m=cxCompare(got,exp,p.ord);results.push({ok:!m});row(n,!m,m);
+        let m=cxCompare(got,exp,p.ord);if(m&&n==='Hidden data'&&!got.err)m+=' Your query works on the sample but not on other data. Check how it handles NULL values, ties and empty results.';results.push({ok:!m});row(n,!m,m);
         if(m&&!got.err&&n==='Sample data'&&all)tab.innerHTML+=`<p class="cx-note">Expected result:</p>`+cxTable(exp);
       }
       clearTimeout(tm);if(!stopped)finish(results);
