@@ -2023,10 +2023,10 @@ pfAdd('py-merge-sorted',(()=>{
     pi:pfText(ax(0),98,'i ↑',{anchor:'middle',col:'coral',size:15,bold:1}),pj:pfText(ax(0),178,'j ↑',{anchor:'middle',col:'teal',size:15,bold:1})};
   A.forEach((v,i)=>{I['a'+i]=pfBox(40+i*62,32,String(v),{w:52,h:42});});B.forEach((v,i)=>{I['b'+i]=pfBox(40+i*62,112,String(v),{w:52,h:42});});
   const ox=k=>272+k*58;
-  const take=(id,k,cap,say,i,j)=>[[cap,1100,['say','mira',say],['set',id,{hl:1}],['walk','mira',id[0]==='a'?ax(+id[1]):ax(+id[1])]],
+  const take=(id,k,cap,say,i,j)=>[[cap,1100,['say','mira',say],['set',id,{hl:1}]],
     ['',800,['move',id,ox(k),44,40],['set',id,{hl:0,ok:1}],['move','pi',ax(i),98],['move','pj',ax(j),178]]];
   return{title:'Watch Mira merge two sorted lists',sub:'merge_sorted([1, 3, 5], [2, 4, 6]). Each step takes the smaller of the two front items.',
-    cast:{mira:{name:'Mira merges',col:'acc',glasses:1,x:110}},items:I,
+    cast:{mira:{name:'Mira merges',col:'acc',glasses:1,x:450}},items:I,
     steps:[['i points at the front of a, j at the front of b. Mira compares the two items they point at.',1800],
       ...take('a0',0,'1 ≤ 2: take 1 from a. i moves on.','1 ≤ 2',1,0),
       ...take('b0',1,'3 > 2: take 2 from b. j moves on.','3 > 2',1,1),
