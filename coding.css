@@ -74,6 +74,16 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-rel ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .cx-rel li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .cx-rel li span{color:var(--mute);font-size:14.5px}
+/* Problem animations */
+.cx .pv{margin:28px 0 8px;border-radius:20px}
+.pv-stage{margin-top:14px}
+.pv-stage svg{display:block;width:100%;height:auto;max-height:420px}
+.pv .pv-cap{min-height:3.2em}
+.pv .step-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pv .cnt{color:var(--mute);font-size:14px;margin-left:4px}
+.pv-all{margin-top:14px;font-size:15px}
+.pv-all summary{cursor:pointer;color:var(--mute)}
+.pv-all ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px}
 /* The online compiler */
 .ide{margin-top:8px}
 .ide-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
@@ -92,9 +102,5 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .ide-t b{font:600 15px "JetBrains Mono",monospace}
 .ide-t span{font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--mute)}
 .ide-t i{font-style:normal;font-size:14px;color:var(--mute)}
-.ide-promo{display:block;margin-top:40px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;max-width:760px}
-.ide-promo:hover{border-color:var(--ink)}
-.ide-promo b{display:block;font-size:18px;margin-bottom:4px}
-.ide-promo span{color:var(--mute)}
 @media(max-width:900px){.ide-g{grid-template-columns:minmax(0,1fr)}.ide-g textarea{min-height:300px}.ide-g .pg-log{min-height:120px}}
 </style>

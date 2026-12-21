@@ -457,3 +457,21 @@ function mountProblem(p){
   let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
   cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }
+
+// Problem animations (pviz.js). The page calls VIZ['pv-<id>'] once D3 has loaded.
+function pvMount(el,id){
+  const v=PVIZ[id],n=v.frames.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.innerHTML=`<p class="viz-t">${esc(v.title)}</p><p class="viz-s">${esc(v.sub)}</p><div class="pv-stage"><svg viewBox="0 0 ${v.w} ${v.h}" role="img" aria-label="${esc(v.title)}"></svg></div><p class="step-note pv-cap" aria-live="polite"></p><div class="step-ctl"><button class="btn" data-a="back">Back</button><button class="btn pri" data-a="play">Play</button><button class="btn" data-a="next">Next</button><span class="cnt"></span></div>${pvSteps(esc,v)}`;
+  const g=d3.select(el).select('svg').append('g').attr('font-family','"JetBrains Mono",ui-monospace,monospace');
+  const cap=el.querySelector('.pv-cap'),cnt=el.querySelector('.cnt'),B=a=>el.querySelector(`[data-a=${a}]`);
+  let i=0,timer=null;
+  const label=()=>{B('play').textContent=timer?'Pause':i===n-1?'Play again':'Play';B('back').disabled=i===0;B('next').disabled=i===n-1;};
+  const show=(k,anim)=>{i=k;const T=d3.transition().duration(anim&&!reduce?700:0).ease(d3.easeCubicInOut);v.draw(g,v.frames[i],T);cap.textContent=v.frames[i].c;cnt.textContent=`Step ${i+1} of ${n}`;label();};
+  const stop=()=>{clearInterval(timer);timer=null;};
+  const tick=()=>{if(!el.isConnected){stop();return;}if(i>=n-1){stop();label();return;}show(i+1,true);if(i>=n-1){stop();label();}};
+  el.querySelector('.step-ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='play'){if(timer){stop();label();return;}const again=i===n-1;if(again)show(0,true);timer=setInterval(tick,3400);if(again)label();else tick();}
+    else{stop();show(Math.max(0,Math.min(n-1,i+(a==='next'?1:-1))),true);}};
+  show(0,false);
+}
+for(const id in PVIZ)VIZ['pv-'+id]=el=>pvMount(el,id);
