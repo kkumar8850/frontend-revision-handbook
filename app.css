@@ -988,7 +988,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-ok{color:var(--lc)}
 .cx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,3vw,44px);align-items:start;margin-top:28px}
 .cx-q .prose{font-size:17px}
-.cx-q .lh{margin-top:32px}
+.cx-q .lh{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;margin:36px 0 12px}
 .cx-ex{margin:8px 0 0;padding-left:22px;line-height:1.6}
 .cx-hints{display:grid;gap:8px;margin-top:10px}
 .cx-hint,.cx-sol,.cx-db{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -1004,7 +1004,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cxg .pg-tabs{flex-wrap:wrap}
 .cxg .pg-name{font:600 14px "JetBrains Mono",monospace;color:var(--mute);padding-left:8px}
 .cxg .pg-tabs .btn{min-height:38px;padding:5px 16px;font-size:15px}
-.cxg textarea{min-height:240px;max-height:60vh;tab-size:4}
+.cxg textarea{min-height:240px;max-height:60vh;tab-size:4;color:#e3e9f8;caret-color:#fff}
 .cx-start{margin:0;padding:12px 14px;font:13.5px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;background:#0b1122;color:#d7def3}
 .cxg .pg-con{display:flex;flex-direction:column}
 .cxg .pg-ch{display:flex;justify-content:space-between;gap:10px}
