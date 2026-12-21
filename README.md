@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend, DevOps and software testing, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring and DevSecOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing: 45 modules, 437 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend, DevOps and software testing, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring and DevSecOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA: 48 modules, 452 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -26,6 +26,16 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 - In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.
+
+## Coding problems
+
+`problems.js` holds the problems, `coding_pages.js` their pages and `coding.js` the editor and the test runner.
+
+- DSA problems are written with `prDsa({...})`, in JavaScript and Python. `cases` are `[name, example?, arguments, expected]` and become tests in both languages. `more` adds tests written by hand for each language.
+- `PR_ALT` gives an older problem its second language. The address of a problem never changes when a language is added.
+- Every problem has an animation with the same id in `pscenes.js`. `pfWalk` is the short form for walkers on an array.
+- The visuals in the DSA lessons are in `viz8.js`.
+- Big-O and the coding patterns (`ir-complexity`, `ir-patterns`) are written in `content/rounds.md`, and `modules_new.js` moves them to the DSA Foundations topic.
 
 ## Build locally
 

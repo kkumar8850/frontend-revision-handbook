@@ -359,29 +359,33 @@ function mountCompiler(){
 }
 function mountHub(){
   const f=$('.cx-f'),c=$('.cx-count');if(!f)return;
-  const show=lang=>{let n=0;document.querySelectorAll('.cx-list li').forEach(li=>{const on=!lang||li.dataset.lang===lang;li.hidden=!on;if(on)n++;});document.querySelectorAll('.cx-g').forEach(g=>{g.hidden=![...g.querySelectorAll('li')].some(li=>!li.hidden);});
-    const d=cxDone(),solved=PROBS.filter(p=>d[p.id]&&(!lang||p.lang===lang)).length;c.textContent=solved?`You've solved ${solved} of ${n}.`:'';};
+  const show=lang=>{let n=0;document.querySelectorAll('.cx-list li').forEach(li=>{const on=!lang||li.dataset.lang.split(' ').includes(lang);li.hidden=!on;if(on)n++;});document.querySelectorAll('.cx-g').forEach(g=>{g.hidden=![...g.querySelectorAll('li')].some(li=>!li.hidden);});
+    const d=cxDone(),solved=PROBS.filter(p=>d[p.id]&&(!lang||prHas(p,lang))).length;c.textContent=solved?`You've solved ${solved} of ${n}.`:'';};
   f.onclick=e=>{const b=e.target.closest('button');if(!b)return;f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.lang);};
   show('');
 }
 let CXSTOP=null;
-function mountProblem(p){
+// po is the problem as it's written. p is the same problem in the chosen language, and ck is where that language's code is saved.
+function mountProblem(po){
   const host=$('#cx-ed');if(!host)return;
   if(CXSTOP){CXSTOP();CXSTOP=null;}
-  const st=CXS[p.id]||(CXS[p.id]={});
+  const st=CXS[po.id]||(CXS[po.id]={});
+  const want=st.l||(typeof CXS.__lang==='string'?CXS.__lang:''),two=!!po.alt,other=two&&want===po.alt.lang,p=other?Object.assign({},po,po.alt):po,ck=other?'c2':'c';
+  document.querySelectorAll('.cx-sol [data-sl]').forEach(e=>{e.hidden=e.dataset.sl!==p.lang;});
   const lock=$('.cx-sol'),lockNote=$('.cx-lock');
   // The solution opens after the first Submit. Before that, opening it shows a short note instead.
   const solb=lock&&lock.querySelector('.cx-solb');
   const gate=()=>{if(!lock)return;lockNote.hidden=!!st.a;solb.hidden=!st.a;};
   if(lock){gate();lock.addEventListener('toggle',gate);}
-  host.innerHTML=`<div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="run">Run</button><button class="btn pri" data-a="submit">Submit</button></div>
+  host.innerHTML=`${two?`<div class="pl-tabs cx-l" role="group" aria-label="Language">${prLangs(po).map(l=>`<button data-l="${l}" aria-pressed="${l===p.lang}">${PR_LANG[l]}</button>`).join('')}</div>`:''}<div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="run">Run</button><button class="btn pri" data-a="submit">Submit</button></div>
   <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
   <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><ol class="cx-res" aria-label="Test results"></ol><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to try the examples, or Submit to run every test.${navigator.platform&&/Mac/.test(navigator.platform)?' ⌘':' Ctrl'}+Enter runs.</pre></div></div></div>`;
   const ta=host.querySelector('textarea'),log=host.querySelector('.pg-log'),res=host.querySelector('.cx-res'),sum=host.querySelector('.cx-sum'),tab=host.querySelector('.cx-tab');
   const bRun=host.querySelector('[data-a=run]'),bSub=host.querySelector('[data-a=submit]'),bReset=host.querySelector('[data-a=reset]');
-  ta.value=st.c!=null?st.c:p.start;const fit=()=>{ta.rows=Math.max(12,Math.min(30,ta.value.split('\n').length+2));};fit();
-  let deb=0;ta.addEventListener('input',()=>{fit();clearTimeout(deb);deb=setTimeout(()=>{st.c=ta.value;cxSave();},400);});
+  ta.value=st[ck]!=null?st[ck]:p.start;const fit=()=>{ta.rows=Math.max(12,Math.min(30,ta.value.split('\n').length+2));};fit();
+  let deb=0;ta.addEventListener('input',()=>{fit();clearTimeout(deb);deb=setTimeout(()=>{st[ck]=ta.value;cxSave();},400);});
   let busy=null,mode='';
+  if(two)host.querySelector('.cx-l').onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.l===p.lang)return;clearTimeout(deb);st[ck]=ta.value;st.l=CXS.__lang=b.dataset.l;cxSave();mountProblem(po);host.querySelector('.cx-l [aria-pressed=true]').focus({preventScroll:true});};
   const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);};
   const status=t=>{log.textContent=t;log.dataset.fresh=1;};
   const row=(n,ok,m)=>{const li=document.createElement('li');li.className=ok?'pass':'fail';li.innerHTML=`<b>${ok?'Passed':'Failed'}</b> ${esc(n)}${m?`<span>${esc(m)}</span>`:''}`;res.append(li);};
@@ -392,15 +396,15 @@ function mountProblem(p){
     if(!total){sum.textContent=crashed?'':'Done';}
     else if(ok===total){sum.textContent=mode==='submit'?`All ${total} tests passed`:`${ok} of ${total} examples passed`;sum.className='cx-sum good';if(mode==='submit'&&!st.s){st.s=1;}}
     else{sum.textContent=`${ok} of ${total} ${mode==='submit'?'tests':'examples'} passed`;sum.className='cx-sum bad';}
-    if(mode==='submit'&&ok===total&&total)put(`Solved. ${PROBS.indexOf(p)<PROBS.length-1?'Try the next problem below, or compare your code with the solution.':'Compare your code with the solution.'}`,'');
+    if(mode==='submit'&&ok===total&&total)put(`Solved. ${PROBS.indexOf(po)<PROBS.length-1?'Try the next problem below, or compare your code with the solution.':'Compare your code with the solution.'}`,'');
     if(!log.textContent)log.textContent=crashed||p.lang==='sql'?'':'The code finished without printing anything.';
-    st.c=ta.value;cxSave();
+    st[ck]=ta.value;cxSave();
   };
   const run=async m=>{
     if(busy){busy();return;}
     mode=m;const all=m==='submit';res.innerHTML='';tab.innerHTML='';sum.textContent='';sum.className='cx-sum';status('Running…');
     bRun.disabled=bSub.disabled=true;(all?bSub:bRun).disabled=false;(all?bSub:bRun).textContent='Stop';
-    const code=ta.value;st.c=code;cxSave();
+    const code=ta.value;st[ck]=code;cxSave();
     const results=[];let stopped=false;
     busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish(results,true);}};
     if(p.lang==='js'||p.lang==='ts'){
@@ -454,7 +458,7 @@ function mountProblem(p){
     }
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
-  let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
+  let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st[ck]=p.start;cxSave();ta.focus();};
   cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }
 

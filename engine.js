@@ -12,6 +12,9 @@ const VIZ={};
 const ANS={};
 
 const GROUPS={
+'dsa-basics':[['Before you code',['al-approach','ir-complexity','al-complexity']],['Tools',['al-structures','al-recursion','ir-patterns']]],
+arrays:[['Patterns',['al-hash','al-twoptr','al-window','al-prefix']],['In place and strings',['al-inplace','al-strings']]],
+'search-sort':[['Searching',['al-bsearch','al-bsanswer']],['Sorting',['al-merge','al-quick','al-sorting']]],
 html:[['Foundations',['html-head','html-parse','html-scripts']],['Accessibility',['html-a11y','html-a11yp','html-attrs']],['Images and media',['html-img','html-media']],['Forms and interactive elements',['html-forms','html-native','html-wc']],['SEO and links',['html-seo']]],
 css:[['Cascade and selectors',['css-cascade','css-selectors','css-values']],['Box model and layout',['css-box','css-display','css-stack','css-layout','css-recipes']],['Type and motion',['css-type','css-anim']],['Responsive and at scale',['css-modern','css-responsive','css-arch']]],
 js:[['Language core',['js-types','js-scope','js-funcs','js-this','js-objects','js-classes','js-values']],['Asynchronous JavaScript',['js-loop','js-async','js-asyncpat','js-iter']],['Robust code',['js-errors','js-modules','js-memory','js-meta']],['Patterns and interview practice',['js-patterns','js-impl','js-output']]],
@@ -55,7 +58,7 @@ typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
 tooling:[['Git',['to-git','to-gitteam']],['Dependencies and builds',['to-npm','to-bundlers','to-transpile']],['Quality and delivery',['to-lint','to-cicd','to-release']]],
 scenarios:[['Start here',['sc-method']],['Technical situations',['sc-prod','sc-slow','sc-data','sc-forms','sc-react','sc-next','sc-ui']],['People and projects',['sc-team']]],
-rounds:[['Algorithms for frontend',['ir-complexity','ir-patterns','ir-trees']],['Machine coding',['ir-otp','ir-explorer','ir-vanilla']],['Conversations',['ir-behaviour','ir-lead']]],
+rounds:[['Trees',['ir-trees']],['Machine coding',['ir-otp','ir-explorer','ir-vanilla']],['Conversations',['ir-behaviour','ir-lead']]],
 sysdesign:[['The interview',['sd-intro','sd-req']],['Designing the client',['sd-arch','sd-api','sd-state','sd-perf']],['Case studies',['sd-feed','sd-auto','sd-chat','sd-grid']],['Beyond the core design',['sd-cross','sd-scale']]]};
 M.forEach(m=>{
   const g=(GROUPS[m.id]||[]).map(([n,ids])=>[n,ids.map(id=>m.secs.find(x=>x.id===id)).filter(Boolean)]);
@@ -64,7 +67,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607','dsa-basics':'#5b5fd6',arrays:'#a3480f','search-sort':'#0a7a63'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
@@ -74,7 +77,7 @@ function sideNav(cur){
   const mod=m=>{const op=OPEN.has(m.id),c=m.id===cur,link=(id,t,n)=>`<li><a class="qz" href="${H(id)}" data-l="${id}">${t}<em>${n}</em></a></li>`;
     return `<li class="mod${c?' cur':''}" style="--mc:${MC(m.id)}"><div class="mrow"><a class="mlink" href="${H(m.id)}"${c&&!ACTIVE?' aria-current="page"':''}><span class="dot"></span><span class="rname">${esc(m.title)}</span></a><button class="tog" data-t="${m.id}" aria-expanded="${op}" aria-controls="sub-${m.id}" aria-label="${op?'Collapse':'Expand'} ${esc(m.title)} lessons">${CHEV}</button></div>
     <ul class="sub" id="sub-${m.id}"${op?'':' hidden'}>${m.groups.map(([gn,ls])=>`<li class="grp">${esc(gn)}</li>`+ls.map(x=>`<li><a href="${H(x.id)}" data-l="${x.id}"${VIS.ids.includes(x.id)?' class="seen"':''}>${esc(x.h)}${VIS.ids.includes(x.id)?'<span class="vh"> (opened)</span>':''}</a></li>`).join('')).join('')}<li class="grp">Practice</li>${link('questions-'+m.id,'Interview questions',qCount(m))}${m.cards.length?link('cards-'+m.id,'Flashcards',m.cards.length):''}${link('quiz-'+m.id,'Quiz',SC[m.id]!=null?SC[m.id]+'/'+m.quiz.length:m.quiz.length)}</ul></li>`;};
-  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a><a href="${H('practice')}"${cur==='practice'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Online compiler</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
+  $('#route').innerHTML=`<li class="s-home"><a href="${H('home')}">Home</a><a href="${H('mock-interview')}"${cur==='mock-interview'?' aria-current="page"':''} class="sh-m">${MICSVG}Mock interview</a><a href="${H('practice-problems')}"${cur==='practice-problems'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Coding problems</a><a href="${H('practice')}"${cur==='practice'?' aria-current="page"':''} class="sh-m sh-c">${CODESVG}Online compiler</a></li>`+list.map(t=>`<li class="s-sub"><a href="${H(t.id)}">${esc(t.title)}</a></li>`+t.groups.map(([g,,ids])=>`<li class="s-grp">${esc(g)}</li>`+ids.map(id=>mod(M.find(m=>m.id===id))).join('')).join('')).join('')+(!T||TRACKS.length>1?`<li class="s-other"><span>${T?'Other subjects':'Subjects'}</span>${TRACKS.filter(t=>t!==T).map(t=>`<a href="${H(t.id)}">${esc(t.title)}</a>`).join('')}</li>`:'');
 }
 const modPage=m=>moduleHTML(homeX(),m);
 function partOf(m,s){const gi=m.groups.findIndex(g=>g[1].includes(s));return [gi,m.groups[gi]];}
@@ -157,7 +160,7 @@ function route(){
   ACTIVE=les?les.id:iqp?'questions-'+m.id:qz?'quiz-'+m.id:fc?'cards-'+m.id:null;
   if(m)OPEN.add(m.id);
   if(PATHMODE)$('.brand').href=H('home');$('.tnav').innerHTML=navHTML(H,m?trackOf(m.id).id:sub?sub.id:cx?'practice':info);
-  sideNav(m?m.id:info||(cx?'practice':'home'));
+  sideNav(m?m.id:info||(cx?(cx.ide?'practice':'practice-problems'):'home'));
   if(ACTIVE){const a=document.querySelector(`#route a[data-l="${ACTIVE}"]`);if(a){a.setAttribute('aria-current','page');const side=$('#side');if(window.innerWidth>900){const r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.top<sr.top+70||r.bottom>sr.bottom-20)side.scrollTop+=r.top-sr.top-sr.height/2;}}}
   closeMenu();
 }

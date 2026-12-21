@@ -10,7 +10,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js'];
-const CODE_FILES = ['seo.js', 'pages.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'coding.js', 'interview-score.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js'];
+const CODE_FILES = ['seo.js', 'pages.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'coding.js', 'interview-score.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -58,7 +58,7 @@ module.exports = function buildSplit(D, OUT) {
   // move to data/practice.json, which the app fetches the first time a problem page opens.
   const probSrc = fs.readFileSync(D + 'problems.js', 'utf8');
   const PROBS = new Function(probSrc + '\nreturn PROBS;')();
-  const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord'];
+  const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord', 'slug', 'al'];
   const probJson = JSON.stringify(Object.fromEntries(PROBS.map(p => [p.id, Object.fromEntries(Object.entries(p).filter(([k]) => !LIGHT.includes(k)))])));
   fs.writeFileSync(OUT + 'data/practice.json', probJson);
   const probLight = PROBS.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => LIGHT.includes(k))));

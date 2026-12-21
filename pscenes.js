@@ -675,3 +675,100 @@ pfAdd('sql-running-total',(()=>{
       ['Day 3: 450 + 75 = 525.',1200,['set','r1',{hl:0}],['set','r2',{t:'525',hl:1}],['jump','tess']],
       ['GROUP BY runs first, then the window adds the daily totals in order.',2300,['set','r2',{hl:0}],['set','r0',{ok:1}],['set','r1',{ok:1}],['set','r2',{ok:1}],['hush','tess'],['party']]]};
 })());
+
+// ---------- DSA problems with an array and one or two walkers ----------
+// a: the values. cast: the names of the walkers. Each step is [caption, positions of the walkers, options].
+// Options: say: [walker, text], note: the text on the right, hl/ok/dim: indexes to mark (they stay marked until the next step
+// that names that look), swap: [i, j] trades two boxes, put: {index: value} changes a value, ms: length of the step.
+const pfWalk=(id,o)=>pfAdd(id,(()=>{
+  const n=o.a.length,w=Math.min(62,Math.floor(600/n)),x0=(640-n*w)/2,X=i=>x0+i*w+3,C=i=>x0+i*w+w/2,who=['a','b','c'],cast={},I={note:pfText(320,26,o.note||'',{anchor:'middle',size:19,bold:1})};
+  const cols=['teal','coral','acc'];o.cast.forEach((nm,k)=>{cast[who[k]]={name:nm,col:cols[k],x:C(o.at?o.at[k]:0),glasses:k===2?1:0};});
+  o.a.forEach((v,i)=>{I['c'+i]=pfBox(X(i),54,String(v),{w:w-6,h:46,size:Math.min(20,Math.floor((w-10)/(String(v).length*.62)))});I['i'+i]=pfText(C(i),119,String(i),{anchor:'middle',size:13,col:'mute'});});
+  const box=o.a.map((v,i)=>i),look={hl:[],ok:[],dim:[]};
+  const steps=[[o.intro,2000]].concat(o.steps.map(([cap,at,q],si)=>{q=q||{};const acts=[];
+    // Two walkers on one spot stand side by side.
+    at.forEach((p,k)=>{if(p==null)return;const same=at.filter(z=>z===p).length>1,off=same?(at.indexOf(p)===k?-20:20):0;acts.push(['walk',who[k],Math.max(20,Math.min(620,C(p)+off))]);});
+    ['hl','ok','dim'].forEach(l=>{if(q[l]){look[l].filter(i=>!q[l].includes(i)).forEach(i=>acts.push(['set','c'+i,{[l]:0}]));q[l].forEach(i=>acts.push(['set','c'+i,{[l]:1}]));look[l]=q[l].slice();}});
+    if(q.swap){const [i,j]=q.swap;if(i!==j){acts.push(['move','c'+box[i],X(j),54,24],['move','c'+box[j],X(i),54,-20]);[box[i],box[j]]=[box[j],box[i]];}}
+    if(q.put)for(const i in q.put)acts.push(['set','c'+box[i],{t:String(q.put[i])}]);
+    if(q.note!=null)acts.push(['set','note',{t:q.note}]);if(q.good)acts.push(['set','note',{ok:1}]);
+    if(q.say)acts.push(['say',who[q.say[0]],q.say[1]]);if(si===o.steps.length-1)acts.push(['party'],...o.cast.map((c,k)=>['hush',who[k]]));
+    return [cap,q.ms||1700,...acts];}));
+  return{title:o.title,sub:o.sub,cast,items:I,steps};
+})());
+// Marks (hl, ok, dim) belong to boxes. In scenes with swaps they name the box by its starting index.
+
+pfWalk('contains-duplicate',{title:'Watch Sam look for a repeat',sub:'nums = [4, 7, 1, 7]. The set remembers every number Sam has seen.',a:[4,7,1,7],cast:['Sam'],note:'set: { }',
+  intro:'Sam walks along the array. Before saving a number, Sam asks: have I seen it?',steps:[
+  ['4 is new. Add it to the set.',[0],{hl:[0],note:'set: { 4 }',say:[0,'New!']}],['7 is new. Add it.',[1],{hl:[1],note:'set: { 4, 7 }',say:[0,'New!']}],['1 is new. Add it.',[2],{hl:[2],note:'set: { 4, 7, 1 }',say:[0,'New!']}],
+  ['7 is already in the set. Return true.',[3],{hl:[],ok:[1,3],note:'7 is in the set → true',good:1,say:[0,'Seen it!']}],['Each question to the set takes O(1) on average, so the whole walk is O(n).',[3],{ms:2400}]]});
+pfWalk('buy-sell-stock',{title:'Watch Pia find the best trade',sub:'prices = [7, 1, 5, 3, 6, 4]. Pia remembers the lowest price so far.',a:[7,1,5,3,6,4],cast:['Pia'],note:'low = –   best = 0',
+  intro:'Each day Pia asks: if I sold today, how much would I make?',steps:[
+  ['Day 0: the lowest price so far is 7.',[0],{hl:[0],note:'low = 7   best = 0'}],['Day 1: 1 is a new lowest price.',[1],{hl:[1],note:'low = 1   best = 0',say:[0,'Cheaper!']}],['Day 2: selling at 5 makes 5 − 1 = 4.',[2],{note:'low = 1   best = 4',say:[0,'+4']}],
+  ['Day 3: selling at 3 makes 2. The best stays 4.',[3],{say:[0,'+2']}],['Day 4: selling at 6 makes 6 − 1 = 5, a new best.',[4],{hl:[],ok:[1,4],note:'low = 1   best = 5',say:[0,'+5']}],['Day 5: selling at 4 makes 3. The best stays 5.',[5],{say:[0,'+3']}],['Return 5. One walk and two variables: O(n) time, O(1) space.',[5],{note:'return 5',good:1,ms:2400}]]});
+pfWalk('move-zeroes',{title:'Watch Reed and Wren move the zeroes',sub:'nums = [0, 1, 0, 3, 12]. Reed reads every number. Wren stands where the next one goes.',a:[0,1,0,3,12],cast:['read','write'],at:[0,0],
+  intro:'Everything to the left of write is finished.',steps:[
+  ['nums[0] is 0. Only read moves on.',[1,0],{say:[0,'A zero.']}],['1 isn’t 0. Swap it to the write position.',[1,0],{swap:[1,0],ok:[1],say:[0,'Swap!']}],['write moves on. The next number is 0, so read skips it.',[2,1],{say:[0,'A zero.']}],
+  ['3 isn’t 0. Swap it with the 0 at index 1.',[3,1],{swap:[3,1],ok:[1,3],say:[0,'Swap!']}],['12 isn’t 0. Swap it with the 0 at index 2.',[4,2],{swap:[4,2],ok:[1,3,4],say:[0,'Swap!']}],['Done: [1, 3, 12, 0, 0]. The order is kept, and no second array was needed.',[4,3],{note:'O(n) time, O(1) space',good:1,ms:2600}]]});
+pfWalk('rotate-array',{title:'Watch Lin and Ray rotate an array',sub:'nums = [1, 2, 3, 4, 5], k = 2. Three reversals do it.',a:[1,2,3,4,5],cast:['left','right'],at:[0,4],note:'1. Reverse everything',
+  intro:'Lin and Ray swap the outer numbers and walk towards each other.',steps:[
+  ['Swap 1 and 5.',[0,4],{swap:[0,4],say:[0,'Swap!']}],['Swap 2 and 4. Now everything is reversed: 5, 4, 3, 2, 1.',[1,3],{swap:[1,3],say:[0,'Swap!']}],
+  ['Next, reverse the first k = 2 numbers.',[0,1],{swap:[0,1],note:'2. Reverse the first 2',ok:[3,4],say:[0,'Swap!']}],['Then reverse the rest: 3, 2, 1 becomes 1, 2, 3.',[2,4],{swap:[2,4],note:'3. Reverse the rest',ok:[0,1,2,3,4],say:[0,'Swap!']}],
+  ['The result is [4, 5, 1, 2, 3], with O(1) extra space.',[2,4],{note:'[4, 5, 1, 2, 3]',good:1,ms:2500}]]});
+pfWalk('product-except-self',{title:'Watch Lea and Rob multiply around each number',sub:'nums = [1, 2, 3, 4]. The boxes show the result as it’s built.',a:[1,1,1,1],cast:['Lea →','← Rob'],at:[0,3],note:'left = 1',
+  intro:'The result starts with 1s. Lea brings the product of everything on the left. Rob then brings the product of everything on the right.',steps:[
+  ['Index 0: nothing is on the left, so it stays 1.',[0,3],{hl:[0],note:'left = 1'}],['Index 1: on the left is 1.',[1,3],{hl:[1],note:'left = 1'}],['Index 2: on the left is 1 × 2 = 2.',[2,3],{hl:[2],put:{2:2},note:'left = 2',say:[0,'2']}],['Index 3: on the left is 1 × 2 × 3 = 6.',[3,3],{hl:[3],put:{3:6},note:'left = 6',say:[0,'6']}],
+  ['Now Rob walks back. Index 3: nothing is on the right.',[0,3],{hl:[],ok:[3],note:'right = 1'}],['Index 2: 2 × 4 = 8.',[0,2],{put:{2:8},ok:[2,3],note:'right = 4',say:[1,'× 4']}],['Index 1: 1 × 12 = 12.',[0,1],{put:{1:12},ok:[1,2,3],note:'right = 12',say:[1,'× 12']}],['Index 0: 1 × 24 = 24.',[1,0],{put:{0:24},ok:[0,1,2,3],note:'right = 24',say:[1,'× 24']}],
+  ['The result is [24, 12, 8, 6]. Two walks and no division.',[1,0],{note:'O(n) time',good:1,ms:2400}]]});
+pfWalk('subarray-sum-k',{title:'Watch Sue count subarrays with sum 3',sub:'nums = [1, 2, 3], k = 3. The map counts the sums seen so far.',a:[1,2,3],cast:['Sue'],note:'sum = 0   map: { 0: 1 }',
+  intro:'Sue keeps a running sum. At each step she asks: did I have the sum "now − 3" before?',steps:[
+  ['The sum is 1. Was there a sum of 1 − 3 = −2? No.',[0],{hl:[0],note:'sum = 1   map: { 0: 1 }',say:[0,'−2? No.']}],['Save the sum 1.',[0],{note:'sum = 1   map: { 0: 1, 1: 1 }',ms:1200}],['The sum is 3. Was there a sum of 0? Yes, once. So [1, 2] adds up to 3.',[1],{hl:[],ok:[0,1],note:'sum = 3   count = 1',say:[0,'0? Yes!']}],['Save the sum 3.',[1],{note:'map: { 0: 1, 1: 1, 3: 1 }',ms:1200}],
+  ['The sum is 6. Was there a sum of 3? Yes, once. So [3] adds up to 3.',[2],{ok:[2],note:'sum = 6   count = 2',say:[0,'3? Yes!']}],['Return 2. One walk, and it works with negative numbers too.',[2],{note:'return 2',good:1,ms:2400}]]});
+pfWalk('min-subarray-len',{title:'Watch Lin and Ray shrink a window',sub:'target = 7, nums = [2, 3, 1, 2, 4, 3]. The marked boxes are the window.',a:[2,3,1,2,4,3],cast:['left','right'],at:[0,0],note:'sum = 0   best = –',
+  intro:'Right adds numbers. As soon as the sum reaches 7, left takes numbers away.',steps:[
+  ['Add 2, 3 and 1. The sum is 6, which isn’t enough.',[0,2],{hl:[0,1,2],note:'sum = 6   best = –'}],['Add 2. The sum is 8, so the window of 4 works.',[0,3],{hl:[0,1,2,3],note:'sum = 8   best = 4',say:[1,'Enough!']}],['Take away the first 2. The sum is 6 again.',[1,3],{hl:[1,2,3],note:'sum = 6   best = 4'}],['Add 4. The sum is 10.',[1,4],{hl:[1,2,3,4],note:'sum = 10   best = 4',say:[1,'Enough!']}],
+  ['Take away 3. The sum is 7, with only 3 numbers.',[2,4],{hl:[2,3,4],note:'sum = 7   best = 3',say:[0,'Shorter!']}],['Take away 1. The sum is 6.',[3,4],{hl:[3,4],note:'sum = 6   best = 3'}],['Add 3. The sum is 9.',[3,5],{hl:[3,4,5],note:'sum = 9   best = 3'}],['Take away 2. The sum is 7, with 2 numbers.',[4,5],{hl:[],ok:[4,5],note:'sum = 7   best = 2',say:[0,'Shorter!']}],
+  ['Return 2. Both walkers only moved forward, so it’s O(n).',[4,5],{note:'return 2',good:1,ms:2500}]]});
+pfWalk('container-water',{title:'Watch Lin and Ray choose two walls',sub:'heights = [1, 8, 6, 2, 5, 4, 8, 3, 7]. Water = distance × the shorter wall.',a:[1,8,6,2,5,4,8,3,7],cast:['left','right'],at:[0,8],note:'best = 0',
+  intro:'Start with the widest pair. Then always move the walker at the shorter wall.',steps:[
+  ['8 apart, shorter wall 1: 8 × 1 = 8.',[0,8],{hl:[0,8],note:'best = 8'}],['The left wall is shorter, so left moves. 7 × 7 = 49.',[1,8],{dim:[0],hl:[],ok:[1,8],note:'best = 49',say:[0,'49!']}],['Now the right wall is shorter. 6 × 3 = 18.',[1,7],{hl:[1,7],note:'18, best = 49'}],['Move right again. 5 × 8 = 40.',[1,6],{hl:[1,6],note:'40, best = 49',say:[1,'40']}],
+  ['The walls are equal, so either may move. The pairs left are closer together and hold less.',[1,5],{hl:[1,5],note:'16, best = 49'}],['Return 49. Each step ruled out one wall, so it’s O(n).',[1,2],{hl:[],note:'return 49',good:1,ms:2500}]]});
+pfWalk('three-sum',{title:'Watch three friends find sums of zero',sub:'Sorted: [-4, -1, -1, 0, 1, 2]. Finn stays put while Lin and Ray search the rest.',a:[-4,-1,-1,0,1,2],cast:['left','right','fixed'],at:[1,5,0],
+  intro:'After sorting, fix one number and look for a pair that cancels it out.',steps:[
+  ['Fix −4. The best pair is 1 + 2 = 3, which isn’t enough. No answer with −4.',[4,5,0],{hl:[0],note:'−4 + 1 + 2 = −1',ms:2200}],['Fix −1. −1 + −1 + 2 = 0.',[2,5,1],{dim:[0],hl:[],ok:[1,2,5],note:'[−1, −1, 2]',say:[0,'Zero!']}],['Both move inwards. −1 + 0 + 1 = 0.',[3,4,1],{ok:[1,3,4],note:'[−1, 0, 1]',say:[1,'Zero!']}],
+  ['The next number is −1 again. Skip it, or the same answers come back.',[3,4,2],{ok:[],hl:[2],note:'skip the repeat',say:[2,'Same as before.']}],['Fix 0. 0 + 1 + 2 = 3, too large, and nothing smaller is left.',[4,5,3],{hl:[3],dim:[0,1,2],note:'0 + 1 + 2 = 3'}],['Two answers. A pair search for each number makes it O(n²).',[4,5,3],{hl:[],dim:[],note:'2 answers',good:1,ms:2500}]]});
+pfWalk('first-last-position',{title:'Watch Bo find both ends',sub:'nums = [5, 7, 7, 8, 8, 10], target = 8. Two searches, one for each end.',a:[5,7,7,8,8,10],cast:['Bo'],note:'First index with a value >= 8',
+  intro:'Bo opens the array in the middle and drops half of it each time.',steps:[
+  ['Middle: index 3 is 8. That could be the first, so keep it and look left.',[3],{hl:[3],dim:[4,5],say:[0,'Maybe.']}],['Middle of the rest: index 1 is 7, too small. Drop the left part.',[1],{hl:[3],dim:[0,1,4,5],say:[0,'Too small.']}],['Index 2 is 7, also too small. The first 8 is at index 3.',[2],{hl:[],ok:[3],dim:[0,1,2,4,5],note:'first = 3',say:[0,'First: 3']}],
+  ['Second search: the first value larger than 8.',[3],{dim:[],note:'First index with a value > 8'}],['It’s 10, at index 5. The last 8 is one place before it.',[5],{hl:[5],ok:[3,4],note:'last = 5 − 1 = 4',say:[0,'10 is larger.']}],['Return [3, 4]. Two binary searches are still O(log n).',[4],{hl:[],note:'return [3, 4]',good:1,ms:2400}]]});
+pfWalk('search-rotated',{title:'Watch Bo search a rotated array',sub:'nums = [4, 5, 6, 7, 0, 1, 2], target = 0. One half is always sorted.',a:[4,5,6,7,0,1,2],cast:['Bo'],at:[3],
+  intro:'The array was sorted, then rotated. Bo starts in the middle.',steps:[
+  ['The middle is 7. The left half, 4 to 7, is sorted.',[3],{hl:[0,1,2,3],note:'left half is sorted'}],['0 isn’t between 4 and 7, so the left half is out.',[3],{hl:[],dim:[0,1,2,3],note:'0 isn’t in 4…7',say:[0,'Not here.']}],['The new middle is 1. The part from 0 to 1 is sorted.',[5],{hl:[4,5],note:'0…1 is sorted'}],['0 lies in 0 to 1, so go left.',[5],{hl:[4],dim:[0,1,2,3,5,6],say:[0,'It’s in here.']}],
+  ['Index 4 is 0. Found.',[4],{hl:[],ok:[4],note:'return 4',good:1,say:[0,'Got it!']}],['Every step dropped half of the array: O(log n).',[4],{ms:2300}]]});
+pfWalk('min-reading-speed',{title:'Watch Bo find the smallest speed',sub:'piles = [3, 6, 7, 11], 8 hours. The boxes are the possible speeds.',a:[1,2,3,4,5,6,7,8,9,10,11],cast:['Bo'],at:[5],
+  intro:'If a speed is fast enough, every higher speed is too. Bo looks for the first one that works.',steps:[
+  ['Speed 6 needs 1 + 1 + 2 + 2 = 6 hours. It works, so drop everything above it.',[5],{hl:[5],dim:[6,7,8,9,10],note:'speed 6 → 6 hours',say:[0,'Works!'],ms:2300}],['Speed 3 needs 1 + 2 + 3 + 4 = 10 hours. Too slow, and so is everything below.',[2],{hl:[5],dim:[0,1,2,6,7,8,9,10],note:'speed 3 → 10 hours',say:[0,'Too slow.'],ms:2300}],
+  ['Speed 5 needs 1 + 2 + 2 + 3 = 8 hours. It works.',[4],{hl:[4],dim:[0,1,2,5,6,7,8,9,10],note:'speed 5 → 8 hours',say:[0,'Works!'],ms:2300}],['Speed 4 needs 1 + 2 + 2 + 3 = 8 hours. It works too.',[3],{hl:[],ok:[3],dim:[0,1,2,4,5,6,7,8,9,10],note:'speed 4 → 8 hours',say:[0,'Works!'],ms:2300}],['Return 4. Four checks instead of trying every speed.',[3],{note:'return 4',good:1,ms:2400}]]});
+pfAdd('merge-sort',(()=>{
+  const I={},L=[2,5],R=[1,8],bx=(k,i)=>(k?370:90)+i*64;
+  [[5,2],[8,1]].forEach((g,k)=>g.forEach((v,i)=>{I['s'+k+i]=pfBox(bx(k,i),14,String(v),{w:56,h:44});}));
+  [2,5].forEach((v,i)=>{I['L'+i]=pfBox(bx(0,i),14,String(v),{w:56,h:44,op:0,ok:1});});[1,8].forEach((v,i)=>{I['R'+i]=pfBox(bx(1,i),14,String(v),{w:56,h:44,op:0,ok:1});});
+  I.o=pfFrame(182,70,276,56,'');const out=i=>192+i*65;
+  return{title:'Watch Mia and Max merge two halves',sub:'nums = [5, 2, 8, 1]. Each half is sorted first. Then the two fronts are compared.',cast:{a:{name:'Mia, left half',col:'teal',x:120},b:{name:'Max, right half',col:'coral',x:400}},items:I,
+    steps:[['The array is cut in half: [5, 2] and [8, 1].',1800],['Each half is sorted in the same way: [2, 5] and [1, 8].',1800,...[0,1].flatMap(i=>[['hide','s0'+i],['hide','s1'+i],['show','L'+i],['show','R'+i]])],
+      ['Compare the fronts: 2 and 1. Max’s 1 is smaller, so it goes first.',1700,['say','b','1 is smaller.'],['move','R0',out(0),76,0]],['Compare 2 and 8. Mia’s 2 goes next.',1700,['walk','b',462],['say','a','2 is smaller.'],['move','L0',out(1),76,0]],
+      ['Compare 5 and 8. Mia’s 5 goes next.',1700,['walk','a',182],['say','a','5 is smaller.'],['move','L1',out(2),76,0]],['The left half is empty, so the rest of the right half follows.',1700,['say','b','8 is left.'],['move','R1',out(3),76,0]],
+      ['[1, 2, 5, 8]. Merging touches each number once, on log n levels: O(n log n).',2600,['party'],['set','o',{ok:1}],['hush','a'],['hush','b']]]};
+})());
+pfWalk('kth-largest',{title:'Watch Quin look for the 2nd largest',sub:'nums = [3, 2, 1, 5, 6, 4], k = 2. Quin splits around a pivot and keeps one group.',a:[3,2,1,5,6,4],cast:['Quin'],at:[5],note:'k = 2',
+  intro:'Quin picks one number as the pivot and compares the others with it.',steps:[
+  ['The pivot is 4. Larger numbers: 5 and 6.',[5],{hl:[5],ok:[3,4],note:'larger than 4: 5, 6',say:[0,'Pivot: 4']}],['k = 2, and two numbers are larger. So the answer is one of them, and the rest can go.',[4],{hl:[],ok:[3,4],dim:[0,1,2,5],note:'keep 5, 6',ms:2300}],['The next pivot is 5. One number is larger: 6.',[3],{hl:[3],ok:[4],note:'larger than 5: 6',say:[0,'Pivot: 5']}],
+  ['6 is the 1st largest, so the pivot 5 is the 2nd.',[3],{hl:[],ok:[3],note:'return 5',good:1,say:[0,'Found it!']}],['Only one group is kept each time, so the average is O(n), without a full sort.',[3],{ms:2500}]]});
+pfWalk('sort-colors',{title:'Watch three friends sort 0s, 1s and 2s',sub:'nums = [2, 0, 2, 1, 1, 0]. Zeroes go to the front, twos to the back.',a:[2,0,2,1,1,0],cast:['i','low','high'],at:[0,0,5],
+  intro:'i looks at each number. low marks the next place for a 0, and high the next place for a 2.',steps:[
+  ['nums[0] is 2. Swap it with the number at high.',[0,0,5],{swap:[0,5],ok:[0],say:[0,'A 2: to the back.']}],['high moves in. The 0 that arrived hasn’t been checked, so i stays. It’s already at low.',[0,0,4],{ok:[0,5],say:[0,'A 0: to the front.']}],['i and low move on. The next number is 0 again, and already in place.',[1,1,4],{ok:[0,5,1],say:[0,'A 0.']}],
+  ['nums[2] is 2. Swap it with the number at high.',[2,2,4],{swap:[2,4],ok:[0,5,1,2],say:[0,'A 2: to the back.']}],['A 1 arrived. Ones stay in the middle, so only i moves.',[2,2,3],{ok:[0,5,1,2,4],say:[0,'A 1: stay.']}],['The last one is a 1 too.',[3,2,3],{ok:[0,5,1,2,4,3],say:[0,'A 1: stay.']}],['i has passed high: [0, 0, 1, 1, 2, 2], in one pass.',[4,2,3],{note:'O(n) time, O(1) space',good:1,ms:2500}]]});
+pfWalk('climb-stairs',{title:'Watch Cleo count the ways up',sub:'n = 5. Each box is the number of ways to reach that step.',a:[1,1,'?','?','?','?'],cast:['Cleo'],at:[0],
+  intro:'There’s one way to be at step 0 and one way to reach step 1.',steps:[
+  ['Step 2 can be reached from step 1 or from step 0: 1 + 1 = 2.',[2],{hl:[0,1],put:{2:2},note:'1 + 1 = 2',say:[0,'2 ways']}],['Step 3: from step 2 or step 1. 2 + 1 = 3.',[3],{hl:[1,2],put:{3:3},note:'2 + 1 = 3',say:[0,'3 ways']}],['Step 4: 3 + 2 = 5.',[4],{hl:[2,3],put:{4:5},note:'3 + 2 = 5',say:[0,'5 ways']}],['Step 5: 5 + 3 = 8.',[5],{hl:[3,4],put:{5:8},note:'5 + 3 = 8',say:[0,'8 ways']}],
+  ['Return 8. Only the last two numbers are needed, so the space is O(1).',[5],{hl:[],ok:[5],note:'return 8',good:1,ms:2500}]]});

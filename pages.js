@@ -21,7 +21,10 @@ const TRACKS=[
 ['Foundations','Asked in every testing round',['manual-testing','sql-testing','api-testing']],
 ['Automation','Tools, and how to build with them',['selenium','playwright','test-frameworks']],
 ['Speed and phones','For larger products and special roles',['performance-testing','mobile-testing']],
-['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]}];
+['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]},
+{id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, two pointers, sliding window, binary search, sorting.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
+['Start here','What every coding round builds on',['dsa-basics']],
+['Patterns','The questions that come up most',['arrays','search-sort']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -93,6 +96,14 @@ const PLANS=[
  ['Infrastructure as code',['tf-core','tf-state','tf-lang','tf-build','tf-trouble','an-core']],
  ['Monitoring and reliability',['mo-basics','mo-prom','mo-slo','mo-incident','mo-load']],
  ['Security and your stories',['ds-shift','ds-secrets','dv-cases','dv-design','dv-talk']]]}];
+PLANS.push({id:'dsa1w',track:'dsa',tab:'1 week',link:'1-week plan',note:'One pattern a day. Read the lesson, then solve its problems without looking at the solution. Each lesson lists its problems at the end.',days:[
+ ['How to approach a problem',['al-approach','ir-complexity','al-complexity']],
+ ['Hash maps and structures',['al-structures','al-hash']],
+ ['Two pointers and windows',['ir-patterns','al-twoptr','al-window']],
+ ['Prefix sums and in place',['al-prefix','al-inplace']],
+ ['Strings and recursion',['al-strings','al-recursion']],
+ ['Binary search',['al-bsearch','al-bsanswer']],
+ ['Sorting',['al-merge','al-quick','al-sorting']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
@@ -107,7 +118,7 @@ const PAGES={
 'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Senior',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
 <p>Spoken questions, spoken answers, and your results at the end: how close each answer was to ours, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
-<p>Interview Revision is a free site for revising frontend, backend, DevOps and software testing before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
+<p>Interview Revision is a free site for revising frontend, backend, DevOps, software testing and DSA before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
@@ -135,7 +146,7 @@ function planHTML(x,p){
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
-const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
+const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice-problems')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
 const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -165,13 +176,22 @@ function demoHTML(x,i){const e=x.esc,d=DEMO[i],box=(t,a,c)=>`<div class="dm-b ${
 const WAVE=[.12,.2,.34,.2,.5,.3,.66,.42,.8,.36,.92,.6,.82,.44,.3,.7,1,.74,1,.6,.78,.4,.94,.62,.74,.3,.46,.82,.5,.9,.36,.6,.26,.44,.18,.12];
 const waveHTML=(x,n)=>{const c=byHue(x,x.M);return `<div class="wave" aria-hidden="true">${WAVE.map((h,i)=>`<i style="--k:${h};--mc:${x.MC(c[Math.floor(i*c.length/WAVE.length)].id)}"></i>`).join('')}</div>`;};
 const MICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// The DSA round comes up for every role, so the homepage shows it on its own, with a few problems from each group.
+const DSA_PICK=['two-sum','longest-substring','three-sum','subarray-sum-k','binary-search','min-reading-speed','merge-sort','kth-largest'];
+function dsaHTML(x){const ps=PROBS.filter(prIsDsa),n=ps.length;
+  return `<section class="h-sec h-dsa" id="dsa-problems"><h2>There’s a DSA round too</h2><p class="hd-l">Whatever the role, many companies ask you to solve a coding problem. Learn the pattern, then write the solution in JavaScript or Python. Tests run in your browser.</p>
+  <ul class="hd-p">${DSA_PICK.map(id=>ps.find(p=>p.id===id)).map(p=>`<li><a href="${x.H(prRoute(p))}">${x.esc(p.t)}</a><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span></li>`).join('')}</ul>
+  <div class="hero-actions"><a class="cta" href="${x.H('practice-problems')}">See all ${n} DSA problems</a><a class="cta ghost" href="${x.H('dsa')}">Learn the patterns</a></div></section>`;}
+// A line on the other subjects' pages, because their interviews can have a DSA round as well.
+const dsaNote=(x,t)=>t.id==='dsa'?`<p class="hd-n"><b>${PROBS.filter(prIsDsa).length} problems to solve.</b> Write them in JavaScript or Python and run the tests in your browser. <a href="${x.H('practice-problems')}">Open the DSA problems</a></p>`:`<p class="hd-n"><b>Is there a DSA round as well?</b> Many companies add one, whatever the role. <a href="${x.H('dsa')}">Prepare for the DSA round</a></p>`;
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
   return `<section class="hero"><div class="hero-in"><div class="h-text"><h1>Revise for your next interview</h1>
-  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>t.title==='DevOps'?t.title:t.title.toLowerCase()))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
+  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>/^(DevOps|DSA)$/.test(t.title)?t.title:t.title.toLowerCase()))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
   <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#subjects" data-go="subjects">Choose your subject</a>`}</div></div>
   <section class="hm" aria-labelledby="hm-t">${waveHTML(x)}<div class="hm-g"><h2 id="hm-t">Mock interview with your voice</h2><p class="hm-q"><span>The interviewer asks</span>Why should a container not run as root?</p><p class="hm-y"><span class="hm-m">${MICSVG}</span><span>Then it’s your turn to speak</span></p><p class="hm-l">Pick your level to start</p><div class="hm-b"><button data-ivl="j">Junior</button><button data-ivl="m">Mid-level</button><button data-ivl="s">Senior</button></div></div></section></div>
   ${specHTML(x,x.M,'All topics')}</section>
   <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2><ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
+  ${dsaHTML(x)}
   <section class="h-mock" id="practice">${waveHTML(x)}<a class="h-mic" href="${x.H('mock-interview')}" aria-label="Open the mock interview">${MICSVG}</a><h2>Say your answers out loud</h2><p>You know more than you can say under pressure. The mock interview asks each question aloud, listens to your answer, and tells you what to work on.</p>
   <div class="hx"><div class="gl hx-s"><p class="hx-e">Example result</p><p class="hx-n">72%</p><p>average match with our answers</p></div><div class="gl"><h3>Every answer, checked</h3><ul class="hx-p"><li>Shares the host’s kernel</li><li>Root inside can become root outside</li><li class="no">Set a user in the Dockerfile</li></ul></div><div class="gl"><h3>How you sounded</h3><dl class="hx-v"><div><dt>Pace</dt><dd>142 words a minute</dd></div><div><dt>Filler words</dt><dd>3</dd></div><div><dt>Longest pause</dt><dd>1.8 s</dd></div></dl></div></div>
   <a class="cta hx-c" href="${x.H('mock-interview')}">Start a mock interview</a><h3 class="hx-t">Or go straight to your topic</h3>${mockLinks(x)}</section>
@@ -189,7 +209,7 @@ function subjectHTML(x,t){const e=x.esc,{ms,n,q,o}=trackStats(x,t),plan=planFor(
   return `<header class="sub-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><div class="sub-i"><h1>${e(t.title)} <small>interview preparation</small></h1><div><p class="lead">${e(t.lead)}</p>
   <p class="tk-n">${o?`You’ve opened <b>${o} of ${n}</b> lessons`:`${ms.length} topics, ${n} lessons, ${nf(q)} questions`}</p>
   <div class="hero-actions"><a class="cta" href="${x.H((go||ms[0].secs[0]).id)}">${go?'Continue: ':'Start: '}${e((go||ms[0].secs[0]).h)}</a><a class="cta ghost" href="${x.H(MOCKS.find(k=>k.track===t.id).id)}">${MICSVG}Mock interview</a>${plan?`<a class="cta ghost" href="#plans" data-go="plans">Follow a plan</a>`:''}</div></div></div>${specHTML(x,ms,t.title+' topics')}</header>
-  <section class="h-sec subj" id="topics"><h2 class="vh">Topics</h2>
+  <section class="h-sec subj" id="topics"><h2 class="vh">Topics</h2>${dsaNote(x,t)}
   ${t.groups.map(([g,s,ids])=>`<div class="tg"><div class="tg-h"><h3>${g}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=x.M.find(y=>y.id===id);return `<li style="--mc:${x.MC(id)}"><h4><a href="${x.H(id)}">${e(m.title)}</a></h4><p>${e(m.meta)}</p><div class="tl"><p><a href="${x.H(id)}" aria-label="${e(m.title)}: ${m.secs.length} lessons">${m.secs.length} lessons</a><a href="${x.H('questions-'+id)}" aria-label="${e(m.title)}: ${hCount(m)} questions">${hCount(m)} questions</a>${x.sc[id]!=null?`<span>Quiz best ${x.sc[id]}/${m.quiz.length}</span>`:''}</p>${cellsHTML(x,m)}</div></li>`}).join('')}</ul></div>`).join('')}</section>
   ${plan?`<section class="h-band" id="plans"><div class="h-sec"><div class="pl-h"><h2>Short on time? Follow a plan</h2><div class="pl-tabs" id="pltabs" role="group" aria-label="Revision plan">${planTabs(t,plan)}</div></div><div id="planbox">${planHTML(x,plan)}</div></div></section>`:''}`;}
 
@@ -209,4 +229,4 @@ function moduleHTML(x,m){
 // The kind of page an address shows. The design hangs on it: body[data-page].
 const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=(link,id)=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a>${id==='practice'?'':`<a href="${link('practice-problems')}">Coding problems</a>`}<a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=(link,id)=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a><a href="${link('practice-problems')}">DSA and coding problems</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;

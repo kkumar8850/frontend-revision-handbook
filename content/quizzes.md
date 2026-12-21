@@ -537,3 +537,36 @@ A strategy interview begins with… || tools || *users, goals and risks || the t
 How do you test a chatbot's answers? || Word for word || *With criteria and sample questions || Not at all || With XPath :: Texts differ each time.
 What's the longest part of a STAR answer? || Situation || *Action || Task || Result :: What did you do?
 What convinces more than a certificate when changing to automation? || A long CV || *A small public project with clean tests || A list of tools || A recommendation of a tool :: Code can be looked at.
+@@ dsa-basics
+The input holds up to 1,000,000 items. Which complexity is fast enough? || O(n²) || *O(n log n) || O(2ⁿ) || O(n³) :: It's about 20 million steps. A million squared is a trillion.
+What should you say before you write any code? || Your years of experience || *The brute force and its complexity || The name of the site you know it from || Nothing :: It shows that you understand the problem and gives you a baseline.
+A loop starts at n and halves i each time. The complexity is… || O(n) || O(n / 2) || *O(log n) || O(√n) :: Halving reaches 1 after about log₂ n steps.
+A while loop inside a for loop moves a pointer that never goes back. The total is… || O(n²) || *O(n) || O(n log n) || O(1) :: The inner pointer moves at most n times over the whole run.
+Extra space of a recursive sum over n items? || O(1) || *O(n) || O(log n) || O(n²) :: Each waiting call keeps a frame on the stack.
+Appending to a dynamic array is O(1) amortized because… || It never copies || *Rare copies are spread over many cheap appends || Arrays have a fixed size || The computer is fast :: One append can cost O(n), but the average stays constant.
+Which structure answers "have I seen this value?" fastest on average? || Array || Stack || *Set || Queue :: It looks the value up by its hash.
+You need the smallest item again and again while new ones arrive. Use… || A sorted copy each time || *A heap || A stack || A hash map :: Adding and removing the smallest both cost O(log n).
+What turns naive climbing stairs from exponential into O(n)? || A faster language || Sorting || *Remembering results already worked out || A larger stack :: Every step is then solved only once.
+What's wrong with nums.shift() as a queue for large inputs? || It returns the last item || *Each call can cost O(n) || It doesn't change the array || It sorts the array :: The other items have to move forward.
+@@ arrays
+Unsorted array, find two indexes whose values add up to a target. Best approach? || Two pointers || *A hash map in one pass || Binary search || Three loops :: O(n), and the original indexes stay available.
+Which key puts anagrams into the same group? || The length || *The sorted letters || The first letter || The word itself :: Anagrams have exactly the same letters.
+In a sorted array, a[l] + a[r] is too small. What moves? || r to the left || *l to the right || Both || Neither :: Only a larger left value can raise the sum.
+Container with most water: which wall do you move? || The taller one || *The shorter one || Always the left || Always the right :: The shorter wall limits the height.
+Longest substring without repeats uses… || Prefix sums || A stack || *A sliding window || Binary search :: It asks for the longest stretch of neighbours that meets a rule.
+Count subarrays with sum k when numbers can be negative. Use… || A sliding window || *Prefix sums with a hash map || Two pointers || Sorting :: A window needs the sum to grow as it grows.
+pre[0] = 0 and pre[i] is the sum of the first i items. The sum of a[2] to a[4] is… || pre[4] - pre[2] || *pre[5] - pre[2] || pre[4] - pre[1] || pre[5] - pre[1] :: Take the prefix after index 4 and subtract the one before index 2.
+Kadane's algorithm on [-3, -1, -2] should return… || 0 || *-1 || -6 || -3 :: The run can't be empty, so the best is the largest single item.
+How do you rotate an array right by k with O(1) space? || Call pop k times into a new array || *Reverse all, then the first k, then the rest || Sort it || Swap neighbours once :: Three reversals put every item in its place.
+"ace" and "abcde": which is true? || "ace" is a substring || *"ace" is a subsequence || Neither || They're anagrams :: The order is kept, with gaps.
+@@ search-sort
+How many steps does binary search need for 1,000,000 sorted items? || 1,000 || 500,000 || *About 20 || About 100 :: 2²⁰ is a little more than a million.
+A search with lo < hi and hi = mid is looking for… || Any match || *A boundary, such as the first yes || The largest item || A duplicate :: The two ends meet at the first position where the test is true.
+How many times does x appear in a sorted array, in O(log n)? || Scan left and right from a match || *Upper bound minus lower bound || Use a hash map || Search once :: Two boundary searches find both ends.
+In a rotated sorted array without duplicates, at any middle… || Both halves are sorted || *At least one half is sorted || Neither half is sorted || The left half is always sorted :: The break can only be in one of the halves.
+"Find the smallest speed that finishes in time" suggests… || Sorting the piles || *Binary search on the answer || A stack || Prefix sums :: If a speed works, every higher one works too.
+Merge sort's worst case is… || O(n²) || *O(n log n) || O(n) || O(log n) :: The splits don't depend on the values.
+Quick sort becomes O(n²) when… || The array is large || *The pivot is always the smallest or largest item || Items are strings || It uses recursion :: Each partition then removes only one item.
+Quickselect finds the kth largest in O(n) on average because… || It sorts both sides || *It continues on one side only || It uses a heap || The array is sorted :: The work roughly halves each time.
+What does [2, 10, 1].sort() give in JavaScript? || [1, 2, 10] || *[1, 10, 2] || [10, 2, 1] || An error :: Without a comparator, items are compared as text.
+To merge overlapping intervals, first sort by… || End || Length || *Start || Nothing :: Then an overlap can only be with the last merged interval.

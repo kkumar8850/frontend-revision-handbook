@@ -3,11 +3,11 @@
 // A page missing here falls back to "<lesson title>: <module> interview questions".
 // Module overview pages target "<topic> revision notes"; the questions page is the one that targets "<topic> interview questions",
 // so the two don't compete for the same search. QN gives the topic name searchers use where the module title differs.
-const QN={browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural',scenarios:'Scenario-Based Frontend'};
+const QN={browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural','dsa-basics':'DSA',scenarios:'Scenario-Based Frontend'};
 const qName=m=>QN[m.id]||m.title;
 const qTitle=(m,n)=>{const t=`${n} ${qName(m)} Interview Questions and Answers`;return t.length>60?`${n} ${qName(m)} Interview Questions`:t};
 const SEO={
-home:'Interview Revision: Frontend, Backend, DevOps and Testing',
+home:'Interview Revision: Frontend, Backend, DevOps, QA and DSA',
 html:'HTML Revision Notes for Frontend Interviews',
 css:'CSS Revision Notes for Frontend Interviews',
 js:'JavaScript Revision Notes: Visual Lessons for Interviews',
@@ -490,8 +490,26 @@ rounds:'Frontend Coding and Behavioural Rounds: Prep Lessons',
 'to-lint':'ESLint vs Prettier, Husky and lint-staged Explained',
 'to-cicd':'CI/CD Pipeline for Frontend: Interview Questions',
 'to-release':'Feature Flags, Canary Releases and Error Monitoring',
-'ir-complexity':'Big-O for Frontend Interviews: JavaScript Examples',
-'ir-patterns':'Sliding Window, Two Pointers, Stack in JavaScript',
+'ir-complexity':'Big-O Notation Explained with JavaScript Examples',
+'dsa-basics':'DSA Basics for Interviews: Big-O, Recursion, Patterns',
+arrays:'Arrays and Strings Revision Notes for DSA Interviews',
+'search-sort':'Searching and Sorting Revision Notes for DSA Interviews',
+'al-approach':'How to Solve a DSA Problem in an Interview, Step by Step',
+'al-complexity':'How to Find Time and Space Complexity of Code',
+'al-recursion':'Recursion and Memoization Explained: Interview Guide',
+'al-structures':'Which Data Structure to Use? Costs and Interview Tips',
+'al-hash':'Hash Map Interview Pattern: Two Sum, Anagrams, Counting',
+'al-twoptr':'Two Pointers Technique: Pair Sum, 3Sum, Container',
+'al-window':'Sliding Window Technique: Fixed and Variable Size',
+'al-prefix':'Prefix Sum Technique: Subarray Sum Equals K and More',
+'al-inplace':'In-Place Array Problems: Kadane, Dutch Flag, Rotate',
+'al-strings':'String Interview Problems: Anagrams and Palindromes',
+'al-bsearch':'Binary Search Template: First and Last Position',
+'al-bsanswer':'Binary Search on the Answer and Rotated Arrays',
+'al-merge':'Merge Sort Explained: Code, Complexity, Stability',
+'al-quick':'Quick Sort and Quickselect: Kth Largest Explained',
+'al-sorting':'Sorting for Interviews: Comparators and Intervals',
+'ir-patterns':'DSA Patterns Cheat Sheet: Which Pattern to Use When',
 'ir-trees':'Tree and Recursion Questions for Frontend Interviews',
 'ir-otp':'Machine Coding: OTP Input and Star Rating in React',
 'ir-explorer':'Machine Coding: File Explorer and Nested Comments',

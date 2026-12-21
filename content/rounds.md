@@ -1,6 +1,6 @@
-@@ ir-complexity | Big-O for frontend engineers
+@@ ir-complexity | Big-O notation: how fast is your code?
 #why
-Many companies still include a data structures round for frontend roles, usually at easy to medium level. You'll nearly always be asked "what's the complexity, and can you improve it?", so this is the cheapest set of marks in the interview.
+Most DSA rounds end with the same question, whatever the role. You'll nearly always be asked "what's the complexity, and can you improve it?", so this is the cheapest set of marks in the interview.
 #model
 Big-O describes how the work grows when the **guest list** grows. Shaking one hand at the door is O(1). Greeting every guest is O(n). Making every guest shake hands with every other guest is O(n²), and that's the party that never ends.
 #body

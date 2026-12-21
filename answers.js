@@ -11,7 +11,7 @@ pre:`<div class="tbl"><table><thead><tr><th>Callback</th><th>Queue</th><th>When 
 <tr><td><code>setTimeout</code>, <code>setInterval</code></td><td>Task</td><td>In a later task, after at least the delay</td></tr>
 <tr><td>Clicks, key presses, <code>MessageChannel</code></td><td>Task</td><td>In a later task</td></tr>
 </tbody></table></div>`,
-post:`<p>Node.js has its own event loop, with phases plus <code>process.nextTick</code> and <code>setImmediate</code>: see <a href="../nd-loop/">The event loop, nextTick and setImmediate</a>. To practise, try <a href="../js-output/">Predict the output: interview snippets</a>.</p>`},
+post:`<p>Node.js has its own event loop, with phases plus <code>process.nextTick</code> and <code>setImmediate</code>: see <a href="../nd-loop/">The event loop, nextTick and setImmediate</a>. To practice, try <a href="../js-output/">Predict the output: interview snippets</a>.</p>`},
 'nd-loop':{
 post:`<p>The browser's event loop works differently, with a rendering step between tasks: see <a href="../js-loop/">The JavaScript event loop</a>.</p>`},
 're-customhooks':{

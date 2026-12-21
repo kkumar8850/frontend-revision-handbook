@@ -1,4 +1,4 @@
-// Coding practice problems. The runner and pages are in code.js.
+// Coding practice problems. The runner is in coding.js and the pages are in coding_pages.js.
 // lv: e (easy), m (medium), h (hard). les: related lessons. fn: the name the tests call.
 // JS and TS tests are async function bodies that get t (t.eq, t.ok, t.sleep, t.rejects).
 // TS type tests (types) are checked by the compiler; each must compile without errors.
@@ -6,7 +6,7 @@
 // on the sample data (db) and on a hidden second data set (db2).
 const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
-const PR_GROUPS=[['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['dsa','Arrays and strings','Hash maps, two pointers, sliding windows and stacks.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Functions, collections, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
+const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[
 // ---------- Frontend classics (JavaScript) ----------
 {id:'debounce',lang:'js',g:'fe',lv:'m',les:['js-impl','js-asyncpat'],t:'Debounce',fn:'debounce',
@@ -117,7 +117,7 @@ sol:`function promiseAll(items) {
 `,why:'<p>Writing to <code>results[i]</code> keeps the order, and a counter (not <code>results.length</code>) tells you when everything has finished, because an array with a gap still has a length.</p>'},
 
 {id:'flatten',lang:'js',g:'fe',lv:'e',les:['js-objects','js-impl'],t:'Flatten an array',fn:'flatten',
-d:'Write flatten in JavaScript to flatten nested arrays to any depth without Array.prototype.flat. Practise with tests in your browser.',
+d:'Write flatten in JavaScript to flatten nested arrays to any depth without Array.prototype.flat. Practice with tests in your browser.',
 q:`<p>Write <code>flatten(arr, depth = Infinity)</code> without using <code>Array.prototype.flat</code>.</p>
 <pre>flatten([1, [2, [3, [4]]]]);     // [1, 2, 3, 4]
 flatten([1, [2, [3, [4]]]], 1);  // [1, 2, [3, [4]]]</pre>`,
@@ -164,7 +164,7 @@ sol:`function curry(fn) {
 `,why:'<p>Each partial call returns a new closure holding the arguments so far, which is why <code>add5</code> can be reused without the calls affecting each other.</p>'},
 
 {id:'memoize',lang:'js',g:'fe',lv:'e',les:['js-scope','js-impl'],t:'Memoize',fn:'memoize',
-d:'Write memoize in JavaScript to cache results by arguments and skip repeat work. Practise with tests that run in your browser.',
+d:'Write memoize in JavaScript to cache results by arguments and skip repeat work. Practice with tests that run in your browser.',
 q:`<p>Write <code>memoize(fn)</code>. It returns a function that caches results, so calling it again with the same arguments returns the cached value without calling <code>fn</code>.</p>
 <p>Use <code>JSON.stringify(args)</code> as the cache key.</p>`,
 start:`function memoize(fn) {
@@ -321,7 +321,7 @@ sol:`function compose(...fns) {
 `,why:'<p><code>pipe</code> is the same with <code>reduce</code>, running left to right.</p>'},
 
 {id:'lru-cache',lang:'js',g:'fe',lv:'m',les:['nd-machine','js-objects'],t:'LRU cache',fn:'LRUCache',
-d:'Build an LRU cache in JavaScript with get and put in constant time using a Map. Practise the classic interview problem with tests.',
+d:'Build an LRU cache in JavaScript with get and put in constant time using a Map. Practice the classic interview problem with tests.',
 q:`<p>Write a class <code>LRUCache</code> with a fixed capacity.</p>
 <ul><li><code>get(key)</code> returns the value, or <code>-1</code> if it isn't there. Reading a key makes it the most recently used.</li><li><code>put(key, value)</code> adds or updates a key. When the cache is over capacity, remove the least recently used key.</li></ul>
 <pre>const c = new LRUCache(2);
@@ -527,7 +527,7 @@ sol:`function lengthOfLongestSubstring(s) {
 `,why:'<p>Each character is visited once, so it is O(n). <code>Math.max</code> stops <code>left</code> jumping back to an old repeat that is already outside the window.</p>'},
 
 {id:'merge-intervals',lang:'js',g:'dsa',lv:'m',les:['ir-patterns'],t:'Merge intervals',fn:'merge',
-d:'Merge overlapping intervals in JavaScript by sorting and sweeping once. Practise the interview problem with tests in your browser.',
+d:'Merge overlapping intervals in JavaScript by sorting and sweeping once. Practice the interview problem with tests in your browser.',
 q:`<p>Write <code>merge(intervals)</code>. Each interval is <code>[start, end]</code>. Merge every overlapping pair and return the result sorted by start. Intervals that touch, like <code>[1, 4]</code> and <code>[4, 5]</code>, count as overlapping.</p>
 <pre>merge([[1, 3], [2, 6], [8, 10], [15, 18]]); // [[1, 6], [8, 10], [15, 18]]</pre>`,
 start:`function merge(intervals) {
@@ -797,7 +797,7 @@ def group_anagrams(words):
 `,why:'<p>Sorting each word costs O(k log k), so the whole thing is O(n·k log k). A tuple of 26 letter counts as the key brings it down to O(n·k).</p>'},
 
 {id:'py-top-k',lang:'py',g:'py',lv:'m',les:['py-collections'],t:'Top k frequent elements',fn:'top_k_frequent',
-d:'Find the k most frequent elements in Python with Counter and a heap. Practise the interview question with tests in your browser.',
+d:'Find the k most frequent elements in Python with Counter and a heap. Practice the interview question with tests in your browser.',
 q:`<p>Write <code>top_k_frequent(nums, k)</code>. Return the <code>k</code> values that appear most often, most frequent first. There are no ties at the boundary.</p>
 <pre>top_k_frequent([1, 1, 1, 2, 2, 3], 2)  # [1, 2]</pre>`,
 start:`def top_k_frequent(nums, k):
@@ -1106,3 +1106,759 @@ GROUP BY day
 ORDER BY day;
 `,ord:1,why:'<p>Window functions are calculated after <code>GROUP BY</code>, so the inner <code>SUM</code> is the daily total and the outer one adds those up. A CTE with the daily totals first is just as good and easier to read.</p>'}
 ];
+
+// ---------- DSA problems, each in JavaScript and Python ----------
+// p.alt holds the second language: {lang, fn, start, tests, sol}. p.al is its short code, for the lists.
+// cases: [name, example?, arguments, expected]. They become tests in both languages.
+// cmp: 'inplace' checks the first argument after the call; 'groups' ignores the order of the outer list and of each inner one.
+// more: extra tests as [name, JavaScript, Python].
+const prPy=v=>v===null?'None':v===true?'True':v===false?'False':Array.isArray(v)?'['+v.map(prPy).join(', ')+']':JSON.stringify(v);
+const prCases=(fn,py,cases,cmp,more)=>{
+  const js=(a,e)=>{const A=a.map(x=>JSON.stringify(x)).join(','),E=JSON.stringify(e);
+    return cmp==='inplace'?`{const a=${JSON.stringify(a[0])};${fn}(a${a.slice(1).map(x=>','+JSON.stringify(x)).join('')});t.eq(a,${E});}`
+      :cmp==='groups'?`{const n=g=>g.map(x=>[...x].sort()).map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`:`t.eq(${fn}(${A}),${E});`;};
+  const p=(a,e)=>{const A=a.map(prPy).join(', '),E=prPy(e);
+    return cmp==='inplace'?`a = ${prPy(a[0])}\n${py}(${['a'].concat(a.slice(1).map(prPy)).join(', ')})\nassert a == ${E}, f"Expected ${E.replace(/[{}"]/g,m=>m==='"'?"'":m+m)}, got {a}"`
+      :cmp==='groups'?`r = ${py}(${A})\nassert sorted(sorted(g) for g in r) == sorted(sorted(g) for g in ${E}), r`:`r = ${py}(${A})\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;};
+  return ['js','py'].map((l,i)=>cases.map(([n,ex,...io])=>{const pairs=[];for(let k=0;k<io.length;k+=2)pairs.push([io[k],io[k+1]]);const t={n,c:pairs.map(([a,e])=>(i?p:js)(a,e)).join('\n')};if(ex)t.ex=1;return t;})
+    .concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:m[1+i]}))));
+};
+const prStub=(js,py)=>[`function ${js} {\n  // your code\n}\n`,`def ${py}:\n    # your code\n    pass\n`];
+const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more),[s,t]=prStub(o.js,o.py);
+  PROBS.push({id:o.id,slug:'practice-dsa-'+o.id,lang:'js',g:o.g||'dsa',lv:o.lv,les:o.les,t:o.t,fn,d:o.d,q:o.q,start:s,tests:a,hints:o.hints,sol:o.sol,why:o.why,alt:{lang:'py',fn:pf,start:t,tests:b,sol:o.psol}});};
+
+prDsa({id:'contains-duplicate',lv:'e',les:['al-approach','al-hash'],t:'Contains duplicate',js:'hasDuplicate(nums)',py:'has_duplicate(nums)',
+d:'Check whether an array contains a duplicate in O(n) with a set. Solve it in JavaScript or Python and run the tests in your browser.',
+q:`<p>Return <code>true</code> if any value appears more than once in <code>nums</code>, and <code>false</code> if every value is different.</p>
+<pre>[1, 2, 3, 1]  ->  true
+[1, 2, 3, 4]  ->  false</pre>
+<p>Aim for O(n) time.</p>`,
+cases:[['[1, 2, 3, 1]',1,[[1,2,3,1]],true],['[1, 2, 3, 4]',1,[[1,2,3,4]],false],['Empty and one item',0,[[]],false,[[5]],false],['Negative numbers and zero',0,[[-1,0,1,-1]],true,[[0,-0+1,-1]],false]],
+more:[['Large input runs fast',`const a=Array.from({length:200000},(_,i)=>i);const s=Date.now();t.eq(hasDuplicate(a),false);t.ok(Date.now()-s<1000,'use a set, not two loops');`,`import time
+a = list(range(200000))
+s = time.time()
+assert has_duplicate(a) is False
+assert time.time() - s < 3, "use a set, not two loops"`]],
+hints:['For each number, the question is "have I seen this before?". Which structure answers that fastest?','Add each number to a set. If it is already there, you are done.'],
+sol:`function hasDuplicate(nums) {
+  const seen = new Set();
+  for (const x of nums) {
+    if (seen.has(x)) return true;
+    seen.add(x);
+  }
+  return false;
+}
+`,psol:`def has_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+`,why:'<p>O(n) time and O(n) space. Comparing the size of a set with the length of the array is shorter, but it always reads the whole input, while the loop can stop early. Sorting first uses less memory and takes O(n log n).</p>'});
+
+prDsa({id:'buy-sell-stock',lv:'e',les:['al-inplace'],t:'Best time to buy and sell',js:'maxProfit(prices)',py:'max_profit(prices)',
+d:'Find the best profit from one buy and one sell in a single pass. Practice this common array question in JavaScript or Python with tests.',
+q:`<p><code>prices[i]</code> is the price on day <code>i</code>. You may buy once and sell once, on a later day. Return the largest profit you can make, or <code>0</code> if no trade makes a profit.</p>
+<pre>[7, 1, 5, 3, 6, 4]  ->  5   (buy at 1, sell at 6)
+[7, 6, 4, 3, 1]     ->  0</pre>`,
+cases:[['[7, 1, 5, 3, 6, 4]',1,[[7,1,5,3,6,4]],5],['Prices only fall',1,[[7,6,4,3,1]],0],['Lowest price comes last',0,[[3,8,1]],5],['One day, or none',0,[[5]],0,[[]],0],['Prices only rise',0,[[1,2,3,9]],8]],
+more:[['Large input runs fast',`const a=Array.from({length:200000},(_,i)=>200000-i);const s=Date.now();t.eq(maxProfit(a),0);t.ok(Date.now()-s<1000,'aim for one pass');`,`import time
+a = list(range(200000, 0, -1))
+s = time.time()
+assert max_profit(a) == 0
+assert time.time() - s < 3, "aim for one pass"`]],
+hints:['If you sell today, which earlier day would you like to have bought on?','Remember the lowest price so far. Today\'s best profit is the price minus that.'],
+sol:`function maxProfit(prices) {
+  let low = Infinity, best = 0;
+  for (const price of prices) {
+    low = Math.min(low, price);
+    best = Math.max(best, price - low);
+  }
+  return best;
+}
+`,psol:`def max_profit(prices):
+    low, best = float("inf"), 0
+    for price in prices:
+        low = min(low, price)
+        best = max(best, price - low)
+    return best
+`,why:'<p>One pass, O(1) space. Taking the lowest and the highest price of the whole array is the usual mistake: the highest may come before the lowest.</p>'});
+
+prDsa({id:'move-zeroes',lv:'e',les:['al-inplace'],t:'Move zeroes',js:'moveZeroes(nums)',py:'move_zeroes(nums)',cmp:'inplace',
+d:'Move all zeroes to the end of an array in place with a read and a write pointer. Solve it in JavaScript or Python in your browser.',
+q:`<p>Move every <code>0</code> in <code>nums</code> to the end and keep the other numbers in their order. Change the array itself. The tests look at the array after your function has run, not at what it returns.</p>
+<pre>[0, 1, 0, 3, 12]  ->  [1, 3, 12, 0, 0]</pre>
+<p>Use O(1) extra space.</p>`,
+cases:[['[0, 1, 0, 3, 12]',1,[[0,1,0,3,12]],[1,3,12,0,0]],['No zeroes',1,[[1,2,3]],[1,2,3]],['Only zeroes',0,[[0,0]],[0,0]],['Empty, and a single zero',0,[[]],[],[[0]],[0]],['Negative numbers stay in order',0,[[0,-1,0,-2,5,0]],[-1,-2,5,0,0,0]]],
+hints:['Keep an index for the next place a non-zero number should go.','When you find a non-zero number, swap it with the item at that index, then move the index on.'],
+sol:`function moveZeroes(nums) {
+  let write = 0;
+  for (let read = 0; read < nums.length; read++) {
+    if (nums[read] !== 0) {
+      [nums[write], nums[read]] = [nums[read], nums[write]];
+      write++;
+    }
+  }
+}
+`,psol:`def move_zeroes(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+`,why:'<p>Everything before <code>write</code> is non-zero and in order. That stays true after every step, which is why the result is right. O(n) time and O(1) space.</p>'});
+
+prDsa({id:'rotate-array',lv:'m',les:['al-inplace'],t:'Rotate an array',js:'rotate(nums, k)',py:'rotate(nums, k)',cmp:'inplace',
+d:'Rotate an array to the right by k steps in place with three reversals. Write it in JavaScript or Python and run the tests.',
+q:`<p>Rotate <code>nums</code> to the right by <code>k</code> steps. Change the array itself. <code>k</code> can be larger than the array.</p>
+<pre>nums = [1, 2, 3, 4, 5], k = 2  ->  [4, 5, 1, 2, 3]</pre>
+<p>Try to use O(1) extra space.</p>`,
+cases:[['[1, 2, 3, 4, 5] by 2',1,[[1,2,3,4,5],2],[4,5,1,2,3]],['By 0',1,[[1,2,3],0],[1,2,3]],['k larger than the array',0,[[1,2,3],5],[2,3,1]],['By exactly the length',0,[[1,2,3],3],[1,2,3]],['Empty, and one item',0,[[],3],[],[[9],4],[9]]],
+hints:['Rotating by the full length changes nothing, so use k % n. Mind the empty array.','Reverse the whole array. Then reverse the first k items, and then the rest.'],
+sol:`function rotate(nums, k) {
+  const n = nums.length;
+  if (n === 0) return;
+  k %= n;
+  const reverse = (l, r) => {
+    while (l < r) {
+      [nums[l], nums[r]] = [nums[r], nums[l]];
+      l++;
+      r--;
+    }
+  };
+  reverse(0, n - 1);
+  reverse(0, k - 1);
+  reverse(k, n - 1);
+}
+`,psol:`def rotate(nums, k):
+    n = len(nums)
+    if n == 0:
+        return
+    k %= n
+
+    def reverse(l, r):
+        while l < r:
+            nums[l], nums[r] = nums[r], nums[l]
+            l += 1
+            r -= 1
+
+    reverse(0, n - 1)
+    reverse(0, k - 1)
+    reverse(k, n - 1)
+`,why:'<p>Reversing everything brings the last <code>k</code> items to the front, but backwards. The two smaller reversals put each part in the right order again. O(n) time and O(1) space. Copying into a new array is easier, and uses O(n) space.</p>'});
+
+prDsa({id:'product-except-self',lv:'m',les:['al-prefix'],t:'Product of array except self',js:'productExceptSelf(nums)',py:'product_except_self(nums)',
+d:'Compute the product of all other items without division, using a left and a right pass. JavaScript or Python, with tests in your browser.',
+q:`<p>Return an array where each position holds the product of all <b>other</b> numbers in <code>nums</code>. Don't use division. <code>nums</code> has at least two items.</p>
+<pre>[1, 2, 3, 4]  ->  [24, 12, 8, 6]</pre>
+<p>Aim for O(n) time.</p>`,
+cases:[['[1, 2, 3, 4]',1,[[1,2,3,4]],[24,12,8,6]],['Two items',1,[[5,7]],[7,5]],['One zero',0,[[2,0,4]],[0,8,0]],['Two zeroes',0,[[0,3,0]],[0,0,0]],['Negative numbers',0,[[-1,2,-3]],[-6,3,-2]]],
+more:[['Large input runs fast',`const a=new Array(100000).fill(1);a[5]=2;const s=Date.now();const r=productExceptSelf(a);t.eq(r[5],1);t.eq(r[6],2);t.ok(Date.now()-s<1000,'aim for O(n)');`,`import time
+a = [1] * 100000
+a[5] = 2
+s = time.time()
+r = product_except_self(a)
+assert r[5] == 1 and r[6] == 2
+assert time.time() - s < 3, "aim for O(n)"`]],
+hints:['The answer at i is everything to the left of i, times everything to the right of i.','Fill the result with the left products in one pass. In a second pass from the end, multiply by the right products.'],
+sol:`function productExceptSelf(nums) {
+  const out = new Array(nums.length).fill(1);
+  let left = 1;
+  for (let i = 0; i < nums.length; i++) {
+    out[i] = left;
+    left *= nums[i];
+  }
+  let right = 1;
+  for (let i = nums.length - 1; i >= 0; i--) {
+    out[i] *= right;
+    right *= nums[i];
+  }
+  return out.map(x => x + 0);   // turns -0 into 0
+}
+`,psol:`def product_except_self(nums):
+    out = [1] * len(nums)
+    left = 1
+    for i in range(len(nums)):
+        out[i] = left
+        left *= nums[i]
+    right = 1
+    for i in range(len(nums) - 1, -1, -1):
+        out[i] *= right
+        right *= nums[i]
+    return out
+`,why:'<p>Two passes, so O(n) time, and O(1) space besides the result. Zeroes need no special case, which is the advantage over dividing the total product.</p>'});
+
+prDsa({id:'subarray-sum-k',lv:'m',les:['al-prefix','al-hash'],t:'Subarray sum equals k',js:'subarraySum(nums, k)',py:'subarray_sum(nums, k)',
+d:'Count the subarrays that add up to k in O(n) with prefix sums and a hash map. Solve it in JavaScript or Python and run the tests.',
+q:`<p>Return how many runs of neighbouring items in <code>nums</code> add up to exactly <code>k</code>. The numbers can be negative.</p>
+<pre>nums = [1, 1, 1], k = 2  ->  2
+nums = [1, 2, 3], k = 3  ->  2   ([1, 2] and [3])</pre>`,
+cases:[['[1, 1, 1], k = 2',1,[[1,1,1],2],2],['[1, 2, 3], k = 3',1,[[1,2,3],3],2],['Negative numbers',0,[[1,-1,0],0],3],['No match',0,[[1,2],10],0],['Empty array with k = 0',0,[[],0],0],['A mix of signs',0,[[3,4,-7,1,3,3,1,-4],7],4]],
+more:[['Large input runs fast',`const a=new Array(100000).fill(1);const s=Date.now();t.eq(subarraySum(a,50000),50001);t.ok(Date.now()-s<1000,'aim for O(n)');`,`import time
+a = [1] * 100000
+s = time.time()
+assert subarray_sum(a, 50000) == 50001
+assert time.time() - s < 3, "aim for O(n)"`]],
+hints:['The sum of a run is the difference of two prefix sums.','At each item, count how many earlier prefix sums equal sum - k. Keep those counts in a map that starts with 0 seen once.'],
+sol:`function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]);
+  let sum = 0, count = 0;
+  for (const x of nums) {
+    sum += x;
+    count += seen.get(sum - k) ?? 0;
+    seen.set(sum, (seen.get(sum) ?? 0) + 1);
+  }
+  return count;
+}
+`,psol:`def subarray_sum(nums, k):
+    seen = {0: 1}
+    total = count = 0
+    for x in nums:
+        total += x
+        count += seen.get(total - k, 0)
+        seen[total] = seen.get(total, 0) + 1
+    return count
+`,why:'<p>O(n) time and space. A sliding window doesn\'t work here, because a negative number can lower the sum when the window grows. The <code>0</code> in the map stands for the empty prefix, so runs that start at index 0 are counted.</p>'});
+
+prDsa({id:'min-subarray-len',lv:'m',les:['al-window'],t:'Smallest subarray with a given sum',js:'minSubarrayLen(target, nums)',py:'min_subarray_len(target, nums)',
+d:'Find the shortest subarray with a sum of at least target using a sliding window. Practice in JavaScript or Python with tests in your browser.',
+q:`<p>All numbers in <code>nums</code> are positive. Return the length of the shortest run of neighbouring items with a sum of <b>at least</b> <code>target</code>. Return <code>0</code> if there isn't one.</p>
+<pre>target = 7, nums = [2, 3, 1, 2, 4, 3]  ->  2   ([4, 3])</pre>`,
+cases:[['target 7, [2, 3, 1, 2, 4, 3]',1,[7,[2,3,1,2,4,3]],2],['Not possible',1,[11,[1,1,1]],0],['One item is enough',0,[4,[1,4,4]],1],['Needs the whole array',0,[15,[1,2,3,4,5]],5],['Empty array',0,[3,[]],0]],
+more:[['Large input runs fast',`const a=new Array(200000).fill(1);const s=Date.now();t.eq(minSubarrayLen(100000,a),100000);t.ok(Date.now()-s<1000,'use a sliding window');`,`import time
+a = [1] * 200000
+s = time.time()
+assert min_subarray_len(100000, a) == 100000
+assert time.time() - s < 3, "use a sliding window"`]],
+hints:['Add items on the right until the sum is large enough.','While the sum is large enough, record the length and remove the item on the left.'],
+sol:`function minSubarrayLen(target, nums) {
+  let left = 0, sum = 0, best = Infinity;
+  for (let right = 0; right < nums.length; right++) {
+    sum += nums[right];
+    while (sum >= target) {
+      best = Math.min(best, right - left + 1);
+      sum -= nums[left];
+      left++;
+    }
+  }
+  return best === Infinity ? 0 : best;
+}
+`,psol:`def min_subarray_len(target, nums):
+    left = total = 0
+    best = float("inf")
+    for right, x in enumerate(nums):
+        total += x
+        while total >= target:
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    return 0 if best == float("inf") else best
+`,why:'<p>Each item enters the window once and leaves at most once, so it\'s O(n) with O(1) space. The length is recorded inside the inner loop, because you want the shortest window that still works.</p>'});
+
+prDsa({id:'container-water',lv:'m',les:['al-twoptr'],t:'Container with most water',js:'maxArea(heights)',py:'max_area(heights)',
+d:'Solve Container With Most Water with two pointers in O(n). Write the solution in JavaScript or Python and run the tests in your browser.',
+q:`<p>Each number is the height of a wall, and the walls stand one step apart. Choose two walls that hold the most water between them. The amount is the distance between them times the shorter height. Return that amount.</p>
+<pre>[1, 8, 6, 2, 5, 4, 8, 3, 7]  ->  49   (heights 8 and 7, 7 steps apart)</pre>`,
+cases:[['[1, 8, 6, 2, 5, 4, 8, 3, 7]',1,[[1,8,6,2,5,4,8,3,7]],49],['Two walls',1,[[1,1]],1],['Tall walls close together',0,[[1,2,100,100,2,1]],100],['Rising heights',0,[[1,2,3,4,5]],6],['A wall of height 0',0,[[0,5]],0]],
+more:[['Large input runs fast',`const a=new Array(100000).fill(3);const s=Date.now();t.eq(maxArea(a),299997);t.ok(Date.now()-s<1000,'aim for O(n)');`,`import time
+a = [3] * 100000
+s = time.time()
+assert max_area(a) == 299997
+assert time.time() - s < 3, "aim for O(n)"`]],
+hints:['Start with the two outer walls, which are the furthest apart.','Move the shorter wall inwards. Moving the taller one can never give more water.'],
+sol:`function maxArea(heights) {
+  let l = 0, r = heights.length - 1, best = 0;
+  while (l < r) {
+    best = Math.max(best, (r - l) * Math.min(heights[l], heights[r]));
+    if (heights[l] < heights[r]) l++;
+    else r--;
+  }
+  return best;
+}
+`,psol:`def max_area(heights):
+    l, r, best = 0, len(heights) - 1, 0
+    while l < r:
+        best = max(best, (r - l) * min(heights[l], heights[r]))
+        if heights[l] < heights[r]:
+            l += 1
+        else:
+            r -= 1
+    return best
+`,why:'<p>The shorter wall limits the height. With any closer partner it holds less water than now, so it can be dropped. Each step drops one wall: O(n) time and O(1) space.</p>'});
+
+prDsa({id:'three-sum',lv:'m',les:['al-twoptr'],t:'Three sum',js:'threeSum(nums)',py:'three_sum(nums)',cmp:'groups',
+d:'Find all unique triplets that add up to zero by sorting and using two pointers. Solve 3Sum in JavaScript or Python with tests.',
+q:`<p>Return every <b>different</b> set of three numbers from <code>nums</code> that adds up to 0. Each position can be used once per set, and the same set must not appear twice. The order doesn't matter.</p>
+<pre>[-1, 0, 1, 2, -1, -4]  ->  [[-1, -1, 2], [-1, 0, 1]]</pre>
+<p>Aim for O(n²) time.</p>`,
+cases:[['[-1, 0, 1, 2, -1, -4]',1,[[-1,0,1,2,-1,-4]],[[-1,-1,2],[-1,0,1]]],['No answer',1,[[1,2,3]],[]],['All zeroes',0,[[0,0,0,0]],[[0,0,0]]],['Many repeats',0,[[-2,0,0,2,2]],[[-2,0,2]]],['Fewer than three numbers',0,[[0,0]],[],[[]],[]]],
+more:[['Larger input runs fast',`const a=Array.from({length:1500},(_,i)=>i+1);const s=Date.now();t.eq(threeSum(a),[]);t.ok(Date.now()-s<1500,'aim for O(n^2)');`,`import time
+a = list(range(1, 801))
+s = time.time()
+assert three_sum(a) == []
+assert time.time() - s < 5, "aim for O(n^2)"`]],
+hints:['Sort first. Fix one number, and look for a pair that adds up to its negative.','Skip a fixed number that equals the one before it. After a match, move past equal numbers too.'],
+sol:`function threeSum(nums) {
+  const a = [...nums].sort((x, y) => x - y);
+  const out = [];
+  for (let i = 0; i < a.length - 2; i++) {
+    if (a[i] > 0) break;                       // three positive numbers can't make 0
+    if (i > 0 && a[i] === a[i - 1]) continue;
+    let l = i + 1, r = a.length - 1;
+    while (l < r) {
+      const sum = a[i] + a[l] + a[r];
+      if (sum < 0) l++;
+      else if (sum > 0) r--;
+      else {
+        out.push([a[i], a[l], a[r]]);
+        l++;
+        r--;
+        while (l < r && a[l] === a[l - 1]) l++;
+      }
+    }
+  }
+  return out;
+}
+`,psol:`def three_sum(nums):
+    a = sorted(nums)
+    out = []
+    for i in range(len(a) - 2):
+        if a[i] > 0:  # three positive numbers can't make 0
+            break
+        if i > 0 and a[i] == a[i - 1]:
+            continue
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            total = a[i] + a[l] + a[r]
+            if total < 0:
+                l += 1
+            elif total > 0:
+                r -= 1
+            else:
+                out.append([a[i], a[l], a[r]])
+                l += 1
+                r -= 1
+                while l < r and a[l] == a[l - 1]:
+                    l += 1
+    return out
+`,why:'<p>Sorting costs O(n log n), and the pair search runs once for each number, so the total is O(n²). Skipping equal neighbours avoids duplicates without a set of results.</p>'});
+
+prDsa({id:'first-last-position',g:'dsa-s',lv:'m',les:['al-bsearch'],t:'First and last position',js:'searchRange(nums, target)',py:'search_range(nums, target)',
+d:'Find the first and last position of a value in a sorted array with two binary searches. JavaScript or Python, with tests in your browser.',
+q:`<p><code>nums</code> is sorted and can hold duplicates. Return the first and the last index of <code>target</code>, or <code>[-1, -1]</code> if it isn't there.</p>
+<pre>nums = [5, 7, 7, 8, 8, 10], target = 8  ->  [3, 4]</pre>
+<p>Aim for O(log n) time.</p>`,
+cases:[['Target 8',1,[[5,7,7,8,8,10],8],[3,4]],['Missing value',1,[[5,7,7,8,8,10],6],[-1,-1]],['Empty array',0,[[],0],[-1,-1]],['All equal',0,[[2,2,2],2],[0,2]],['At the edges',0,[[1,2,3],1],[0,0],[[1,2,3],3],[2,2]],['Larger than everything',0,[[1,2],5],[-1,-1]]],
+more:[['Reads few items',`const a=new Array(100000).fill(7);let reads=0;const p=new Proxy(a,{get(o,k){if(/^\\d+$/.test(String(k)))reads++;return o[k];}});t.eq(searchRange(p,7),[0,99999]);t.ok(reads<200,'use binary search for both ends (read '+reads+' items)');`,`class _L(list):
+    reads = 0
+    def __getitem__(self, i):
+        _L.reads += 1
+        return list.__getitem__(self, i)
+assert list(search_range(_L([7] * 100000), 7)) == [0, 99999]
+assert _L.reads < 200, "use binary search for both ends"`]],
+hints:['Write one helper: the first index where the value is at least x.','The first position is the first index with a value >= target. The last is one before the first index with a value > target.'],
+sol:`function searchRange(nums, target) {
+  const firstIndex = test => {
+    let lo = 0, hi = nums.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (test(nums[mid])) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  };
+  const first = firstIndex(v => v >= target);
+  if (first === nums.length || nums[first] !== target) return [-1, -1];
+  return [first, firstIndex(v => v > target) - 1];
+}
+`,psol:`def search_range(nums, target):
+    def first_index(test):
+        lo, hi = 0, len(nums)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if test(nums[mid]):
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+
+    first = first_index(lambda v: v >= target)
+    if first == len(nums) or nums[first] != target:
+        return [-1, -1]
+    return [first, first_index(lambda v: v > target) - 1]
+`,why:'<p>Two boundary searches, each O(log n). Finding one match and walking outwards looks fine, but it\'s O(n) when the whole array holds the same value. In Python, <code>bisect_left</code> and <code>bisect_right</code> do the same.</p>'});
+
+prDsa({id:'search-rotated',g:'dsa-s',lv:'m',les:['al-bsanswer'],t:'Search in a rotated sorted array',js:'searchRotated(nums, target)',py:'search_rotated(nums, target)',
+d:'Search a rotated sorted array in O(log n): find the sorted half, then choose a side. Solve it in JavaScript or Python with tests.',
+q:`<p>A sorted array without duplicates was rotated, for example from <code>[0, 1, 2, 4, 5, 6, 7]</code> to <code>[4, 5, 6, 7, 0, 1, 2]</code>. Return the index of <code>target</code>, or <code>-1</code>.</p>
+<pre>nums = [4, 5, 6, 7, 0, 1, 2], target = 0  ->  4</pre>
+<p>Aim for O(log n) time.</p>`,
+cases:[['Target 0',1,[[4,5,6,7,0,1,2],0],4],['Missing value',1,[[4,5,6,7,0,1,2],3],-1],['Not rotated',0,[[1,2,3,4,5],4],3],['Two items',0,[[3,1],1],1,[[3,1],3],0],['Empty, and one item',0,[[],1],-1,[[1],1],0],['Every position',0,[[6,7,1,2,3,4,5],6],0,[[6,7,1,2,3,4,5],7],1,[[6,7,1,2,3,4,5],1],2,[[6,7,1,2,3,4,5],5],6]],
+hints:['Cut the array in the middle. At least one half is in sorted order.','Find the sorted half by comparing nums[lo] with nums[mid]. If the target lies within its limits, go there. If not, go to the other half.'],
+sol:`function searchRotated(nums, target) {
+  let lo = 0, hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (nums[mid] === target) return mid;
+    if (nums[lo] <= nums[mid]) {
+      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {
+      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}
+`,psol:`def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+`,why:'<p>Each step drops half of the range, so it\'s O(log n). The <code>&lt;=</code> in <code>nums[lo] &lt;= nums[mid]</code> matters when two items are left and <code>lo</code> and <code>mid</code> are the same index.</p>'});
+
+prDsa({id:'min-reading-speed',g:'dsa-s',lv:'m',les:['al-bsanswer'],t:'Smallest reading speed',js:'minSpeed(piles, hours)',py:'min_speed(piles, hours)',
+d:'Find the smallest speed that finishes in time with binary search on the answer. Practice this pattern in JavaScript or Python with tests.',
+q:`<p>You have piles of pages to read, and <code>hours</code> hours. Each hour you choose one pile and read up to <code>s</code> pages from it. If the pile has fewer pages left, you finish it and rest until the next hour. Return the smallest whole number <code>s</code> that lets you finish in time.</p>
+<p>There are never more piles than hours, so an answer always exists.</p>
+<pre>piles = [3, 6, 7, 11], hours = 8  ->  4</pre>`,
+cases:[['[3, 6, 7, 11] in 8 hours',1,[[3,6,7,11],8],4],['One hour for each pile',1,[[30,11,23,4,20],5],30],['One extra hour',0,[[30,11,23,4,20],6],23],['Plenty of time',0,[[5],100],1],['One pile',0,[[10],3],4]],
+more:[['Very large piles',`const s=Date.now();t.eq(minSpeed([1000000000],2),500000000);t.ok(Date.now()-s<1000,'don\\'t try every speed: use binary search');`,`import time
+s = time.time()
+assert min_speed([1000000000], 2) == 500000000
+assert time.time() - s < 3, "don't try every speed: use binary search"`]],
+hints:['If a speed is fast enough, every higher speed is too. So the speeds go no, no, no, yes, yes.','Search between 1 and the largest pile. At speed s, a pile of p pages takes ceil(p / s) hours.'],
+sol:`function minSpeed(piles, hours) {
+  const hoursAt = s => piles.reduce((total, p) => total + Math.ceil(p / s), 0);
+  let lo = 1, hi = Math.max(...piles);
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (hoursAt(mid) <= hours) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+`,psol:`def min_speed(piles, hours):
+    def hours_at(s):
+        return sum((p + s - 1) // s for p in piles)  # rounds up
+
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if hours_at(mid) <= hours:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+`,why:'<p>This is binary search on the answer. Each check costs O(n), and there are about log₂(largest pile) checks, so the total is O(n log m). The same shape solves shipping capacity and splitting an array into k parts.</p>'});
+
+prDsa({id:'merge-sort',g:'dsa-s',lv:'m',les:['al-merge','al-recursion'],t:'Merge sort',js:'mergeSort(nums)',py:'merge_sort(nums)',
+d:'Write merge sort yourself: split, sort the halves and merge. Run your JavaScript or Python solution against tests in your browser.',
+q:`<p>Return a new array with the numbers of <code>nums</code> in ascending order. Write merge sort yourself, without the built-in sort.</p>
+<pre>[5, 2, 8, 1]  ->  [1, 2, 5, 8]</pre>`,
+cases:[['[5, 2, 8, 1]',1,[[5,2,8,1]],[1,2,5,8]],['Empty, and one item',1,[[]],[],[[3]],[3]],['Duplicates and negative numbers',0,[[3,-1,3,0,-1]],[-1,-1,0,3,3]],['Compares numbers, not text',0,[[10,9,1,100]],[1,9,10,100]],['Already sorted, and reversed',0,[[1,2,3]],[1,2,3],[[3,2,1]],[1,2,3]]],
+more:[['The built-in sort isn\'t used',`const S=Array.prototype.sort,T=Array.prototype.toSorted;let used=false;Array.prototype.sort=function(...a){used=true;return S.apply(this,a);};if(T)Array.prototype.toSorted=function(...a){used=true;return T.apply(this,a);};try{mergeSort([3,1,2]);}finally{Array.prototype.sort=S;if(T)Array.prototype.toSorted=T;}t.ok(!used,'write the sort yourself');`,`import builtins
+_real = builtins.sorted
+def _no(*a, **k):
+    raise AssertionError("write the sort yourself")
+builtins.sorted = _no
+try:
+    assert merge_sort([3, 1, 2]) == [1, 2, 3]
+finally:
+    builtins.sorted = _real`],
+['Large input runs fast',`const a=Array.from({length:50000},(_,i)=>(i*7919)%50021);const e=[...a].sort((x,y)=>x-y);const s=Date.now();const r=mergeSort(a);t.ok(Array.isArray(r)&&r.length===e.length&&r.every((x,i)=>x===e[i]),'the result isn\\'t sorted correctly');t.ok(Date.now()-s<1500,'aim for O(n log n)');`,`import time
+a = [(i * 7919) % 20011 for i in range(20000)]
+e = sorted(a)
+s = time.time()
+assert merge_sort(a) == e
+assert time.time() - s < 5, "aim for O(n log n)"`]],
+hints:['An array with 0 or 1 items is already sorted. That\'s the base case.','Sort both halves with the same function. Then merge them by taking the smaller front item each time.'],
+sol:`function mergeSort(nums) {
+  if (nums.length <= 1) return [...nums];
+  const mid = nums.length >> 1;
+  const left = mergeSort(nums.slice(0, mid));
+  const right = mergeSort(nums.slice(mid));
+  const out = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) out.push(left[i++]);
+    else out.push(right[j++]);
+  }
+  while (i < left.length) out.push(left[i++]);
+  while (j < right.length) out.push(right[j++]);
+  return out;
+}
+`,psol:`def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums[:]
+    mid = len(nums) // 2
+    left, right = merge_sort(nums[:mid]), merge_sort(nums[mid:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]
+`,why:'<p>There are log n levels of splitting, and each level merges n items: O(n log n) in every case, with O(n) extra space. The <code>&lt;=</code> keeps equal items in their order, so the sort is stable.</p>'});
+
+prDsa({id:'kth-largest',g:'dsa-s',lv:'m',les:['al-quick','al-structures'],t:'Kth largest element',js:'kthLargest(nums, k)',py:'kth_largest(nums, k)',
+d:'Find the kth largest element with quickselect or a heap. Write it in JavaScript or Python and run the tests in your browser.',
+q:`<p>Return the <code>k</code>th largest number in <code>nums</code>, counting duplicates. <code>k</code> is always valid.</p>
+<pre>nums = [3, 2, 1, 5, 6, 4], k = 2           ->  5
+nums = [3, 2, 3, 1, 2, 4, 5, 5, 6], k = 4  ->  4</pre>
+<p>Sorting works. Can you do it without sorting everything?</p>`,
+cases:[['k = 2',1,[[3,2,1,5,6,4],2],5],['With duplicates, k = 4',1,[[3,2,3,1,2,4,5,5,6],4],4],['One item',0,[[7],1],7],['The smallest',0,[[2,1,3],3],1],['Negative numbers',0,[[-5,-2,-9],1],-2],['Compares numbers, not text',0,[[10,9,100],2],10]],
+more:[['Many equal items',`const a=new Array(50000).fill(4);a[100]=9;const s=Date.now();t.eq(kthLargest(a,2),4);t.ok(Date.now()-s<1500,'equal items make a simple partition slow');`,`import time
+a = [4] * 50000
+a[100] = 9
+s = time.time()
+assert kth_largest(a, 2) == 4
+assert time.time() - s < 5, "equal items make a simple partition slow"`]],
+hints:['Choose a pivot at random and split the numbers into larger, equal and smaller ones.','If k fits into the larger group, continue there. If it falls in the equal group, the pivot is the answer. If not, continue in the smaller group with a smaller k.'],
+sol:`function kthLargest(nums, k) {
+  let items = nums;
+  while (true) {
+    const pivot = items[Math.floor(Math.random() * items.length)];
+    const larger = items.filter(x => x > pivot);
+    const equal = items.filter(x => x === pivot).length;
+    if (k <= larger.length) items = larger;
+    else if (k <= larger.length + equal) return pivot;
+    else {
+      k -= larger.length + equal;
+      items = items.filter(x => x < pivot);
+    }
+  }
+}
+`,psol:`import heapq
+
+def kth_largest(nums, k):
+    heap = []                       # the k largest so far, smallest on top
+    for x in nums:
+        if len(heap) < k:
+            heapq.heappush(heap, x)
+        elif x > heap[0]:
+            heapq.heapreplace(heap, x)
+    return heap[0]
+`,why:'<p>The JavaScript version is quickselect with three groups: O(n) on average, and many equal items don\'t slow it down. It uses O(n) extra space, which an in-place partition avoids. The Python version keeps a heap of size k: O(n log k) time and O(k) space, and it also works for data that keeps arriving. Be ready to compare the two.</p>'});
+
+prDsa({id:'sort-colors',g:'dsa-s',lv:'m',les:['al-inplace','al-sorting'],t:'Sort colors',js:'sortColors(nums)',py:'sort_colors(nums)',cmp:'inplace',
+d:'Sort an array of 0s, 1s and 2s in place in one pass: the Dutch national flag problem in JavaScript or Python, with tests.',
+q:`<p><code>nums</code> holds only the numbers 0, 1 and 2. Sort it in place, without the built-in sort. The tests look at the array after your function has run.</p>
+<pre>[2, 0, 2, 1, 1, 0]  ->  [0, 0, 1, 1, 2, 2]</pre>
+<p>Can you do it in one pass with O(1) extra space?</p>`,
+cases:[['[2, 0, 2, 1, 1, 0]',1,[[2,0,2,1,1,0]],[0,0,1,1,2,2]],['[2, 0, 1]',1,[[2,0,1]],[0,1,2]],['Only one colour',0,[[1,1]],[1,1],[[2]],[2]],['Empty array',0,[[]],[]],['Reversed',0,[[2,2,1,1,0,0]],[0,0,1,1,2,2]]],
+hints:['Zeroes belong at the front and twos at the back. The ones then end up in the middle.','Keep low, i and high. After you swap a 2 to the back, don\'t move i: the item that came in hasn\'t been checked.'],
+sol:`function sortColors(nums) {
+  let low = 0, i = 0, high = nums.length - 1;
+  while (i <= high) {
+    if (nums[i] === 0) {
+      [nums[low], nums[i]] = [nums[i], nums[low]];
+      low++;
+      i++;
+    } else if (nums[i] === 2) {
+      [nums[high], nums[i]] = [nums[i], nums[high]];
+      high--;
+    } else i++;
+  }
+}
+`,psol:`def sort_colors(nums):
+    low, i, high = 0, 0, len(nums) - 1
+    while i <= high:
+        if nums[i] == 0:
+            nums[low], nums[i] = nums[i], nums[low]
+            low += 1
+            i += 1
+        elif nums[i] == 2:
+            nums[high], nums[i] = nums[i], nums[high]
+            high -= 1
+        else:
+            i += 1
+`,why:'<p>Everything before <code>low</code> is 0, everything after <code>high</code> is 2, and everything between <code>low</code> and <code>i</code> is 1. One pass, O(1) space. Counting the three values and writing them back also works, in two passes.</p>'});
+
+prDsa({id:'climb-stairs',g:'dsa-s',lv:'e',les:['al-recursion'],t:'Climbing stairs',js:'climbStairs(n)',py:'climb_stairs(n)',
+d:'Count the ways to climb stairs with recursion and memoization, or two variables. Solve it in JavaScript or Python and run the tests.',
+q:`<p>You climb a staircase with <code>n</code> steps, 1 or 2 steps at a time. Return the number of different ways to reach the top.</p>
+<pre>n = 2  ->  2   (1+1, 2)
+n = 3  ->  3   (1+1+1, 1+2, 2+1)</pre>`,
+cases:[['n = 2',1,[2],2],['n = 3',1,[3],3],['n = 1',0,[1],1],['n = 5',0,[5],8],['n = 10',0,[10],89]],
+more:[['n = 70 runs fast',`const s=Date.now();t.eq(climbStairs(70),308061521170129);t.ok(Date.now()-s<1000,'remember the results you already have');`,`assert climb_stairs(70) == 308061521170129`]],
+hints:['Your last move was from step n - 1 or from step n - 2. So how do their numbers of ways combine?','Plain recursion solves the same step again and again. Store each result, or go up from the bottom with two variables.'],
+sol:`function climbStairs(n) {
+  let previous = 1, current = 1;           // ways to reach step 0 and step 1
+  for (let step = 2; step <= n; step++) {
+    [previous, current] = [current, previous + current];
+  }
+  return current;
+}
+`,psol:`def climb_stairs(n):
+    previous, current = 1, 1  # ways to reach step 0 and step 1
+    for _ in range(2, n + 1):
+        previous, current = current, previous + current
+    return current
+`,why:'<p>ways(n) = ways(n - 1) + ways(n - 2), the Fibonacci rule. Plain recursion is exponential, and memoization makes it O(n). Only the last two values are needed, so the loop uses O(1) space.</p>'});
+
+// The second language for problems that were written in one, and their place in the DSA groups.
+const PR_ALT={
+'two-sum':{py:'two_sum(nums, target)',les:['al-hash','ir-patterns'],cases:[['[2, 7, 11, 15], 9',1,[[2,7,11,15],9],[0,1]],['[3, 2, 4], 6',1,[[3,2,4],6],[1,2]],['Same value twice',0,[[3,3],6],[0,1]],['Negative numbers',0,[[-3,4,3,90],0],[0,2]]],
+more:[['Large input runs fast','',`import time
+n = 200000
+s = time.time()
+assert list(two_sum(list(range(n)), 2 * n - 3)) == [n - 2, n - 1]
+assert time.time() - s < 3, "use a hash map, not two loops"`]],
+sol:`def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+`},
+'valid-parentheses':{py:'is_valid(s)',les:['al-structures','ir-patterns'],cases:[['Simple pairs',1,['()[]{}'],true],['Wrong order',1,['([)]'],false],['Nested',0,['{[]}'],true,['(([]){})'],true],['Left open or closed too early',0,['(('],false,['))'],false],['Empty string',0,[''],true]],
+sol:`def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack
+`},
+'longest-substring':{py:'length_of_longest_substring(s)',les:['al-window','ir-patterns'],cases:[['"abcabcbb"',1,['abcabcbb'],3],['"bbbbb"',1,['bbbbb'],1],['"pwwkew"',0,['pwwkew'],3],['Empty string and spaces',0,[''],0,[' '],1],['"abba"',0,['abba'],2]],
+more:[['Long input runs fast','',`import time
+s = time.time()
+assert length_of_longest_substring("abcdefghij" * 20000) == 10
+assert time.time() - s < 3, "use a sliding window"`]],
+sol:`def length_of_longest_substring(s):
+    last = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        if ch in last:
+            left = max(left, last[ch] + 1)
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+`},
+'merge-intervals':{g:'dsa-s',py:'merge(intervals)',les:['al-sorting'],cases:[['The example',1,[[[1,3],[2,6],[8,10],[15,18]]],[[1,6],[8,10],[15,18]]],['Touching intervals',1,[[[1,4],[4,5]]],[[1,5]]],['Unsorted input',0,[[[8,10],[1,3],[2,6]]],[[1,6],[8,10]]],['One inside another',0,[[[1,10],[2,3],[4,5]]],[[1,10]]],['Empty list',0,[[]],[]]],
+sol:`def merge(intervals):
+    out = []
+    for start, end in sorted(intervals):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+`},
+'max-subarray':{py:'max_sub_array(nums)',les:['al-inplace'],cases:[['The example',1,[[-2,1,-3,4,-1,2,1,-5,4]],6],['All negative',1,[[-3,-1,-2]],-1],['One item',0,[[5]],5],['Whole array',0,[[5,4,-1,7,8]],23]],
+more:[['Large input runs fast','',`import time
+a = [-2 if i % 3 == 0 else 1 for i in range(200000)]
+s = time.time()
+assert max_sub_array(a) == 2
+assert time.time() - s < 3, "aim for one pass"`]],
+sol:`def max_sub_array(nums):
+    here = best = nums[0]
+    for x in nums[1:]:
+        here = max(x, here + x)
+        best = max(best, here)
+    return best
+`},
+'binary-search':{g:'dsa-s',py:'binary_search(nums, target)',les:['al-bsearch'],cases:[['Finds a value',1,[[-1,0,3,5,9,12],9],4],['Missing value',1,[[-1,0,3,5,9,12],2],-1],['First and last',0,[[1,2,3],1],0,[[1,2,3],3],2],['Empty and single',0,[[],1],-1,[[4],4],0]],
+more:[['Uses binary search','',`class _L(list):
+    reads = 0
+    def __getitem__(self, i):
+        _L.reads += 1
+        return list.__getitem__(self, i)
+    def __iter__(self):
+        raise AssertionError("don't go through the whole list")
+    def __contains__(self, x):
+        raise AssertionError("don't go through the whole list")
+    def index(self, *a):
+        raise AssertionError("don't use index()")
+assert binary_search(_L(range(0, 2000, 2)), 1234) == 617
+assert _L.reads <= 30, "read about log2(n) items, not all of them"`]],
+sol:`def binary_search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+`},
+'py-palindrome':{g:'dsa',js:'isPalindrome(s)',les:['al-twoptr','al-strings'],cases:[['Panama',1,['A man, a plan, a canal: Panama'],true],['race a car',1,['race a car'],false],['Empty and punctuation only',0,[''],true,['.,!'],true],['Digits count',0,['0P'],false,['12321'],true]],
+sol:`function isPalindrome(s) {
+  const keep = c => /[a-z0-9]/i.test(c);
+  let l = 0, r = s.length - 1;
+  while (l < r) {
+    if (!keep(s[l])) l++;
+    else if (!keep(s[r])) r--;
+    else if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;
+    else {
+      l++;
+      r--;
+    }
+  }
+  return true;
+}
+`},
+'py-group-anagrams':{g:'dsa',js:'groupAnagrams(words)',cmp:'groups',les:['al-hash'],cases:[['The example',1,[['eat','tea','tan','ate','nat','bat']],[['eat','tea','ate'],['tan','nat'],['bat']]],['Empty string',0,[['']],[['']]],['No anagrams',0,[['a','b']],[['a'],['b']]],['Same letters, different counts',0,[['aab','abb']],[['aab'],['abb']]]],
+sol:`function groupAnagrams(words) {
+  const groups = new Map();
+  for (const word of words) {
+    const key = [...word].sort().join('');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(word);
+  }
+  return [...groups.values()];
+}
+`},
+'py-top-k':{g:'dsa',js:'topKFrequent(nums, k)',les:['al-hash','al-structures'],cases:[['The example',1,[[1,1,1,2,2,3],2],[1,2]],['One item',0,[[7],1],[7]],['Negative numbers',0,[[4,-1,-1,4,-1,2],2],[-1,4]]],
+sol:`function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);
+  return [...count]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([value]) => value);
+}
+`},
+'py-merge-sorted':{g:'dsa-s',js:'mergeSorted(a, b)',les:['al-merge'],cases:[['The example',1,[[1,3,5],[2,4,6]],[1,2,3,4,5,6]],['One list empty',0,[[],[1,2]],[1,2],[[3],[]],[3]],['Duplicates',0,[[1,2,2],[2,3]],[1,2,2,2,3]],['Different lengths',0,[[1],[0,2,4,6]],[0,1,2,4,6]]],
+more:[['Without sorting',`const S=Array.prototype.sort;Array.prototype.sort=()=>{throw new Error('sort() is not allowed here');};let r;try{r=mergeSorted([1,4],[2,3]);}finally{Array.prototype.sort=S;}t.eq(r,[1,2,3,4]);`,'']],
+sol:`function mergeSorted(a, b) {
+  const out = [];
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) out.push(a[i++]);
+    else out.push(b[j++]);
+  }
+  while (i < a.length) out.push(a[i++]);
+  while (j < b.length) out.push(b[j++]);
+  return out;
+}
+`}};
+for(const id in PR_ALT){const a=PR_ALT[id],p=PROBS.find(x=>x.id===id),L=a.js?'js':'py',sig=a.js||a.py,fn=sig.split('(')[0];
+  const t=prCases(fn,fn,a.cases,a.cmp,a.more)[L==='js'?0:1],st=prStub(sig,sig)[L==='js'?0:1];
+  if(a.g)p.g=a.g;p.les=a.les.concat(p.les.filter(l=>/^py-/.test(l)));p.alt={lang:L,fn,start:st,tests:t,sol:a.sol};}
+PROBS.forEach(p=>{if(p.alt)p.al=p.alt.lang;});
+// Problems are listed group by group, and Previous and Next follow the same order.
+PROBS.sort((a,b)=>PR_GROUPS.findIndex(g=>g[0]===a.g)-PR_GROUPS.findIndex(g=>g[0]===b.g));

@@ -221,7 +221,13 @@ function sIndex(){
     SIDX.push({id:'questions-'+m.id,t:m.title+' interview questions',meta:qCount(m)+' questions with answers',mod:m,tx:'all questions and answers mock interview',raw:''});
     SIDX.push({id:'quiz-'+m.id,t:m.title+' quiz',meta:m.quiz.length+' questions',mod:m,tx:m.quiz.map(q=>q.q+' '+q.e).join(' ').toLowerCase(),raw:''});
     if(m.cards.length)SIDX.push({id:'cards-'+m.id,t:m.title+' flashcards',meta:m.cards.length+' cards',mod:m,tx:m.cards.map(c=>strip(c.f+' '+c.b)).join(' ').toLowerCase(),raw:''});
-  });return SIDX;
+  });
+  // Subjects and coding problems. "dsa" finds the whole DSA group, and a problem is found by its name.
+  TRACKS.forEach(t=>SIDX.push({id:t.id,t:t.title+(t.id==='dsa'?': data structures and algorithms':' interview preparation'),meta:t.groups.flatMap(g=>g[2]).length+' topics',mod:{id:''},tx:(t.lead+' '+t.title+(t.id==='dsa'?' dsa dsa dsa dsa dsa dsa algorithm algorithms coding round':'')).toLowerCase(),raw:t.lead}));
+  SIDX.push({id:'practice-problems',t:'DSA and coding problems',meta:PROBS.length+' problems',mod:{id:''},tx:'dsa dsa dsa dsa dsa algorithm algorithms practice leetcode solve code javascript python typescript sql',raw:'Solve problems in your browser and run the tests.'});
+  SIDX.push({id:'practice',t:'Online compiler',meta:'JavaScript, TypeScript, Python, SQL',mod:{id:''},tx:'run code editor practice playground javascript typescript python sql',raw:'Write and run code in your browser.'});
+  PROBS.forEach(p=>{const g=PR_GROUPS.find(g=>g[0]===p.g),raw=(prIsDsa(p)?'DSA problem':'Coding problem')+' in '+prLangName(p)+'. '+g[1]+'.';SIDX.push({id:prRoute(p),t:p.t,meta:'Problem, '+PR_LV[p.lv].toLowerCase(),mod:{id:''},tx:(raw+' practice solve '+g[2]+(prIsDsa(p)?' algorithm':'')).toLowerCase(),raw});});
+  return SIDX;
 }
 function sQuery(q){
   const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);if(!toks.length)return[];
@@ -235,11 +241,11 @@ function snippet(e,q){if(!e.raw)return'';const toks=q.toLowerCase().split(/[^a-z
 function openSearch(){
   let ov=$('#search');
   if(!ov){ov=document.createElement('div');ov.id='search';ov.className='search';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Search lessons');
-    ov.innerHTML=`<div class="sbox"><div class="sin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="Search ${M.reduce((t,m)=>t+m.secs.length,0)} lessons" aria-label="Search lessons" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><ul class="sres" role="listbox"></ul><div class="sfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div></div>`;
+    ov.innerHTML=`<div class="sbox"><div class="sin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="Search ${M.reduce((t,m)=>t+m.secs.length,0)} lessons and ${PROBS.length} problems" aria-label="Search lessons and problems" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><ul class="sres" role="listbox"></ul><div class="sfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div></div>`;
     document.body.appendChild(ov);
     const inp=ov.querySelector('input'),ul=ov.querySelector('.sres');
     const draw=()=>{const q=inp.value;SRES=q.trim()?sQuery(q):M.map(m=>sIndex().find(e=>e.id===m.id));SSEL=Math.min(SSEL,Math.max(0,SRES.length-1));
-      ul.innerHTML=SRES.length?SRES.map((e,i)=>`<li><a href="${H(e.id)}" data-sid="${e.id}" role="option" aria-selected="${i===SSEL}" style="--mc:${MC(e.mod.id)}"><span class="st"><i></i>${esc(e.t)}</span><span class="sm">${esc(e.meta)}</span>${q.trim()?`<span class="sn">${snippet(e,q)}</span>`:''}</a></li>`).join(''):`<li class="sempty">No lessons match "${esc(q)}". Try a shorter or different word.</li>`;
+      ul.innerHTML=SRES.length?SRES.map((e,i)=>`<li><a href="${H(e.id)}" data-sid="${e.id}" role="option" aria-selected="${i===SSEL}" style="--mc:${MC(e.mod.id)}"><span class="st"><i></i>${esc(e.t)}</span><span class="sm">${esc(e.meta)}</span>${q.trim()?`<span class="sn">${snippet(e,q)}</span>`:''}</a></li>`).join(''):`<li class="sempty">Nothing matches "${esc(q)}". Try a shorter or different word.</li>`;
       const s=ul.querySelector('[aria-selected=true]');if(s)s.scrollIntoView({block:'nearest'});};
     inp.oninput=()=>{SSEL=0;draw();};
     inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();SSEL=Math.min(SRES.length-1,SSEL+1);draw();}else if(e.key==='ArrowUp'){e.preventDefault();SSEL=Math.max(0,SSEL-1);draw();}else if(e.key==='Enter'&&SRES[SSEL]){e.preventDefault();goTo(SRES[SSEL].id);}};
