@@ -1411,7 +1411,7 @@ function pfScene(sp){
   // "from" values are simply the current ones.
   const ACT={
     walk:(S,p,a,x)=>{const A=S.A[a],s=A.x,q=pfEase(p);A.x=pfLerp(s,x,q);A.w=Math.abs(x-s)*q/11;},
-    say:(S,p,a,t)=>{const A=S.A[a],same=A.bub===t;A.bub=t;A.bop=same?Math.max(A.bop,pfSeg(p,0,.2)):pfSeg(p,0,.2);},
+    say:(S,p,a,t)=>{const A=S.A[a],same=A.bub===t;A.bub=t;A.said=S.si;A.bop=same?Math.max(A.bop,pfSeg(p,0,.2)):pfSeg(p,0,.2);},
     hush:(S,p,a)=>{const A=S.A[a];A.bop=A.bop*(1-pfSeg(p,0,.3));},
     hop:(S,p,a)=>{S.A[a].hop=Math.sin(Math.PI*p)*22;},
     jump:(S,p,a)=>{S.A[a].jump=Math.abs(Math.sin(Math.PI*2*p))*(1-p*.3);},
@@ -1432,7 +1432,9 @@ function pfScene(sp){
   const F={title:sp.title,sub:sp.sub,w:W,h:H,
     init(){const I={},A={};for(const k in sp.items)I[k]=Object.assign({},itemDefault,sp.items[k],{held:null});
       for(const k in sp.cast){const c=sp.cast[k];A[k]={x:c.x,hop:0,w:0,bub:'',bop:0,jump:0,shake:0,nod:0,hold:[]};}return{I,A,party:0};},
-    phases(){let last='';return sp.steps.map(st=>{const[c0,d,...acts]=st;const c=c0||last;last=c;return{c,d,f:(S,p)=>{
+    phases(){let last='';return sp.steps.map((st,i)=>{const[c0,d,...acts]=st;const c=c0||last;last=c;return{c,d,f:(S,p)=>{S.si=i;
+      // A speech bubble fades by itself two steps after it was said.
+      for(const k in S.A){const A=S.A[k];if(A.bop>0&&A.said!=null&&A.said<i-1)A.bop*=1-pfSeg(p,0,.3);}
       // Bounces and wobbles last one step only.
       for(const k in S.A){const A=S.A[k];A.hop=0;A.jump=0;A.shake=0;A.nod=0;A.w=0;}if(S.party>=1)S.party=0;
       acts.forEach(a=>{const fn=ACT[a[0]];if(!fn)throw new Error('pfScene: unknown action '+a[0]);fn(S,p,...a.slice(1));});}};});},
