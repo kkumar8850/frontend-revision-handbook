@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=8217931569">
+<link rel="stylesheet" href="../app.css?v=24d5f9e4c8">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding practice","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice/"},{"@type":"ListItem","position":3,"name":"Highest paid employee in each department","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-top-earner-dept/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Highest paid employee in each department (SQL)","description":"Find the top earner in each department in SQL with a window function, keeping ties. Write the query and run it on a real database in your browser.","learningResourceType":"Practice problem","programmingLanguage":"SQL","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-top-earner-dept/"}]</script>
 </head>
 <body data-page="code">
@@ -55,8 +55,8 @@
 CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, salary INTEGER, dept_id INTEGER);
 INSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales');
 INSERT INTO employees VALUES (1, 'Asha', 90000, 1), (2, 'Ravi', 75000, 1), (3, 'Meera', 60000, 2), (4, 'John', 90000, 1), (5, 'Zoya', 55000, 2);</code></pre></details>
-  
-  <h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) numbers employees within each department.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Put that in a subquery or CTE and keep the rows where the rank is 1. RANK gives ties the same number.</p></details></div>
+  </div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) numbers employees within each department.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Put that in a subquery or CTE and keep the rows where the rank is 1. RANK gives ties the same number.</p></details></div>
   <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>WITH ranked AS (
   SELECT e.*, RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk
   FROM employees e
@@ -76,6 +76,6 @@ JOIN departments d ON d.id = e.dept_id;
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Coding practice</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=fd7fc80b42"></script>
+<script defer src="../app.js?v=a0406881ce"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=8217931569">
+<link rel="stylesheet" href="../app.css?v=24d5f9e4c8">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding practice","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice/"},{"@type":"ListItem","position":3,"name":"Headcount and average salary by department","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-dept-summary/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Headcount and average salary by department (SQL)","description":"Group and join in SQL to show headcount and average salary for each department, including empty ones. Runs on a real database in your browser.","learningResourceType":"Practice problem","programmingLanguage":"SQL","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-sql-dept-summary/"}]</script>
 </head>
 <body data-page="code">
@@ -55,8 +55,8 @@
 CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, salary INTEGER, dept_id INTEGER);
 INSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'Legal');
 INSERT INTO employees VALUES (1, 'Asha', 90000, 1), (2, 'Ravi', 75000, 1), (3, 'Meera', 60000, 2), (4, 'John', 81000, 1);</code></pre></details>
-  
-  <h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Start FROM departments and LEFT JOIN employees, so empty departments stay.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>COUNT(e.id), not COUNT(*), gives 0 for a department with no employees.</p></details><details class="cx-hint"><summary>Hint 3</summary><p>GROUP BY the department, then ORDER BY headcount DESC, department.</p></details></div>
+  </div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Start FROM departments and LEFT JOIN employees, so empty departments stay.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>COUNT(e.id), not COUNT(*), gives 0 for a department with no employees.</p></details><details class="cx-hint"><summary>Hint 3</summary><p>GROUP BY the department, then ORDER BY headcount DESC, department.</p></details></div>
   <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>SELECT d.name AS department,
        COUNT(e.id) AS headcount,
        ROUND(AVG(e.salary)) AS avg_salary
@@ -73,6 +73,6 @@ FROM departments;
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Coding practice</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=fd7fc80b42"></script>
+<script defer src="../app.js?v=a0406881ce"></script>
 </body>
 </html>
