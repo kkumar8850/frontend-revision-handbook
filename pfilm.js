@@ -119,5 +119,5 @@ const PFILM={
 }
 };
 // The captions in order, for the text version and the server-rendered page.
-const pfCaps=id=>PFILM[id].phases().map(p=>p.c);
+const pfCaps=id=>PFILM[id].phases().map(p=>p.c).filter((c,i,a)=>c&&c!==a[i-1]);
 const pfSteps=(esc,id)=>`<details class="pv-all"><summary>Read what happens, as text</summary><ol>${pfCaps(id).map(c=>`<li>${esc(c)}</li>`).join('')}</ol></details>`;

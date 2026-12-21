@@ -76,6 +76,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-rel li span{color:var(--mute);font-size:14.5px}
 /* Problem animations */
 .cx .pv{margin:28px 0 8px;border-radius:20px;padding:22px 18px}
+@media(max-width:560px){.cx .pv{margin-left:-10px;margin-right:-10px;padding:16px 6px;border-radius:14px}.cx .pv .viz-t,.cx .pv .viz-s,.cx .pv .pv-cap,.cx .pv .pf-bar,.cx .pv .pv-all{padding:0 8px}}
 .pv-stage{margin-top:14px}
 .pv-stage svg{display:block;width:100%;height:auto;max-height:420px}
 .pv .pv-cap{min-height:3.2em}
