@@ -37,7 +37,7 @@ const PFILM={
         else S.res={op:pfSeg(p,.75,1),s:`✗ ${need} is not in the Map`,ok:0};}});
       if(!last){
         P.push({d:850,c:`Not found, so remember ${v} → ${i} in the Map and move on.`,f:(S,p)=>{const q=pfEase(p);S.scan.op=1-pfSeg(p,0,.3);
-          S.tok={op:p<.92?1:0,x:pfLerp(cc(i),f.MX+24,q),y:pfLerp(92,f.my(i)+16,q)-Math.sin(Math.PI*q)*110,s:String(v)};
+          S.tok={op:p<.92?1:0,x:pfLerp(cc(i),f.MX+24,q),y:pfLerp(92,f.my(i)+16,q)-Math.sin(Math.PI*q)*80,s:String(v)};
           S.rows[i].op=pfSeg(p,.8,1);}});
       }else{
         P.push({d:1000,c:'Found it: 4 at index 3 and 7 at index 4 add up to 11.',f:(S,p)=>{S.arc=pfEase(p);S.cells[3].ok=pfSeg(p,.4,1);S.cells[4].ok=pfSeg(p,.4,1);}});
@@ -51,7 +51,7 @@ const PFILM={
     const el=(p,tag,a)=>{const e=p.append(tag);for(const k in a)e.attr(k,a[k]);return e;};
     const txt=(p,x,y,s,size,fill,w)=>el(p,'text',{x,y,'font-size':size||16,fill:fill||C.mute,'font-weight':w||400}).text(s);
     const head=g.append('g');txt(head,40,50,'nums');txt(head,f.MX,50,'seen (a Map)');
-    const tgt=txt(g,408,26,'target = 11',19,C.ink,600).attr('text-anchor','end');
+    const tgt=txt(g,120,50,'target = 11',19,C.ink,600);
     const rowG=f.N.slice(0,4).map((v,k)=>{const r=el(g,'g',{transform:`translate(${f.MX},${f.my(k)})`});
       const b=el(r,'rect',{width:156,height:32,rx:8,fill:C.cell,stroke:C.line,'stroke-width':1.5});txt(r,16,22,`${v}  →  ${k}`,19,C.ink);return{r,b};});
     const scan=el(g,'rect',{x:f.MX-4,width:164,height:40,rx:10,fill:'none','stroke-width':3});
