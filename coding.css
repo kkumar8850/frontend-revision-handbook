@@ -17,9 +17,11 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-lv-m{--lc:light-dark(#3443b8,#a3b0ff)}
 .cx-lv-h{--lc:light-dark(#a03e14,#ffa77a)}
 .cx-ok{color:var(--lc)}
-.cx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,3vw,44px);align-items:start;margin-top:28px}
+.cx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:'q ed' 'help ed';grid-template-rows:auto 1fr;column-gap:clamp(24px,3vw,44px);align-items:start;margin-top:28px}
+.cx-q{grid-area:q}.cx-help{grid-area:help}.cx-ed{grid-area:ed}
+.cx-help>.lh:first-child{margin-top:36px}
 .cx-q .prose{font-size:17px}
-.cx-q .lh{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;margin:36px 0 12px}
+.cx .lh{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;margin:36px 0 12px}
 .cx-ex{margin:8px 0 0;padding-left:22px;line-height:1.6}
 .cx-hints{display:grid;gap:8px;margin-top:10px}
 .cx-hint,.cx-sol,.cx-db{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -57,7 +59,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-t th,.cx-t td{border:1px solid #24335f;padding:3px 8px;text-align:left;white-space:nowrap}
 .cx-t th{color:#8fa0cc}
 .cx-note{margin:6px 12px;font-size:12.5px;color:#8fa0cc}
-@media(max-width:900px){.cx{grid-template-columns:minmax(0,1fr)}.cx-ed{position:static}.cxg textarea{max-height:none}}
+@media(max-width:900px){.cx{grid-template-columns:minmax(0,1fr);grid-template-areas:'q' 'ed' 'help';grid-template-rows:auto}.cx-ed{margin-top:24px}.cx-ed{position:static}.cxg textarea{max-height:none}}
 .cx-hub{margin-top:8px}
 .cx-count{min-height:1.5em;margin-top:12px}
 .cx-g{margin-top:36px}
