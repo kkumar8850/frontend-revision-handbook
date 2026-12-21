@@ -32,8 +32,8 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../app.css?v=282f9a83df">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Online compiler","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice/"},{"@type":"ListItem","position":3,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":4,"name":"Retry with delay","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-retry/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Retry with delay (JavaScript)","description":"Write an async retry helper in JavaScript that tries a failing call again after a delay and gives up after a limit. Test it in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-retry/"}]</script>
+<link rel="stylesheet" href="../app.css?v=419eee8272">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Coding problems","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-problems/"},{"@type":"ListItem","position":3,"name":"Retry with delay","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-retry/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Retry with delay (JavaScript)","description":"Write an async retry helper in JavaScript that tries a failing call again after a delay and gives up after a limit. Test it in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/practice-js-retry/"}]</script>
 </head>
 <body data-page="code">
 <header class="topbar">
@@ -52,6 +52,7 @@
 <header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Frontend classics</span></nav><h1>Retry with delay</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
   <div class="cx" data-pr="retry"><div class="cx-q"><div class="prose"><p>Write <code>retry(fn, retries, delay)</code>. <code>fn</code> returns a promise.</p>
 <ul><li>Call <code>fn</code>. If it resolves, resolve with its value.</li><li>If it rejects, wait <code>delay</code> ms and try again, up to <code>retries</code> more times.</li><li>If every try fails, reject with the last error.</li></ul></div>
+  
   
   <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Succeeds after two failures</li></ul></div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>A for loop from 0 to retries with try/await/catch inside.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Wait with await new Promise(r =&gt; setTimeout(r, delay)), but not after the last try.</p></details></div>
@@ -77,6 +78,6 @@
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">Coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=2421245463"></script>
+<script defer src="../app.js?v=9a5999863c"></script>
 </body>
 </html>

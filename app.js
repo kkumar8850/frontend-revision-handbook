@@ -731,7 +731,7 @@ function moduleHTML(x,m){
 // The kind of page an address shows. The design hangs on it: body[data-page].
 const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a><a href="${link('practice-problems')}">Coding problems</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=(link,id)=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a>${id==='practice'?'':`<a href="${link('practice-problems')}">Coding problems</a>`}<a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
 const MOCK_Q={"frontend-mock-interview":[["j","What does the DOCTYPE actually do?","html-head"],["j","What does !important do, and when is it acceptable?","css-cascade"],["j","What are the primitive types in JavaScript?","js-types"],["j","What happens during DNS lookup?","br-nav"],["m","Why does <p><div></div></p> cause a hydration error in React?","html-parse"],["m","What does :has() enable?","css-selectors"],["m","What is the temporal dead zone and why does it exist?","js-scope"],["m","Which HTTP methods are idempotent and why does it matter?","br-net"],["s","How would you test accessibility in CI and manually?","html-a11yp"],["s","How do design tokens fit into a design system?","css-arch"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","What is layer promotion, and can it go wrong?","br-render"]],"backend-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What is express.Router for?","ex-app"],["j","Why is a mutable default argument a problem?","py-basics"],["j","What does the lockfile do?","nd-modules"],["m","How do you limit concurrency?","nd-async"],["m","How do you write a middleware with options?","ex-middleware"],["m","What can be a dictionary key?","py-collections"],["m","What are streams and why use them?","nd-streams"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How would you speed up a slow Python script?","py-memory"],["s","What must you change to run several instances?","nd-scale"],["s","How do you prevent overselling?","py-db"]],"devops-mock-interview":[["j","What does chmod 644 mean?","lx-files"],["j","How do containers talk to each other?","dk-run"],["j","What's the structure of a workflow?","ci-actions"],["j","What does the kubelet do?","k8-arch"],["m","What is a zombie process?","lx-proc"],["m","Which Linux features make containers possible?","dk-what"],["m","Why \"build once, deploy many\"?","ci-pipeline"],["m","What is a DaemonSet for?","k8-work"],["s","How do you decide that a canary is bad?","ci-deploy"],["s","Would you run a database in Kubernetes?","k8-config"],["s","How do you move traffic from one region to another?","aw-edge"],["s","How do you secure a CI/CD pipeline?","ci-secure"]],"qa-mock-interview":[["j","What does \"tests wear out\" mean?","mt-basics"],["j","What do you check in an API test?","ap-basics"],["j","How do you find duplicates?","sq-select"],["j","How does Selenium work?","sl-core"],["m","What is pairwise testing?","mt-design"],["m","How do you run Postman tests in CI?","ap-postman"],["m","How do you get the newest order for each customer?","sq-joins"],["m","What causes a StaleElementReferenceException?","sl-waits"],["s","What is a breaking change?","ap-adv"]],"javascript-mock-interview":[["j","What are the primitive types in JavaScript?","js-types"],["j","What is an IIFE, and do we still need it?","js-scope"],["j","What are the differences between arrow functions and regular functions?","js-funcs"],["j","Which array methods mutate and which return new arrays?","js-objects"],["m","What are the rules that determine this?","js-this"],["m","What does class syntax give you beyond constructor functions?","js-classes"],["m","How does async/await relate to the event loop?","js-loop"],["m","What is the difference between returning and awaiting a promise inside try?","js-async"],["s","What does Reflect add when you use a Proxy?","js-meta"],["s","Why add jitter to exponential backoff?","js-asyncpat"],["s","How do you find a memory leak?","js-memory"],["s","How do you deduplicate concurrent identical requests?","js-asyncpat"]],"react-mock-interview":[["j","What is JSX and what does it compile to?","re-jsx"],["j","What is the Virtual DOM, really?","re-phases"],["j","Why doesn’t state update immediately after calling the setter?","re-state"],["j","Why does React need keys in lists?","re-keys"],["m","When does a React component re-render?","re-rerender"],["m","How would you debug a slow React page?","re-perf"],["m","What is a stale closure in React and how do you fix it?","re-hooks"],["m","What is useSyncExternalStore for?","re-morehooks"],["s","What’s your testing strategy for a React app?","re-testing"],["s","Why can't the commit phase be interrupted?","re-fiber"],["s","What would you check when upgrading a large app to React 19?","re-react19"],["s","How do you handle a chunk that fails to load?","re-suspense"]],"angular-mock-interview":[["j","What is a component in Angular?","ng-basics"],["j","How do components communicate in Angular?","ng-comm"],["j","What kinds of directives are there?","ng-directives"],["j","When does ngOnChanges run?","ng-lifecycle"],["m","When should you use effect?","ng-signals"],["m","How does change detection work in Angular?","ng-cd"],["m","How does hierarchical injection work?","ng-di"],["m","How do you avoid memory leaks with observables?","ng-rxjs"],["s","How do you refresh an expired token?","ng-http"],["s","How would you improve a slow Angular app?","ng-perf"],["s","How would you upgrade an app from Angular 14 to the current version?","ng-upgrade"],["s","How would you find out why the bundle is large?","ng-cli"]],"nodejs-mock-interview":[["j","Is Node.js single-threaded?","nd-arch"],["j","What does the lockfile do?","nd-modules"],["j","What happens if a middleware doesn't call next()?","nd-express"],["j","What makes an API RESTful?","nd-rest"],["m","How do you limit concurrency?","nd-async"],["m","What are streams and why use them?","nd-streams"],["m","How do you handle a CPU-heavy task in an API?","nd-scale"],["m","How do you sign out a user who has a JWT?","nd-auth"],["s","How do you find out that the event loop is blocked?","nd-loop"],["s","How do you handle two users editing the same record?","nd-db"],["s","What is a cache stampede?","nd-cache"],["s","How do you debug a memory leak in Node?","nd-prod"]],"python-mock-interview":[["j","Why is a mutable default argument a problem?","py-basics"],["j","What are *args and **kwargs?","py-functions"],["j","What are dunder methods?","py-oop"],["j","What do else and finally do in a try statement?","py-errors"],["m","What can be a dictionary key?","py-collections"],["m","Why use functools.wraps?","py-decorators"],["m","How would you process a file larger than memory?","py-iter"],["m","How do you add types to an old codebase?","py-typing"],["s","How would you speed up a slow Python script?","py-memory"],["s","How do you prevent overselling?","py-db"],["s","How do you change a large table without downtime?","py-db"]],"kubernetes-mock-interview":[["j","What does the kubelet do?","k8-arch"],["j","How do you get YAML quickly?","k8-kubectl"],["j","Why do you need a Service?","k8-net"],["j","What does OOMKilled mean?","k8-health"],["m","What is a DaemonSet for?","k8-work"],["m","Are Kubernetes Secrets encrypted?","k8-config"],["m","What is a PodDisruptionBudget?","k8-scale"],["m","What is a service account?","k8-secure"],["s","How do you manage 50 apps?","k8-argo"],["s","When would you not use a service mesh?","k8-ops"],["s","How do you upgrade a cluster?","k8-upgrade"],["s","Would you run a database in Kubernetes?","k8-config"]],"aws-mock-interview":[["m","How does AWS evaluate permissions?","aw-iam"],["m","How does a server in a private subnet reach the internet?","aw-vpc"],["m","How do you reduce Lambda cold starts?","aw-compute"],["m","How do you raise the cache hit rate?","aw-edge"],["s","What is the saga pattern?","aw-serverless"],["s","How do you design a highly available web app on AWS?","aw-design"],["s","How do you move traffic from one region to another?","aw-edge"],["s","What happens if one zone fails?","aw-design"]],"selenium-mock-interview":[["j","How does Selenium work?","sl-core"],["j","Why is Thread.sleep bad?","sl-waits"],["j","How do you work with a frame?","sl-actions"],["j","Order of TestNG annotations?","sl-testng"],["m","How do you run 500 tests faster?","sl-grid"],["m","A test passes locally and fails in CI. What do you do?","sl-trouble"],["m","What causes a StaleElementReferenceException?","sl-waits"],["m","How do you reach elements in a shadow DOM?","sl-actions"]]};
 // Mock interview pages: the main one, one for each subject, and one for each topic people look for most.
 // Each entry becomes its own page with the interview set to those topics. Its sample questions come from mock_samples.js (made by samples_build.js).
@@ -941,7 +941,7 @@ function route(){
   if(RENDERED!==h){
     RENDERED=h;document.body.dataset.page=kindOf(M,h);delete document.body.dataset.iv;
     $('#main').style.setProperty('--mc',m?MC(m.id):'var(--acc)');
-    $('#main').innerHTML=(info?infoPage(info):cx?codeHTML(cx):sub?subjectHTML(homeX(),sub):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H);if(les)markVisit(les.id);
+    $('#main').innerHTML=(info?infoPage(info):cx?codeHTML(cx):sub?subjectHTML(homeX(),sub):!m?home():les?`<div class="doc"><div class="doc-main">${lessonPage(m,les)}</div><aside class="rail" aria-label="On this page"></aside></div>`:iqp?questionsPage(m):qz?quizPage(m):fc?cardsPage(m):modPage(m))+footer(H,h);if(les)markVisit(les.id);
     if(!PATHMODE||FIRST_DONE){const S=typeof SEO==='object'?SEO:{};document.title=info?PAGES[info].title:cx?codeTitle(cx):sub?sub.seo:!m?(S.home||'Interview Revision'):les?(S[les.id]||les.h+': '+m.title+' interview questions'):iqp?qTitle(m,qCount(m)):qz?m.title+' Quiz: '+m.quiz.length+' Interview MCQs with Answers':fc?m.title+' Flashcards: '+m.cards.length+' Quick Revision Cards':(S[m.id]||m.title+' interview questions');}FIRST_DONE=true;
     const __vz=[...document.querySelectorAll('[data-viz]')];if(__vz.length)__d3().then(()=>__vz.forEach(el=>{if(!el.isConnected)return;const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class="viz-s">This visual could not load.</p>';console.error(err)}}),()=>__vz.forEach(el=>{el.innerHTML='<p class="viz-s">This visual could not load. Check your connection and reload the page.</p>';}));
     if(qz)quiz(m);
@@ -1835,8 +1835,7 @@ function compilerHTML(x){
   <div class="sec ide" id="ide"><div class="ide-bar"><div class="pl-tabs ide-l" role="group" aria-label="Language">${PR_IDE_LANGS.map(([k,n],i)=>`<button data-lang="${k}" aria-pressed="${i===0}">${n}</button>`).join('')}</div></div>
   <div class="ide-main"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.js</span></div><pre class="cx-start"><code>// The editor loads with JavaScript.</code></pre></div></div></div>
   <div class="ide-db" hidden><h2 class="lh">Sample database</h2><p class="cx-sub">Every run starts from a fresh copy, so you can insert, update or delete freely. Click a table to see its rows.</p><ul class="ide-tables">${PR_DB_TABLES.map(([t,c,d])=>`<li><button class="ide-t" data-table="${t}"><b>${t}</b><span>${x.esc(c)}</span><i>${x.esc(d)}</i></button></li>`).join('')}</ul><details class="cx-db"><summary>The SQL that creates it</summary><pre><code>${x.esc(PR_SAMPLE_DB)}</code></pre></details></div>
-  <a class="ide-promo" href="${x.H('practice-problems')}"><b>Want a challenge?</b><span>Try ${PROBS.length} interview problems with tests, hints and solutions: debounce, Promise.all, two sum, SQL joins and more.</span></a>
-  <noscript><p>The compiler needs JavaScript. You can still read the <a href="${x.H('practice-problems')}">coding problems</a>.</p></noscript></div>`;
+  <noscript><p>The compiler needs JavaScript to run code.</p></noscript></div>`;
 }
 const prLes=(M,id)=>{for(const m of M){const s=m.secs.find(y=>y.id===id);if(s)return s;}return null;};
 // Problems that practise a lesson, for the "Practise this" box on lesson pages.
@@ -1849,7 +1848,7 @@ function prMeta(p){return `<p class="cx-meta"><span class="cx-lang cx-${p.lang}"
 function codeHubHTML(x,done){
   done=done||{};
   const n=PROBS.length,cnt=k=>PROBS.filter(p=>p.lang===k).length;
-  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice')}">Online compiler</a><span>/</span><span>Coding problems</span></nav><h1>Coding problems</h1>
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Coding problems</span></nav><h1>Coding problems</h1>
   <p class="lead">${n} interview problems to solve in your browser. Write your code, run it, and check it against tests. Hints are there when you're stuck.</p></header>
   <div class="sec cx-hub"><div class="pl-tabs cx-f" role="group" aria-label="Language"><button data-lang="" aria-pressed="true">All <i>${n}</i></button>${Object.keys(PR_LANG).map(k=>`<button data-lang="${k}" aria-pressed="false">${PR_LANG[k]} <i>${cnt(k)}</i></button>`).join('')}</div>
   <p class="lbl cx-count" role="status"></p>
@@ -1862,6 +1861,7 @@ function codePageHTML(x,p,M){
   const ex=(p.tests||[]).filter(t=>t.ex).concat((p.types||[]).filter(t=>t.ex));
   return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice-problems')}">Coding problems</a><span>/</span><span>${x.esc(grp[1])}</span></nav><h1>${x.esc(p.t)}</h1>${prMeta(p)}</header>
   <div class="cx" data-pr="${p.id}"><div class="cx-q"><div class="prose">${p.q}</div>
+  ${pvHTML(x,p)}
   ${p.lang==='sql'?`<details class="cx-db"><summary>Tables and sample data</summary><pre><code>${x.esc(p.db)}</code></pre></details>`:''}
   ${ex.length?`<h2 class="lh">Example tests</h2><ul class="cx-ex">${ex.map(t=>`<li>${x.esc(t.n)}</li>`).join('')}</ul>`:''}</div>
   <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints">${p.hints.map((h,k)=>`<details class="cx-hint"><summary>Hint ${k+1}</summary><p>${x.esc(h)}</p></details>`).join('')}</div>
@@ -1870,6 +1870,166 @@ function codePageHTML(x,p,M){
   <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span></div><pre class="cx-start"><code>${x.esc(p.start)}</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
   <nav class="pnav" aria-label="Problem navigation">${prev?`<a href="${x.H(prRoute(prev))}"><span>Previous problem</span><b>${x.esc(prev.t)}</b></a>`:`<a href="${x.H('practice-problems')}"><span>Back to</span><b>All coding problems</b></a>`}${next?`<a href="${x.H(prRoute(next))}"><span>Next problem</span><b>${x.esc(next.t)}</b></a>`:`<a href="${x.H('practice-problems')}"><span>Back to</span><b>All coding problems</b></a>`}</nav>`;
 }
+// Step-by-step animations for the coding problems.
+// Each entry has a title, a line under it, a list of frames (each with a caption, c) and a
+// draw function. draw(g, f, T, d3) puts frame f on the SVG group g; T is the transition to use,
+// so moving forward or back between frames both animate. The panel is always dark (.viz),
+// so the colours below are fixed rather than theme variables.
+const PVC={cell:'#1c2742',line:'#475577',ink:'#e8ecf5',mute:'#aab6cf',acc:'#8f8cff',yel:'#fcd34d',ok:'#51cf66',bad:'#ff8787',teal:'#3bc9db',okbg:'#173a2a',badbg:'#3a1d24',accbg:'#25265a'};
+
+// Small helpers shared by the animations.
+const pvTxt=(g,x,y,s,o)=>g.append('text').attr('x',x).attr('y',y).attr('fill',(o&&o.fill)||PVC.mute).attr('font-size',(o&&o.size)||13).attr('text-anchor',(o&&o.anchor)||'start').attr('font-weight',(o&&o.weight)||400).text(s);
+const pvOnce=(g,cls,make)=>{let s=g.select('.'+cls);if(s.empty()){s=g.append('g').attr('class',cls);make(s);}return s;};
+
+const PVIZ={
+'two-sum':{
+  title:'Watch the solution, step by step',
+  sub:'nums = [5, 2, 8, 4, 7] and target = 11. The Map remembers each number and where it was.',
+  w:640,h:320,
+  frames:[
+    {c:'The problem: find the two numbers in nums that add up to 11, and return their indexes.',i:-1,s:0},
+    {c:'Checking every pair takes O(n²) time. Instead, walk the array once and keep a Map of the numbers seen so far.',i:-1,s:0,idea:1},
+    {c:'i = 0: nums[0] is 5, so we need 11 − 5 = 6. The Map is empty, so 6 has not been seen.',i:0,need:6,r:'miss',s:0},
+    {c:'Store 5 → 0 in the Map, so a later number can find it. Then move on.',i:0,s:1},
+    {c:'i = 1: 2 needs 9. Not in the Map, so store 2 → 1.',i:1,need:9,r:'miss',s:2},
+    {c:'i = 2: 8 needs 3. Not in the Map, so store 8 → 2.',i:2,need:3,r:'miss',s:3},
+    {c:'i = 3: 4 needs 7. Not in the Map, so store 4 → 3.',i:3,need:7,r:'miss',s:4},
+    {c:'i = 4: 7 needs 4, and the Map already has 4 at index 3. That is the pair.',i:4,need:4,r:'hit',s:4,found:4},
+    {c:'Return [3, 4]. One pass over the array: O(n) time, plus O(n) space for the Map.',i:4,s:4,found:4,ans:1}
+  ],
+  draw(g,f,T){
+    const N=[5,2,8,4,7],TG=11,cx=k=>40+k*76,MX=470,my=r=>86+r*38;
+    pvOnce(g,'pv-fix',s=>{pvTxt(s,40,50,'nums');pvTxt(s,408,50,'target = '+TG,{anchor:'end',fill:PVC.ink,size:15,weight:600});pvTxt(s,MX,50,'seen: value → index');});
+    // The array.
+    const cell=g.selectAll('g.pv-cell').data(N.map((v,k)=>({v,k}))).join(e=>{const c=e.append('g').attr('class','pv-cell').attr('transform',d=>`translate(${cx(d.k)},64)`);
+      c.append('rect').attr('width',64).attr('height',56).attr('rx',10).attr('fill',PVC.cell).attr('stroke',PVC.line).attr('stroke-width',2);
+      c.append('text').attr('x',32).attr('y',36).attr('text-anchor','middle').attr('font-size',22).attr('font-weight',600).attr('fill',PVC.ink).text(d=>d.v);
+      c.append('text').attr('x',32).attr('y',80).attr('text-anchor','middle').attr('font-size',13).attr('fill',PVC.mute).text(d=>d.k);return c;});
+    const inAns=d=>f.ans&&(d.k===3||d.k===4);
+    cell.select('rect').transition(T).attr('stroke',d=>inAns(d)?PVC.ok:d.k===f.i?PVC.yel:PVC.line).attr('fill',d=>inAns(d)?PVC.okbg:d.k===f.i?'#2b3354':PVC.cell);
+    cell.transition(T).style('opacity',d=>f.ans&&!inAns(d)?.4:1);
+    // The i pointer.
+    const ptr=pvOnce(g,'pv-ptr',s=>{s.append('path').attr('d','M32 0 L42 14 L22 14 Z').attr('fill',PVC.yel);s.append('text').attr('x',32).attr('y',34).attr('text-anchor','middle').attr('font-size',15).attr('fill',PVC.yel).text('i');});
+    ptr.transition(T).attr('transform',`translate(${cx(Math.max(f.i,0))},156)`).style('opacity',f.i<0?0:1);
+    // need = target - nums[i], and what the Map says.
+    const nd=pvOnce(g,'pv-need',s=>{s.append('text').attr('class','a').attr('x',40).attr('y',232).attr('font-size',18).attr('fill',PVC.ink);s.append('text').attr('class','b').attr('x',40).attr('y',260).attr('font-size',15);});
+    nd.select('.a').text(f.need!=null?`need = ${TG} − ${N[f.i]} = ${f.need}`:f.idea?'Brute force: every pair, O(n²)':'');
+    nd.select('.b').attr('fill',f.r==='hit'?PVC.ok:f.r==='miss'?PVC.bad:PVC.mute).text(f.r==='hit'?`${f.need} is in the Map at index 3`:f.r==='miss'?`${f.need} is not in the Map`:f.idea?'Better: one pass with a Map, O(n)':'');
+    nd.interrupt().style('opacity',0).transition(T).style('opacity',1);
+    // The Map: rows slide in from the array cell they came from.
+    const rows=g.selectAll('g.pv-row').data(N.slice(0,f.s).map((v,k)=>({v,k})),d=>d.v).join(
+      e=>{const r=e.append('g').attr('class','pv-row').attr('transform',d=>`translate(${cx(d.k)},64)`).style('opacity',0);
+        r.append('rect').attr('width',150).attr('height',30).attr('rx',8).attr('fill',PVC.cell).attr('stroke',PVC.line).attr('stroke-width',1.5);
+        r.append('text').attr('x',16).attr('y',20).attr('font-size',15).attr('fill',PVC.ink).text(d=>`${d.v}  →  ${d.k}`);return r;},
+      u=>u,x=>x.transition(T).style('opacity',0).remove());
+    rows.transition(T).attr('transform',d=>`translate(${MX},${my(d.k)})`).style('opacity',1);
+    rows.select('rect').transition(T).attr('stroke',d=>d.v===f.found?PVC.ok:PVC.line).attr('fill',d=>d.v===f.found?PVC.okbg:PVC.cell);
+    // The answer.
+    const an=pvOnce(g,'pv-ans',s=>pvTxt(s,40,300,'return [3, 4]',{fill:PVC.ok,size:20,weight:700}));
+    an.transition(T).style('opacity',f.ans?1:0);
+  }
+},
+
+'debounce':{
+  title:'Watch debounce on a timeline',
+  sub:'save = debounce(save, 300). Someone types "hello" with a pause in the middle.',
+  w:640,h:300,
+  frames:(()=>{
+    const c=[[0,'h'],[100,'he'],[200,'hel'],[650,'hell'],[800,'hello']];
+    const T1=[[0,100,'cut'],[100,200,'cut']];
+    return [
+      {c:'The problem: every keystroke calls save(). Debounce should run save once, 300 ms after the last call of a burst.',now:null,k:0,tm:[],runs:[],calls:c},
+      {c:'Call 1 at 0 ms with "h": start a 300 ms timer.',now:0,k:1,tm:[[0,300,'live']],runs:[],calls:c},
+      {c:'Call 2 at 100 ms: clearTimeout cancels the old timer, and a new 300 ms timer starts.',now:100,k:2,tm:[[0,100,'cut'],[100,400,'live']],runs:[],calls:c},
+      {c:'Call 3 at 200 ms: cancel and restart again. Every call in a burst pushes the run later.',now:200,k:3,tm:T1.concat([[200,500,'live']]),runs:[],calls:c},
+      {c:'At 500 ms, 300 ms have passed with no new call. The timer fires and save("hel") runs with the last call’s argument.',now:500,k:3,tm:T1.concat([[200,500,'done']]),runs:[[500,'hel']],calls:c},
+      {c:'Call 4 at 650 ms starts a new burst and a new timer.',now:650,k:4,tm:T1.concat([[200,500,'done'],[650,950,'live']]),runs:[[500,'hel']],calls:c},
+      {c:'Call 5 at 800 ms cancels that timer and starts another.',now:800,k:5,tm:T1.concat([[200,500,'done'],[650,800,'cut'],[800,1100,'live']]),runs:[[500,'hel']],calls:c},
+      {c:'At 1100 ms the timer fires: save("hello") runs.',now:1100,k:5,tm:T1.concat([[200,500,'done'],[650,800,'cut'],[800,1100,'done']]),runs:[[500,'hel'],[1100,'hello']],calls:c},
+      {c:'5 calls, 2 runs. The trick is two lines: clearTimeout(timer), then timer = setTimeout(() => fn.apply(this, args), wait).',now:null,k:5,tm:T1.concat([[200,500,'done'],[650,800,'cut'],[800,1100,'done']]),runs:[[500,'hel'],[1100,'hello']],calls:c,end:1}
+    ];
+  })(),
+  draw(g,f,T){
+    const x=t=>110+t*(500/1200),Y={c:78,t:150,r:222};
+    pvOnce(g,'pv-fix',s=>{
+      pvTxt(s,16,Y.c+5,'save() call');pvTxt(s,16,Y.t+5,'timer');pvTxt(s,16,Y.r+5,'save runs');
+      s.append('line').attr('x1',x(0)).attr('x2',x(1200)).attr('y1',262).attr('y2',262).attr('stroke',PVC.line);
+      [0,200,400,600,800,1000,1200].forEach(t=>{s.append('line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',258).attr('y2',266).attr('stroke',PVC.line);pvTxt(s,x(t),284,t+(t?'':' ms'),{anchor:'middle',size:12});});
+    });
+    // The "now" line.
+    const nw=pvOnce(g,'pv-now',s=>{s.append('line').attr('y1',44).attr('y2',262).attr('stroke',PVC.yel).attr('stroke-dasharray','4 4');s.append('text').attr('y',36).attr('text-anchor','middle').attr('font-size',13).attr('fill',PVC.yel);});
+    nw.transition(T).attr('transform',`translate(${x(f.now==null?0:f.now)},0)`).style('opacity',f.now==null?0:1);
+    nw.select('text').text(f.now==null?'':f.now+' ms');
+    // Calls.
+    const cl=g.selectAll('g.pv-call').data(f.calls.slice(0,f.k),d=>d[0]).join(e=>{const c=e.append('g').attr('class','pv-call').attr('transform',d=>`translate(${x(d[0])},${Y.c})`).style('opacity',0);
+      c.append('circle').attr('r',7).attr('fill',PVC.teal);c.append('text').attr('y',-14).attr('text-anchor','middle').attr('font-size',13).attr('fill',PVC.ink).text(d=>`"${d[1]}"`);return c;},u=>u,x=>x.transition(T).style('opacity',0).remove());
+    cl.transition(T).style('opacity',1);
+    // Timers: a live timer is a dashed bar, a cancelled one is cut short with a cross, a finished one is green.
+    const tm=g.selectAll('g.pv-tm').data(f.tm,d=>d[0]).join(e=>{const t=e.append('g').attr('class','pv-tm').attr('transform',d=>`translate(${x(d[0])},${Y.t-13})`);
+      t.append('rect').attr('height',26).attr('rx',6).attr('width',0).attr('stroke-width',1.5);
+      t.append('text').attr('class','l').attr('x',8).attr('y',18).attr('font-size',12).attr('fill',PVC.ink);
+      t.append('text').attr('class','x').attr('y',19).attr('text-anchor','middle').attr('font-size',15).attr('font-weight',700).attr('fill',PVC.bad).text('×');return t;},u=>u,x=>x.transition(T).style('opacity',0).remove());
+    const wd=d=>x(d[1])-x(d[0]);
+    tm.select('rect').transition(T).attr('width',wd).attr('fill',d=>d[2]==='done'?PVC.okbg:d[2]==='cut'?'#2a3350':PVC.accbg).attr('stroke',d=>d[2]==='done'?PVC.ok:d[2]==='cut'?PVC.line:PVC.acc).attr('stroke-dasharray',d=>d[2]==='live'?'5 4':null);
+    tm.select('.l').text(d=>d[2]==='cut'?'':d[2]==='done'?'300 ms, fired':'300 ms');
+    tm.select('.x').transition(T).attr('x',wd).style('opacity',d=>d[2]==='cut'?1:0);
+    // Runs.
+    const rn=g.selectAll('g.pv-run').data(f.runs,d=>d[0]).join(e=>{const r=e.append('g').attr('class','pv-run').attr('transform',d=>`translate(${x(d[0])},${Y.r})`).style('opacity',0);
+      r.append('circle').attr('r',9).attr('fill',PVC.ok);r.append('text').attr('y',-16).attr('text-anchor','middle').attr('font-size',13).attr('font-weight',600).attr('fill',PVC.ok).text(d=>`save("${d[1]}")`);return r;},u=>u,x=>x.transition(T).style('opacity',0).remove());
+    rn.transition(T).style('opacity',1);
+    const sm=pvOnce(g,'pv-sum',s=>pvTxt(s,610,Y.c+5,'5 calls → 2 runs',{anchor:'end',fill:PVC.ok,size:15,weight:700}));
+    sm.transition(T).style('opacity',f.end?1:0);
+  }
+},
+
+'sql-no-orders':{
+  title:'Watch the query, row by row',
+  sub:'NOT EXISTS looks for a matching order for each customer. Customers with no match are kept.',
+  w:640,h:330,
+  frames:[
+    {c:'The problem: list the customers who have no rows in orders, sorted by name.',cur:0,m:[],done:{}},
+    {c:'NOT EXISTS checks each customer: is there any order whose customer_id equals this customer’s id?',cur:0,m:[],done:{}},
+    {c:'Asha (id 1) has orders 1 and 3, so an order exists. Skip Asha.',cur:1,m:[1,3],done:{1:0},q:'any order with customer_id = 1?  yes → skip'},
+    {c:'Ravi (id 2): no order has customer_id 2, so NOT EXISTS is true. Keep Ravi.',cur:2,m:[],done:{1:0,2:1},q:'any order with customer_id = 2?  no → keep'},
+    {c:'Meera (id 3) has order 2. Skip Meera.',cur:3,m:[2],done:{1:0,2:1,3:0},q:'any order with customer_id = 3?  yes → skip'},
+    {c:'John (id 4) has no orders. Keep John.',cur:4,m:[],done:{1:0,2:1,3:0,4:1},q:'any order with customer_id = 4?  no → keep'},
+    {c:'ORDER BY name gives John, Ravi. Avoid NOT IN here: one NULL customer_id in orders makes NOT IN return no rows at all.',cur:0,m:[],done:{1:0,2:1,3:0,4:1},res:1}
+  ],
+  draw(g,f,T){
+    const C=[[1,'Asha'],[2,'Ravi'],[3,'Meera'],[4,'John']],O=[[1,1,500],[2,3,200],[3,1,150]];
+    const CX=46,OX=360,ry=r=>92+r*34,cw=[50,110],ow=[50,120,90];
+    const table=(s,x0,title,cols,ws)=>{pvTxt(s,x0,40,title,{fill:PVC.ink,size:15,weight:600});let x=x0;cols.forEach((c,i)=>{pvTxt(s,x+10,70,c,{size:12});x+=ws[i];});};
+    pvOnce(g,'pv-fix',s=>{table(s,CX,'customers',['id','name'],cw);table(s,OX,'orders',['id','customer_id','amount'],ow);});
+    // Links from the current customer to its orders, drawn under the rows.
+    const lk=pvOnce(g,'pv-links',()=>{});
+    lk.selectAll('path').data(f.m.map(o=>[f.cur,o]),d=>d.join('-')).join(e=>e.append('path').attr('fill','none').attr('stroke',PVC.acc).attr('stroke-width',2).style('opacity',0)
+      .attr('d',d=>{const y1=ry(d[0]-1)+15,y2=ry(d[1]-1)+15;return `M${CX+160} ${y1} C ${CX+230} ${y1}, ${OX-70} ${y2}, ${OX} ${y2}`;}),u=>u,x=>x.transition(T).style('opacity',0).remove())
+      .transition(T).style('opacity',1);
+    const row=(sel,data,x0,ws,cls)=>g.selectAll('g.'+cls).data(data).join(e=>{const r=e.append('g').attr('class',cls).attr('transform',(d,i)=>`translate(${x0},${ry(i)})`);
+      r.append('rect').attr('width',ws.reduce((a,b)=>a+b,0)).attr('height',30).attr('rx',6).attr('fill',PVC.cell).attr('stroke',PVC.line).attr('stroke-width',1.5);
+      let x=0;ws.forEach((w,i)=>{r.append('text').attr('x',x+10).attr('y',20).attr('font-size',14).attr('fill',PVC.ink).text(d=>d[i]);x+=w;});return r;});
+    const cr=row(g,C,CX,cw,'pv-c'),orr=row(g,O,OX,ow,'pv-o');
+    const st=d=>f.done[d[0]];
+    cr.select('rect').transition(T).attr('stroke',d=>d[0]===f.cur?PVC.yel:st(d)===1?PVC.ok:PVC.line).attr('fill',d=>st(d)===1?PVC.okbg:d[0]===f.cur?'#2b3354':PVC.cell);
+    cr.transition(T).style('opacity',d=>st(d)===0&&d[0]!==f.cur?.4:1);
+    orr.select('rect').transition(T).attr('stroke',d=>f.m.includes(d[0])?PVC.acc:PVC.line).attr('fill',d=>f.m.includes(d[0])?PVC.accbg:PVC.cell);
+    // A tick or a cross beside each customer that has been checked.
+    const mk=g.selectAll('text.pv-mk').data(C).join(e=>e.append('text').attr('class','pv-mk').attr('x',CX-14).attr('y',(d,i)=>ry(i)+21).attr('text-anchor','middle').attr('font-size',17).attr('font-weight',700));
+    mk.text(d=>st(d)===1?'✓':st(d)===0?'×':'').attr('fill',d=>st(d)===1?PVC.ok:PVC.bad);
+    const q=pvOnce(g,'pv-q',s=>s.append('text').attr('x',CX).attr('y',250).attr('font-size',15).attr('fill',PVC.ink));
+    q.select('text').text(f.q||'').attr('fill',f.q&&/keep$/.test(f.q)?PVC.ok:f.q?PVC.bad:PVC.ink);
+    q.interrupt().style('opacity',0).transition(T).style('opacity',1);
+    // The result.
+    const rs=pvOnce(g,'pv-res',s=>{pvTxt(s,CX,300,'result',{fill:PVC.ink,size:15,weight:600});['John','Ravi'].forEach((n,i)=>{const p=s.append('g').attr('transform',`translate(${CX+80+i*100},280)`);p.append('rect').attr('width',86).attr('height',30).attr('rx',15).attr('fill',PVC.okbg).attr('stroke',PVC.ok);p.append('text').attr('x',43).attr('y',20).attr('text-anchor','middle').attr('font-size',14).attr('fill',PVC.ink).text(n);});});
+    rs.transition(T).style('opacity',f.res?1:0);
+  }
+}
+};
+
+// The server-rendered shell. The browser replaces it with the animation and its controls.
+function pvHTML(x,p){const v=PVIZ[p.id];if(!v)return'';
+  return `<div class="viz pv" data-viz="pv-${p.id}"><p class="viz-t">${x.esc(v.title)}</p><p class="viz-s">${x.esc(v.sub)}</p>${pvSteps(x.esc,v)}</div>`;}
+const pvSteps=(esc,v)=>`<details class="pv-all"><summary>Read all ${v.frames.length} steps as text</summary><ol>${v.frames.map(f=>`<li>${esc(f.c)}</li>`).join('')}</ol></details>`;
 // Coding practice: runs the reader's code in the browser and checks it against tests.
 // JavaScript runs in a Web Worker, so an endless loop can be stopped. TypeScript is checked by the real compiler
 // (typescript 6, loaded once in its own worker) and then runs as JavaScript. Python uses the Pyodide worker from
@@ -2329,6 +2489,24 @@ function mountProblem(p){
   let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st.c=p.start;cxSave();ta.focus();};
   cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }
+
+// Problem animations (pviz.js). The page calls VIZ['pv-<id>'] once D3 has loaded.
+function pvMount(el,id){
+  const v=PVIZ[id],n=v.frames.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.innerHTML=`<p class="viz-t">${esc(v.title)}</p><p class="viz-s">${esc(v.sub)}</p><div class="pv-stage"><svg viewBox="0 0 ${v.w} ${v.h}" role="img" aria-label="${esc(v.title)}"></svg></div><p class="step-note pv-cap" aria-live="polite"></p><div class="step-ctl"><button class="btn" data-a="back">Back</button><button class="btn pri" data-a="play">Play</button><button class="btn" data-a="next">Next</button><span class="cnt"></span></div>${pvSteps(esc,v)}`;
+  const g=d3.select(el).select('svg').append('g').attr('font-family','"JetBrains Mono",ui-monospace,monospace');
+  const cap=el.querySelector('.pv-cap'),cnt=el.querySelector('.cnt'),B=a=>el.querySelector(`[data-a=${a}]`);
+  let i=0,timer=null;
+  const label=()=>{B('play').textContent=timer?'Pause':i===n-1?'Play again':'Play';B('back').disabled=i===0;B('next').disabled=i===n-1;};
+  const show=(k,anim)=>{i=k;const T=d3.transition().duration(anim&&!reduce?700:0).ease(d3.easeCubicInOut);v.draw(g,v.frames[i],T);cap.textContent=v.frames[i].c;cnt.textContent=`Step ${i+1} of ${n}`;label();};
+  const stop=()=>{clearInterval(timer);timer=null;};
+  const tick=()=>{if(!el.isConnected){stop();return;}if(i>=n-1){stop();label();return;}show(i+1,true);if(i>=n-1){stop();label();}};
+  el.querySelector('.step-ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='play'){if(timer){stop();label();return;}const again=i===n-1;if(again)show(0,true);timer=setInterval(tick,3400);if(again)label();else tick();}
+    else{stop();show(Math.max(0,Math.min(n-1,i+(a==='next'?1:-1))),true);}};
+  show(0,false);
+}
+for(const id in PVIZ)VIZ['pv-'+id]=el=>pvMount(el,id);
 // Compares a spoken answer with the model answer, and measures how it was spoken. Everything runs in the browser.
 const IV_STOP=new Set(('a an the and or but if then else than so as at by for from in into of on off onto out over to up with without about after again against all also am any are aren be because been before being below between both can cannot could couldn did didn do does doesn doing don down during each either even ever every few further get gets getting give gives given go goes going got had has have having he her here hers him his how i ie eg etc is isn it its itself just keep keeps kept let lets like ll look lot made make makes making many may maybe me might mine more most much must my need needs needed never no nor not nothing now often one ones only other others our own part per put puts quite rather re really s said same say says see seen she should shouldn since some someone something still such t take takes taken tell than that their them themselves there these they thing things this those though three through thus time times together too two under until us use used uses useful using usually ve very via want wants was wasn way ways we well were what whatever when where whether which while who whole why will won would wouldn yes yet you your yours example means mean called good better best work works working first second new old know known while always sometimes instead able already another around enough far however').split(' '));
 // Words that count as the same idea. The first one is the form used for comparing.
