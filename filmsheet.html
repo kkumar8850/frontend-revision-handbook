@@ -1557,9 +1557,9 @@ pfAdd('deep-clone',(()=>{
   xs.forEach((x,i)=>{I['o'+i]=pfBox(x,30,ts[i],{w:ws[i],h:40,size:16,sub:subs[i]});I['c'+i]=pfBox(x,120,ts[i],{w:ws[i],h:40,size:16,op:0});
     I['p'+i]=pfChip(x+ws[i]/2,50,ts[i],{op:0,size:15});});
   const cx=i=>xs[i]+ws[i]/2;
-  const copy=(i,cap,say,seenId)=>[[cap,1100,['walk','cora',cx(i)],['set','o'+i,{hl:1}],['say','cora',say]],
+  const copy=(i,cap,say,seenId)=>[[cap,1100,['walk','cora',cx(i)],['set','o'+i,{hl:1}]],
     ['',800,['pick','cora','p'+i]],
-    ['',800,['drop','cora','p'+i,cx(i),140],['set','o'+i,{hl:0}],['hush','cora'],...(seenId?[['show',seenId]]:[])],
+    ['',800,['drop','cora','p'+i,cx(i),140],['set','o'+i,{hl:0}],...(seenId?[['show',seenId]]:[])],
     ['',300,['show','c'+i],['hide','p'+i]]];
   return{title:'Watch Cora make a deep copy',sub:'b = deepClone(a), where a = { n: 1, list: [1, { x: 2 }] }. Cora copies every level.',
     cast:{cora:{name:'Cora copies',col:'teal',x:40}},items:I,
@@ -1576,14 +1576,14 @@ pfAdd('deep-clone',(()=>{
 })());
 
 pfAdd('promise-all',(()=>{
-  const I={res:pfFrame(360,30,270,80,'results (by index)'),done:pfText(370,140,'done: 0 of 3',{size:16}),fin:pfText(370,170,'resolve(["A", "B", "C"])',{size:16,col:'ok',op:0})};
+  const I={res:pfFrame(360,30,270,80,'results (by index)'),done:pfText(20,40,'done: 0 of 3',{size:16}),fin:pfText(20,72,'resolve(["A", "B", "C"])',{size:16,col:'ok',op:0})};
   [0,1,2].forEach(i=>{I['s'+i]=pfBox(375+i*85,48,'',{w:70,h:44,sub:'['+i+']',size:18});I['c'+i]=pfChip(60+i*70,190,'ABC'[i],{op:0});});
   return{title:'Watch three tasks race into Promise.all',sub:'promiseAll([taskA, taskB, taskC]). They finish in any order; the results keep the original order.',
     cast:{t0:{name:'task 0',col:'teal',x:60},t1:{name:'task 1',col:'coral',x:130},t2:{name:'task 2',col:'pink',x:200},pia:{name:'Pia collects',col:'acc',glasses:1,x:580}},items:I,
     steps:[['Three tasks start at the same time. Each one will bring back a result.',1600,['pick','t0','c0'],['pick','t1','c1'],['pick','t2','c2']],
       ['They run. Task 2 is the fastest.',1500,['walk','t2',500],['walk','t0',300],['walk','t1',240]],
       ['Task 2 finishes first. Pia puts its result in slot 2, not slot 0.',1200,['give','t2','pia','c2'],['say','pia','Yours goes in [2].']],
-      ['',800,['drop','pia','c2',540,70],['set','done',{t:'done: 1 of 3'}],['walk','t2',440]],
+      ['',800,['drop','pia','c2',580,70],['set','done',{t:'done: 1 of 3'}],['walk','t2',440]],
       ['Task 0 finishes next and goes in slot 0.',1200,['walk','t0',500],['walk','t1',340],['hush','pia']],
       ['',900,['give','t0','pia','c0'],['say','pia','[0].']],
       ['',800,['drop','pia','c0',410,70],['set','done',{t:'done: 2 of 3'}],['walk','t0',360]],
@@ -1655,9 +1655,9 @@ pfAdd('once',(()=>{
   const I={done:pfBox(150,40,'done: false',{w:150,h:40,size:16}),res:pfBox(320,40,'result: —',{w:150,h:40,size:16}),
     log:pfFrame(490,30,140,90,'console'),l1:pfText(505,70,'setup',{size:16,op:0}),r1:pfChip(400,190,'42',{op:0}),r2:pfChip(400,190,'42',{op:0}),r3:pfChip(400,190,'42',{op:0})};
   return{title:'Watch Gil make sure setup runs once',sub:'init = once(setup). The first call runs setup; every later call gets the same result.',
-    cast:{ola:{name:'Ola calls init',col:'teal',x:70},gil:{name:'Gil guards',col:'acc',glasses:1,x:400}},items:I,
+    cast:{ola:{name:'Ola calls',col:'teal',x:70},gil:{name:'Gil guards',col:'acc',glasses:1,x:420}},items:I,
     steps:[['Gil guards setup. It may run one time only.',1600,['say','gil','Only once!']],
-      ['Ola calls init() for the first time.',1100,['walk','ola',300],['hush','gil']],
+      ['Ola calls init() for the first time.',1100,['walk','ola',290],['hush','gil']],
       ['done is false, so Gil runs setup. It logs "setup" and returns 42.',1600,['say','gil','First time. Run it!'],['show','l1'],['set','log',{hl:1}]],
       ['Gil sets done = true and keeps result = 42.',1300,['set','done',{t:'done: true',ok:1}],['set','res',{t:'result: 42',ok:1}],['set','log',{hl:0}]],
       ['',900,['pick','gil','r1']],['',900,['give','gil','ola','r1'],['hush','gil']],
@@ -1685,13 +1685,13 @@ pfAdd('event-emitter',(()=>{
 })());
 
 pfAdd('deep-equal',(()=>{
-  const A=[['{ }','a'],['x: 1',''],['y: [ ]',''],['2','y[0]'],['3','y[1]']],B=[['{ }','b'],['x: 1',''],['y: [ ]',''],['2','y[0]'],['4','y[1]']];
-  const I={res:pfText(320,180,'',{anchor:'middle',size:22,bold:1})},ax=i=>20+i*58,bxp=i=>340+i*58;
-  A.forEach((v,i)=>{I['a'+i]=pfBox(ax(i),40,v[0],{w:52,h:40,size:15,sub:v[1]});I['b'+i]=pfBox(bxp(i),40,B[i][0],{w:52,h:40,size:15,sub:B[i][1]});});
-  const cmp=(i,cap,sd,sq,ok)=>[[cap,1100,['walk','dee',ax(i)+26],['walk','quinn',bxp(i)+26],['set','a'+i,{hl:1}],['set','b'+i,{hl:1}],['say','dee',sd],['say','quinn',sq]],
+  const A=[['{ }','a'],['x:1',''],['y:[ ]',''],['2','y[0]'],['3','y[1]']],B=[['{ }','b'],['x:1',''],['y:[ ]',''],['2','y[0]'],['4','y[1]']];
+  const I={res:pfText(320,180,'',{anchor:'middle',size:22,bold:1})},ax=i=>16+i*60,bxp=i=>330+i*60;
+  A.forEach((v,i)=>{I['a'+i]=pfBox(ax(i),40,v[0],{w:56,h:40,size:14,sub:v[1]});I['b'+i]=pfBox(bxp(i),40,B[i][0],{w:56,h:40,size:14,sub:B[i][1]});});
+  const cmp=(i,cap,sd,sq,ok)=>[[cap,1100,['walk','dee',ax(i)+28],['walk','quinn',Math.min(bxp(i)+28,590)],['set','a'+i,{hl:1}],['set','b'+i,{hl:1}],['say','dee',sd],['say','quinn',sq]],
     ['',800,['set','a'+i,ok?{hl:0,ok:1}:{hl:0,bad:1}],['set','b'+i,ok?{hl:0,ok:1}:{hl:0,bad:1}],...(ok?[['nod','dee'],['nod','quinn']]:[['shake','dee'],['shake','quinn']])]];
   return{title:'Watch Dee and Quinn compare two objects',sub:'deepEqual(a, b) with a = { x: 1, y: [2, 3] } and b = { x: 1, y: [2, 4] }.',
-    cast:{dee:{name:'Dee checks a',col:'teal',x:40},quinn:{name:'Quinn checks b',col:'coral',x:360}},items:I,
+    cast:{dee:{name:'Dee (a)',col:'teal',x:44},quinn:{name:'Quinn (b)',col:'coral',x:358}},items:I,
     steps:[['Dee walks through a while Quinn walks through b, in step.',1600],
       ...cmp(0,'Both are plain objects with the same 2 keys.','object, 2 keys','object, 2 keys',1),
       ...cmp(1,'x: 1 === 1.','1','1',1),
@@ -1784,10 +1784,10 @@ pfAdd('concurrency-limit',(()=>{
 
 pfAdd('bind',(()=>{
   const I={g:pfFrame(200,22,430,64,'greet(greeting, name)'),gt:pfText(214,60,'greeting + ", " + name + this.mark',{size:15}),
-    b:pfFrame(200,118,430,64,'hi = greet.myBind(…)',{op:0}),th:pfChip(80,190,'this = { mark: "!" }',{op:0,size:14}),hi:pfChip(80,190,'"Hi"',{op:0,size:16}),
-    as:pfChip(80,190,'"Asha"',{op:0,size:16}),res:pfText(214,230,'"Hi, Asha!"',{size:22,col:'ok',bold:1,op:0})};
+    b:pfFrame(200,118,430,64,'hi = greet.myBind(…)',{op:0}),th:pfChip(120,190,'this = { mark: "!" }',{op:0,size:14}),hi:pfChip(120,190,'"Hi"',{op:0,size:16}),
+    as:pfChip(120,190,'"Asha"',{op:0,size:16}),res:pfText(214,230,'"Hi, Asha!"',{size:22,col:'ok',bold:1,op:0})};
   return{title:'Watch Bea build bind herself',sub:'hi = greet.myBind({ mark: "!" }, "Hi"), then hi("Asha").',
-    cast:{bea:{name:'Bea binds',col:'teal',x:80}},items:I,
+    cast:{bea:{name:'Bea binds',col:'teal',x:120}},items:I,
     steps:[['greet uses this.mark, so it needs the right this to work.',1700],
       ['myBind saves the this value…',1000,['pick','bea','th']],
       ['…and the first argument, "Hi".',1000,['pick','bea','hi']],
@@ -1806,7 +1806,7 @@ pfAdd('valid-parentheses',(()=>{
   const pop=(i,j,cap)=>[[cap,900,['walk','sid',cx(i)],['set','c'+i,{hl:1}],['hush','stacy']],
     ['',1000,['say','stacy','pop: '+s[j]+' matches!'],['set','p'+j,{ok:1}],['set','c'+i,{hl:0,ok:1}],['set','c'+j,{ok:1}]],['',500,['hide','p'+j]]];
   return{title:'Watch Sid and Stacy check brackets',sub:'isValid("{[()]}"). Openers go on a stack; each closer must match the top.',
-    cast:{sid:{name:'Sid reads',col:'teal',x:40},stacy:{name:'Stacy, the stack',col:'acc',glasses:1,x:590}},items:I,
+    cast:{sid:{name:'Sid reads',col:'teal',x:40},stacy:{name:'Stacy (stack)',col:'acc',glasses:1,x:585}},items:I,
     steps:[['Sid reads one bracket at a time. Stacy keeps the open ones on a stack.',1700],
       ...push(0,'{ opens: push it.'),...push(1,'[ opens: push it.'),...push(2,'( opens: push it.'),
       ...pop(3,2,') closes. The top of the stack is (, which matches.'),...pop(4,1,'] closes. The top is [, a match.'),...pop(5,0,'} closes. The top is {, a match.'),
@@ -1818,7 +1818,7 @@ pfAdd('longest-substring',(()=>{
   const s='abcabcbb',cx=i=>20+i*54+23,I={win:pfFrame(16,32,54,56,'window'),best:pfText(470,50,'best = 0',{size:20,bold:1}),last:pfText(470,90,'',{size:15,col:'mute'})};
   [...s].forEach((c,i)=>{I['c'+i]=pfBox(20+i*54,40,c,{w:46,h:42,size:20,sub:String(i)});});
   const W=(l,r)=>['set','win',{x:16+l*54,w:(r-l)*54+54}];
-  const at=(r,l,best,cap,say,last)=>[[cap,1200,['walk','R',cx(r)+12],['walk','L',cx(l)-12],W(l,r),['set','best',{t:'best = '+best}],['set','last',{t:last}],['say','R',say],['set','c'+r,{hl:1}]],['',300,['set','c'+r,{hl:0}]]];
+  const at=(r,l,best,cap,say,last)=>[[cap,1200,['walk','R',cx(r)+(l===r?26:12)],['walk','L',cx(l)-(l===r?26:12)],W(l,r),['set','best',{t:'best = '+best}],['set','last',{t:last}],['say','R',say],['set','c'+r,{hl:1}]],['',300,['set','c'+r,{hl:0}]]];
   return{title:'Watch Lin and Ray slide a window',sub:'lengthOfLongestSubstring("abcabcbb"). The window between them never holds a repeated letter.',
     cast:{L:{name:'left',col:'coral',x:31},R:{name:'right',col:'teal',x:55}},items:I,
     steps:[['Right moves one letter at a time. Left jumps forward only when a letter repeats.',1800],
@@ -1837,7 +1837,7 @@ pfAdd('merge-intervals',(()=>{
   inp.forEach(([a,b],i)=>{I['i'+i]=pfBox(X(a),48+i*34,`${a}–${b}`,{w:X(b)-X(a),h:26,size:14});});
   I.o1=pfBox(X(1),196,'1–3',{w:X(3)-X(1),h:30,size:14,op:0,ok:1});I.o2=pfBox(X(8),196,'8–10',{w:X(10)-X(8),h:30,size:14,op:0,ok:1});I.o3=pfBox(X(15),196,'15–18',{w:X(18)-X(15),h:30,size:14,op:0,ok:1});
   return{title:'Watch Mia merge overlapping intervals',sub:'merge([[8,10],[1,3],[15,18],[2,6]]). Sort by start, then join each interval with the last one if they overlap.',
-    cast:{mia:{name:'Mia merges',col:'teal',x:40},},gy:300,items:I,
+    cast:{mia:{name:'Mia merges',col:'teal',x:40}},h:420,gy:400,items:I,
     steps:[['Here are the intervals on a number line, in the order they came.',1700],
       ['First sort them by start: 1, 2, 8, 15.',1500,['move','i1',X(1),48],['move','i3',X(2),82],['move','i0',X(8),116],['move','i2',X(15),150]],
       ['[1, 3] starts the result.',1100,['walk','mia',X(2)],['set','i1',{hl:1}],['show','o1']],
@@ -1848,12 +1848,12 @@ pfAdd('merge-intervals',(()=>{
 })());
 
 pfAdd('max-subarray',(()=>{
-  const N=[-2,1,-3,4,-1,2,1,-5,4],cx=i=>20+i*58+25,I={run:pfFrame(16,32,58,60,'current run'),here:pfText(20,140,'here = -2',{size:18}),best:pfText(220,140,'best = -2',{size:18,bold:1})};
+  const N=[-2,1,-3,4,-1,2,1,-5,4],cx=i=>20+i*58+25,I={run:pfFrame(16,32,58,60,'current run'),here:pfText(20,130,'here = -2',{size:18}),best:pfText(220,130,'best = -2',{size:18,bold:1})};
   N.forEach((v,i)=>{I['c'+i]=pfBox(20+i*58,40,String(v),{w:50,h:42,size:18});});
   const R=(s,e)=>['set','run',{x:16+s*58,w:(e-s)*58+58}];
   const st=(i,s,here,best,cap,say)=>[[cap,1300,['walk','kay',cx(i)],R(s,i),['set','here',{t:'here = '+here}],['set','best',{t:'best = '+best}],['say','kay',say]]];
   return{title:'Watch Kay find the best run of numbers',sub:'maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) with Kadane’s algorithm.',
-    cast:{kay:{name:'Kay keeps a running sum',col:'teal',x:45}},items:I,
+    cast:{kay:{name:'Kay keeps a running sum',col:'teal',x:45}},h:370,gy:350,items:I,
     steps:[['Kay walks once. At each number: keep adding to the run, or start a new run here?',1900,['say','kay','Start at -2.']],
       ...st(1,1,1,1,'1 beats -2 + 1, so start a new run at 1.','Start over: 1'),
       ...st(2,1,-2,1,'1 + -3 = -2 beats -3, so keep the run. Best is still 1.','Keep: -2'),
@@ -1884,9 +1884,9 @@ pfAdd('binary-search',(()=>{
 pfAdd('ts-pick',(()=>{
   const I={todo:pfFrame(20,30,280,140,'interface Todo'),pk:pfFrame(340,30,290,140,'MyPick<Todo, "title" | "done">'),
     kt:pfBox(34,44,'title: string',{w:250,h:32,size:15}),kd:pfBox(34,84,'done: boolean',{w:250,h:32,size:15}),kg:pfBox(34,124,'tags: string[]',{w:250,h:32,size:15}),
-    nope:pfChip(80,190,'"nope"',{op:0,size:16})};
+    nope:pfChip(80,250,'"nope"',{op:0,size:16})};
   return{title:'Watch Pip build Pick by hand',sub:'type MyPick<T, K extends keyof T> = { [P in K]: T[P] }.',
-    cast:{pip:{name:'Pip picks keys',col:'teal',x:80},ts:{name:'TS checker',col:'acc',glasses:1,x:570}},items:I,
+    cast:{pip:{name:'Pip picks keys',col:'teal',x:80},ts:{name:'TS checker',col:'acc',glasses:1,x:570}},h:380,gy:360,items:I,
     steps:[['K is "title" | "done". The mapped type [P in K] loops over those keys only.',1900],
       ['P = "title": copy title with its type, T["title"].',1300,['walk','pip',160],['set','kt',{hl:1}],['say','pip','title'],['move','kt',356,50,30]],
       ['P = "done": copy done: boolean.',1300,['set','kt',{hl:0,ok:1}],['set','kd',{hl:1}],['say','pip','done'],['move','kd',356,94,30]],
@@ -1910,7 +1910,7 @@ pfAdd('ts-deep-readonly',(()=>{
 })());
 
 pfAdd('ts-group-by',(()=>{
-  const I={odd:pfFrame(330,40,140,100,'"odd"'),even:pfFrame(490,40,140,100,'"even"'),ty:pfText(20,160,'Record<"odd" | "even", number[]>',{size:16,op:0})};
+  const I={odd:pfFrame(330,40,140,100,'"odd"'),even:pfFrame(490,40,140,100,'"even"'),ty:pfText(330,170,'Record<"odd" | "even", number[]>',{size:14,op:0})};
   [1,2,3].forEach((n,i)=>{I['n'+i]=pfChip(60+i*70,50,String(n));});
   const put=(i,cap,say,x,y)=>[[cap,1000,['walk','gus',60+i*70],['pick','gus','n'+i],['say','gus',say]],['',900,['drop','gus','n'+i,x,y],['hush','gus']]];
   return{title:'Watch Gus sort items into groups',sub:'groupBy([1, 2, 3], n => (n % 2 ? "odd" : "even")).',
@@ -1938,7 +1938,7 @@ pfAdd('ts-pluck',(()=>{
 
 pfAdd('ts-awaited',(()=>{
   const I={o:pfFrame(30,40,300,130,'Promise<…>'),i:pfFrame(60,66,240,90,'Promise<…>'),c:pfBox(130,90,'number',{w:100,h:40,size:17}),
-    res:pfText(360,80,'',{size:18,bold:1}),b:pfChip(450,150,'boolean',{op:0,size:16})};
+    res:pfText(350,80,'',{size:15,bold:1}),b:pfChip(450,150,'boolean',{op:0,size:16})};
   return{title:'Watch Una unwrap a promise type',sub:'type MyAwaited<T> = T extends Promise<infer U> ? MyAwaited<U> : T.',
     cast:{una:{name:'Una unwraps',col:'teal',x:180}},items:I,
     steps:[['T is Promise<Promise<number>>, a gift box inside a gift box.',1800],
@@ -1975,7 +1975,7 @@ pfAdd('py-palindrome',(()=>{
     steps:[['Left starts at the front, right at the back. They walk towards each other.',1800],
       ['"!" is not a letter, so right skips it.',1300,['set','c8',{dim:1}],['walk','R',cx(7)],['say','R','skip !']],
       ...cmp(0,7,'T and t are the same letter once lowered.'),...cmp(1,6,'a and a match.'),...cmp(2,5,'c and c match.'),
-      ['The space is skipped too.',1200,['set','c4',{dim:1}],['walk','L',cx(3)],['walk','R',cx(3)],['say','L','skip space']],
+      ['The space is skipped too.',1200,['set','c4',{dim:1}],['walk','L',cx(3)-26],['walk','R',cx(3)+26],['say','L','skip space']],
       ['The pointers met without a mismatch, so it is a palindrome.',1700,['set','c3',{ok:1}],['set','res',{t:'is_palindrome → True',ok:1}],['hush','L'],['jump','L'],['jump','R'],['party']],
       ['It uses O(1) extra space: no cleaned copy of the string.',2200]]};
 })());
@@ -2019,20 +2019,22 @@ pfAdd('py-flatten',(()=>{
 })());
 
 pfAdd('py-merge-sorted',(()=>{
-  const A=[1,3,5],B=[2,4,6],I={la:pfText(20,26,'a',{col:'mute',size:14}),lb:pfText(20,96,'b',{col:'mute',size:14}),out:pfFrame(260,30,370,70,'out')};
-  A.forEach((v,i)=>{I['a'+i]=pfBox(40+i*62,32,String(v),{w:52,h:42});});B.forEach((v,i)=>{I['b'+i]=pfBox(40+i*62,102,String(v),{w:52,h:42});});
+  const A=[1,3,5],B=[2,4,6],ax=k=>66+k*62,I={la:pfText(20,58,'a',{col:'mute',size:16}),lb:pfText(20,138,'b',{col:'mute',size:16}),out:pfFrame(260,30,370,70,'out'),
+    pi:pfText(ax(0),98,'i ↑',{anchor:'middle',col:'coral',size:15,bold:1}),pj:pfText(ax(0),178,'j ↑',{anchor:'middle',col:'teal',size:15,bold:1})};
+  A.forEach((v,i)=>{I['a'+i]=pfBox(40+i*62,32,String(v),{w:52,h:42});});B.forEach((v,i)=>{I['b'+i]=pfBox(40+i*62,112,String(v),{w:52,h:42});});
   const ox=k=>272+k*58;
-  const take=(id,k,cap,say,iw,jw)=>[[cap,1100,['walk','i',iw],['walk','j',jw],['say','i',say],['set',id,{hl:1}]],['',800,['move',id,ox(k),44,40],['set',id,{hl:0,ok:1}],['hush','i']]];
-  return{title:'Watch i and j merge two sorted lists',sub:'merge_sorted([1, 3, 5], [2, 4, 6]). Each step takes the smaller of the two front items.',
-    cast:{i:{name:'i (in a)',col:'coral',x:66},j:{name:'j (in b)',col:'teal',x:120}},items:I,
-    steps:[['i points at the front of a, j at the front of b.',1600],
-      ...take('a0',0,'1 ≤ 2: take 1 from a. i moves on.','1 ≤ 2',66,120),
-      ...take('b0',1,'3 > 2: take 2 from b. j moves on.','3 > 2',128,120),
-      ...take('a1',2,'3 ≤ 4: take 3.','3 ≤ 4',128,182),
-      ...take('b1',3,'5 > 4: take 4.','5 > 4',190,182),
-      ...take('a2',4,'5 ≤ 6: take 5. a is now used up.','5 ≤ 6',190,244),
-      ['a is empty, so extend out with what is left of b: 6.',1300,['walk','j',244],['move','b2',ox(5),44,40],['set','b2',{ok:1}]],
-      ['[1, 2, 3, 4, 5, 6] in O(len(a) + len(b)) without sorting.',2300,['set','out',{ok:1}],['party']]]};
+  const take=(id,k,cap,say,i,j)=>[[cap,1100,['say','mira',say],['set',id,{hl:1}],['walk','mira',id[0]==='a'?ax(+id[1]):ax(+id[1])]],
+    ['',800,['move',id,ox(k),44,40],['set',id,{hl:0,ok:1}],['move','pi',ax(i),98],['move','pj',ax(j),178]]];
+  return{title:'Watch Mira merge two sorted lists',sub:'merge_sorted([1, 3, 5], [2, 4, 6]). Each step takes the smaller of the two front items.',
+    cast:{mira:{name:'Mira merges',col:'acc',glasses:1,x:110}},items:I,
+    steps:[['i points at the front of a, j at the front of b. Mira compares the two items they point at.',1800],
+      ...take('a0',0,'1 ≤ 2: take 1 from a. i moves on.','1 ≤ 2',1,0),
+      ...take('b0',1,'3 > 2: take 2 from b. j moves on.','3 > 2',1,1),
+      ...take('a1',2,'3 ≤ 4: take 3.','3 ≤ 4',2,1),
+      ...take('b1',3,'5 > 4: take 4.','5 > 4',2,2),
+      ...take('a2',4,'5 ≤ 6: take 5. a is now used up.','5 ≤ 6',3,2),
+      ['a is empty, so extend out with what is left of b: 6.',1300,['hide','pi'],['say','mira','Add the rest.'],['move','b2',ox(5),44,40],['set','b2',{ok:1}],['hide','pj']],
+      ['[1, 2, 3, 4, 5, 6] in O(len(a) + len(b)) without sorting.',2300,['set','out',{ok:1}],['hush','mira'],['jump','mira'],['party']]]};
 })());
 
 pfAdd('py-memoize',(()=>{
@@ -2092,7 +2094,7 @@ pfAdd('sql-above-manager',(()=>{
   const chk=(i,cap,say,ok)=>[[cap,1300,['set','e'+i,{hl:1}],['set','m'+(E[i][3]-1),{hl:1}],['set','l'+i,{draw:1}],['say','mo',say]],
     ['',800,['set','e'+i,ok?{hl:0,ok:1}:{hl:0,bad:1}],['set','m'+(E[i][3]-1),{hl:0}],['set','l'+i,{op:ok?1:.25}],...(ok?[['nod','mo']]:[['shake','mo']])]];
   return{title:'Watch Mo compare each employee with their manager',sub:'A self join: employees e JOIN employees m ON e.manager_id = m.id.',
-    cast:{mo:{name:'Mo compares',col:'teal',x:600,by:255,bx:-190}},items:I,
+    cast:{mo:{name:'Mo compares',col:'teal',x:575,by:255,bx:-190}},items:I,
     steps:[['The same table is used twice: once as employees, once as managers.',1800],
       ...chk(0,'Asha (70000) has manager 3, Meera (60000).','70000 > 60000 ✓',1),
       ...chk(1,'Ravi (80000) has manager 4, John (90000).','80000 < 90000 ✗',0),
@@ -2103,21 +2105,21 @@ pfAdd('sql-above-manager',(()=>{
 
 pfAdd('sql-dept-summary',(()=>{
   const D=[['Engineering',20],['Sales',225],['Legal',430]],E=[['Asha 90000',0],['Ravi 75000',0],['Meera 60000',1],['John 81000',0]],I={},cnt=[0,0,0];
-  D.forEach(([n,x],i)=>{I['d'+i]=pfFrame(x,76,190,124,n);I['s'+i]=pfText(x+8,220,'',{size:14});});
+  D.forEach(([n,x],i)=>{I['d'+i]=pfFrame(x,76,190,124,n);I['s'+i]=pfText(x+95,226,'',{size:14,anchor:'middle'});I['v'+i]=pfText(x+95,250,'',{size:14,anchor:'middle'});});
   E.forEach(([t],i)=>{I['p'+i]=pfChip(80+i*150,32,t,{size:14});});
   const st=[['LEFT JOIN puts each employee under their department, and keeps every department.',1900]];
   E.forEach(([t,d],i)=>{const k=cnt[d]++;st.push([`${t.split(' ')[0]} joins ${D[d][0]}.`,1000,['walk','dot',D[d][1]+95],['move','p'+i,D[d][1]+95,104+k*34,40]]);});
-  st.push(['GROUP BY: Engineering has 3 people, average (90000 + 75000 + 81000) / 3 = 82000.',1800,['set','s0',{t:'headcount 3 · avg 82000',ok:1}],['set','d0',{ok:1}]],
-    ['Sales has 1 person, average 60000.',1400,['set','s1',{t:'headcount 1 · avg 60000',ok:1}],['set','d1',{ok:1}]],
-    ['Legal has nobody. COUNT(e.id) counts no NULLs, so 0, and AVG is NULL.',1900,['set','s2',{t:'headcount 0 · avg NULL',hl:1}],['say','dot','Still listed!']],
+  st.push(['GROUP BY: Engineering has 3 people, average (90000 + 75000 + 81000) / 3 = 82000.',1800,['set','s0',{t:'headcount 3',ok:1}],['set','v0',{t:'avg 82000',ok:1}],['set','d0',{ok:1}]],
+    ['Sales has 1 person, average 60000.',1400,['set','s1',{t:'headcount 1',ok:1}],['set','v1',{t:'avg 60000',ok:1}],['set','d1',{ok:1}]],
+    ['Legal has nobody. COUNT(e.id) counts no NULLs, so 0, and AVG is NULL.',1900,['set','s2',{t:'headcount 0',hl:1}],['set','v2',{t:'avg NULL',hl:1}],['say','dot','Still listed!']],
     ['Sorted by headcount, then name: Engineering, Sales, Legal.',2300,['hush','dot'],['party']]);
   return{title:'Watch Dot count people per department',sub:'departments LEFT JOIN employees, GROUP BY department, COUNT and AVG.',
-    cast:{dot:{name:'Dot counts',col:'teal',x:115,by:255,bx:150}},items:I,steps:st};
+    cast:{dot:{name:'Dot counts',col:'teal',x:115,by:330,bx:150}},h:400,gy:380,items:I,steps:st};
 })());
 
 pfAdd('sql-duplicate-emails',(()=>{
-  const U=['a@x.com','b@x.com','a@x.com','c@x.com','b@x.com','a@x.com'],G={'a@x.com':20,'b@x.com':225,'c@x.com':430},c={'a@x.com':0,'b@x.com':0,'c@x.com':0},I={res:pfText(20,240,'',{size:16,bold:1})};
-  Object.keys(G).forEach((e,i)=>{I['g'+i]=pfFrame(G[e],80,190,120,e);I['n'+i]=pfText(G[e]+95,190,'',{anchor:'middle',size:15});});
+  const U=['a@x.com','b@x.com','a@x.com','c@x.com','b@x.com','a@x.com'],G={'a@x.com':20,'b@x.com':225,'c@x.com':430},c={'a@x.com':0,'b@x.com':0,'c@x.com':0},I={res:pfText(20,258,'',{size:16,bold:1})};
+  Object.keys(G).forEach((e,i)=>{I['g'+i]=pfFrame(G[e],80,190,120,e);I['n'+i]=pfText(G[e]+95,224,'',{anchor:'middle',size:15});});
   U.forEach((e,i)=>{I['u'+i]=pfChip(56+i*104,34,e,{size:13});});
   const st=[['GROUP BY email puts rows with the same email together.',1800]];
   U.forEach((e,i)=>{const k=c[e]++;st.push([`Row ${i+1}: ${e}.`,750,['walk','gil',G[e]+95],['move','u'+i,G[e]+95,112+k*28,40]]);});
@@ -2125,7 +2127,7 @@ pfAdd('sql-duplicate-emails',(()=>{
     ['HAVING COUNT(*) > 1 keeps only the groups that repeat.',1700,['set','g0',{ok:1}],['set','g1',{ok:1}],['set','g2',{dim:1}],['say','gil','c@x.com is unique.']],
     ['Result: a@x.com (3) and b@x.com (2), sorted by email.',2300,['set','res',{t:'a@x.com · 3,  b@x.com · 2',ok:1}],['hush','gil'],['party']]);
   return{title:'Watch Gil group repeated emails',sub:'SELECT email, COUNT(*) AS times FROM users GROUP BY email HAVING COUNT(*) > 1.',
-    cast:{gil:{name:'Gil groups',col:'teal',x:115,by:255,bx:150}},items:I,steps:st};
+    cast:{gil:{name:'Gil groups',col:'teal',x:115,by:330,bx:150}},h:420,gy:400,items:I,steps:st};
 })());
 
 pfAdd('sql-no-orders',(()=>{
@@ -2152,7 +2154,7 @@ pfAdd('sql-top-earner-dept',(()=>{
     s0:pfBox(344,44,'Zoya · 55000',{w:200,h:34,size:15}),s1:pfBox(344,90,'Meera · 60000',{w:200,h:34,size:15})};
   ['r1','r2','r3','q1','q2'].forEach((id,i)=>{I[id]=pfText(i<3?262:572,[67,113,159,67,113][i],'',{size:16,bold:1,anchor:'middle'});});
   return{title:'Watch Ray rank salaries in each department',sub:'RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC), then keep rank 1.',
-    cast:{ray:{name:'Ray ranks',col:'teal',x:600,by:255,bx:-200}},items:I,
+    cast:{ray:{name:'Ray ranks',col:'teal',x:585,by:255,bx:-200}},items:I,
     steps:[['PARTITION BY splits the rows into one group per department. Each group is ranked on its own.',1900],
       ['ORDER BY salary DESC inside each group.',1500,['move','e0',34,136],['move','e1',34,44],['move','e2',34,90],['move','s0',344,90],['move','s1',344,44]],
       ['Asha and John tie at 90000, so RANK gives both 1. Ravi is 3, because RANK skips 2.',1900,['set','r1',{t:'1'}],['set','r2',{t:'1'}],['set','r3',{t:'3'}],['say','ray','A tie: both rank 1.']],
@@ -2162,7 +2164,7 @@ pfAdd('sql-top-earner-dept',(()=>{
 })());
 
 pfAdd('sql-running-total',(()=>{
-  const O=[['01-01',100],['01-01',200],['01-02',150],['01-04',50],['01-04',25]],I={hd:pfText(250,26,'day          daily     running',{size:14,col:'mute'})};
+  const O=[['01-01',100],['01-01',200],['01-02',150],['01-04',50],['01-04',25]],I={h1:pfText(295,28,'day',{size:14,col:'mute',anchor:'middle'}),h2:pfText(390,28,'daily',{size:14,col:'mute',anchor:'middle'}),h3:pfText(485,28,'running',{size:14,col:'mute',anchor:'middle'})};
   O.forEach(([d,a],i)=>{I['o'+i]=pfBox(20,40+i*38,`${d} · ${a}`,{w:150,h:30,size:14});});
   ['01-01','01-02','01-04'].forEach((d,i)=>{I['d'+i]=pfBox(250,40+i*46,d,{w:90,h:36,size:15});I['s'+i]=pfBox(350,40+i*46,'',{w:80,h:36,size:16});I['r'+i]=pfBox(440,40+i*46,'',{w:90,h:36,size:16});});
   return{title:'Watch Tess build a running total',sub:'SUM(amount) per day with GROUP BY, then SUM(SUM(amount)) OVER (ORDER BY day).',
