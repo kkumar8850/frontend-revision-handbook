@@ -56,7 +56,7 @@ js-types 2026-12-19
 js-scope 2026-12-19
 js-funcs 2026-12-19
 js-this 2026-12-19
-js-objects 2026-12-19
+js-objects 2026-12-21
 js-classes 2026-12-19
 js-values 2026-12-19
 js-loop 2026-12-20
@@ -267,14 +267,14 @@ quiz-vue 2026-12-19
 cards-vue 2026-12-19
 testing 2026-12-19
 te-strategy 2026-12-19
-te-unit 2026-12-19
+te-unit 2026-12-21
 te-doubles 2026-12-19
 te-network 2026-12-19
 te-component 2026-12-19
 te-e2e 2026-12-19
 te-visual 2026-12-19
 te-practice 2026-12-19
-questions-testing 2026-12-19
+questions-testing 2026-12-21
 quiz-testing 2026-12-19
 cards-testing 2026-12-19
 tooling 2026-12-19
@@ -388,7 +388,7 @@ py-gil 2026-12-19
 py-async 2026-12-19
 py-web 2026-12-19
 py-db 2026-12-19
-py-testing 2026-12-19
+py-testing 2026-12-21
 py-prod 2026-12-19
 py-output 2026-12-19
 py-machine 2026-12-19
