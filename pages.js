@@ -135,7 +135,7 @@ function planHTML(x,p){
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
-const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
+const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
 const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -207,6 +207,6 @@ function moduleHTML(x,m){
   <nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
 
 // The kind of page an address shows. The design hangs on it: body[data-page].
-const kindOf=(M,id)=>id==='home'?'home':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
+const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=link=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Coding practice</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;

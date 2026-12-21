@@ -1,0 +1,43 @@
+// Coding practice pages: the HTML for the hub and each problem. Used by the app (coding.js) and by gh_build.js,
+// so the pre-rendered page and the app show the same text. x = { H, esc }.
+const CODESVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PR_EXT={js:'solution.js',ts:'solution.ts',py:'solution.py',sql:'query.sql'};
+const prRoute=p=>'practice-'+(p.lang==='js'?'js-':'')+p.id;
+const prFind=id=>PROBS.find(p=>prRoute(p)===id);
+const prIsRoute=id=>id==='practice'||!!prFind(id);
+// Search titles: the long form when it fits in 60 characters, otherwise a shorter one.
+const prTitle=p=>{const L=PR_LANG[p.lang],a=`${p.t} in ${L}: Coding Interview Practice`,b=`${p.t} in ${L}: Practice Problem`,c=`${p.t} in ${L}`;return a.length<=60?a:b.length<=60?b:c.length<=60?c:p.t;};
+const PR_HUB_TITLE='Coding Practice: JavaScript, TypeScript, Python, SQL';
+const prHubDesc=()=>`${PROBS.length} coding interview problems in JavaScript, TypeScript, Python and SQL. Write code in your browser, run the tests and get hints. Free, no sign-up.`;
+const prLes=(M,id)=>{for(const m of M){const s=m.secs.find(y=>y.id===id);if(s)return s;}return null;};
+// Problems that practise a lesson, for the "Practise this" box on lesson pages.
+const prFor=lid=>PROBS.filter(p=>p.les.includes(lid));
+function prRelHTML(x,lid){
+  const ps=prFor(lid);if(!ps.length)return'';
+  return `<div class="cx-rel"><h2 class="lh">Practise this</h2><ul>${ps.map(p=>`<li><a href="${x.H(prRoute(p))}">${x.esc(p.t)}</a><span>${PR_LANG[p.lang]} · ${PR_LV[p.lv]}</span></li>`).join('')}</ul></div>`;
+}
+function prMeta(p){return `<p class="cx-meta"><span class="cx-lang cx-${p.lang}">${PR_LANG[p.lang]}</span><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span></p>`;}
+function codeHubHTML(x,done){
+  done=done||{};
+  const n=PROBS.length,cnt=k=>PROBS.filter(p=>p.lang===k).length;
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Coding practice</span></nav><h1>Coding practice</h1>
+  <p class="lead">${n} interview problems to solve in your browser. Write your code, run it, and check it against tests. Hints are there when you're stuck.</p></header>
+  <div class="sec cx-hub"><div class="pl-tabs cx-f" role="group" aria-label="Language"><button data-lang="" aria-pressed="true">All <i>${n}</i></button>${Object.keys(PR_LANG).map(k=>`<button data-lang="${k}" aria-pressed="false">${PR_LANG[k]} <i>${cnt(k)}</i></button>`).join('')}</div>
+  <p class="lbl cx-count" role="status"></p>
+  ${PR_GROUPS.map(([g,h,sub])=>{const ps=PROBS.filter(p=>p.g===g);return ps.length?`<section class="cx-g" data-g="${g}"><h2>${x.esc(h)}</h2><p class="cx-sub">${x.esc(sub)}</p><ol class="cx-list">${ps.map(p=>`<li data-lang="${p.lang}"><a href="${x.H(prRoute(p))}"><b>${x.esc(p.t)}</b><span class="cx-lang cx-${p.lang}">${PR_LANG[p.lang]}</span><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span>${done[p.id]?'<span class="cx-ok">Solved</span>':''}</a></li>`).join('')}</ol></section>`:'';}).join('')}
+  <div class="cx-how prose"><h2>How it works</h2><ul><li>Your code runs in your own browser. Nothing is sent to a server, and there's no account to make.</li><li><b>Run</b> checks your code against the examples and shows what it prints. <b>Submit</b> runs every test, including hidden ones.</li><li>TypeScript is checked by the real TypeScript compiler, Python runs on Pyodide and SQL runs on SQLite. Each one downloads once, the first time you use it.</li><li>Your code and your solved problems are saved in this browser.</li></ul></div></div>`;
+}
+function codePageHTML(x,p,M){
+  const i=PROBS.indexOf(p),prev=PROBS[i-1],next=PROBS[i+1],grp=PR_GROUPS.find(g=>g[0]===p.g);
+  const les=(p.les||[]).map(id=>prLes(M,id)).filter(Boolean);
+  const ex=(p.tests||[]).filter(t=>t.ex).concat((p.types||[]).filter(t=>t.ex));
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('practice')}">Coding practice</a><span>/</span><span>${x.esc(grp[1])}</span></nav><h1>${x.esc(p.t)}</h1>${prMeta(p)}</header>
+  <div class="cx" data-pr="${p.id}"><div class="cx-q"><div class="prose">${p.q}</div>
+  ${p.lang==='sql'?`<details class="cx-db"><summary>Tables and sample data</summary><pre><code>${x.esc(p.db)}</code></pre></details>`:''}
+  ${ex.length?`<h2 class="lh">Example tests</h2><ul class="cx-ex">${ex.map(t=>`<li>${x.esc(t.n)}</li>`).join('')}</ul>`:''}
+  <h2 class="lh">Hints</h2><div class="cx-hints">${p.hints.map((h,k)=>`<details class="cx-hint"><summary>Hint ${k+1}</summary><p>${x.esc(h)}</p></details>`).join('')}</div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>${x.esc(p.sol)}</code></pre><div class="prose">${p.why}</div></div></details>
+  ${les.length?`<p class="cx-les">Revise the idea: ${les.map(s=>`<a href="${x.H(s.id)}">${x.esc(s.h)}</a>`).join(', ')}</p>`:''}</div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">${PR_EXT[p.lang]}</span></div><pre class="cx-start"><code>${x.esc(p.start)}</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation">${prev?`<a href="${x.H(prRoute(prev))}"><span>Previous problem</span><b>${x.esc(prev.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}${next?`<a href="${x.H(prRoute(next))}"><span>Next problem</span><b>${x.esc(next.t)}</b></a>`:`<a href="${x.H('practice')}"><span>Back to</span><b>All coding problems</b></a>`}</nav>`;
+}

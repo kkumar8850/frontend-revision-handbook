@@ -10,7 +10,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js'];
-const CODE_FILES = ['seo.js', 'pages.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'interview-score.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js'];
+const CODE_FILES = ['seo.js', 'pages.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'coding_pages.js', 'coding.js', 'interview-score.js', 'interview.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -54,6 +54,15 @@ module.exports = function buildSplit(D, OUT) {
   const esc = t => t.replace(/<\/script/g, '<\\/script').replace(/<\/style/g, '<\\/style');
   if (esc(DATA_FILES.concat(CODE_FILES).map(f => fs.readFileSync(D + f, 'utf8')).join('')) !== fs.readFileSync(D + 'all.js', 'utf8'))
     throw new Error('split.js: file list no longer matches build.sh');
+  // Coding practice: app.js keeps what the hub and the lesson links need. Each problem's text, tests and solution
+  // move to data/practice.json, which the app fetches the first time a problem page opens.
+  const probSrc = fs.readFileSync(D + 'problems.js', 'utf8');
+  const PROBS = new Function(probSrc + '\nreturn PROBS;')();
+  const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord'];
+  const probJson = JSON.stringify(Object.fromEntries(PROBS.map(p => [p.id, Object.fromEntries(Object.entries(p).filter(([k]) => !LIGHT.includes(k)))])));
+  fs.writeFileSync(OUT + 'data/practice.json', probJson);
+  const probLight = PROBS.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => LIGHT.includes(k))));
+  code = patch(code, probSrc.slice(probSrc.indexOf('const PROBS=[')).replace(/<\/script/g, '<\\/script'), 'const PROBS=' + JSON.stringify(probLight) + ';\n');
   code = patch(code, 'const h=curId();\n', 'const h=curId();if(!__ready(h))return;\n');
   code = patch(code, 'const ivLoad=ids=>Promise.resolve();', 'const ivLoad=ids=>Promise.all(ids.map(__load));');   // the mock interview loads only the chosen topics
   code = patch(code, 'function openSearch(){', 'function openSearch(){if(!__haveAll()){__loadAll().then(openSearch,__fail);return;}');
@@ -71,7 +80,9 @@ function __loadAll(){return Promise.all(M.map(m=>__load(m.id)));}
 function __need(h){const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}
 let __failed=false;
 function __fail(e){console.error(e);if(__failed)return;__failed=true;const n=document.createElement('p');n.className='viz-s';n.setAttribute('role','alert');n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:var(--bg,#fff);padding:10px 14px;border:1px solid currentColor;border-radius:8px;margin:0';n.textContent='Some lesson content could not load. Check your connection and reload the page.';document.body.appendChild(n);}
-function __ready(h){const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}
+const PV='${hash(probJson)}';let __gotP=false,__waitP=null;
+function __loadP(){if(__gotP)return Promise.resolve();return __waitP||(__waitP=fetch((PATHMODE?BASE:'')+'data/practice.json?v='+PV).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{PROBS.forEach(p=>Object.assign(p,d[p.id]||{}));__gotP=true;}).catch(e=>{__waitP=null;throw e;}));}
+function __ready(h){if(/^practice-/.test(h)&&!__gotP){__loadP().then(()=>route(),__fail);return false;}const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}
 let __d3p=null;
 function __d3(){if(window.d3)return Promise.resolve();return __d3p||(__d3p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='${D3}';s.onload=ok;s.onerror=()=>{__d3p=null;no(new Error('d3 failed to load'));};document.head.appendChild(s);}));}
 `;

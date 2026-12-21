@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ } = new Function(['pages.js', 'mock_samples.js', 'mocks.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'coding_pages.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -157,6 +157,26 @@ for (const t of TRACKS) {
   routes.push(t.id);
 }
 
+// Coding practice: the hub and one page per problem
+{
+  if (known.has('practice') || PAGES.practice) throw new Error('coding practice: the id practice is already used');
+  const X = { H: id => L('../', id), esc };
+  for (const p of PROBS) {
+    const id = prRoute(p);
+    if (known.has(id) || PAGES[id]) throw new Error('coding practice: the id ' + id + ' is already used');
+    for (const l of p.les) if (!known.has(l)) throw new Error('problems.js: ' + p.id + ' links to the unknown lesson ' + l);
+  }
+  write('practice', page({ id: 'practice', title: PR_HUB_TITLE, desc: prHubDesc(), depth: 1, body: codeHubHTML(X, {}),
+    ld: [crumbsLd([['Home', ''], ['Coding practice', 'practice/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Coding interview practice problems', itemListElement: PROBS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' })) }] }));
+  routes.push('practice');
+  for (const p of PROBS) {
+    const id = prRoute(p), title = prTitle(p);
+    write(id, page({ id, title, desc: p.d, depth: 1, body: codePageHTML(X, p, M),
+      ld: [crumbsLd([['Home', ''], ['Coding practice', 'practice/'], [p.t, id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: p.t + ' (' + PR_LANG[p.lang] + ')', description: p.d, learningResourceType: 'Practice problem', programmingLanguage: PR_LANG[p.lang], inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + id + '/' }] }));
+    routes.push(id);
+  }
+}
+
 M.forEach((m, mi) => {
   const R = '../', T = trackOf(m.id), cur = T.id;
   // Module overview
@@ -176,6 +196,8 @@ M.forEach((m, mi) => {
     if (s.pitfalls) b += `<h2 class="lh">Common pitfalls</h2><div class="pits">${s.pitfalls.map(p => `<div class="pit"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>`;
     if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}${sayHTML({ H: id => L(R, id), esc }, m)}`;
     if (s.take) b += `<div class="take"><h2 class="lh">Key takeaways</h2><ol>${s.take.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
+    const pr = prRelHTML({ H: id => L(R, id), esc }, s.id);
+    if (pr) b += '<!--rel-->' + pr + '<!--/rel-->';   // a link list, kept out of the content hash like the other related links
     b += '</div></section>';
     const prev = m.secs[i - 1], next = m.secs[i + 1];
     b += pnav(prev ? [L(R, prev.id), 'Previous lesson', prev.h] : [L(R, m.id), 'Back to', m.title], next ? [L(R, next.id), 'Next lesson', next.h] : [L(R, 'quiz-' + m.id), 'Last lesson done', 'Take the ' + m.title + ' quiz']);

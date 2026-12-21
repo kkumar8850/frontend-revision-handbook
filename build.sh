@@ -4,9 +4,9 @@ set -e
 cd "$(dirname "$0")"
 node content_build.js   # content/*.md -> ext_new.js
 node samples_build.js   # sample questions for the mock interview pages -> mock_samples.js
-cat part2.js part3.js part5a.js part5b.js merge.js ext_html.js ext_js1.js ext_js2.js ext_next.js ext_sd.js ext_react.js ext_rest1.js ext_rest2.js ext_new.js answers.js seo.js pages.js mock_samples.js mocks.js engine.js home.js engine2.js levels.js practice.js interview-score.js interview.js viz1.js viz2.js viz3.js viz4.js viz5.js viz6.js viz7.js | sed 's#</script#<\\/script#g; s#</style#<\\/style#g' > all.js
+cat part2.js part3.js part5a.js part5b.js merge.js ext_html.js ext_js1.js ext_js2.js ext_next.js ext_sd.js ext_react.js ext_rest1.js ext_rest2.js ext_new.js answers.js seo.js pages.js mock_samples.js mocks.js engine.js home.js engine2.js levels.js practice.js problems.js coding_pages.js coding.js interview-score.js interview.js viz1.js viz2.js viz3.js viz4.js viz5.js viz6.js viz7.js | sed 's#</script#<\\/script#g; s#</style#<\\/style#g' > all.js
 {
-cat part1.html part4.css part7.css home.css pages.css
+cat part1.html part4.css part7.css home.css pages.css coding.css
 echo '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>'
 echo '<script>'
 echo '{'
