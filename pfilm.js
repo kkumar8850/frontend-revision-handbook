@@ -27,7 +27,7 @@ const PFILM={
         S.ptr.op=i?1:q;S.ptr.x=i?pfLerp(f.cx(i-1),f.cx(i),q):f.cx(0);
         S.cells.forEach((c,k)=>{c.hl=k===i?q:k===i-1?1-q:0;});S.eq.op=i?1-q:0;S.res.op=i?1-q:0;S.scan.op=0;}});
       P.push({d:900,c:`${v} needs a partner of 11 − ${v} = ${need}.`,f:(S,p)=>{const q=pfEase(p);
-        S.tok={op:p<.9?1:1-pfSeg(p,.9,1),x:pfLerp(cc(i),118,q),y:pfLerp(100,232,q)-Math.sin(Math.PI*q)*30,s:String(v)};
+        S.tok={op:p<.9?1:1-pfSeg(p,.9,1),x:pfLerp(cc(i),205,q),y:pfLerp(92,224,q)-Math.sin(Math.PI*q)*20,s:String(v)};
         S.eq={op:pfSeg(p,.55,1),s:`need = 11 − ${v} = ${need}`};}});
       const rows=i,scanD=rows?Math.max(500,rows*320):450;
       P.push({d:scanD,c:rows?`Is ${need} in the Map? Check each entry.`:'The Map is still empty, so nothing can match yet.',f:(S,p)=>{
@@ -37,7 +37,7 @@ const PFILM={
         else S.res={op:pfSeg(p,.75,1),s:`✗ ${need} is not in the Map`,ok:0};}});
       if(!last){
         P.push({d:850,c:`Not found, so remember ${v} → ${i} in the Map and move on.`,f:(S,p)=>{const q=pfEase(p);S.scan.op=1-pfSeg(p,0,.3);
-          S.tok={op:p<.92?1:0,x:pfLerp(cc(i),f.MX+24,q),y:pfLerp(100,f.my(i)+23,q)-Math.sin(Math.PI*q)*50,s:String(v)};
+          S.tok={op:p<.92?1:0,x:pfLerp(cc(i),f.MX+24,q),y:pfLerp(92,f.my(i)+16,q)-Math.sin(Math.PI*q)*110,s:String(v)};
           S.rows[i].op=pfSeg(p,.8,1);}});
       }else{
         P.push({d:1000,c:'Found it: 4 at index 3 and 7 at index 4 add up to 11.',f:(S,p)=>{S.arc=pfEase(p);S.cells[3].ok=pfSeg(p,.4,1);S.cells[4].ok=pfSeg(p,.4,1);}});
@@ -62,7 +62,7 @@ const PFILM={
     const ptr=el(g,'g',{});el(ptr,'path',{d:'M32 0 L43 15 L21 15 Z',fill:C.yel});el(ptr,'text',{x:32,y:36,'text-anchor':'middle','font-size':19,fill:C.yel}).text('i');
     const eq=txt(g,40,232,'',22,C.ink),res=txt(g,40,262,'',19);
     const ans=txt(g,40,308,'return [3, 4]',26,C.ok,700);
-    const tok=el(g,'text',{'text-anchor':'middle','font-size':30,'font-weight':700,fill:C.yel});
+    const tok=el(g,'g',{});el(tok,'circle',{r:21,fill:C.yel});const tokT=el(tok,'text',{y:9,'text-anchor':'middle','font-size':24,'font-weight':700,fill:'#14183a'});
     const AL=arc.node().getTotalLength?arc.node().getTotalLength():120;arc.attr('stroke-dasharray',AL);
     const mix=(a,b,p)=>p<=0?a:p>=1?b:d3.interpolateRgb(a,b)(p);
     return S=>{
@@ -75,7 +75,7 @@ const PFILM={
       scan.attr('y',S.scan.y-4).attr('opacity',S.scan.op).attr('stroke',mix(C.yel,C.ok,S.scan.ok));
       arc.attr('stroke-dashoffset',AL*(1-S.arc)).attr('opacity',S.arc?1:0);
       ans.attr('opacity',S.ans).attr('transform',`translate(${40*(1-S.ans)*0},${(1-S.ans)*12})`);
-      tok.text(S.tok.s).attr('x',S.tok.x).attr('y',S.tok.y).attr('opacity',S.tok.op);
+      tokT.text(S.tok.s);tok.attr('transform',`translate(${S.tok.x},${S.tok.y})`).attr('opacity',S.tok.op);
     };
   }
 }
