@@ -1051,6 +1051,9 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .pv .step-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .pv .cnt{color:var(--mute);font-size:14px;margin-left:4px}
 .pv-all{margin-top:14px;font-size:15px}
+.pf-bar{display:flex;gap:12px;align-items:center;margin-top:12px}
+.pf-bar input{flex:1;accent-color:var(--yel,#fcd34d);min-width:0}
+.pf-bar .cnt{color:var(--mute);font:13px "JetBrains Mono",monospace;white-space:nowrap}
 .pv-all summary{cursor:pointer;color:var(--mute)}
 .pv-all ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px}
 /* The online compiler */
