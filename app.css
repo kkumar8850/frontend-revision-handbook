@@ -1026,7 +1026,7 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .cx-tw{overflow:auto;max-height:240px;padding:8px 12px}
 .cx-t{border-collapse:collapse;font:12.5px/1.5 "JetBrains Mono",monospace}
 .cx-t th,.cx-t td{border:1px solid #24335f;padding:3px 8px;text-align:left;white-space:nowrap}
-.cx-t th{color:#8fa0cc}
+.cx-t th{color:#8fa0cc;background:none;font:600 12.5px/1.5 "JetBrains Mono",monospace}
 .cx-note{margin:6px 12px;font-size:12.5px;color:#8fa0cc}
 @media(max-width:900px){.cx{grid-template-columns:minmax(0,1fr);grid-template-areas:'q' 'ed' 'help';grid-template-rows:auto}.cx-ed{margin-top:24px}.cx-ed{position:static}.cxg textarea{max-height:none}}
 .cx-hub{margin-top:8px}
@@ -1050,6 +1050,9 @@ body[data-page=code] .crumbs{margin-bottom:16px}
 .ide-g textarea{min-height:420px;max-height:none}
 .ide-g .pg-log{max-height:none;flex:1}
 .ide-g .cx-tw{max-height:420px}
+.ide-g .pg-out{display:flex;flex-direction:column}
+.ide-g .pg-con{flex:1}
+.cx-tab:not(:empty)+.pg-log:empty{display:none}
 .ide-db{margin-top:8px}
 .ide-db .lh{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;margin:36px 0 8px}
 .ide-tables{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
