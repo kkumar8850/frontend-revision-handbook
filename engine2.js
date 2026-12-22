@@ -52,7 +52,7 @@ let PGN=0;
 const PYV='314.0.8';let PYW=null,PYRUN=null;
 function pyWorker(){
   if(PYW)return PYW;
-  const src=`import {loadPyodide} from 'https://cdn.jsdelivr.net/npm/pyodide@${PYV}/pyodide.mjs';
+  const src=`import {loadPyodide} from 'https://cdn.jsdelivr.net/pyodide/v${PYV}/full/pyodide.mjs';
 const say=(t,a)=>postMessage({t,a});let n=0,size=0;
 const out=t=>{const d=new TextDecoder();return{write(b){const s=d.decode(b,{stream:true});if(s&&size<60000&&n<4000){n++;size+=s.length;say(t,s);if(size>=60000||n>=4000)say('error','\\nToo much output. The rest is hidden.\\n');}return b.length}}};
 let py;try{py=await loadPyodide();say('ready')}catch(e){say('fail',String(e))}
