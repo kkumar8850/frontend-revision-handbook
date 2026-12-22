@@ -334,3 +334,391 @@ Source and target both have 5,000 rows. Is the ETL job correct? || Yes || *Not p
 Rows in A that aren't in B :: `EXCEPT` (Oracle: `MINUS`)
 All or nothing :: Atomicity
 Data type for money :: `DECIMAL`
+
+@@ sq-window | Window functions: rank, running totals and the previous row
+#why
+Window functions turn hard questions into short queries: rank customers, compute running totals, compare each month with the one before. Testing rounds ask about them more and more, especially the difference between `ROW_NUMBER`, `RANK` and `DENSE_RANK`.
+#model
+A window function is **a teacher writing each student's rank on their own answer sheet**. Every sheet stays on the desk, nothing is grouped together, and each one gets an extra number based on the others.
+#body
+### GROUP BY vs window
+
+```
+-- one row per customer
+SELECT customer_id, SUM(total) FROM orders GROUP BY customer_id;
+
+-- every order stays, with the customer's total next to it
+SELECT id, customer_id, total,
+       SUM(total) OVER (PARTITION BY customer_id) AS customer_total
+FROM orders;
+```
+
+`PARTITION BY` is like `GROUP BY`, but the rows aren't collapsed.
+
+### ROW_NUMBER, RANK, DENSE_RANK
+
+For totals 900, 900, 800:
+
+| total | ROW_NUMBER | RANK | DENSE_RANK |
+|---|---|---|---|
+| 900 | 1 | 1 | 1 |
+| 900 | 2 | 1 | 1 |
+| 800 | 3 | **3** | **2** |
+
+- `ROW_NUMBER`: always unique, ties get an arbitrary order unless you add a tie-breaker.
+- `RANK`: ties share, then a gap.
+- `DENSE_RANK`: ties share, no gap. Use it for "the second highest value".
+
+### Top 3 orders per city
+
+```
+SELECT *
+FROM (
+  SELECT o.id, c.city, o.total,
+         DENSE_RANK() OVER (PARTITION BY c.city ORDER BY o.total DESC) AS place
+  FROM orders o JOIN customers c ON c.id = o.customer_id
+) ranked
+WHERE place <= 3;
+```
+
+Window functions can't be used in `WHERE` directly, so wrap them in a subquery or a CTE.
+
+### Running totals and moving averages
+
+```
+SELECT created_at::date AS day,
+       SUM(total) AS sales,
+       SUM(SUM(total)) OVER (ORDER BY created_at::date) AS running_total,
+       AVG(SUM(total)) OVER (ORDER BY created_at::date
+                             ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7_days
+FROM orders
+GROUP BY created_at::date;
+```
+
+The `ROWS BETWEEN` part is the **frame**: which rows around the current one are used.
+
+### The previous and next row: LAG and LEAD
+
+```
+SELECT month, sales,
+       LAG(sales) OVER (ORDER BY month) AS last_month,
+       ROUND(100.0 * (sales - LAG(sales) OVER (ORDER BY month))
+             / LAG(sales) OVER (ORDER BY month), 1) AS growth_pct
+FROM monthly_sales;
+```
+
+The first month has no previous row, so `LAG` gives `NULL`.
+
+### Share of the total
+
+```
+SELECT city, SUM(total) AS sales,
+       ROUND(100.0 * SUM(total) / SUM(SUM(total)) OVER (), 1) AS pct
+FROM orders o JOIN customers c ON c.id = o.customer_id
+GROUP BY city;
+```
+
+`OVER ()` with nothing inside means "all rows".
+
+### Testing with window functions
+
+- Find the latest row per key, to check that an update created a new version.
+- Find gaps in sequences: `id - LAG(id) OVER (ORDER BY id) > 1`.
+- Compare each day's count with the previous day's to spot a load that's missing data.
+
+Window functions work in PostgreSQL, MySQL 8, SQL Server, Oracle and SQLite.
+#pit
+`ROW_NUMBER` when ties matter :: Two equal values get different numbers, and one of them is dropped.
+Using a window function in `WHERE` :: It's not allowed. Filter in an outer query.
+Forgetting `ORDER BY` in the window :: Running totals and `LAG` need an order, or the result is undefined.
+Integer division for percentages :: `100 * 1 / 3` is 33 in some databases. Multiply by `100.0`.
+#iq
+What is a window function? :: A function that computes a value over a set of rows related to the current row, without collapsing them like `GROUP BY`. It uses `OVER`, with optional `PARTITION BY`, `ORDER BY` and a frame.
+ROW_NUMBER vs RANK vs DENSE_RANK? :: `ROW_NUMBER` gives unique numbers. `RANK` gives ties the same number and leaves gaps. `DENSE_RANK` gives ties the same number without gaps.
+How do you get the top 3 per group? :: Rank within each group with `DENSE_RANK() OVER (PARTITION BY group ORDER BY value DESC)` in a subquery, and keep rows with rank 3 or less.
+How do you calculate a running total? :: `SUM(value) OVER (ORDER BY date)`, optionally with `PARTITION BY` for one total per group.
+What do LAG and LEAD do? :: They return a value from the previous or next row in the window order, for comparisons such as month-on-month growth.
+Why can't you filter on a window function in WHERE? :: `WHERE` is applied before window functions are calculated. Use a subquery or CTE, or `QUALIFY` where the database supports it.
+#take
+- `PARTITION BY` keeps the rows.
+- Ties: `RANK` leaves gaps, `DENSE_RANK` doesn't.
+- `SUM() OVER (ORDER BY ...)` is a running total.
+- `LAG` for the previous row.
+- Filter on window results in an outer query.
+#check
+Totals 500, 400, 400, 300. DENSE_RANK of 300 is… || 4 || *3 || 2 || 1 :: Ties share 2, and there's no gap.
+Which gives each order's customer total while keeping every order? || GROUP BY customer_id || *SUM(total) OVER (PARTITION BY customer_id) || HAVING || DISTINCT :: The window doesn't collapse rows.
+#cards
+Ranking without gaps :: `DENSE_RANK()`
+Previous row's value :: `LAG(col) OVER (ORDER BY ...)`
+Share of all rows :: `SUM(x) OVER ()`
+
+@@ sq-change | Changing data safely: inserts, updates, transactions and CTEs
+#why
+Testers create test data, fix test environments and sometimes run updates. Interviewers ask how you'd do that without damaging data: transactions, checking before changing, inserting test data, and CTEs to keep long queries readable.
+#model
+Changing data is **surgery**. You check the patient first (SELECT), you work under anaesthesia that can be reversed (a transaction), and you count the instruments before closing (check the number of changed rows).
+#body
+### SELECT before UPDATE
+
+```
+-- first: which rows would change?
+SELECT id, status FROM orders WHERE status = 'pending' AND created_at < now() - interval '30 days';
+
+-- then the same WHERE
+UPDATE orders SET status = 'expired'
+WHERE status = 'pending' AND created_at < now() - interval '30 days';
+```
+
+The most common accident is an `UPDATE` or `DELETE` without `WHERE`, which changes every row.
+
+### Transactions
+
+```
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+-- check: the total is unchanged, two rows were updated
+COMMIT;      -- or ROLLBACK;
+```
+
+Inside a transaction you can check the result and undo it with `ROLLBACK`. Many database tools commit automatically after each statement unless you start a transaction yourself.
+
+### Test data
+
+```
+INSERT INTO customers (name, city) VALUES ('Test Asha', 'Pune'), ('Test Ravi', 'Delhi');
+
+INSERT INTO orders (customer_id, status, total, created_at)
+SELECT id, 'paid', 999, now() FROM customers WHERE name LIKE 'Test %';
+
+-- PostgreSQL: many rows at once
+INSERT INTO orders (customer_id, status, total, created_at)
+SELECT 1, 'paid', (random() * 5000)::int, now() - (g || ' days')::interval
+FROM generate_series(1, 1000) AS g;
+```
+
+Mark test data clearly, for example with a name prefix or a flag, so it's easy to find and remove.
+
+### Insert or update: upsert
+
+```
+-- PostgreSQL
+INSERT INTO stock (sku, qty) VALUES ('PEN-01', 50)
+ON CONFLICT (sku) DO UPDATE SET qty = EXCLUDED.qty;
+
+-- MySQL
+INSERT INTO stock (sku, qty) VALUES ('PEN-01', 50)
+ON DUPLICATE KEY UPDATE qty = VALUES(qty);
+```
+
+Standard SQL, SQL Server and Oracle use `MERGE`.
+
+### Delete duplicates, keep one
+
+```
+DELETE FROM customers
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn
+    FROM customers
+  ) d
+  WHERE rn > 1
+);
+```
+
+Run the inner `SELECT` first to see what would go.
+
+### CTEs: queries in steps
+
+```
+WITH paid AS (
+  SELECT customer_id, SUM(total) AS spent
+  FROM orders WHERE status = 'paid'
+  GROUP BY customer_id
+),
+top AS (
+  SELECT customer_id FROM paid WHERE spent > 10000
+)
+SELECT c.name, p.spent
+FROM top t JOIN paid p USING (customer_id) JOIN customers c ON c.id = t.customer_id;
+```
+
+A CTE (`WITH`) names a step, so a long query reads top to bottom. A **recursive** CTE can walk a tree, such as categories or managers.
+
+### Isolation, briefly
+
+Two transactions at the same time can see each other's changes in different ways, depending on the isolation level. When testing double payments or stock, two sessions running the same update at once show whether the app locks rows correctly.
+#pit
+UPDATE or DELETE without WHERE :: Every row changes. Run the SELECT with the same WHERE first.
+Forgetting that the tool commits automatically :: There's nothing to roll back. Start a transaction.
+Test data that looks like real data :: Nobody dares delete it later. Mark it clearly.
+Running changes on production "just once" :: Use the agreed process and a reviewed script, never ad-hoc queries.
+#iq
+How do you update data safely? :: Run a SELECT with the same WHERE first, start a transaction, run the update, check the number of rows and the result, then commit or roll back.
+What is a transaction? :: A group of statements that succeed or fail together. `COMMIT` saves them, `ROLLBACK` undoes them, and other sessions don't see uncommitted changes.
+How do you create a lot of test data with SQL? :: `INSERT ... SELECT` from existing rows, or a generated series in PostgreSQL, with clear markers so the data can be removed later.
+What is an upsert? :: Insert a row, or update it if the key already exists: `ON CONFLICT ... DO UPDATE` in PostgreSQL, `ON DUPLICATE KEY UPDATE` in MySQL, `MERGE` elsewhere.
+How do you delete duplicates and keep one row? :: Number the rows per duplicate key with `ROW_NUMBER` and delete those with a number above 1, after checking them with a SELECT.
+What is a CTE? :: A named subquery written with `WITH`, which makes long queries readable step by step. Recursive CTEs can walk hierarchies.
+#take
+- SELECT with the same WHERE first.
+- Change inside a transaction, then check.
+- Mark test data.
+- Upsert with `ON CONFLICT` or `MERGE`.
+- CTEs for queries in steps.
+#check
+You ran DELETE in a tool with auto-commit on. Can you ROLLBACK? || Yes || *No, it's already committed || Only for 5 minutes || Only in MySQL :: Start a transaction with BEGIN first.
+Which keeps one row per email and deletes the rest? || DISTINCT || *ROW_NUMBER() OVER (PARTITION BY email ORDER BY id), delete rn > 1 || GROUP BY email || TRUNCATE :: Number the copies and remove all but the first.
+#cards
+Undo changes in a transaction :: `ROLLBACK`
+Insert or update in PostgreSQL :: `ON CONFLICT ... DO UPDATE`
+Named step in a query :: CTE (`WITH`)
+
+@@ sq-practice | Practice queries that interviews ask
+#why
+These queries come up again and again in testing interviews: employees earning more than their manager, customers who bought two specific products, days in a row, a pivot with CASE. Practice with them makes the real round feel familiar.
+#model
+These queries are **standard moves in chess**. Once you've seen the knight fork a few times, you spot it in a new game at once.
+#body
+Tables: `employees(id, name, salary, dept_id, manager_id)`, `departments(id, name)`, plus `customers`, `orders` and `order_items(order_id, product, qty, price)`.
+
+### 1. Employees who earn more than their manager
+
+```
+SELECT e.name, e.salary, m.name AS manager, m.salary AS manager_salary
+FROM employees e
+JOIN employees m ON m.id = e.manager_id
+WHERE e.salary > m.salary;
+```
+
+A **self join**: the same table twice, with two aliases.
+
+### 2. Highest salary in each department
+
+```
+SELECT d.name, e.name, e.salary
+FROM employees e
+JOIN departments d ON d.id = e.dept_id
+WHERE e.salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id);
+```
+
+Ties return several people, which is usually right.
+
+### 3. Departments with no employees
+
+```
+SELECT d.name
+FROM departments d
+WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
+```
+
+### 4. Customers who bought both pens and notebooks
+
+```
+SELECT o.customer_id
+FROM orders o
+JOIN order_items i ON i.order_id = o.id
+WHERE i.product IN ('pen', 'notebook')
+GROUP BY o.customer_id
+HAVING COUNT(DISTINCT i.product) = 2;
+```
+
+### 5. Orders per status, as columns
+
+```
+SELECT customer_id,
+       COUNT(*) FILTER (WHERE status = 'paid')     AS paid,
+       SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END) AS refunded
+FROM orders
+GROUP BY customer_id;
+```
+
+`CASE` inside `SUM` works everywhere. `FILTER` is shorter but only in some databases, such as PostgreSQL.
+
+### 6. Customers who ordered on 3 days in a row
+
+```
+WITH days AS (
+  SELECT DISTINCT customer_id, created_at::date AS d FROM orders
+),
+grouped AS (
+  SELECT customer_id, d,
+         d - (ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY d))::int AS grp
+  FROM days
+)
+SELECT DISTINCT customer_id
+FROM grouped
+GROUP BY customer_id, grp
+HAVING COUNT(*) >= 3;
+```
+
+Subtracting the row number from the date gives the same value for days in a row. This is called the **gaps and islands** pattern.
+
+### 7. First order date of each customer, and orders since
+
+```
+SELECT customer_id,
+       MIN(created_at) AS first_order,
+       COUNT(*) FILTER (WHERE created_at >= now() - interval '90 days') AS last_90_days
+FROM orders
+GROUP BY customer_id;
+```
+
+### 8. The nth highest salary
+
+```
+SELECT DISTINCT salary
+FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS r FROM employees) x
+WHERE r = 3;
+```
+
+Without window functions: `ORDER BY salary DESC LIMIT 1 OFFSET 2` on the distinct salaries.
+
+### 9. Check a total against its items
+
+```
+SELECT o.id, o.total, SUM(i.qty * i.price) AS items_total
+FROM orders o
+JOIN order_items i ON i.order_id = o.id
+GROUP BY o.id, o.total
+HAVING o.total <> SUM(i.qty * i.price);
+```
+
+A typical tester's query: every row returned is a defect.
+
+### 10. Employees with their manager's manager
+
+```
+SELECT e.name, m.name AS manager, mm.name AS managers_manager
+FROM employees e
+LEFT JOIN employees m  ON m.id = e.manager_id
+LEFT JOIN employees mm ON mm.id = m.manager_id;
+```
+
+`LEFT JOIN` keeps the top boss, who has no manager.
+#pit
+Inner join for a hierarchy :: The person without a manager disappears. Use `LEFT JOIN`.
+`COUNT(product) = 2` instead of `COUNT(DISTINCT product)` :: Two pens count as two products.
+`LIMIT ... OFFSET` without `DISTINCT` :: Equal salaries take two places.
+Writing the whole query at once :: Build it in steps and run each one.
+#iq
+Find employees who earn more than their manager. :: Self join `employees e` to `employees m ON m.id = e.manager_id` and filter `e.salary > m.salary`.
+Find the highest-paid employee in each department. :: A correlated subquery comparing each salary with the department's maximum, or `RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) = 1`.
+Find customers who bought both product A and product B. :: Filter items to A and B, group by customer, and keep groups with `COUNT(DISTINCT product) = 2`.
+How do you turn rows into columns in SQL? :: With conditional aggregation: `SUM(CASE WHEN status = 'x' THEN 1 ELSE 0 END)` per value, or `FILTER`, or a database's `PIVOT`.
+How do you find consecutive days? :: The gaps and islands pattern: subtract a row number from the date per customer. Consecutive days get the same result, so group by it and count.
+How would you check that order totals match their items? :: Join orders to their items, group by order, and return orders where the stored total differs from the sum of quantity × price.
+#take
+- Self join for managers.
+- `HAVING COUNT(DISTINCT ...)` for "both".
+- `CASE` inside `SUM` for pivots.
+- Gaps and islands for days in a row.
+- Return the bad rows: each one is a defect.
+#check
+Which finds departments without employees? || INNER JOIN employees || *NOT EXISTS (SELECT 1 FROM employees WHERE dept_id = d.id) || GROUP BY dept_id || COUNT(*) = 0 in WHERE :: NOT EXISTS keeps departments with no match.
+"Bought both pen and notebook": the HAVING clause is… || COUNT(*) = 2 || *COUNT(DISTINCT product) = 2 || SUM(qty) = 2 || MAX(product) = 'pen' :: Each product must appear at least once.
+#cards
+The same table joined to itself :: Self join
+Rows to columns without PIVOT :: `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`
+Pattern for consecutive days :: Gaps and islands

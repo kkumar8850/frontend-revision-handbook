@@ -209,7 +209,9 @@ Which protection does Flask not include? || Template escaping || *CSRF tokens ||
 How do you run Flask in production? || flask run || python app.py || *With Gunicorn || With debug=True :: The development server isn't made for it.
 Which error handler catches abort(404) if both HTTPException and Exception have one? || Exception || *HTTPException || Both || Neither :: Flask picks the most specific.
 request.get_json() with the content type text/plain gives… || None || 400 || *415 || 500 :: Unsupported media type. Broken JSON gives 400.
-
+How should JSON input be handled in a Flask API? || Saved as it is || *Validated into a schema first || Logged only || Converted to XML :: Otherwise users can set any field.
+Flask-Limiter with memory storage and 4 workers counts… || globally || *per worker || per user only || not at all :: Use Redis to share counters.
+Where do migration scripts for Flask come from? || create_all || *Flask-Migrate, which wraps Alembic || Celery || Blueprints :: Always review them.
 @@ linux
 Which permissions does chmod 640 give? || rw-rw-r-- || *rw-r----- || rwxr----- || rw------- :: Owner read and write, group read, others nothing.
 What do you need on every directory in a path to open a file? || r || w || *x || s :: x lets you enter the directory.
@@ -495,7 +497,9 @@ Which model keeps sending the same rate when the server is slow? || Closed || *O
 CPU is low, answers are slow. What's happening? || Nothing || *Requests are waiting for something || Too little load || A fast network :: Database, lock, pool or another service.
 One query for a list and one for each row. What is it called? || Deadlock || *N+1 problem || Race condition || Cache miss :: Use a JOIN or IN.
 Throughput no longer rises, time does. What have you found? || An error in the tool || *The saturation point || The average || A leak :: Something is full.
-
+Which model keeps sending requests when the system slows? || Closed || *Open (arrival rate) || Soak || Spike :: Like real visitors.
+CPU is low but responses are slow. Likely… || Too much CPU || *Waiting on locks, pools or other services || Too few users || A fast database :: Low CPU and slow means waiting.
+Response times rise steadily over 8 hours at normal load. Likely… || DNS || *A leak or something accumulating || Too few servers || A spike :: That's what soak tests find.
 @@ sql-testing
 Which clause filters groups? || WHERE || *HAVING || ORDER BY || ON :: After GROUP BY.
 How do you find rows without a city? || city = NULL || *city IS NULL || city = '' only || NOT city :: NULL is never equal to anything.
@@ -509,7 +513,9 @@ Which query shows rows that are in the source but not in the target? || UNION ||
 Source and target have the same number of rows. What's proven? || Everything || *Only the number || The content || The sums :: Compare the contents too.
 "All or nothing" is which letter of ACID? || *A || C || I || D :: Atomicity.
 Which type fits money? || FLOAT || *DECIMAL || TEXT || BOOLEAN :: FLOAT rounds.
-
+Totals 900, 900, 800. RANK of 800 is… || 2 || *3 || 1 || 4 :: RANK leaves a gap after ties.
+Which gives a running total? || GROUP BY date || *SUM(total) OVER (ORDER BY date) || COUNT(*) || HAVING :: The window adds up rows in order.
+Before an UPDATE, you should… || drop indexes || *run a SELECT with the same WHERE || commit || truncate :: See which rows would change.
 @@ mobile-testing
 What's typical for mobile and rare on the desktop? || Wrong passwords || *Calls and lost signal in the middle of something || Long texts || Slow databases :: Interruptions are part of everyday life.
 How do you choose test devices? || The newest || *By the usage data || By price || All :: Plus one weak device.
@@ -523,7 +529,9 @@ How do you reach a page deep in the app quickly? || Reinstall || *With a deep li
 What does the system do with an app in the background? || Nothing || *It may close it to free memory || It updates it || It deletes it :: Check that the entered data is still there.
 What does a simulator not show? || Layout || *Real speed and sensors || Texts || Navigation :: Use real devices for these.
 How do you switch to the web part of a hybrid app? || switchTo().frame || *driver.context || getShadowRoot || A new driver :: Back with NATIVE_APP.
-
+Which adb command clears an app's data? || adb logcat || *adb shell pm clear <package> || adb devices || adb reboot :: Useful between tests.
+On iOS, after a user refuses a permission, the app can… || ask with the system prompt again || *explain and link to Settings || force it || nothing :: The prompt appears once.
+Mobile security standard from OWASP? || ASVS || *MASVS || CVSS || PCI DSS :: MASTG explains how to test it.
 @@ qa-rounds
 A critical bug two hours before the release: first step? || Stop everything || *Confirm it and inform the product owner with options || Fix it || Say nothing :: The decision needs facts.
 A bug slipped through to production. What follows after the fix? || Find the guilty person || *Find the gap and add a test || Nothing || Test everything again :: Without blame.
@@ -570,3 +578,84 @@ Quick sort becomes O(n²) when… || The array is large || *The pivot is always 
 Quickselect finds the kth largest in O(n) on average because… || It sorts both sides || *It continues on one side only || It uses a heap || The array is sorted :: The work roughly halves each time.
 What does [2, 10, 1].sort() give in JavaScript? || [1, 2, 10] || *[1, 10, 2] || [10, 2, 1] || An error :: Without a comparator, items are compared as text.
 To merge overlapping intervals, first sort by… || End || Length || *Start || Nothing :: Then an overlap can only be with the last merged interval.
+@@ pytest
+Which file name does pytest collect by default? || orders_tests.py || *test_orders.py || orders.py || tests.txt :: Files must match test_*.py or *_test.py.
+How does a test ask for a fixture? || With an import || *By naming it as a parameter || With a decorator on the test || Through conftest only :: pytest matches the parameter name.
+Where does cleanup code go in a yield fixture? || Before yield || *After yield || In a finally block in the test || In conftest only :: It runs when the fixture goes out of scope.
+A database container should start once for the whole run. Which scope? || function || module || class || *session :: It lives for the whole run.
+orders.py does from mail import send. Which name do you patch? || mail.send || *orders.send || send || smtplib.send :: Patch where the name is looked up.
+What does autospec=True add to a mock? || Speed || *The real function's signature || Async support || Logging :: Wrong calls then fail.
+Which runs one test with several inputs? || fixture || *pytest.mark.parametrize || xfail || monkeypatch :: Each case is reported separately.
+With pytest -n 4, a session fixture runs… || once || *once per worker || once per test || never :: Each worker is a separate process.
+100% line coverage means… || No bugs || *Every line ran in some test || Every branch ran || All results were checked :: Running a line isn't checking it.
+Which built-in fixture changes environment variables for one test? || tmp_path || capsys || *monkeypatch || caplog :: Changes are undone afterwards.
+@@ celery
+What holds Celery messages until a worker takes them? || The result backend || *The broker || Beat || Flower :: Usually Redis or RabbitMQ.
+What should you pass to a task? || A model object || *An id || A database session || A request object :: Load fresh data inside the task.
+acks_late=True means a task can… || never fail || *run more than once || skip retries || run in the web process :: So tasks must be idempotent.
+A task can't find a row that was just created. Most likely… || Redis is full || *It was queued before the transaction committed || Too few workers || Beat is off :: Send it with on_commit.
+Which runs a group of tasks, then one callback with all results? || chain || group || *chord || signature :: Chords need a result backend.
+Why not call .get() inside a task? || It's slow to type || *Workers can end up waiting for each other forever || It loses results || It disables retries :: Use chains or chords.
+How many Beat processes should run? || One per worker || One per pod || *Exactly one || None :: Two send every schedule twice.
+Best pool for tasks that mostly wait on HTTP? || prefork with 200 processes || *gevent || solo || threads with concurrency 1 :: Green threads wait cheaply.
+The most useful Celery alert is… || CPU usage || *Age of the oldest message in the queue || Number of task types || Disk space :: It shows workers can't keep up.
+@@ pandas
+Why is a NumPy array faster than a list for maths? || It's sorted || *One type, side by side, processed in compiled code || It uses threads || It's smaller in Python :: That's vectorisation.
+Which can be added to an array of shape (4, 3)? || shape (4,) || *shape (3,) || shape (3, 4) || shape (2, 3) :: Sizes match from the right.
+df.loc[101:103] on labels 101 to 104 returns… || 2 rows || *3 rows || 4 rows || an error :: Label slices include the end.
+In pandas 3, text columns get which type by default? || object || category || *str || string[python] only :: The new string type.
+df[df.a > 0]["b"] = 1 in pandas 3 changes df… || in matching rows || *not at all || everywhere || with a warning only :: Use df.loc[mask, "b"] = 1.
+Each order's share of its city's total needs… || agg || *transform || filter || pivot :: transform keeps one value per row.
+A merge gives more rows than the left table. Likely… || A pandas bug || *Duplicate keys on the right side || how="left" || Missing values :: validate= catches it.
+Which shows rows that found no partner in a merge? || validate || *indicator=True || suffixes || sort=True :: It adds a _merge column.
+Fastest way to compute price × qty for 10 million rows? || iterrows || apply(axis=1) || *df["price"] * df["qty"] || itertuples :: One vectorised operation.
+@@ python-rounds
+print(-7 // 2) shows… || -3 || *-4 || 3 || -3.5 :: Floor division rounds down.
+A generator is used in sum() twice. The second sum is… || the same || *0 || an error || None :: A generator runs once.
+copy.copy of a list of lists shares… || nothing || *the inner lists || the outer list || only numbers :: Use deepcopy for independent inner lists.
+Best tool to count words? || list.count in a loop || *collections.Counter || sorted || set :: One pass.
+Why "".join(parts) instead of += in a loop? || Shorter || *Strings can't change, so += may copy each time || += is an error || join sorts :: join builds the result once.
+How should a 10 GB log be read? || f.read() || f.readlines() || *for line in f || json.load(f) :: One line in memory at a time.
+Which gives an LRU cache O(1) get and put? || list || set || *OrderedDict || heapq :: move_to_end and popitem.
+Which clock should a rate limiter use? || time.time() || datetime.now() || *time.monotonic() || time.sleep() :: It never jumps back.
+Where is the actual error in a traceback? || First line || *Last line || Middle || Nowhere :: Read from the bottom.
+@@ cypress
+Where does a Cypress test run? || In a WebDriver server || *Inside the browser, next to the app || Only in Node || In a mobile emulator :: That's how it sees the DOM directly.
+Are cy commands promises? || Yes || *No, they're queued commands || Only cy.request || Only in TypeScript :: Use .then() or aliases for values.
+Which retries until the assertion passes? || .then() || *.should() || .click() || cy.wait(5000) :: Queries and their assertions retry.
+Best selector for a test? || .btn-primary || div > span:nth-child(3) || *[data-cy=submit] || #ember12 :: It exists for tests.
+When must cy.intercept be registered? || After the click || *Before the action that sends the request || At the end of the test || Anywhere :: Otherwise the request has already gone.
+How do you log in fast before each test? || Type into the form || *cy.session with an API login || cy.wait || A fixture only :: Sessions are restored between tests.
+Which runs Node code, such as resetting a database? || cy.request || *cy.task || cy.fixture || cy.intercept :: It runs in Cypress's Node process.
+How many tabs does a Cypress test control? || Any number || *One || Two || One per spec file in parallel :: Check href instead of opening a tab.
+Steps on another domain need… || cy.visit only || *cy.origin || cy.session || cy.task :: Or stub that step.
+@@ security-testing
+Which tests the running app from outside? || SAST || SCA || *DAST || Secret scanning :: Dynamic testing.
+Which is first in the OWASP Top 10:2025? || Injection || *Broken Access Control || Cryptographic Failures || Supply chain :: It stayed first.
+User A changes an id in the URL and sees user B's order. This is… || XSS || CSRF || *IDOR / broken access control || SQL injection :: The server didn't check ownership.
+What must you have before security testing a system? || A scanner licence || *Written permission and an agreed scope || Admin access || A VPN :: Testing without permission is illegal.
+Best fix for SQL injection? || Blocking keywords || *Parameterised queries || Longer passwords || A WAF only :: Input stays data.
+Typing <b>hi</b> into a comment shows it bold to others. This suggests… || CSRF || *Stored XSS || IDOR || SSRF :: Saved input is rendered as HTML.
+Which scan only reads normal traffic? || Active scan || *Passive scan || Intruder || Fuzzing :: It sends nothing extra.
+How should passwords be stored? || SHA-256 || MD5 with a salt || *Argon2 or bcrypt || Encrypted with AES :: Slow password hashes.
+The permission service is down and everyone gets in. This is… || Fail closed || *Fail open || Rate limiting || CORS :: Failures should deny access.
+@@ istqb
+A wrong line of code is… || An error || *A defect || A failure || A root cause :: The failure is what users see when it runs.
+Which principle says to update tests regularly? || Defects cluster || *Tests wear out || Early testing || Context dependence :: Old tests find fewer new defects.
+Deciding what to test belongs to… || Test design || *Test analysis || Test implementation || Test completion :: Design decides how.
+The most formal review type is… || Walkthrough || Technical review || *Inspection || Informal review :: With roles, checklists and metrics.
+2-value BVA for the range 1 to 100 gives… || 1, 100 || *0, 1, 100, 101 || 0, 1, 2, 99, 100, 101 || 50 :: The boundary and its nearest outside neighbour.
+"if x > 0: y = 1" tested only with x = 5 gives branch coverage of… || 100% || *50% || 0% || 25% :: The false branch never ran.
+Three-point estimate for 2, 5 and 14 days? || 5 || *6 || 7 || 21 :: (2 + 20 + 14) ÷ 6.
+Testing found 90 defects, users found 10 more. DDP is… || 10% || *90% || 100% || 81% :: 90 ÷ 100.
+How many correct answers pass the CTFL exam? || 20 || *26 || 30 || 35 :: 65% of 40.
+@@ etl-testing
+In ELT, the transformation happens… || before loading || *inside the warehouse after loading || in the source || in the report :: Often with dbt.
+Which SCD type keeps history with a new row? || Type 1 || *Type 2 || Type 3 || Type 0 :: The old row gets an end date.
+Counts match between source and target. The load is… || certainly correct || *not proven correct || duplicated || incremental :: Values can still be wrong.
+Which finds facts whose customer doesn't exist? || INNER JOIN || *LEFT JOIN ... WHERE dimension key IS NULL || UNION || GROUP BY :: Unmatched rows have nulls.
+Why avoid NOT IN in reconciliation queries? || It's slow || *A null in the subquery returns no rows || It's not standard || It ignores duplicates :: Use NOT EXISTS.
+Which data needs a full row-by-row comparison in a migration? || Logs || *Account balances || Images || Sessions :: Money can't rely on samples.
+A dbt test that checks foreign keys is… || unique || not_null || *relationships || accepted_values :: It checks referential integrity.
+A rerun of a load doubled the sales. The real fix? || Delete duplicates daily || *Make the load idempotent || Run it less often || Add an index :: A rerun must give the same result.
+Orders at 2 a.m. IST appear on the previous day. Likely cause? || Duplicates || *The date was taken from UTC time || SCD 2 || Truncation :: Convert to IST before taking the date.

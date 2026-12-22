@@ -184,3 +184,263 @@ Your Appium tests need 5 seconds for each element. What do you look at first? ||
 Locator for both systems :: Accessibility id
 Switch to the web part of a hybrid app :: `driver.context("WEBVIEW_…")`
 Simple app tests in YAML :: Maestro
+
+@@ mb-android | Android testing: adb, permissions, devices and Espresso
+#why
+Android has most of the users in India, on hundreds of devices from many makers. Interviewers ask which adb commands you use, how runtime permissions and background limits affect testing, how to test deep links, and what Espresso is.
+#model
+Android is a **city with many builders**. The plan (Android) is the same, but each builder, such as Samsung, Xiaomi or Oppo, adds their own rooms and rules. A test that passes in one house may fail in the next street.
+#body
+### adb: the tester's remote control
+
+| Command | Does |
+|---|---|
+| `adb devices` | Lists connected devices and emulators |
+| `adb install -r app.apk` | Installs or updates, keeping the data |
+| `adb shell pm clear com.shop` | Clears the app's data |
+| `adb logcat --pid=$(adb shell pidof com.shop)` | The app's log |
+| `adb shell am start -W -a android.intent.action.VIEW -d "shop://order/42" com.shop` | Opens a deep link |
+| `adb shell pm grant com.shop android.permission.CAMERA` | Gives a permission |
+| `adb shell pm revoke com.shop android.permission.CAMERA` | Takes it away |
+| `adb shell settings put system font_scale 1.3` | Larger font |
+| `adb shell svc wifi disable` | Turns off Wi-Fi |
+| `adb shell dumpsys deviceidle force-idle` | Puts the device into Doze, the deep battery saver |
+| `adb exec-out screencap -p > screen.png` | Takes a screenshot |
+
+### Permissions
+
+- Since Android 6, dangerous permissions are asked **at run time**, not at install.
+- Since Android 13, apps must ask to show **notifications**.
+- Users can choose "only this time" for location, camera and microphone.
+- If the user refuses twice, Android stops showing the dialog. The app must explain and send them to the settings.
+
+Test each permission: allowed, refused, refused twice, allowed once, and taken away later in the settings while the app is in the background.
+
+### Life cycle
+
+Android can kill a background app to free memory. Turn on **"Don't keep activities"** in the developer options: every screen is destroyed when you leave it. Then check that forms, scroll positions and half-finished payments survive returning to the app. Also rotate the screen in the middle of every flow.
+
+### Makers and background limits
+
+Many makers add aggressive battery savers that stop background work, so notifications, uploads and alarms may arrive late or never. Test the important background features on the phones your users really have, such as Xiaomi, Samsung, Vivo, Oppo and Realme, not only on Pixels.
+
+### Deep links and App Links
+
+`shop://order/42` is a custom scheme. **App Links** are normal `https://` links that open the app directly, verified through a file on the website. Test: app installed, not installed (opens the website or the store), signed out (login first, then the right page), and an invalid id.
+
+### Builds and releases
+
+Apps are uploaded to Google Play as **App Bundles** (`.aab`), and Play creates the APK for each device. Test the build that users will get, for example through the internal testing track, not only a debug APK: shrinking with R8 can remove code that the debug build still had.
+
+### Espresso
+
+```
+@Test
+fun showsErrorForWrongPassword() {
+    onView(withId(R.id.email)).perform(typeText("asha@example.com"))
+    onView(withId(R.id.password)).perform(typeText("wrong"), closeSoftKeyboard())
+    onView(withId(R.id.sign_in)).perform(click())
+    onView(withText("Wrong email or password")).check(matches(isDisplayed()))
+}
+```
+
+Espresso runs **inside** the app's process and waits automatically until the screen is idle. Background work it can't see needs an **IdlingResource**. It's fast and stable, but Android only, and usually written by developers in Kotlin.
+#pit
+Testing only on emulators and Pixels :: Makers' battery savers and skins behave differently. Test real popular devices.
+Allowing every permission once and forgetting the rest :: Refused, refused twice and taken away later are where apps crash.
+Testing the debug build only :: Code shrinking in the release build can break features.
+Never rotating or leaving the app :: State loss on recreation is one of the most common Android bugs.
+#iq
+Which adb commands do you use most? :: `devices`, `install -r`, `logcat`, `shell pm clear`, `shell am start` for deep links, `pm grant` and `pm revoke` for permissions, and `screencap` for screenshots.
+How do you test runtime permissions? :: Allow, deny, deny twice, allow only once, and revoke in the settings while the app runs. The app must explain what's missing and not crash.
+What does "Don't keep activities" help you find? :: Bugs where the app loses state when Android destroys a screen in the background, such as empty forms or crashes on return.
+How do you test a deep link on Android? :: Open it with `adb shell am start -a android.intent.action.VIEW -d <link>`, with the app installed and not installed, signed in and out, and with invalid ids.
+Why test on devices from different makers? :: Makers change Android, especially battery savers and background limits, so notifications and background work behave differently.
+What is Espresso, and how does it wait? :: Google's UI testing framework that runs inside the app's process and waits until the main thread and known background tasks are idle. Other work needs an IdlingResource.
+What's the difference between an APK and an App Bundle? :: An APK is the installable file. An App Bundle is uploaded to Google Play, which builds an optimised APK for each device.
+#take
+- adb is your remote control.
+- Test every permission state.
+- Destroy activities and rotate.
+- Popular makers, not only Pixels.
+- Test the release build from the store track.
+#check
+Which adb command opens a deep link? || adb install || *adb shell am start -a android.intent.action.VIEW -d <link> || adb logcat || adb shell pm clear :: It sends a VIEW intent with the link.
+Notifications arrive late on some phones but fine on a Pixel. Likely cause? || A server bug || *The maker's battery saver limits background work || Wrong locale || Espresso :: Test on the devices your users have.
+#cards
+Clear an app's data :: `adb shell pm clear <package>`
+Developer option that destroys screens you leave :: Don't keep activities
+Wait for background work in Espresso :: IdlingResource
+
+@@ mb-ios | iOS testing: simulators, TestFlight, permissions and XCUITest
+#why
+iPhone users are fewer in India but often the most valuable customers, and iOS has its own rules: signing, TestFlight, permission prompts that appear only once, and strict App Store review. Interviewers check that you know how testing an iPhone app differs.
+#model
+iOS is a **gated housing society**. Everything is neat and the rules are the same for every house, but you need the right pass for every gate: certificates, profiles and Apple's review.
+#body
+### Simulator or device
+
+The iOS **Simulator** runs on a Mac with Xcode. It's fast, but it runs on the Mac's processor and has no real camera, no real push notifications from Apple's servers, and different speed and memory. Real devices are needed for camera, performance, push, Face ID and payments.
+
+| Command | Does |
+|---|---|
+| `xcrun simctl list devices` | Lists simulators |
+| `xcrun simctl openurl booted "shop://order/42"` | Opens a link |
+| `xcrun simctl push booted com.shop payload.json` | Sends a test notification to the simulator |
+| `xcrun simctl privacy booted grant photos com.shop` | Gives a permission |
+| `xcrun simctl privacy booted reset all com.shop` | Resets permissions |
+| `xcrun simctl status_bar booted override --time 9:41` | Clean screenshots |
+
+### Signing and builds
+
+Every app on a real device must be **signed**. A **provisioning profile** says which app, which devices and which certificate. "The app won't install" is often an expired profile or a device that isn't registered. Test builds reach testers through **TestFlight**:
+
+- Internal testers: up to 100 members of the team, without review.
+- External testers: up to 10,000, after a short beta review.
+- Builds expire after 90 days.
+
+### Permissions are asked once
+
+iOS shows a permission dialog **once**. If the user says no, the app can't ask again and must explain how to enable it in the Settings. To test the first-time dialog again, delete the app or reset permissions. The text of each dialog comes from the app's `Info.plist` and must explain why, or App Store review rejects the app.
+
+Also test: App Tracking Transparency, "Allow once" and "While using" for location, limited photo access, and notification settings changed later.
+
+### Universal links
+
+`https://shop.example.com/order/42` opens the app directly if the website's `apple-app-site-association` file allows it. Test installed, not installed, signed out, long-press "open in Safari", and links from WhatsApp, Mail and Notes, which handle them differently.
+
+### iOS-specific behaviour
+
+- Low Power Mode slows background work.
+- Background App Refresh can be off.
+- Dynamic Type: the largest text sizes break layouts.
+- Dark mode, the notch and Dynamic Island, and iPad split screen if supported.
+- Updates: iOS users update quickly, so support for older versions can usually be shorter than on Android.
+
+### XCUITest
+
+```
+func testWrongPasswordShowsError() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-uiTesting"]
+    app.launch()
+    app.textFields["email"].tap()
+    app.textFields["email"].typeText("asha@example.com")
+    app.secureTextFields["password"].tap()
+    app.secureTextFields["password"].typeText("wrong")
+    app.buttons["Sign in"].tap()
+    XCTAssertTrue(app.staticTexts["Wrong email or password"].waitForExistence(timeout: 5))
+}
+```
+
+Elements are found by **accessibility identifier**. `launchArguments` let the app start in a test mode, for example with stubbed data. XCUITest runs in a separate process and is the base that Appium uses on iOS.
+
+### App Store review
+
+Apple reviews every release, usually within a day or two, and may reject it for crashes, broken links, missing login details for reviewers, or unclear permission texts. Plan for it, and give reviewers a working test account.
+#pit
+Only testing on the Simulator :: Speed, camera, push and memory behave differently on real phones.
+Testing permissions once :: The dialog appears only once. Reset to test it again, and test the "denied" path.
+Forgetting reviewer login details :: Apple rejects apps it can't sign in to.
+Old provisioning profiles :: "It won't install" on test day. Check expiry dates.
+#iq
+When do you need a real iPhone instead of the Simulator? :: The Simulator is fast for layout and logic, but it doesn't have a real camera or performance and doesn't receive real push notifications from Apple. Real devices are needed for those.
+What is TestFlight? :: Apple's beta testing service: internal testers get builds at once, external testers after a beta review, and builds expire after 90 days.
+How do iOS permission prompts affect testing? :: Each one appears only once. After a refusal the app must guide users to Settings. To test the prompt again, reset permissions or reinstall.
+What is a provisioning profile? :: A file that ties the app, the signing certificate and the allowed devices together, so a build can run on a real device.
+How do you test universal links? :: With the app installed and not, signed in and out, from different apps like WhatsApp and Mail, and checking the website's association file.
+What is XCUITest? :: Apple's UI testing framework in Xcode, written in Swift, which finds elements by accessibility identifiers and runs in a separate process. Appium uses it for iOS.
+Why do apps get rejected in App Store review? :: Crashes, broken features, missing reviewer login, unclear permission texts, private APIs, or breaking Apple's guidelines.
+#take
+- Simulator for speed, device for reality.
+- TestFlight builds expire after 90 days.
+- Permission prompts appear once: reset to retest.
+- Accessibility identifiers for XCUITest.
+- Plan for App Store review.
+#check
+A user refused camera access. What can the app do? || Show the system prompt again || *Explain and link to the Settings || Nothing || Restart itself :: iOS shows each permission prompt only once.
+Which needs a real iPhone? || Checking a layout || *Measuring real app performance and camera || Reading a label || Opening a link :: The Simulator uses the Mac's hardware.
+#cards
+Beta testing service for iOS :: TestFlight
+Send a test notification to the Simulator :: `xcrun simctl push`
+File that allows universal links :: `apple-app-site-association`
+
+@@ mb-quality | Mobile performance, security and accessibility
+#why
+Apps are judged by start time, crashes, battery and data use, and stores show these numbers to users. Senior mobile rounds ask what you measure, which tools you use, how you check that data on the phone is safe, and how you test with a screen reader.
+#model
+A phone app is a **guest in someone's pocket**. It must start quickly, not eat the battery or data, keep secrets safe, and be usable by everyone in the family, or it gets uninstalled.
+#body
+### Performance: what to measure
+
+| Measure | Why it matters |
+|---|---|
+| Cold start time | The first impression. Google Play flags cold starts of 5 seconds or more |
+| Crash rate | Stores rank and warn about unstable apps |
+| ANRs (Android) | "App isn't responding" after the main thread blocks for 5 seconds |
+| Frame drops, jank | Scrolling that stutters |
+| Memory | Low-end phones kill heavy apps |
+| Battery and data use | Users notice and uninstall |
+| App size | Many users have little storage and slow data |
+
+Tools: Android Studio Profiler and Perfetto, Xcode Instruments, Firebase Performance Monitoring, and the store dashboards: **Android vitals** in Play Console and the Organizer in Xcode.
+
+Measure on a **cheap phone**, with the network throttled to a slow mobile connection.
+
+### Security: OWASP MASVS
+
+The **Mobile Application Security Verification Standard** lists what a secure app needs, and the **MASTG** guide explains how to test it.
+
+| Area | Check |
+|---|---|
+| Storage | No tokens or personal data in plain files, shared preferences or logs. Use Keychain on iOS and Keystore-backed storage on Android |
+| Network | HTTPS only, no cleartext traffic, certificate checks, pinning where agreed |
+| Logs | No tokens, OTPs or card numbers in `logcat` or the console |
+| Screens | Sensitive screens hidden in the app switcher snapshot, screenshots blocked where needed |
+| Code | No API secrets inside the app, because apps can be unpacked |
+| Device | Behaviour on rooted or jailbroken phones, if the app is a bank or wallet |
+| Authentication | Biometrics backed by the system, session expiry, logout clears local data |
+
+Quick checks a tester can do: read `logcat` while signing in, look through the app's data folder on an emulator, use a proxy such as Charles or Burp with the app, and unpack the APK with `apktool` or `jadx` to search for keys.
+
+### Accessibility
+
+- Turn on **TalkBack** (Android) and **VoiceOver** (iOS) and complete the main flows without looking.
+- Every button has a meaningful label, not "button 3".
+- Touch targets are at least 48 dp on Android and 44 points on iOS.
+- The largest font sizes don't cut off text or hide buttons.
+- Colour isn't the only way to show an error.
+- Tools: Accessibility Scanner on Android, Accessibility Inspector in Xcode.
+
+### Language and region
+
+- Hindi, Tamil and other scripts render correctly and fit the layout. German and Russian text can be much longer than English.
+- Right-to-left languages such as Arabic and Urdu, if supported.
+- Currency in Indian format, ₹1,00,000, and dates in the user's format.
+- Changing the phone's language while the app is open.
+#pit
+Measuring speed on the newest flagship :: Most users have cheaper phones. Test the slowest one you support.
+Secrets inside the app :: Anyone can unpack an APK or IPA. Keys belong on the server.
+Testing accessibility only with a scanner :: A screen reader run finds problems tools miss, such as an illogical reading order.
+Logging tokens or OTPs while debugging :: Logs on a device can be read by others. Remove them.
+#iq
+What performance metrics do you check for a mobile app? :: Cold start time, crash and ANR rates, frame drops, memory, battery and data use, and app size, on low-end devices and slow networks.
+What is an ANR? :: "Application Not Responding" on Android, shown when the main thread is blocked for about 5 seconds while handling input.
+What is OWASP MASVS? :: A standard of security requirements for mobile apps, covering storage, cryptography, authentication, network, platform interaction, code and resilience. MASTG describes how to test them.
+How do you check that an app stores data safely? :: Look at its files, preferences and databases on a test device, read the logs during sign-in, check that tokens are in Keychain or Keystore-backed storage, and that logout clears local data.
+How do you test mobile accessibility? :: Use TalkBack and VoiceOver for the main flows, check labels, touch target sizes, the largest font sizes and contrast, and run the platform scanners.
+Why unpack an app during testing? :: To check that no API keys, secrets or test URLs are inside, since attackers can do the same.
+Which tools do you use to measure mobile performance? :: Android Studio Profiler and Perfetto, Xcode Instruments, Firebase Performance Monitoring, and the stores' dashboards such as Android vitals.
+#take
+- Measure start, crashes, ANRs, memory, battery and size.
+- On a cheap phone and a slow network.
+- MASVS for security: storage, network, logs.
+- Screen readers for the main flows.
+- No secrets in the app.
+#check
+An API key is found inside the APK. Why is it a problem? || It slows the app || *Anyone can unpack the app and use the key || Play rejects it automatically || It breaks Espresso :: Secrets belong on the server.
+Android shows "App isn't responding". The main thread was blocked for about… || 1 second || *5 seconds || 30 seconds || 1 minute :: That's when an ANR appears for input.
+#cards
+Mobile security standard from OWASP :: MASVS
+Android screen reader :: TalkBack
+Minimum touch target on Android :: 48 dp

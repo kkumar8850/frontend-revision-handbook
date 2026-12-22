@@ -427,3 +427,400 @@ A view is async def and waits 10 seconds. Can the same sync worker serve others 
 Stop with a status from anywhere :: `abort(404)`
 Requests in tests without a server :: `app.test_client()`
 Real client address behind a proxy :: `ProxyFix`
+
+@@ fl-rest | REST APIs in Flask: validation, pagination and versions
+#why
+Most Flask jobs today are APIs, not HTML pages. Interviewers ask how you'd validate input, return consistent errors, paginate and document an API in Flask, which doesn't do these things by itself the way FastAPI does.
+#model
+Flask is a **kitchen with a stove and a sink, nothing else**. You choose your own knives and pots. For an API, the usual set is a validation library, a pagination helper and a way to describe the menu.
+#body
+### Routes for a resource
+
+```
+from flask import Blueprint, request, abort
+
+bp = Blueprint("orders", __name__, url_prefix="/api/v1/orders")
+
+@bp.get("")
+def list_orders(): ...
+
+@bp.post("")
+def create_order(): ...
+
+@bp.get("/<int:order_id>")
+def get_order(order_id): ...
+
+@bp.patch("/<int:order_id>")
+def update_order(order_id): ...
+```
+
+`<int:order_id>` returns 404 for `/orders/abc` before your code runs. The `/v1/` prefix lets you change the API later without breaking old apps.
+
+### Validating input with Pydantic
+
+```
+from pydantic import BaseModel, Field, ValidationError
+
+class OrderIn(BaseModel):
+    item: str = Field(min_length=1, max_length=80)
+    qty: int = Field(gt=0, le=100)
+    pincode: str = Field(pattern=r"^\d{6}$")
+
+@bp.post("")
+def create_order():
+    try:
+        data = OrderIn.model_validate(request.get_json(silent=True) or {})
+    except ValidationError as e:
+        return {"error": {"code": "invalid", "fields": e.errors(include_url=False)}}, 422
+    order = service.create(data)
+    return {"id": order.id, "item": order.item, "qty": order.qty}, 201
+```
+
+Marshmallow is the older common choice and works the same way: a schema loads and checks input and dumps output. Never pass `request.json` straight into a model, or users can set fields like `is_paid`.
+
+### Output
+
+Return only what the client needs. A response schema, or a small function that builds the dict, stops internal fields such as password hashes from leaking.
+
+### Pagination
+
+```
+@bp.get("")
+def list_orders():
+    limit = min(request.args.get("limit", 20, type=int), 100)
+    after = request.args.get("after", type=int)
+    q = Order.query.order_by(Order.id)
+    if after:
+        q = q.filter(Order.id > after)
+    items = q.limit(limit + 1).all()
+    return {
+        "data": [o.to_dict() for o in items[:limit]],
+        "next": items[limit - 1].id if len(items) > limit else None,
+    }
+```
+
+Cursor pagination with `after` stays fast on big tables and doesn't skip rows when new ones are added. Always cap `limit`.
+
+### Consistent errors
+
+Register handlers once, so every error has the same shape:
+
+```
+@app.errorhandler(HTTPException)
+def http_error(e):
+    return {"error": {"code": e.name.lower().replace(" ", "_"), "message": e.description}}, e.code
+```
+
+### Documentation and extensions
+
+| Extension | Adds |
+|---|---|
+| flask-smorest | Marshmallow schemas, OpenAPI docs, pagination |
+| APIFlask | A Flask-based framework with validation and OpenAPI built in |
+| Flask-RESTX | Resources and Swagger UI, older style |
+| Flask-CORS | CORS headers |
+
+If a team wants all of this built in, that's an argument for FastAPI. Flask's strength is that you choose.
+
+### Class-based views
+
+```
+from flask.views import MethodView
+
+class OrderAPI(MethodView):
+    def get(self, order_id): ...
+    def patch(self, order_id): ...
+    def delete(self, order_id): ...
+
+bp.add_url_rule("/<int:order_id>", view_func=OrderAPI.as_view("order"))
+```
+
+One class per resource, one method per HTTP verb.
+#pit
+Saving `request.json` directly into a model :: Users can set any field. Validate into a schema first.
+No limit on page size :: `?limit=1000000` loads the whole table.
+Different error shapes from different routes :: Clients need special cases. Use central error handlers.
+Offset pagination on huge tables :: Deep pages get slow and rows can be skipped. Use a cursor.
+#iq
+How do you validate request data in Flask? :: Load the JSON into a Pydantic model or a Marshmallow schema, return 422 with field errors if it fails, and only use the validated data.
+How do you return consistent errors in a Flask API? :: Register error handlers for `HTTPException` and for unexpected exceptions that return the same JSON shape, and raise errors with `abort` in the views.
+How would you paginate a Flask API? :: Cap the page size, and prefer cursor pagination with an `after` id or timestamp, returning the next cursor. Offset pagination is simpler but slows down on deep pages.
+How do you document a Flask API? :: With an extension such as flask-smorest or APIFlask that builds an OpenAPI description from the schemas and serves Swagger UI.
+What is `MethodView`? :: A class-based view where each HTTP method is a class method, registered once for a resource's URL.
+How do you version an API in Flask? :: Put the version in the URL prefix of the blueprints, such as `/api/v1`, and keep old versions working until clients have moved.
+#take
+- Validate into a schema, never trust `request.json`.
+- Shape the output on purpose.
+- Cap page size, prefer cursors.
+- Central error handlers.
+- Extensions add OpenAPI docs.
+#check
+A client sends {"item": "pen", "is_paid": true} and the order is marked paid. The cause? || Missing pagination || *The JSON was saved without a schema || CORS || A missing blueprint :: Validate into a schema with only the allowed fields.
+Which page size setting is safe? || limit taken as sent || *min(requested limit, 100) || no limit || limit=0 :: Always cap it.
+#cards
+Validate JSON in Flask with Pydantic :: `Model.model_validate(request.get_json())`
+One class per resource :: `MethodView`
+OpenAPI docs for Flask :: flask-smorest or APIFlask
+
+@@ fl-auth | Authentication in Flask: Flask-Login, JWT, CORS and limits
+#why
+"How do you add login to a Flask app?" has two answers, sessions for web pages and tokens for APIs, and interviewers want to hear when to use which. Follow-ups cover protecting routes, roles, CORS and rate limits.
+#model
+A session is **a wristband at a concert**: the venue remembers you, and the band shows you belong. A token is **a printed ticket**: you carry it, and every gate checks the ticket itself.
+#body
+### Passwords
+
+```
+from werkzeug.security import generate_password_hash, check_password_hash
+
+user.password_hash = generate_password_hash(password)        # scrypt by default
+check_password_hash(user.password_hash, attempt)
+```
+
+Werkzeug, which Flask is built on, includes safe password hashing. Never store passwords in plain text.
+
+### Sessions with Flask-Login
+
+```
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+
+login_manager = LoginManager()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@bp.post("/login")
+def login():
+    user = User.query.filter_by(email=request.form["email"]).first()
+    if not user or not check_password_hash(user.password_hash, request.form["password"]):
+        return {"error": "Wrong email or password"}, 401
+    login_user(user)
+    return {"ok": True}
+
+@bp.get("/orders")
+@login_required
+def my_orders():
+    return [o.to_dict() for o in current_user.orders]
+```
+
+The user id goes into Flask's signed session cookie. Set `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY` and `SESSION_COOKIE_SAMESITE`, and use Flask-WTF for CSRF protection on forms.
+
+### Tokens with Flask-JWT-Extended
+
+```
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+
+@bp.post("/token")
+def token():
+    user = authenticate(request.json)
+    return {"access_token": create_access_token(identity=str(user.id))}
+
+@bp.get("/me")
+@jwt_required()
+def me():
+    return {"id": get_jwt_identity()}
+```
+
+Keep access tokens short-lived, use refresh tokens, and keep a deny list if tokens must be revocable before they expire.
+
+### Which one?
+
+| Client | Usually |
+|---|---|
+| Server-rendered pages, or a frontend on the same domain | Session cookie with Flask-Login |
+| Mobile apps, other services | Bearer tokens (JWT or opaque) |
+| A frontend on another domain | Cookies with CORS and credentials, or tokens |
+
+### Roles
+
+```
+from functools import wraps
+
+def role_required(role):
+    def deco(fn):
+        @wraps(fn)
+        @login_required
+        def wrapper(*args, **kwargs):
+            if current_user.role != role:
+                abort(403)
+            return fn(*args, **kwargs)
+        return wrapper
+    return deco
+```
+
+Also check **ownership** inside the view: a user may only see their own order, whatever their role.
+
+### CORS
+
+```
+from flask_cors import CORS
+CORS(app, resources={r"/api/*": {"origins": ["https://shop.example.com"]}}, supports_credentials=True)
+```
+
+List the allowed origins. `*` with credentials is refused by browsers, and reflecting any origin is a security hole.
+
+### Rate limits
+
+```
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+
+limiter = Limiter(get_remote_address, app=app, storage_uri="redis://localhost:6379")
+
+@bp.post("/login")
+@limiter.limit("5 per minute")
+def login(): ...
+```
+
+Store the counters in Redis so all workers share them. Behind a proxy, use `ProxyFix` so the real client address is used.
+#pit
+Checking only `@login_required` :: Signed-in users can still read other users' data. Check ownership.
+Long-lived JWTs without a way to revoke them :: A stolen token works for weeks.
+CORS with every origin allowed :: Any website can call the API with the user's cookies if credentials are allowed.
+Rate limits stored in memory :: Each worker has its own counter, so the real limit is much higher.
+#iq
+How do you add login to a Flask app? :: For web pages, Flask-Login with a user loader, hashed passwords and secure session cookie settings plus CSRF protection. For APIs, tokens with an extension such as Flask-JWT-Extended.
+Session vs token authentication? :: A session stores the login on the server side or in a signed cookie and suits browsers. A token is sent with each request and suits mobile apps and services. Tokens are harder to revoke.
+How do you hash passwords in Flask? :: With `werkzeug.security.generate_password_hash` and `check_password_hash`, or a library like argon2-cffi.
+How do you restrict a route to admins? :: A decorator that requires login and checks the user's role, returning 403 otherwise, plus ownership checks inside views.
+How do you configure CORS in Flask? :: With Flask-CORS, listing exact allowed origins for the API routes and enabling credentials only if cookies are used.
+How do you add rate limiting to Flask? :: With Flask-Limiter, limits per route such as "5 per minute" on login, and Redis as shared storage across workers.
+#take
+- Sessions for pages, tokens for apps and services.
+- Hash passwords with Werkzeug or Argon2.
+- Login plus role plus ownership.
+- Exact CORS origins.
+- Rate limits in Redis.
+#check
+@login_required is on /orders/<id>. A signed-in user opens someone else's order. What's missing? || CORS || *An ownership check || A JWT || A rate limit :: Being signed in doesn't mean owning the order.
+Flask-Limiter with 4 workers and memory storage, limit 5 per minute. Real limit? || 5 || *Up to 20 || 1 || Unlimited :: Each worker counts separately.
+#cards
+Current user in Flask-Login :: `current_user`
+Protect a route with a JWT :: `@jwt_required()`
+Rate limiting extension :: Flask-Limiter
+
+@@ fl-scale | Larger Flask apps: config, CLI, migrations and background jobs
+#why
+When a Flask app grows, interviewers ask how it's organised: settings per environment, database migrations, custom commands, background jobs and signals. These show whether you've maintained a real Flask codebase.
+#model
+A growing Flask app is a **shop that becomes a chain**. The first shop could keep everything in the owner's head. A chain needs written settings for each branch, a way to change all shelves the same way (migrations), and staff for work behind the counter (background jobs).
+#body
+### Configuration
+
+```
+class Config:
+    SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
+    SECRET_KEY = os.environ["SECRET_KEY"]
+
+class TestConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = "postgresql://localhost/shop_test"
+
+def create_app(config=Config):
+    app = Flask(__name__)
+    app.config.from_object(config)
+    app.config.from_prefixed_env()          # FLASK_SOMETHING=... from the environment
+    ...
+```
+
+Secrets come from the environment, never from the code. Fail at startup if one is missing.
+
+### Migrations with Flask-Migrate
+
+```
+flask db init                  # once
+flask db migrate -m "add pincode to orders"
+flask db upgrade
+```
+
+Flask-Migrate wraps **Alembic**. `migrate` writes a script by comparing models with the database. Always read it: renames often appear as a drop and an add, which loses data. Run `upgrade` as a separate deploy step, before the new code starts.
+
+### Custom commands
+
+```
+import click
+
+@app.cli.command("expire-carts")
+@click.option("--days", default=30)
+def expire_carts(days):
+    """Remove carts older than N days."""
+    count = cart_service.expire(days)
+    click.echo(f"Removed {count} carts")
+```
+
+```
+flask expire-carts --days 7
+```
+
+Commands run inside the app context, so models and settings work. Good for maintenance, data fixes and scheduled jobs.
+
+### Background jobs
+
+Long work doesn't belong in a request. With Celery, tasks need the app context:
+
+```
+from celery import Celery, Task
+
+def celery_init_app(app):
+    class FlaskTask(Task):
+        def __call__(self, *args, **kwargs):
+            with app.app_context():
+                return self.run(*args, **kwargs)
+    celery = Celery(app.name, task_cls=FlaskTask)
+    celery.config_from_object(app.config["CELERY"])
+    app.extensions["celery"] = celery
+    return celery
+```
+
+RQ is a simpler alternative that uses only Redis.
+
+### Signals
+
+Flask has signals such as `request_started`, `request_finished` and `got_request_exception`, and extensions add their own, such as `user_logged_in`. They're useful for logging and metrics. For business logic, a direct function call is easier to follow.
+
+### Structure of a larger app
+
+```
+shop/
+  __init__.py        create_app, extensions
+  extensions.py      db, migrate, login_manager, limiter
+  orders/
+    routes.py        blueprint
+    service.py       business rules, no Flask imports
+    models.py
+  users/...
+tests/
+migrations/
+```
+
+Keeping business rules in `service.py`, without `request` or `g`, makes them easy to test and reuse in CLI commands and jobs.
+
+### Logging and monitoring
+
+Use `app.logger` or the `logging` module with JSON output, add a request id to each log line in a `before_request` hook, and send errors to a tool such as Sentry.
+#pit
+Trusting autogenerated migrations :: A renamed column becomes drop and add, and the data is gone. Read and edit the script.
+Running migrations when the app starts :: Several workers race to migrate. Run them once as a deploy step.
+Business logic inside views :: Jobs and commands can't reuse it, and tests need a request.
+Celery tasks without the app context :: Database access fails with "working outside of application context".
+#iq
+How do you manage configuration in Flask? :: Config classes per environment loaded in the app factory, with secrets and URLs from environment variables, and a check at startup that required settings exist.
+How do database migrations work in Flask? :: With Flask-Migrate, which wraps Alembic: `flask db migrate` generates a script from model changes, you review it, and `flask db upgrade` applies it as a deploy step.
+How do you add a custom command to Flask? :: With `@app.cli.command()` and Click options. It runs inside the app context, so models and config are available.
+How do you run background jobs in a Flask app? :: With Celery or RQ, making sure each task runs inside the app context, for example with a custom Celery task class.
+How do you structure a large Flask app? :: An app factory, extensions in one module, a blueprint per feature, business logic in service modules without Flask globals, and separate folders for tests and migrations.
+What are Flask signals? :: Notifications sent at points like the start and end of a request or on exceptions, which other code can subscribe to. Good for logging, not for core business logic.
+#take
+- Config classes and environment variables.
+- Read every generated migration.
+- CLI commands for maintenance.
+- Jobs need the app context.
+- Business rules outside the views.
+#check
+flask db migrate produced a drop column and an add column for a rename. What should you do? || Run it || *Edit the script to rename the column || Delete migrations || Use create_all :: Otherwise the data in the old column is lost.
+A Celery task says "working outside of application context". The fix? || Restart Redis || *Run the task inside app.app_context() || Use RQ || Add a blueprint :: The task needs the Flask app context for db and config.
+#cards
+Wrapper for Alembic in Flask :: Flask-Migrate
+Add a command to the flask CLI :: `@app.cli.command()`
+Simple Redis job queue for Python :: RQ

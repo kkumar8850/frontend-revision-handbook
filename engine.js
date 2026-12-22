@@ -32,7 +32,11 @@ express:[['Express',['ex-app','ex-middleware','ex-errors','ex-security','ex-stru
 nestjs:[['Building blocks',['ns-modules','ns-di']],['The request',['ns-pipeline','ns-validation','ns-auth','ns-interceptors']],['Data and services',['ns-data','ns-micro']],['Testing',['ns-testing']]],
 django:[['Core',['dj-request','dj-models','dj-orm','dj-views','dj-auth']],['REST framework',['dj-drf','dj-drfauth']],['In production',['dj-signals','dj-testing']]],
 fastapi:[['Core',['fa-params','fa-pydantic','fa-depends','fa-async']],['Real apps',['fa-auth','fa-db','fa-structure']]],
-flask:[['Core',['fl-app','fl-context']],['Real apps',['fl-db','fl-testing']]],
+flask:[['Core',['fl-app','fl-context']],['Real apps',['fl-db','fl-testing']],['APIs and larger apps',['fl-rest','fl-auth','fl-scale']]],
+pytest:[['Writing tests',['pt-basics','pt-fixtures','pt-param']],['Real projects',['pt-mock','pt-integration','pt-suite']]],
+celery:[['Core',['cl-basics','cl-reliable']],['Workflows and schedules',['cl-canvas','cl-beat']],['In production',['cl-prod']]],
+pandas:[['Foundations',['pd-numpy','pd-basics','pd-clean']],['Analysis',['pd-group','pd-merge']],['Interview practice',['pd-perf']]],
+'python-rounds':[['Puzzles and tasks',['pc-output','pc-strings','pc-files']],['Design and debugging',['pc-design','pc-debug']]],
 linux:[['The system',['lx-files','lx-proc','lx-disk','lx-bash']],['Networking',['lx-ssh','lx-net','lx-web']],['Interview practice',['lx-cmds','lx-trouble']]],
 git:[['Core',['gt-core','gt-undo','gt-flow']],['Interview practice',['gt-cases']]],
 docker:[['Core',['dk-what','dk-file','dk-run','dk-compose']],['In production',['dk-registry','dk-secure']],['Interview practice',['dk-review','dk-trouble']]],
@@ -50,9 +54,13 @@ devsecops:[['Building safely',['ds-shift','ds-secrets']],['Enforcing and proving
 selenium:[['Core',['sl-core','sl-waits','sl-actions']],['Running tests',['sl-testng','sl-grid']],['Interview practice',['sl-trouble']]],
 playwright:[['Core',['pw-core','pw-locators','pw-fixtures']],['Larger suites',['pw-network','pw-ci']],['Interview practice',['pw-move']]],
 'test-frameworks':[['Design',['fw-design','fw-bdd','fw-data']],['Language and strategy',['fw-java','fw-strategy']]],
-'performance-testing':[['Core',['pf-basics','pf-jmeter','pf-k6']],['Results',['pf-analyse']]],
-'sql-testing':[['Queries',['sq-select','sq-joins']],['Testing data',['sq-checks']]],
-'mobile-testing':[['Core',['mb-basics','mb-appium']]],
+'performance-testing':[['Core',['pf-basics','pf-jmeter','pf-k6']],['Planning and analysis',['pf-workload','pf-monitor','pf-analyse']],['Interview practice',['pf-cases']]],
+'security-testing':[['Basics',['st-basics','st-tools']],['What to test',['st-access','st-injection','st-config']],['APIs and situations',['st-api']]],
+istqb:[['Foundations',['is-foundation','is-sdlc','is-techniques']],['Test management',['is-plan','is-manage']],['The exam',['is-exam']]],
+cypress:[['Core',['cy-basics','cy-retry','cy-network']],['Larger suites',['cy-structure','cy-ci']],['Interview practice',['cy-vs']]],
+'etl-testing':[['Basics',['et-basics','et-checks']],['Projects and automation',['et-migration','et-auto']],['Interview practice',['et-cases']]],
+'sql-testing':[['Queries',['sq-select','sq-joins','sq-window']],['Testing data',['sq-checks','sq-change']],['Interview practice',['sq-practice']]],
+'mobile-testing':[['Core',['mb-basics','mb-appium']],['Platforms',['mb-android','mb-ios']],['Beyond functions',['mb-quality']]],
 'qa-rounds':[['Technical rounds',['qr-cases','qr-coding','qr-strategy']],['Your experience',['qr-talk']]],
 typescript:[['Foundations',['ts-why','ts-basics','ts-objects','ts-narrowing','ts-functions']],['Generics and type-level programming',['ts-generics','ts-mapped','ts-conditional','ts-utility']],['TypeScript in real projects',['ts-boundaries','ts-config']],['Interview practice',['ts-practice']]],
 testing:[['Foundations',['te-strategy','te-unit','te-doubles']],['Components and network',['te-network','te-component']],['In the browser',['te-e2e','te-visual']],['Running a suite',['te-practice']]],
@@ -67,7 +75,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607','dsa-basics':'#5b5fd6',arrays:'#a3480f','search-sort':'#0a7a63'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607','dsa-basics':'#5b5fd6',arrays:'#a3480f','search-sort':'#0a7a63',pytest:'#5b7906',celery:'#377e0a',pandas:'#4e39c6','python-rounds':'#b83d9a',cypress:'#1e8017',istqb:'#9e39c6','security-testing':'#b0262e','etl-testing':'#1b8036'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){

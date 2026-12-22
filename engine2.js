@@ -60,7 +60,7 @@ onmessage=async e=>{
   n=size=0;
   py.setStdout(out('log'));py.setStderr(out('error'));
   const ns=py.globals.get('dict')();ns.set('__name__','__main__');
-  try{await py.runPythonAsync(e.data,{globals:ns,filename:'main.py'});}
+  try{await py.loadPackagesFromImports(e.data,{messageCallback:()=>{}});await py.runPythonAsync(e.data,{globals:ns,filename:'main.py'});}
   catch(x){const m=String(x.message||x);if(/Errno 29/.test(m))say('error','input() has no keyboard here. Put the value in the code instead.\\n');else if(!/\\nSystemExit/.test(m)){const i=m.indexOf('File "main.py"');say('error',i<0?m:'Traceback (most recent call last):\\n  '+m.slice(i));}}
   py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');say('done');ns.destroy();
 };`;
@@ -72,7 +72,7 @@ onmessage=async e=>{
 }
 const pyStop=()=>{if(PYW){PYW.w.terminate();PYW=null;}};
 function pyground(body,spec){
-  body.innerHTML=`<p class="viz-t">${esc(spec.title||'Run it yourself')}</p><p class="viz-s">Real Python, running in your browser. The first run downloads about 6 MB.</p>
+  body.innerHTML=`<p class="viz-t">${esc(spec.title||'Run it yourself')}</p><p class="viz-s">Real Python, running in your browser. The first run downloads about 6 MB${/\b(import|from) (pandas|numpy)\b/.test(spec.py)?', and more for pandas':''}.</p>
   <div class="pg pyg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.py</span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn pri" data-a="run">Run</button></div><textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Python code"></textarea></div>
   <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output</div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to see the output.</pre></div></div></div>`;
   const ta=body.querySelector('textarea'),log=body.querySelector('.pg-log'),btn=body.querySelector('[data-a=run]');ta.value=spec.py;ta.rows=Math.min(26,spec.py.split('\n').length+1);

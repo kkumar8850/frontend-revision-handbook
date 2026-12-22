@@ -8,19 +8,20 @@ const TRACKS=[
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs','angular','vue']],
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]},
-{id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Backend interview prep: {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI and Flask, plus 3-day revision plans.',lead:'Node.js and Python, from how they run your code to the frameworks teams use.',groups:[
+{id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js and Python',desc:'Backend interview prep: {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI, Flask, pytest, Celery and pandas.',lead:'Node.js and Python, from how they run your code to the frameworks teams use.',groups:[
 ['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
-['Python','The language and its frameworks',['python','django','fastapi','flask']]]},
+['Python','The language and its frameworks',['python','django','fastapi','flask']],
+['Python in practice','Testing, background jobs, data and the coding round',['pytest','celery','pandas','python-rounds']]]},
 {id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible and more.',lead:'How code gets to production, and how it keeps running there.',groups:[
 ['Foundations','Asked in every DevOps round',['linux','git','docker']],
 ['Delivery','From a commit to a running system',['cicd','kubernetes']],
 ['Cloud and infrastructure','Servers, networks and how to create them',['aws','azure','terraform','ansible']],
 ['Running it safely','Keeping an eye on it, and keeping attackers out',['monitoring','devsecops']],
 ['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]},
-{id:'software-testing',title:'Testing',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, SQL, API testing, Selenium, Playwright, JMeter, Appium and more.',lead:'From the first test case to automation that a team can trust.',groups:[
-['Foundations','Asked in every testing round',['manual-testing','sql-testing','api-testing']],
-['Automation','Tools, and how to build with them',['selenium','playwright','test-frameworks']],
-['Speed and phones','For larger products and special roles',['performance-testing','mobile-testing']],
+{id:'software-testing',title:'Testing',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, ISTQB, SQL, APIs, Selenium, Playwright, Cypress, security and ETL.',lead:'From the first test case to automation that a team can trust.',groups:[
+['Foundations','Asked in every testing round',['manual-testing','istqb','sql-testing','api-testing']],
+['Automation','Tools, and how to build with them',['selenium','playwright','cypress','test-frameworks']],
+['Special areas','Speed, phones, security and data',['performance-testing','mobile-testing','security-testing','etl-testing']],
 ['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]},
 {id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, two pointers, sliding window, binary search, sorting.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
 ['Start here','What every coding round builds on',['dsa-basics']],

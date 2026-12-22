@@ -256,7 +256,7 @@ Load tests against other companies' services :: Replace payment and email with m
 A red test because of a slow CI machine :: Use a tolerance and your own generators.
 #iq
 Check vs threshold in k6? :: A check records results without stopping. A threshold decides whether the whole test passes or fails.
-Open vs closed workload model? :: Closed: a fixed number of users who wait for answers. Open: a fixed rate of new requests, independent of the server.
+What's the difference between an open and a closed workload model? :: Closed: a fixed number of users who wait for answers. Open: a fixed rate of new requests, independent of the server.
 JMeter or k6? :: JMeter for many protocols and people who prefer a window. k6 for tests as code in Git and CI.
 How do you bring performance tests into CI? :: Short tests with thresholds for each change, large ones at night, and comparing with earlier results.
 How do you use different data for each user? :: With a SharedArray from a file and the number of the virtual user as an index.
@@ -357,3 +357,241 @@ App CPU 15%, database CPU 20%, response time 3 s, message "timeout waiting for c
 1 query for the list + 1 for each row :: N+1 problem
 Throughput flat, time rises :: Saturation point, the knee
 Find a leak :: Soak test and two heap dumps
+
+@@ pf-workload | Designing a realistic workload: mix, data, pacing and environment
+#why
+A load test is only as good as its model of real traffic. Senior rounds ask how you'd decide the mix of user journeys, the test data, pacing and the environment, and why a test that "passed" can still miss the problem users hit on sale day.
+#model
+A workload model is **rehearsing a wedding with the right guests**. If you rehearse with ten people who all go straight to the buffet, you learn nothing about the queue at the entrance, the photographer, or the uncle who arrives late with forty relatives.
+#body
+### Start from real usage
+
+From access logs, analytics and the database, collect:
+
+- The **peak hour** and the busiest minute in it
+- The share of each journey: browse, search, add to cart, pay, track an order
+- Requests per journey and think time between steps
+- Growth expected, and special days such as sales, salary day or results day
+
+### The mix
+
+| Journey | Share of users | Requests per visit |
+|---|---|---|
+| Browse and leave | 60% | 6 |
+| Search, view product | 25% | 9 |
+| Add to cart, pay | 10% | 14 |
+| Track an order | 5% | 3 |
+
+Testing only the checkout misses the search that slows the database for everyone. Testing only the home page misses everything.
+
+### Pacing and arrival rate
+
+- **Think time** is the pause between steps within a journey.
+- **Pacing** controls how often a virtual user starts a new journey.
+- An **arrival-rate** (open) model starts new journeys at a fixed rate, whatever happens to the earlier ones. That's how real visitors behave on a sale day, because they don't wait for others to finish.
+
+k6's `constant-arrival-rate` and JMeter's arrival-rate thread groups do this.
+
+### Test data
+
+- Enough **different** users, products and searches. A thousand users all buying the same product test one cached row.
+- Realistic database size. A query that's fast on 10,000 rows can be slow on 50 million.
+- Data that's used up, such as coupons, stock or one-time tokens, must be prepared in large amounts or reset between runs.
+- Correlate dynamic values: session ids, CSRF tokens and order ids come from earlier responses.
+
+### Caches
+
+Real users hit a mix of cached and uncached pages. Decide whether to warm caches before the test, and know that a test with the same few URLs mostly measures the CDN.
+
+### Environment
+
+- As close to production as possible: same instance types, number of nodes, database size, settings and versions.
+- If it's smaller, don't multiply results. Use it to **compare versions**, and run some tests in production at quiet times, or with shadow traffic, if the team agrees.
+- Outside services such as payment gateways and SMS usually can't take load. Use stubs that respond with realistic delays.
+- The load generators must not be the bottleneck: watch their CPU and network too.
+
+### Kinds of runs for a sale day
+
+| Test | Shape |
+|---|---|
+| Load | The expected peak, for 30 to 60 minutes |
+| Spike | From normal to five times as much in one minute, when the sale opens |
+| Stress | Keep increasing until it breaks, to find the limit and how it fails |
+| Soak | Normal load for 8 to 24 hours, for leaks |
+#pit
+One journey only :: The real bottleneck is often a different journey sharing the same database.
+The same test user for every virtual user :: Caches and locks make it unrealistically fast, or unrealistically slow.
+Closed model for a sale opening :: Virtual users wait for slow responses, so the load drops exactly when the system struggles.
+Load generators running at 100% CPU :: The results show the generator's limit, not the system's.
+#iq
+How do you build a workload model? :: From logs and analytics: peak traffic, the mix of user journeys, steps per journey, think time and growth. Then I confirm it with the business, especially for special events.
+Think time vs pacing? :: Think time is the pause between steps inside a journey. Pacing controls the time between the starts of a virtual user's journeys.
+Open vs closed workload model? :: In a closed model, each virtual user waits for a response before continuing, so load drops when the system slows. In an open model, new requests arrive at a set rate regardless, like real visitors.
+How do you prepare test data for a load test? :: Many different users and items, a realistic database size, enough single-use data like coupons, and correlation of dynamic values from responses.
+What if the test environment is smaller than production? :: Don't scale results linearly. Use it to compare versions and find regressions, and agree on careful tests in production or with shadow traffic for absolute numbers.
+How do you handle third-party services in a load test? :: Replace them with stubs that respond with realistic delays and errors, unless the provider offers a sandbox that can take the load.
+How would you test for a sale that opens at 12 noon? :: A spike test from normal to the expected peak within a minute, with an arrival-rate model and realistic data, plus a stress test to find the limit.
+#take
+- Model from real logs, confirmed by the business.
+- A mix of journeys, not one.
+- Arrival-rate models for real traffic peaks.
+- Varied, realistic and plentiful data.
+- Watch the load generators too.
+#check
+1,000 virtual users all search for "pen". What does the test mostly measure? || The database under real load || *The cache || The network || The payment service :: Varied data is needed to reach the database.
+Which model keeps sending new requests when the system slows down? || Closed || *Open (arrival rate) || Soak || Ramp-down :: Real visitors don't wait for each other.
+#cards
+Pause between steps in a journey :: Think time
+Fixed rate of new journeys in k6 :: `constant-arrival-rate`
+Normal load for many hours :: Soak test
+
+@@ pf-monitor | Watching the system during a test: APM, servers and databases
+#why
+A load test gives you response times, but not the reason. Interviewers ask what you monitor during a test, which tools you use, and how you'd find a slow query, a memory leak or a full connection pool.
+#model
+Response times are **a patient's fever**. They tell you something's wrong. The monitoring is the blood test, the X-ray and the heart monitor, which tell you what.
+#body
+### What to watch, and where
+
+| Layer | Watch |
+|---|---|
+| Load generator | CPU, network, errors from the tool itself |
+| Load balancer, CDN | Requests, errors, response codes, cache hit ratio |
+| Application | Response time per endpoint, error rate, threads or workers busy, queue lengths |
+| Runtime | Heap and garbage collection (Java, Node, .NET), event loop delay (Node) |
+| Database | Slow queries, connections in use, locks and waits, CPU, disk I/O, cache hit ratio |
+| Cache, queue | Hit ratio, memory, evictions, queue depth and age |
+| Servers, containers | CPU, memory, disk, network, throttling, restarts |
+
+### APM: following one request
+
+Application performance monitoring tools such as Datadog, New Relic, Dynatrace, AppDynamics and Elastic APM, or OpenTelemetry with Grafana, show **traces**: one request broken into its parts.
+
+```
+GET /checkout                         1,820 ms
+├─ auth middleware                       12 ms
+├─ SELECT cart items                     35 ms
+├─ call pricing-service                 210 ms
+├─ SELECT stock ... FOR UPDATE        1,420 ms   ← waiting for a lock
+└─ render                                 25 ms
+```
+
+Without traces you guess. With them you see the slow part in one look.
+
+### Databases
+
+- The **slow query log** (MySQL) or `pg_stat_statements` (PostgreSQL) lists the queries that used the most time.
+- `EXPLAIN ANALYZE` shows whether a query uses an index or reads the whole table.
+- **Connection pool** metrics: if all connections are busy, requests wait in the application before they even reach the database.
+- **Locks**: many sessions waiting on the same rows show up as low CPU and high response times.
+
+### Memory and garbage collection
+
+- Memory that **only rises** during a soak test points to a leak.
+- In Java, long or frequent GC pauses appear as spikes in response time. GC logs or JDK Flight Recorder show them.
+- In Node.js, a growing **event loop delay** means something blocks the single thread.
+
+### Profiling
+
+When the code itself is slow, a profiler shows which functions use the time: async-profiler or JFR for Java, `py-spy` for Python, Node's `--prof` or Clinic.js, and the profilers built into APM tools. A **flame graph** shows the call stacks, with the widest boxes using the most time.
+
+### Put it together
+
+Line up the load test's timeline with the monitoring dashboards. "At 14:05, with 400 requests per second, p95 jumps from 300 ms to 3 s, and at the same moment the connection pool is full at 50 of 50." That sentence is a finding. "It got slow" isn't.
+
+Set up dashboards and collect a **baseline** before the test, so you know what normal looks like.
+#pit
+Only reading the load tool's report :: You see that it's slow, not why.
+Monitoring only CPU :: Many bottlenecks show low CPU: locks, pools, waiting on other services.
+Starting monitoring after the test :: The interesting minute is gone. Record everything during the run.
+Ignoring the load generator's health :: An overloaded generator reports slow responses that the system never produced.
+#iq
+What do you monitor during a load test? :: Response times and errors per endpoint, application workers and queues, runtime memory and GC, database queries, connections and locks, caches, and server resources, plus the load generators.
+What is APM, and how does it help? :: Application performance monitoring shows traces of requests through services and databases, so you can see which part of a slow request takes the time.
+How do you find a slow database query? :: With the slow query log or `pg_stat_statements` to find the most expensive queries, then `EXPLAIN ANALYZE` to see the plan and missing indexes.
+How do you detect a memory leak? :: In a soak test, memory keeps rising and doesn't fall after garbage collection. A heap dump or memory profiler then shows which objects grow.
+CPU is low but response times are high. What could it be? :: Waiting: a full connection pool, database locks, slow calls to other services, thread or worker limits, or network delays.
+What is a flame graph? :: A picture of sampled call stacks where the width of each box shows how much time a function used, so the widest boxes are where to optimise.
+#take
+- Monitor every layer, including the generator.
+- Traces show which part is slow.
+- `EXPLAIN ANALYZE` for slow queries.
+- Low CPU and slow means waiting.
+- Line up the test timeline with the dashboards.
+#check
+p95 rises sharply, CPU stays at 30%, and the database pool shows 50 of 50 in use. The bottleneck? || CPU || *The connection pool || The CDN || The load generator :: Requests are waiting for a free connection.
+Which PostgreSQL feature lists the queries that used the most time? || EXPLAIN || *pg_stat_statements || VACUUM || pg_dump :: It collects statistics per query.
+#cards
+Show a query's real plan and timing :: `EXPLAIN ANALYZE`
+Picture of where CPU time goes :: Flame graph
+Node.js sign that the thread is blocked :: Event loop delay
+
+@@ pf-cases | Performance situations: what would you do?
+#why
+Senior performance rounds are mostly situations: the release is tomorrow and p95 doubled, the system crashes at 300 users, the soak test slows down after six hours. They want a calm method and clear communication, not a list of tools.
+#model
+A performance problem is **a traffic jam**. Adding lanes after the jam (more servers) helps only if the jam is on that road. First find the crossing where cars stop.
+#body
+### "p95 doubled between the last release and this one."
+
+1. Repeat both versions in the same environment with the same data, to rule out noise.
+2. Compare per endpoint: which one got slower?
+3. Compare traces of that endpoint: a new query, an extra call, a missing cache?
+4. Report the finding with the change that caused it, and the risk if the release goes out anyway.
+
+### "The system works up to 300 users, then errors jump."
+
+Look at what's full at the knee: connection pools, thread or worker limits, file handles, a rate limit on another service, or a database lock. Then raise or fix that limit and test again. Often the next bottleneck appears at a higher number, which is normal.
+
+### "After six hours of a soak test, response times slowly rise."
+
+Something accumulates: memory (a leak), a growing table or log, connections not returned to the pool, or a cache with no size limit. Compare heap and resource graphs at hour one and hour six.
+
+### "The test passes, but users complain it's slow."
+
+Compare the test with real traffic: different journeys, more data, real devices and networks, third-party scripts in the browser. Look at real user monitoring (RUM) data and Core Web Vitals. The backend may be fine while the frontend loads too much.
+
+### "Management wants a yes or no for the sale tomorrow."
+
+Give a clear answer with conditions: "Yes for up to 1,500 orders per minute with p95 under 1 s. Above that, checkout errors rise because of the payment service limit. To go higher we need the provider to raise our limit, or a queue for checkout." Decision-makers need the limit, the risk and the options.
+
+### "The developers say the test environment is the problem."
+
+It might be. Show the evidence per layer: if the database waits on locks in the test, it will in production too. Agree on a fair comparison, such as the old version in the same environment, or a careful test in production at a quiet time.
+
+### "You have one day to test a new API."
+
+Ask for the expected load and goals, write a short script for the main calls, run a smoke test with a few users, then a load test at the expected peak and a short stress test. Report what you couldn't cover, such as a soak test.
+
+### A results report
+
+- The goals and whether they were met
+- The workload and environment, including differences from production
+- Graphs: load, response time percentiles, errors and the key resource
+- The bottleneck, with evidence
+- Recommendations, and what to test again after changes
+#pit
+Recommending more servers first :: If the bottleneck is a lock or a pool, more servers make it worse.
+Changing several things between runs :: You won't know which change helped.
+Hiding the environment's differences :: Results get trusted beyond what they show.
+Answering management with graphs only :: They need the limit, the risk and the options in plain words.
+#iq
+Response times doubled after a release. How do you investigate? :: Rerun old and new versions under the same conditions, compare per endpoint, then compare traces and queries of the slower endpoint to find the change, and report it with the risk.
+The system fails at 300 users. What do you check? :: Which resource is full at that point: pools, workers, threads, file handles, locks, limits of other services or memory, then fix one and test again to find the next limit.
+A soak test gets slower over hours. Why? :: Something accumulates: a memory leak, connections not returned, growing tables or logs, or unbounded caches. Compare resources over time and take heap dumps.
+Management asks whether the system is ready for a big sale. How do you answer? :: With a tested limit and its conditions: the load we handle within goals, what fails first beyond it, and the options to go higher.
+Your load test passes, but users say the site is slow. What now? :: Compare the test with real usage, check real user monitoring and Core Web Vitals, and look at the frontend, devices and networks, not only the backend.
+What goes into a performance test report? :: Goals and results, workload and environment with differences from production, graphs, the bottleneck with evidence, recommendations and what to retest.
+#take
+- Same conditions before comparing versions.
+- Find what's full at the knee.
+- Accumulation over hours means leaks or growth.
+- Answer with limits, risks and options.
+- Change one thing per run.
+#check
+After 8 hours at normal load, response times rise steadily. The most likely cause? || The CDN || *Something accumulating, such as a memory leak or unreturned connections || Too few virtual users || DNS :: Soak tests exist to find this.
+p95 doubled after a release. First step? || Add servers || *Rerun both versions under the same conditions and compare per endpoint || Rewrite the script || Reduce the load :: Rule out noise, then find which endpoint changed.
+#cards
+Real users' performance data from browsers :: RUM (real user monitoring)
+Where the response time curve bends upwards :: The knee
+Change between test runs :: One thing at a time
