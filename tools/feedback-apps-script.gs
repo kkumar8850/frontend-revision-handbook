@@ -10,6 +10,8 @@
  * 3. Save, then Deploy > New deployment > Select type: Web app.
  *    Description: Feedback. Execute as: Me. Who has access: Anyone. Deploy.
  * 4. Authorize access when Google asks (it needs permission to send email as you).
+ *    If Google lists permissions with tick boxes, tick "Send email as you".
+ *    If messages don't arrive, select authorize in the editor, press Run and allow it.
  *    If Google says the app isn't verified, choose Advanced, then Go to the project. It's your own script.
  * 5. Copy the Web app URL (it ends in /exec) and put it in FEEDBACK_URL at the top of feedback.js.
  * 6. To check it, open the URL in a browser: it should say "Interview Revision feedback is on."
@@ -50,7 +52,6 @@ function doPost(e) {
     // The same message twice within 10 minutes is sent once.
     const dup = 'm' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, f.message + f.email));
     if (cache.get(dup)) return reply({ ok: true });
-    cache.put(dup, '1', 600);
 
     const to = Session.getEffectiveUser().getEmail();
     const body = [
@@ -65,11 +66,17 @@ function doPost(e) {
     const mail = { to: to, subject: SUBJECT_PREFIX + ': ' + (f.kind || 'message'), body: body, name: 'Interview Revision' };
     if (f.email) mail.replyTo = f.email;
     MailApp.sendEmail(mail);
+    cache.put(dup, '1', 600);   // only after a successful send, so a failed send can be retried
     return reply({ ok: true });
   } catch (err) {
     console.error(err);
     return reply({ ok: false, error: 'server' });
   }
+}
+
+// Run this once from the editor (select authorize, then Run) to give the script permission to send email.
+function authorize() {
+  console.log('Emails left today: ' + MailApp.getRemainingDailyQuota());
 }
 
 function clean(v, max) {
