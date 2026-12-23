@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mocking in pytest: Where to Patch, autospec, Fakes</title>
+<meta name="description" content="Mocking in pytest: patch where the name is used, autospec, side_effect for retries, monkeypatch, AsyncMock, faking HTTP and time, fakes vs mocks.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pt-mock/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pt-mock">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Mocking in pytest: Where to Patch, autospec, Fakes">
+<meta property="og:description" content="Mocking in pytest: patch where the name is used, autospec, side_effect for retries, monkeypatch, AsyncMock, faking HTTP and time, fakes vs mocks.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pt-mock/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mocking in pytest: Where to Patch, autospec, Fakes">
+<meta name="twitter:description" content="Mocking in pytest: patch where the name is used, autospec, side_effect for retries, monkeypatch, AsyncMock, faking HTTP and time, fakes vs mocks.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3ffb5f0a48">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"pytest","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pytest/"},{"@type":"ListItem","position":4,"name":"Mocking in pytest: patch, monkeypatch and fakes","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pt-mock/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Mocking in pytest: patch, monkeypatch and fakes","description":"Mocking in pytest: patch where the name is used, autospec, side_effect for retries, monkeypatch, AsyncMock, faking HTTP and time, fakes vs mocks.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pt-mock/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b7906">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pytest/">pytest</a><span>/</span><span>Real projects</span></nav><h1>Mocking in pytest: patch, monkeypatch and fakes</h1><p class="lmeta"><span>Lesson 4 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Where do you patch?" catches many candidates, and "you mocked everything, what did you actually test?" catches more. Interviewers want to see that you can replace a slow or outside dependency, check how it was called, and still test real behaviour.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A mock is a <b>stunt double</b>. It stands in for the dangerous scene, like charging a card or sending an email. But if every actor is a double, you aren't filming your movie any more.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The tools</h3>
+<div class="tbl"><table><thead><tr><th>Tool</th><th>Use it for</th></tr></thead><tbody><tr><td><code>monkeypatch</code></td><td>Env variables, attributes, dict items. Undone after the test.</td></tr><tr><td><code>unittest.mock.patch</code></td><td>Replacing a name with a <code>Mock</code> for a while</td></tr><tr><td><code>mocker</code> (pytest-mock)</td><td>The same as <code>patch</code>, as a fixture, undone automatically</td></tr><tr><td>A fake class</td><td>A small working replacement, such as an in-memory repository</td></tr></tbody></table></div>
+<h3>Patch where the name is looked up</h3>
+<pre><code># shop/orders.py
+from shop.payments import charge
+
+def place_order(order):
+    charge(order.total)</code></pre>
+<pre><code>def test_place_order_charges_total(mocker):
+    fake = mocker.patch("shop.orders.charge", autospec=True)    # not shop.payments.charge
+    place_order(Order(total=500))
+    fake.assert_called_once_with(500)</code></pre>
+<p><code>from shop.payments import charge</code> copies the name into <code>shop.orders</code>. Patching <code>shop.payments.charge</code> changes the original, but <code>orders</code> still holds the old reference.</p>
+<h3>return_value and side_effect</h3>
+<pre><code>fake.return_value = {"status": "ok"}
+fake.side_effect = TimeoutError            # raise when called
+fake.side_effect = [TimeoutError, {"status": "ok"}]   # first fails, second works</code></pre>
+<p>The list form is how you test retries.</p>
+<h3>autospec</h3>
+<p>Without a spec, a mock accepts anything, so <code>fake.assert_called_onse()</code> or a call with the wrong arguments passes silently. <code>autospec=True</code> gives the mock the real signature. Wrong calls fail, as they would in production.</p>
+<h3>Checking calls</h3>
+<pre><code>fake.assert_called_once_with(500)
+fake.assert_not_called()
+assert fake.call_count == 2
+args, kwargs = fake.call_args</code></pre>
+<h3>monkeypatch for settings</h3>
+<pre><code>def test_reads_api_key(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+    monkeypatch.delenv("DEBUG", raising=False)
+    assert load_settings().api_key == "test-key"</code></pre>
+<h3>Async code</h3>
+<p><code>AsyncMock</code> returns something you can <code>await</code>. <code>patch</code> uses it automatically when the target is an <code>async def</code> function.</p>
+<h3>HTTP calls and time</h3>
+<ul><li><code>responses</code> fakes calls made with <code>requests</code>, and <code>respx</code> or <code>pytest-httpx</code> fake <code>httpx</code>.</li><li><code>time-machine</code> or <code>freezegun</code> set the clock: <code>@time_machine.travel("2026-03-31 23:59")</code>.</li></ul>
+<p>Faking at the HTTP level keeps your own client code, its headers and its error handling inside the test.</p>
+<h3>How much to mock</h3>
+<p>Mock what is <b>slow, costly or outside your control</b>: payment providers, email, other teams' APIs, the clock. Don't mock your own small classes or the database layer you want to check. A test whose every collaborator is a mock only proves that the code calls things in a certain order, and breaks with every refactoring.</p>
+<p>A <b>fake</b> is often better than a mock: an in-memory repository with real <code>add</code> and <code>get</code> methods lets you test behaviour instead of calls.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Patching where the function is defined</b><p>The code under test keeps its own reference. Patch the name in the module that uses it.</p></div><div class="pit"><b>Mocks without <code>autospec</code></b><p>Misspelt asserts and wrong arguments pass.</p></div><div class="pit"><b>Mocking the thing you're testing</b><p>The test checks the mock. Patch only its collaborators.</p></div><div class="pit"><b>Asserting on every call</b><p>Tests break when the code is reorganised. Check results, and calls only where the call is the result, like a payment.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Where should you patch, and why?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Where the name is looked up when the code runs. If <code>orders.py</code> does <code>from payments import charge</code>, patch <code>orders.charge</code>, because that module holds its own reference.</p></div></details><details class="iq"><summary><span>What's the difference between <code>return_value</code> and <code>side_effect</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>return_value</code> is what every call returns. <code>side_effect</code> can raise an exception, return values in sequence from a list, or call a function.</p></div></details><details class="iq"><summary><span>Why use <code>autospec=True</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The mock gets the real signature, so calls with wrong arguments and misspelt assert methods fail instead of passing silently.</p></div></details><details class="iq"><summary><span><code>monkeypatch</code> vs <code>mock.patch</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>monkeypatch</code> is a fixture for setting env variables, attributes and dict items, undone after the test. <code>patch</code> replaces a name with a Mock that records calls.</p></div></details><details class="iq"><summary><span>How do you mock an async function?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>AsyncMock</code>, which <code>patch</code> uses automatically for <code>async def</code> targets, and assert with <code>assert_awaited_once_with</code>.</p></div></details><details class="iq"><summary><span>How do you test code that calls an external API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Fake the HTTP layer with <code>responses</code> or <code>respx</code>, including errors and timeouts, and keep one contract or sandbox test against the real service.</p></div></details><details class="iq"><summary><span>What is the difference between a mock and a fake?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A mock records calls so you can check them. A fake is a small working implementation, such as an in-memory repository, so you test behaviour instead of calls.</p></div></details><details class="iq"><summary><span>When is mocking harmful?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the code under test or its simple collaborators are mocked. The tests then only check the order of calls and break with every refactoring.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pytest mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pytest">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Patch where the name is used.</li><li>Always use <code>autospec</code>.</li><li>A list <code>side_effect</code> tests retries.</li><li>Fake HTTP and the clock, not your own code.</li><li>Prefer fakes that behave over mocks that record.</li></ol></div></div></section><nav class="pnav"><a href="../pt-param/"><span>Previous lesson</span><b>Parametrize, subtests and property-based tests</b></a><a href="../pt-integration/"><span>Next lesson</span><b>Testing APIs, databases and async code with pytest</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pytest</h2><ul><li><a href="../pt-basics/">pytest basics: finding, running and choosing tests</a></li><li><a href="../pt-fixtures/">Fixtures in depth: scope, conftest and teardown</a></li><li><a href="../pt-param/">Parametrize, subtests and property-based tests</a></li><li><a href="../pt-integration/">Testing APIs, databases and async code with pytest</a></li><li><a href="../pt-suite/">Large suites: parallel runs, coverage, flaky tests and plugins</a></li><li><a href="../questions-pytest/">pytest interview questions</a></li><li><a href="../quiz-pytest/">pytest quiz</a></li><li><a href="../cards-pytest/">pytest flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=ae0c3577e6"></script>
+</body>
+</html>

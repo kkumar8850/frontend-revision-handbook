@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Tasks with Logs, CSV, JSON and APIs</title>
+<meta name="description" content="Practical Python tasks: read huge logs line by line, parse with regex, CSV and JSON, flatten nested data, paginate APIs and compare records.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pc-files/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pc-files">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python Tasks with Logs, CSV, JSON and APIs">
+<meta property="og:description" content="Practical Python tasks: read huge logs line by line, parse with regex, CSV and JSON, flatten nested data, paginate APIs and compare records.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pc-files/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python Tasks with Logs, CSV, JSON and APIs">
+<meta name="twitter:description" content="Practical Python tasks: read huge logs line by line, parse with regex, CSV and JSON, flatten nested data, paginate APIs and compare records.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3ffb5f0a48">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Backend","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/backend/"},{"@type":"ListItem","position":3,"name":"Python Coding Round","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/python-rounds/"},{"@type":"ListItem","position":4,"name":"Backend tasks: logs, CSV, JSON and APIs","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pc-files/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Backend tasks: logs, CSV, JSON and APIs","description":"Practical Python tasks: read huge logs line by line, parse with regex, CSV and JSON, flatten nested data, paginate APIs and compare records.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/pc-files/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b83d9a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python-rounds/">Python Coding Round</a><span>/</span><span>Puzzles and tasks</span></nav><h1>Backend tasks: logs, CSV, JSON and APIs</h1><p class="lmeta"><span>Lesson 3 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Instead of puzzles, many backend and automation rounds give you a realistic file: a log, a CSV export or a JSON response, and ask for a summary. They want clean, readable code that doesn't load a 5 GB file into memory, and that handles bad lines.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Process a big file like a <b>conveyor belt in a sorting office</b>. Each parcel passes once, you note what you need, and the belt keeps moving. Nobody piles all the parcels on the floor first.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Read line by line</h3>
+<pre><code>from pathlib import Path
+
+def error_count(path: Path) -&gt; int:
+    count = 0
+    with path.open(encoding="utf-8") as f:
+        for line in f:                 # one line at a time, any file size
+            if " ERROR " in line:
+                count += 1
+    return count</code></pre>
+<h3>Parse lines with a regex</h3>
+<pre><code>import re
+from collections import Counter, defaultdict
+
+LINE = re.compile(r'(?P&lt;ip&gt;\S+) .* "(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\S+) [^"]*" (?P&lt;status&gt;\d{3}) (?P&lt;ms&gt;\d+)')
+
+def summarise(lines):
+    status = Counter()
+    slow = defaultdict(list)
+    bad = 0
+    for line in lines:
+        m = LINE.search(line)
+        if not m:
+            bad += 1                   # count, don't crash
+            continue
+        status[m["status"]] += 1
+        slow[m["path"]].append(int(m["ms"]))
+    p95 = {p: sorted(t)[int(len(t) * 0.95) - 1] for p, t in slow.items() if len(t) &gt;= 20}
+    return status, p95, bad</code></pre>
+<p>Passing <code>lines</code> instead of a file name makes the function easy to test with a short list.</p>
+<h3>CSV</h3>
+<pre><code>import csv
+
+with open("orders.csv", newline="", encoding="utf-8") as f:
+    total = 0
+    for row in csv.DictReader(f):
+        try:
+            total += float(row["amount"])
+        except (KeyError, ValueError):
+            continue</code></pre>
+<p>Use the <code>csv</code> module, not <code>line.split(",")</code>. Values like <code>"Pune, MH"</code> contain commas inside quotes.</p>
+<h3>JSON: nested data</h3>
+<pre><code>def flatten(d: dict, prefix: str = "") -&gt; dict:
+    out = {}
+    for k, v in d.items():
+        key = f"{prefix}.{k}" if prefix else k
+        if isinstance(v, dict):
+            out.update(flatten(v, key))
+        else:
+            out[key] = v
+    return out
+
+flatten({"user": {"id": 7, "address": {"city": "Pune"}}})
+# {'user.id': 7, 'user.address.city': 'Pune'}</code></pre>
+<p><code>.get("key", default)</code> avoids <code>KeyError</code> for optional fields. For large JSON Lines files, read one line at a time and call <code>json.loads</code> on each.</p>
+<h3>All pages of an API</h3>
+<pre><code>import httpx
+
+def all_orders(client: httpx.Client) -&gt; list[dict]:
+    items, url = [], "/orders?limit=100"
+    while url:
+        r = client.get(url, timeout=10)
+        r.raise_for_status()
+        body = r.json()
+        items.extend(body["data"])
+        url = body.get("next")
+    return items</code></pre>
+<p>Say what you'd add for real use: retries with backoff on 429 and 5xx, a limit on pages, and a generator if the result is large.</p>
+<h3>Merge two sources</h3>
+<pre><code>def changed_prices(old: list[dict], new: list[dict]) -&gt; list[tuple]:
+    before = {p["sku"]: p["price"] for p in old}
+    return [(p["sku"], before[p["sku"]], p["price"])
+            for p in new if p["sku"] in before and before[p["sku"]] != p["price"]]</code></pre>
+<p>Turning one list into a dict keyed by id makes the comparison O(n) instead of O(n²).</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>f.read()</code> or <code>readlines()</code> on a huge file</b><p>It loads everything into memory. Loop over the file.</p></div><div class="pit"><b>Splitting CSV lines on commas</b><p>Quoted values with commas break. Use the <code>csv</code> module.</p></div><div class="pit"><b>Crashing on the first bad line</b><p>Count and report bad lines, keep going.</p></div><div class="pit"><b>Comparing two lists with nested loops</b><p>O(n²). Index one of them in a dict.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you process a log file that doesn't fit in memory?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Open it with <code>with</code> and loop over the file object, so one line is in memory at a time, and keep only counters or totals.</p></div></details><details class="iq"><summary><span>Why use the <code>csv</code> module instead of <code>split(",")</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It handles quoted values with commas, escaped quotes and different line endings correctly.</p></div></details><details class="iq"><summary><span>How do you flatten nested JSON?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Walk it recursively and join keys with a dot for nested dicts. Decide whether lists become indexed keys or separate rows.</p></div></details><details class="iq"><summary><span>How do you read all pages of a paginated API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Loop while there's a next link or cursor, collect or yield items, use timeouts, retry on 429 and 5xx with backoff, and stop at a page limit.</p></div></details><details class="iq"><summary><span>How do you compare two large lists of records?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Build a dict keyed by id from one of them, then loop over the other and look up each id. That's O(n).</p></div></details><details class="iq"><summary><span>How do you make file-processing code easy to test?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Separate reading from processing. A function that takes an iterable of lines can be tested with a short list.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python Coding Round mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="python-rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Loop over files, don't read them whole.</li><li><code>csv</code> and <code>json</code> modules, not string splitting.</li><li>Count bad lines instead of crashing.</li><li>Dicts turn comparisons into O(n).</li><li>Functions that take lines are easy to test.</li></ol></div></div></section><nav class="pnav"><a href="../pc-strings/"><span>Previous lesson</span><b>Coding tasks with strings, lists and dicts</b></a><a href="../pc-design/"><span>Next lesson</span><b>Small design tasks: LRU cache, rate limiter and classes</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python Coding Round</h2><ul><li><a href="../pc-output/">What does this print? More Python puzzles</a></li><li><a href="../pc-strings/">Coding tasks with strings, lists and dicts</a></li><li><a href="../pc-design/">Small design tasks: LRU cache, rate limiter and classes</a></li><li><a href="../pc-debug/">The debugging round: find and fix the bug</a></li><li><a href="../questions-python-rounds/">Python Coding Round interview questions</a></li><li><a href="../quiz-python-rounds/">Python Coding Round quiz</a></li><li><a href="../cards-python-rounds/">Python Coding Round flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=ae0c3577e6"></script>
+</body>
+</html>

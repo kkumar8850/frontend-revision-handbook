@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Cypress Works: Command Queue and Architecture</title>
+<meta name="description" content="How Cypress works: running inside the browser, the command queue, why values need .then(), folders, open vs run, config and Cypress 16 changes.">
+<link rel="canonical" href="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cy-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cy-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="How Cypress Works: Command Queue and Architecture">
+<meta property="og:description" content="How Cypress works: running inside the browser, the command queue, why values need .then(), folders, open vs run, config and Cypress 16 changes.">
+<meta property="og:url" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cy-basics/">
+<meta property="og:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Cypress Works: Command Queue and Architecture">
+<meta name="twitter:description" content="How Cypress works: running inside the browser, the command queue, why values need .then(), folders, open vs run, config and Cypress 16 changes.">
+<meta name="twitter:image" content="https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=3ffb5f0a48">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},{"@type":"ListItem","position":2,"name":"Testing","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/software-testing/"},{"@type":"ListItem","position":3,"name":"Cypress","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cypress/"},{"@type":"ListItem","position":4,"name":"How Cypress works: commands, the queue and the runner","item":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cy-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"How Cypress works: commands, the queue and the runner","description":"How Cypress works: running inside the browser, the command queue, why values need .then(), folders, open vs run, config and Cypress 16 changes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/"},"url":"https://raw.githack.com/kkumar8850/frontend-revision-handbook/split-preview/cy-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1e8017">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../cypress/">Cypress</a><span>/</span><span>Core</span></nav><h1>How Cypress works: commands, the queue and the runner</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How is Cypress different from Selenium?" opens almost every Cypress round. The answer lies in its architecture: it runs inside the browser and queues commands instead of executing them at once. That explains most of its strengths, its limits, and the classic "why can't I use the value here?" bug.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Writing a Cypress test is <b>writing a shopping list, not shopping</b>. Each <code>cy.</code> line adds an item to the list. When your function ends, Cypress goes to the shop and works through the list in order, waiting at each shelf until the item is there.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Architecture</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Cypress</th><th>Selenium</th></tr></thead><tbody><tr><td>Where the test runs</td><td><b>Inside</b> the browser, next to your app</td><td>In a separate process</td></tr><tr><td>Talks to the browser</td><td>Directly, plus a Node process for files, network and tasks</td><td>Through the WebDriver protocol</td></tr><tr><td>Waiting</td><td>Built in: commands retry</td><td>You write waits</td></tr><tr><td>Languages</td><td>JavaScript and TypeScript</td><td>Java, Python, C#, JS and more</td></tr><tr><td>Browsers</td><td>Chrome-family, Firefox, Electron, WebKit (experimental)</td><td>All major browsers</td></tr></tbody></table></div>
+<p>Because it runs in the page, Cypress can see the DOM and network directly, and its runner shows a snapshot of the page for every command.</p>
+<h3>A first test</h3>
+<pre><code>// cypress/e2e/login.cy.ts
+describe("login", () =&gt; {
+  it("shows the dashboard after a valid login", () =&gt; {
+    cy.visit("/login");
+    cy.get("[data-cy=email]").type("asha@example.com");
+    cy.get("[data-cy=password]").type("secret-pass", { log: false });
+    cy.contains("button", "Sign in").click();
+    cy.url().should("include", "/dashboard");
+    cy.contains("h1", "Welcome, Asha").should("be.visible");
+  });
+});</code></pre>
+<h3>Commands are queued</h3>
+<pre><code>let name;
+cy.get("[data-cy=name]").invoke("text").then((t) =&gt; { name = t; });
+console.log(name);          // undefined: the queue hasn't run yet</code></pre>
+<p><code>cy</code> commands don't return values, and they aren't promises. Use the value <b>inside</b> <code>.then()</code>, or save it with an alias:</p>
+<pre><code>cy.get("[data-cy=name]").invoke("text").as("name");
+cy.get("@name").then((name) =&gt; { /* use it here */ });</code></pre>
+<p>Don't mix <code>async/await</code> with <code>cy</code> commands.</p>
+<h3>Folders and running</h3>
+<pre><code>cypress/
+  e2e/            *.cy.ts tests
+  fixtures/       test data as JSON
+  support/        commands.ts, e2e.ts (loaded before each spec)
+cypress.config.ts</code></pre>
+<pre><code>npx cypress open                     # interactive runner
+npx cypress run --browser chrome     # headless, for CI
+npx cypress run --spec "cypress/e2e/login.cy.ts"</code></pre>
+<h3>Configuration</h3>
+<pre><code>import { defineConfig } from "cypress";
+
+export default defineConfig({
+  e2e: {
+    baseUrl: "http://localhost:3000",
+    viewportWidth: 1280,
+    viewportHeight: 800,
+    defaultCommandTimeout: 6000,
+    retries: { runMode: 2, openMode: 0 },
+  },
+});</code></pre>
+<p><code>baseUrl</code> lets you write <code>cy.visit("/login")</code>, and Cypress waits for the server before starting.</p>
+<h3>What's current</h3>
+<p>Cypress 16 came out in September 2026. It needs a newer Node.js, removed <code>Cypress.env()</code> in favour of <code>cy.env()</code> and <code>Cypress.expose()</code>, and added HTTP/2 support. Version 16.2 added <code>cy.getByRole()</code> for finding elements by role and accessible name.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using a value outside <code>.then()</code></b><p>The queue hasn't run, so the variable is still empty.</p></div><div class="pit"><b><code>async/await</code> with <code>cy</code> commands</b><p>Cypress commands aren't promises. Chain them or use <code>.then()</code>.</p></div><div class="pit"><b>Typing passwords into the command log</b><p>Pass <code>{ log: false }</code> so screenshots and videos don't show them.</p></div><div class="pit"><b>Hard-coded <code>localhost</code> URLs in every test</b><p>Set <code>baseUrl</code> once.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does Cypress differ from Selenium?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Cypress runs inside the browser next to the app and talks to it directly, with built-in retrying and time-travel snapshots. Selenium drives the browser from outside through WebDriver and supports more languages and browsers.</p></div></details><details class="iq"><summary><span>Why can't you store a Cypress command's result in a variable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Commands are queued and run after the test function returns, so the value doesn't exist yet. Use <code>.then()</code> or an alias.</p></div></details><details class="iq"><summary><span>Are Cypress commands promises?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>No. They're queued commands that look chainable. Mixing them with <code>async/await</code> causes confusing behaviour.</p></div></details><details class="iq"><summary><span>What's in the <code>cypress</code> folder?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>e2e</code> for specs, <code>fixtures</code> for test data, <code>support</code> for custom commands and global setup, and <code>cypress.config.ts</code> for settings.</p></div></details><details class="iq"><summary><span><code>cypress open</code> vs <code>cypress run</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>open</code> starts the interactive runner for writing and debugging tests. <code>run</code> runs headless from the command line, for CI.</p></div></details><details class="iq"><summary><span>What does <code>baseUrl</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's the address that <code>cy.visit</code> and <code>cy.request</code> use for relative paths, and Cypress checks the server is reachable before running.</p></div></details><details class="iq"><summary><span>What changed in Cypress 16?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It requires newer Node.js versions, replaces <code>Cypress.env()</code> with <code>cy.env()</code> and <code>Cypress.expose()</code>, and adds HTTP/2 support. 16.2 adds <code>cy.getByRole()</code>.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Cypress mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="cypress">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Cypress runs in the browser, next to the app.</li><li>Commands are queued, not promises.</li><li>Use values in <code>.then()</code> or aliases.</li><li><code>open</code> to write, <code>run</code> for CI.</li><li>Set <code>baseUrl</code> once.</li></ol></div></div></section><nav class="pnav"><a href="../cypress/"><span>Back to</span><b>Cypress</b></a><a href="../cy-retry/"><span>Next lesson</span><b>Retry-ability, assertions and stable selectors</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Cypress</h2><ul><li><a href="../cy-retry/">Retry-ability, assertions and stable selectors</a></li><li><a href="../cy-network/">Network control: intercept, request, session and clock</a></li><li><a href="../cy-structure/">Custom commands, page objects, data and component tests</a></li><li><a href="../cy-ci/">Cypress in CI: parallel runs, flaky tests and hard cases</a></li><li><a href="../cy-vs/">Cypress, Playwright or Selenium? Scenarios and limits</a></li><li><a href="../questions-cypress/">Cypress interview questions</a></li><li><a href="../quiz-cypress/">Cypress quiz</a></li><li><a href="../cards-cypress/">Cypress flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=ae0c3577e6"></script>
+</body>
+</html>
