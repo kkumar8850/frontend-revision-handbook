@@ -4339,7 +4339,7 @@ function mountMock(page0={}){
 // Feedback form (/feedback/). Messages go to a Google Apps Script web app, which emails them to the site owner.
 // The script and its setup steps are in tools/feedback-apps-script.gs.
 // Paste the web app's URL (ends in /exec) here once it's deployed. While it's empty, the form says it can't send yet.
-const FEEDBACK_URL='';
+const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbzS1qPLD_UXe-QvFiowLZ3VHKAsgFRafbN2xd5ByMvvjqKzPNAWG_VUTQxvTFwLLdxA/exec';
 function mountFeedback(){
   const f=document.getElementById('fb');if(!f||f.dataset.on)return;f.dataset.on='1';
   const st=f.querySelector('.fb-st'),btn=f.querySelector('button[type=submit]'),msg=f.elements.message,n=f.querySelector('.fb-n'),t0=Date.now();
