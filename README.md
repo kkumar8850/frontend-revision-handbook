@@ -33,7 +33,9 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 
 ## What search engines see
 
-Quiz and flashcard pages carry `noindex` and are left out of the sitemap (`noindex` in `gh_build.js`). Everything else can be indexed.
+Quiz and flashcard pages, and the Feedback page, carry `noindex` and are left out of the sitemap (`noindex` in `gh_build.js`). Everything else can be indexed.
+
+
 
 ## Coding problems
 

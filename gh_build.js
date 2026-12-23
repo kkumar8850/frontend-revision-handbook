@@ -53,7 +53,8 @@ const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = 
 const OG = ['og-image.png?v=4', SITE + ': visual lessons and a voice mock interview for frontend, backend, DevOps and testing'];
 // Quizzes and flashcards are practice tools with little text of their own, and lessons and questions pages cover the same ground.
 // They stay on the site but out of search results and the sitemap, so search engines spend their time on the pages that answer something.
-const noindex = id => /^(quiz|cards)-/.test(id);
+// The feedback page is a form with no content of its own, so it stays out of search results too.
+const noindex = id => /^(quiz|cards)-/.test(id) || id === 'feedback';
 function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';

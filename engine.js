@@ -160,7 +160,7 @@ function route(){
     document.querySelectorAll('[data-viz]').forEach(el=>{const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class="viz-s">This visual could not load.</p>';console.error(err)}});
     if(qz)quiz(m);
     if(fc)mountCards(m);
-    if(les)mountLesson();if(sub)mountSubject(sub);else if(!m&&!info&&!cx)mountHome();if(cx)mountCode(cx);if(iqp)mountQuestions(m);if(info&&PAGES[info].mock)mountMock(PAGES[info].mock);
+    if(les)mountLesson();if(sub)mountSubject(sub);else if(!m&&!info&&!cx)mountHome();if(cx)mountCode(cx);if(iqp)mountQuestions(m);if(info&&PAGES[info].mock)mountMock(PAGES[info].mock);if(info==='feedback')mountFeedback();
     if(les)buildRail(les);enhanceCode();
     const r=$('#resetall');if(r)r.onclick=()=>{SC={};saveSC();RENDERED=null;route();};
     window.scrollTo(0,0);const at=PATHMODE&&location.hash.length>1&&document.getElementById(location.hash.slice(1));if(at)at.scrollIntoView();

@@ -124,12 +124,27 @@ about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What 
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
 <p>The lessons are written with the help of AI. The live playgrounds and the main code examples are tested by running them, and topics that change quickly are looked up before they’re published. Mistakes can still get through, so if something matters for your work, check the official docs too.</p>`},
+feedback:{h:'Send feedback',title:'Feedback · Interview Revision',desc:'Found a mistake, a broken page or a missing topic? Tell Interview Revision in a short message. No account needed.',html:`
+<p>Spotted a mistake in a lesson, a page that doesn’t work, or a topic you’d like covered? Tell us here. Every message is read.</p>
+<form class="fb" id="fb" novalidate>
+<div class="fb-row"><label class="fb-f"><span>Your name <i>(optional)</i></span><input name="name" type="text" maxlength="80" autocomplete="name"></label>
+<label class="fb-f"><span>Your email <i>(optional, only if you’d like a reply)</i></span><input name="email" type="email" maxlength="120" autocomplete="email" inputmode="email"></label></div>
+<div class="fb-row"><label class="fb-f"><span>What’s it about?</span><select name="kind"><option>A mistake in a lesson</option><option>Something isn’t working</option><option>A topic or feature idea</option><option>Something else</option></select></label>
+<label class="fb-f"><span>Page or topic <i>(optional)</i></span><input name="page" type="text" maxlength="200" placeholder="For example, the event loop lesson"></label></div>
+<label class="fb-f"><span>Your message</span><textarea name="message" rows="7" maxlength="3000" required placeholder="What did you notice, and what would make it better?"></textarea><small class="fb-n" aria-live="polite"></small></label>
+<label class="fb-hp" aria-hidden="true">Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+<div class="fb-go"><button class="cta" type="submit">Send feedback</button><p class="fb-st" role="status" aria-live="polite"></p></div>
+<noscript><p class="fb-st err">This form needs JavaScript to send.</p></noscript>
+</form>
+<p class="fb-note">Your message is sent by email to the person who runs this site. Your name and email are used only to reply to you. See the <a href="../privacy/">privacy page</a>.</p>`},
 privacy:{h:'Privacy',title:'Privacy · Interview Revision',desc:'What Interview Revision stores in your browser, what Google Analytics collects, and how to opt out.',html:`
-<p>You can use this site without an account, and it never asks for your name or email. Last updated on 21 December 2026.</p>
+<p>You can use this site without an account. It asks for your name or email only on the feedback form, and only if you want a reply. Last updated on 23 December 2026.</p>
 <h3>What stays in your browser</h3>
 <p>Your quiz scores, flashcard marks, theme, chosen plan, the lessons you’ve opened and the mock interview questions you want to review are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
 <h3>Your voice in the mock interview</h3>
 <p>The mock interview listens only while you answer, and only if you allow it. Your browser may show the microphone as in use until the interview ends. Your browser turns the speech into text. Some browsers, such as Chrome, send the audio to their own speech service to do this, under that company’s privacy policy. Your pace, pauses, tone and volume are measured on your device. This site doesn’t receive, record or keep your voice or your answers. Only your last scores, your settings and which questions you’ve had are saved in your browser. The interviewer’s own voice is a set of recordings on this site. You can also type your answers and leave the microphone off.</p>
+<h3>The feedback form</h3>
+<p>When you send feedback, your message, the page you name and, if you add them, your name and email go by email to the person who runs this site. The form is handled by Google Apps Script, so Google processes it under its privacy policy. Your email is used only to reply to you, and messages aren’t shared with anyone else.</p>
 <h3>Analytics</h3>
 <p>The site uses Google Analytics to see which lessons are read and what needs improving. It sets cookies and collects information such as the pages you open, your approximate location, and your device and browser type. Google processes this data under its <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
 <p>To opt out, block cookies for this site, use a content blocker, or install Google’s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>. Everything here still works.</p>
@@ -237,4 +252,4 @@ function moduleHTML(x,m){
 // The kind of page an address shows. The design hangs on it: body[data-page].
 const kindOf=(M,id)=>id==='home'?'home':/^practice(-|$)/.test(id)?'code':TRACKS.some(t=>t.id===id)?'subject':M.some(m=>m.id===id)?'topic':PAGES[id]&&PAGES[id].mock?'mock':PAGES[id]?'info':/^questions-/.test(id)?'questions':/^(quiz|cards)-/.test(id)?'drill':'lesson';
 
-const footer=(link,id)=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a><a href="${link('practice-problems')}">DSA and coding problems</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a></nav></footer>`;
+const footer=(link,id)=>`<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="${link('mock-interview')}">Free mock interview</a><a href="${link('practice')}">Online compiler</a><a href="${link('practice-problems')}">DSA and coding problems</a><a href="${link('about')}">About</a><a href="${link('privacy')}">Privacy</a><a href="${link('feedback')}">Feedback</a></nav></footer>`;
