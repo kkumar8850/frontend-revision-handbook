@@ -531,6 +531,21 @@ ml-cicd jmmmmj
 ml-serve jmmsjm
 ml-monitor msmmsm
 ml-llmops jsmmmm
+ae-transformer mmjmms
+ae-models mjmmsm
+ae-context jmjmms
+ae-ragadv mmmsms
+ae-mcp jmjmsm
+ae-multiagent mmsmmj
+ae-halluc jmsmms
+ae-data mmmmjs
+ae-inference msjsms
+ae-serving mjmsjs
+ae-responsible mmjmmj
+ae-vision mmsjjm
+ae-speech msjjsm
+ae-sysrag smmmsm
+ae-sysagent ssmmjm
 `;
 const LV=Object.fromEntries(LVS.trim().split('\n').map(l=>l.split(' ')));
 const lvOf=(sid,i)=>(LV[sid]||'')[i]||'m';

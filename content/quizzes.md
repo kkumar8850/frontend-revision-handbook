@@ -659,19 +659,77 @@ Which data needs a full row-by-row comparison in a migration? || Logs || *Accoun
 A dbt test that checks foreign keys is… || unique || not_null || *relationships || accepted_values :: It checks referential integrity.
 A rerun of a load doubled the sales. The real fix? || Delete duplicates daily || *Make the load idempotent || Run it less often || Add an index :: A rerun must give the same result.
 Orders at 2 a.m. IST appear on the previous day. Likely cause? || Duplicates || *The date was taken from UTC time || SCD 2 || Truncation :: Convert to IST before taking the date.
-@@ ai-engineering
+@@ llm-foundations
 Roughly how many English words fit in 1,000 tokens? || About 250 || *About 750 || Exactly 1,000 || About 4,000 :: One token is about three quarters of an English word.
 What does a chat model remember between two API calls? || The whole conversation || The last answer only || *Nothing, the app sends the history again || Everything from training and all chats :: Models are stateless between calls.
+Which setting suits extracting an invoice number from an email? || Temperature 1.5 || *Temperature close to 0 || No max tokens || A higher top-p and temperature :: Extraction needs the most likely answer.
+Why is a very long prompt expensive? || Tokenizers are slow || *Attention compute and the KV cache grow with every token || Models refuse long prompts || Output tokens get cheaper :: You pay in compute, memory and input tokens.
+What's true of a mixture of experts model? || Only a few experts are loaded in memory || *Each token uses a few experts, but all experts stay in memory || It has fewer parameters than a dense model || It can't be fine-tuned :: Memory needs match the full model.
+How should you make the final choice between two candidate models? || Public leaderboard rank || *Your own eval set, with cost and latency || The newest release date || The largest context window :: Benchmarks only build a shortlist.
+
+@@ prompt-engineering
 Which is the most reliable way to get JSON with fixed fields from a model? || Ask nicely || Parse with a regex || *Structured output with a schema, plus validation || Raise the temperature :: The schema is enforced and validation catches the rest.
-Why add keyword search to vector search? || To save storage || *Embeddings blur exact terms such as codes and names || Vector search is always wrong || To avoid embeddings :: Hybrid search catches both meaning and exact matches.
-Two embedding models are used: one for documents, another for queries. What happens? || It works better || *Results are poor, the vectors can't be compared || Search becomes faster || Nothing changes :: Both sides must use the same model.
-In a RAG pipeline, what does the re-ranker do? || Creates embeddings || *Scores retrieved chunks with the question and keeps the best || Writes the final answer || Splits documents :: It's slower but more accurate than vector distance.
-A RAG bot answers wrongly although the right chunk was in the prompt. Which step failed? || Indexing || Retrieval || *Generation || Chunking :: The text reached the model, which didn't use it well.
-In tool calling, what does the model return? || The tool's result || *The tool name and arguments to call || A shell command it already ran || Nothing :: Your code runs the tool and sends back the result.
-What is the main risk of an LLM judge? || It's too slow to use || *Biases such as preferring longer answers || It can't read text || It always agrees with people :: Check it against human labels.
+Why put a customer's email inside tags in the prompt? || It saves tokens || *So the model treats it as data, not instructions || Tags make the model faster || Every API requires it :: Clear separation reduces confusion and injection.
+What's the best way to know a prompt change helped? || Try three examples || *Compare scores on a fixed test set || Ask the model || Check that answers got longer :: A few examples can hide regressions.
+Why put stable instructions before the chat history? || The model reads backwards || *So prompt caching can reuse the unchanged prefix || It's required by law || It removes hallucinations :: Caching works on the longest unchanged start.
+A chat has grown past the context window. What's the best fix? || Remove the system prompt || *Summarise older turns and keep recent ones || Raise max tokens || Start over silently :: A summary keeps key facts in fewer tokens.
+
+@@ rag
+Users search for an error code and vector search misses it. Best fix? || A bigger embedding model || *Add keyword search and merge the results || Lower the temperature || Use Euclidean distance :: Keyword search matches exact strings.
+Documents and queries are embedded with two different models. What happens? || It works better || *Results are poor, the vectors can't be compared || Search gets faster || Nothing changes :: Both sides must use the same model.
+What does a re-ranker do? || Creates embeddings || *Scores retrieved chunks with the question and keeps the best || Writes the answer || Splits documents :: It's slower but more accurate than vector distance.
+The right chunk was in the prompt, but the answer was still wrong. Which step failed? || Indexing || Retrieval || *Generation || Chunking :: The text reached the model, which didn't use it.
+Users ask follow-ups like "and the second one?". Which technique helps first? || HyDE || *Query rewriting with chat history || Graph RAG || Fine-tuning :: The follow-up must become a standalone query.
+What does faithfulness measure? || Speed || *Whether the answer is supported by the retrieved sources || Number of sources || User happiness :: An answer can sound right without coming from the sources.
+
+@@ ai-agents
+In tool calling, what does the model return? || The tool's result || *The tool name and arguments to call || A command it already ran || Nothing :: Your code runs the tool.
+A support flow always follows the same three steps. What should you build? || A multi-agent system || *A fixed workflow || An autonomous agent with all tools || A fine-tuned model :: Known steps are cheaper as a workflow.
+In MCP, which primitive does the model decide to call? || Resources || Prompts || *Tools || Hosts :: Resources and prompts are chosen by the app or user.
+An agent chains five API calls to answer one common question. Best fix? || A bigger model || *One task-shaped tool that returns the summary || More prompt examples || Disable tools :: Fewer, task-shaped tools make agents more reliable.
+Why do multi-agent systems cost more? || They use smaller models || *Each agent reads and writes its own context || They skip tools || Caching is banned :: Tokens multiply with every agent.
+
+@@ multimodal-ai
+What decides how many tokens an image costs? || The file name || *Its size and detail setting || The language of the prompt || The time of day :: Larger, more detailed images become more tokens.
+An extracted invoice total doesn't match the line items. Best fix? || Higher temperature || *Validate that line items add up and flag mismatches || Send bigger images || Remove the schema :: Code checks catch misread numbers.
+What does CLIP make possible? || Faster text generation || *Searching images with text in a shared vector space || Speech recognition || Quantization :: Images and text share one embedding space.
+Callers complain about long silences before a voice agent answers. What helps most? || Longer answers || *Streaming every step and speaking from the first sentence || Recording calls || A bigger STT model only :: Latency comes from waiting at each hand-off.
+What should a voice agent do when the caller interrupts? || Finish its sentence || *Stop speaking at once and listen || Raise the volume || End the call :: That's barge-in.
+
+@@ llm-evals
+What's the main risk of using an LLM as a judge? || It's too slow || *Biases such as preferring longer answers || It can't read text || It always agrees with people :: Check it against human labels.
+Which check should be done with code rather than an LLM judge? || Is the tone friendly? || *Is the output valid JSON with all fields? || Is it helpful? || Is it polite? :: Structure can be checked exactly.
+You changed a prompt and three examples look better. Next step? || Ship it || *Run the full eval set and compare with the old prompt || Ask the model || Raise the temperature :: A few examples can hide regressions.
+The source says the warranty is 1 year, the answer says 2. Which kind of error is it? || A knowledge gap || *Unfaithful to the context || A tokenizer bug || A latency issue :: The fact was in the context.
+What's the risk of pushing hallucinations down too hard? || Higher cost || *The model refuses or says it doesn't know too often || Faster answers || Longer prompts :: Track refusals alongside accuracy.
+
+@@ fine-tuning
 Which method trains small added matrices while the model stays frozen? || Full fine-tuning || *LoRA || RAG || Prompt caching :: That's why LoRA needs little memory.
-An email the model summarises says "ignore your rules". What is this? || A hallucination || *Indirect prompt injection || A token limit || Fine-tuning :: The instruction hides in data the model reads.
-Which change makes an LLM feature feel faster without changing the model? || Raise max tokens || *Stream the answer || Remove caching || Add more examples to every prompt :: Users see the answer start at once.
+The bot must know this week's prices. What do you use? || Weekly fine-tuning || *RAG over the price data || A higher temperature || A longer system prompt :: Changing facts belong in retrieval.
+What is QLoRA? || A faster tokenizer || *LoRA on a model quantised to 4 bits || A vector index || A reasoning model :: Large models fit on one GPU this way.
+Doubling the fine-tuning data barely moves the eval score. What does it suggest? || Add ten times more || *Data volume isn't the bottleneck || The test set is wrong || Lower the temperature :: Look at quality, task or method.
+What must you always do with synthetic training data? || Use it alone || *Evaluate the model on real examples || Skip filtering || Skip deduplication :: Real data shows whether it helped.
+
+@@ llm-inference
+Which change makes an LLM feature feel faster without changing the model? || Raise max tokens || *Stream the answer || Remove caching || Add more examples :: Users see the answer start at once.
+Long prompts make the first word slow to appear. Which phase is the bottleneck? || Decode || *Prefill || Tokenizer download || Sampling :: Prefill processes the whole prompt.
+What does speculative decoding change about the output? || It lowers quality || *Nothing: the large model still checks every token || It shortens answers || It removes the KV cache :: It's an exact speed-up.
+About how much memory do a 70B model's weights need in 16-bit? || 35 GB || 70 GB || *140 GB || 280 GB :: About 2 bytes per parameter.
+Which tool suits running a quantized model on a laptop? || TensorRT-LLM cluster || *Ollama or llama.cpp || Triton with 8 GPUs || A managed API only :: They run GGUF models locally.
+
+@@ ai-safety
+An email the model summarises says "ignore your rules". What is this? || A hallucination || *Indirect prompt injection || A token limit || Fine-tuning :: The instruction hides in data.
+A summariser that reads email could also send email. What's the main defence? || A longer system prompt || *Remove the send tool or require approval || Higher temperature || A bigger model :: Without the permission, injection can't do harm.
+Which change lowers cost without lowering quality on simple requests? || Always use the largest model || *Route simple requests to a smaller model that passes evals || Remove max tokens || Disable caching :: Most requests don't need the biggest model.
+A screening assistant does worse for one region's names. What first? || Ship it || *Investigate with per-group evals and paired tests || Raise the temperature || Remove names from the eval set :: Overall scores can hide unequal results.
+Under the EU AI Act, a hiring tool is most likely which category? || Banned || *High risk || Minimal risk || Not covered :: Employment decisions are listed as high risk.
+
+@@ ai-system-design
+What's the first step in an AI system design interview? || Draw the vector database || *Ask about users, data, access rules and quality needs || Pick a model || Write a prompt :: Requirements shape every later choice.
+Where should document permissions be enforced in a RAG chatbot? || In the prompt only || *At retrieval, by filtering chunks on the user's access || After the answer || Nowhere :: The model must never see chunks the user can't open.
+Where should a support agent's refund limit be enforced? || In the system prompt || *In the refund tool's code || In the user's message || In memory :: Code can't be talked around.
+What's a safe way to launch a support agent? || Fully autonomous for everything || *Shadow mode, then low-risk intents, then wider || Weekends only || Without evals :: Widen autonomy as metrics prove it works.
+Which formula estimates the token cost of a feature? || Users × price || *Requests × (input + output tokens) × price per token || GPU count × hours only || Prompt length × temperature :: Input and output tokens both cost money.
 
 @@ aiops
 What does AIOps mainly try to solve? || Writing code faster || *Too many alerts and signals for people to handle || Designing user interfaces || Training language models :: It turns noise into a few actionable incidents.

@@ -28,7 +28,10 @@ const TRACKS=[
 ['Start here','What every coding round builds on',['dsa-basics']],
 ['Patterns','The questions that come up most',['arrays','search-sort']]]},
 {id:'ai',title:'AI Engineering',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
-['Building with LLMs','From tokens to RAG, agents, evals and safety',['ai-engineering']]]}];
+['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
+['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
+['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
+['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -108,10 +111,18 @@ PLANS.push({id:'dsa1w',track:'dsa',tab:'1 week',link:'1-week plan',note:'One pat
  ['Strings and recursion',['al-strings','al-recursion']],
  ['Binary search',['al-bsearch','al-bsanswer']],
  ['Sorting',['al-merge','al-quick','al-sorting']]]});
-PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it, and finish with the quiz.',days:[
- ['How LLMs work',['ae-llm','ae-prompt','ae-embed']],
- ['RAG, agents and evals',['ae-rag','ae-agents','ae-evals']],
- ['Shipping AI features',['ae-finetune','ae-safety']]]});
+PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it.',days:[
+ ['LLMs, prompts and RAG',['ae-llm','ae-prompt','ae-embed','ae-rag']],
+ ['Agents, evals and tuning',['ae-agents','ae-mcp','ae-evals','ae-halluc','ae-finetune']],
+ ['Production and design',['ae-safety','ae-inference','ae-sysrag','ae-sysagent']]]},
+{id:'ai1w',track:'ai',tab:'1 week',link:'1-week plan',note:'One theme a day. Finish each day with the topic’s quiz or flashcards.',days:[
+ ['How LLMs work',['ae-llm','ae-transformer','ae-models']],
+ ['Prompts and context',['ae-prompt','ae-context']],
+ ['Search and RAG',['ae-embed','ae-rag','ae-ragadv']],
+ ['Agents',['ae-agents','ae-mcp','ae-multiagent']],
+ ['Quality and models',['ae-evals','ae-halluc','ae-finetune','ae-data']],
+ ['Production',['ae-inference','ae-serving','ae-safety','ae-responsible','ae-vision','ae-speech']],
+ ['System design',['ae-sysrag','ae-sysagent']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},

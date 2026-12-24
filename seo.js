@@ -3,7 +3,7 @@
 // A page missing here falls back to "<lesson title>: <module> interview questions".
 // Module overview pages target "<topic> revision notes"; the questions page is the one that targets "<topic> interview questions",
 // so the two don't compete for the same search. QN gives the topic name searchers use where the module title differs.
-const QN={celery:'Celery',istqb:'ISTQB','etl-testing':'ETL Testing','python-rounds':'Python Coding Round',browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural','dsa-basics':'DSA',scenarios:'Scenario-Based Frontend','ai-engineering':'AI Engineer'};
+const QN={celery:'Celery',istqb:'ISTQB','etl-testing':'ETL Testing','python-rounds':'Python Coding Round',browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural','dsa-basics':'DSA',scenarios:'Scenario-Based Frontend',rag:'RAG','llm-evals':'LLM Evaluation','fine-tuning':'LLM Fine-tuning','llm-inference':'LLM Inference','ai-safety':'AI Safety'};
 const qName=m=>QN[m.id]||m.title;
 const qTitle=(m,n)=>{const t=`${n} ${qName(m)} Interview Questions and Answers`;return t.length>60?`${n} ${qName(m)} Interview Questions`:t};
 const SEO={
@@ -584,7 +584,31 @@ arrays:'Arrays and Strings Revision Notes for DSA Interviews',
 "mb-android":"Android App Testing: adb, Permissions, Espresso",
 "mb-ios":"iOS App Testing: Simulator, TestFlight, XCUITest",
 "mb-quality":"Mobile Performance, Security (MASVS), Accessibility",
-"ai-engineering":"AI Engineering Interview Revision Notes",
+"llm-foundations":"LLM Foundations: Interview Revision Notes",
+"prompt-engineering":"Prompt Engineering Interview Revision Notes",
+"rag":"RAG Interview Revision Notes: Retrieval and Vectors",
+"ai-agents":"AI Agents Interview Revision Notes: Tools and MCP",
+"multimodal-ai":"Multimodal AI Interview Revision Notes",
+"llm-evals":"LLM Evaluation Interview Revision Notes",
+"fine-tuning":"LLM Fine-tuning Interview Revision Notes",
+"llm-inference":"LLM Inference and Serving Interview Revision Notes",
+"ai-safety":"AI Safety Interview Revision Notes",
+"ai-system-design":"AI System Design Interview Revision Notes",
+"ae-transformer":"Transformers and Attention: KV Cache, MoE, GQA",
+"ae-models":"How to Choose an LLM: Open vs Closed, Routing",
+"ae-context":"Context Engineering and LLM Memory Explained",
+"ae-ragadv":"Advanced RAG: Query Rewriting, HyDE, Graph RAG",
+"ae-mcp":"Model Context Protocol (MCP) and Agent Tool Design",
+"ae-multiagent":"Multi-Agent Systems: Orchestrator, Workers, Hand-offs",
+"ae-halluc":"LLM Hallucinations: Causes, Detection and Fixes",
+"ae-data":"Dataset Engineering and Synthetic Data for LLMs",
+"ae-inference":"LLM Inference Optimisation: Quantization, KV Cache",
+"ae-serving":"Self-Hosting LLMs: vLLM, Ollama and GPU Sizing",
+"ae-responsible":"Responsible AI: Bias, Privacy, Red Teaming, EU AI Act",
+"ae-vision":"Vision-Language Models and Document Extraction",
+"ae-speech":"Voice Agents: Speech-to-Text, TTS and Latency",
+"ae-sysrag":"AI System Design: Chatbot Over Company Documents",
+"ae-sysagent":"AI System Design: Customer Support Agent",
 "aiops":"AIOps Interview Revision Notes",
 "mlops":"MLOps Interview Revision Notes",
 "ae-llm":"How LLMs Work: Tokens, Context Window, Temperature",
