@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 LLM Evaluation Interview Questions and Answers</title>
+<meta name="description" content="12 LLM evaluation interview questions with answers: evals, judge bias, online metrics, faithfulness and measuring hallucinations.">
+<link rel="canonical" href="__SITE_URL__questions-llm-evals/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="questions-llm-evals">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="12 LLM Evaluation Interview Questions and Answers">
+<meta property="og:description" content="12 LLM evaluation interview questions with answers: evals, judge bias, online metrics, faithfulness and measuring hallucinations.">
+<meta property="og:url" content="__SITE_URL__questions-llm-evals/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="12 LLM Evaluation Interview Questions and Answers">
+<meta name="twitter:description" content="12 LLM evaluation interview questions with answers: evals, judge bias, online metrics, faithfulness and measuring hallucinations.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"AI Engineering","item":"__SITE_URL__ai/"},{"@type":"ListItem","position":3,"name":"LLM Evaluation","item":"__SITE_URL__llm-evals/"},{"@type":"ListItem","position":4,"name":"Interview questions","item":"__SITE_URL__questions-llm-evals/"}]}</script>
+</head>
+<body data-page="questions">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/" aria-current="true">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#3d7d12">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../ai/">AI Engineering</a><span>/</span><a href="../llm-evals/">LLM Evaluation</a><span>/</span><span>Interview questions</span></nav><h1>12 LLM Evaluation interview questions</h1></header><div class="sec iqp"><section class="iq-g"><h2><a href="../ae-evals/">Evaluating LLM applications</a></h2><details class="iq"><summary><span>What are evals for LLM applications?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Automated tests that run a fixed set of inputs through the system and score the outputs, so you can compare versions and catch regressions when prompts or models change.</p></div></details><details class="iq"><summary><span>What is LLM as a judge?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Using a model to grade outputs against a rubric, for qualities such as faithfulness or tone that code can't check. It needs a clear rubric and checking against human ratings.</p></div></details><details class="iq"><summary><span>What biases does an LLM judge have?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>It tends to prefer longer answers, answers in its own style and the option shown first. Pass or fail criteria, swapped order and human calibration reduce this.</p></div></details><details class="iq"><summary><span>What is the difference between offline and online evaluation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Offline runs a fixed test set before release to catch regressions. Online measures real traffic after release with user feedback, task success and A/B tests.</p></div></details><details class="iq"><summary><span>How do you build a good eval set for a new AI feature?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Collect real inputs, cover easy, edge, adversarial and should-refuse cases, write expected answers or criteria, and keep adding production failures.</p></div></details><details class="iq"><summary><span>Which metrics besides answer quality do you track for an LLM app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Latency, especially time to first token, cost per request, error and refusal rates, tool failures and how often guardrails block something.</p></div></details></section><section class="iq-g"><h2><a href="../ae-halluc/">Hallucinations: causes, detection and fixes</a></h2><details class="iq"><summary><span>Why do LLMs hallucinate?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>They predict likely text rather than checked facts, their training data has gaps and an end date, training rewards confident answers, and the right fact may be missing or buried in the context.</p></div></details><details class="iq"><summary><span>How do you reduce hallucinations in an LLM application?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Ground answers in retrieved data or tools, instruct the model to answer only from sources and to say when it doesn't know, lower temperature, validate structured fields, and add a verification step.</p></div></details><details class="iq"><summary><span>How can you detect hallucinations automatically?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Check each claim against the context with an LLM judge or entailment model, compare several sampled answers for consistency, validate numbers and ids against source systems, and watch user feedback.</p></div></details><details class="iq"><summary><span>What is a faithfulness check?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A test of whether every claim in an answer is supported by the provided context, usually done by splitting the answer into claims and checking each one.</p></div></details><details class="iq"><summary><span>What is self-consistency checking?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Asking the model the same question several times and comparing answers. Disagreement signals low confidence and possible hallucination.</p></div></details><details class="iq"><summary><span>How do you measure hallucination rate?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Use an eval set with answerable, unanswerable and tricky questions, and track both the share of faithful answers and the share of correct "I don't know" answers.</p></div></details></section></div><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in LLM Evaluation</h2><ul><li><a href="../ae-evals/">Evaluating LLM applications</a></li><li><a href="../ae-halluc/">Hallucinations: causes, detection and fixes</a></li><li><a href="../quiz-llm-evals/">LLM Evaluation quiz</a></li><li><a href="../cards-llm-evals/">LLM Evaluation flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=e0397d3256"></script>
+</body>
+</html>
