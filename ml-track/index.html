@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment Tracking and Model Registry with MLflow</title>
+<meta name="description" content="Track every training run with MLflow, make runs reproducible, tune hyperparameters, and promote and roll back models with a model registry.">
+<link rel="canonical" href="__SITE_URL__ml-track/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ml-track">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Experiment Tracking and Model Registry with MLflow">
+<meta property="og:description" content="Track every training run with MLflow, make runs reproducible, tune hyperparameters, and promote and roll back models with a model registry.">
+<meta property="og:url" content="__SITE_URL__ml-track/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Experiment Tracking and Model Registry with MLflow">
+<meta name="twitter:description" content="Track every training run with MLflow, make runs reproducible, tune hyperparameters, and promote and roll back models with a model registry.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=e88450e28f">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"AI","item":"__SITE_URL__ai/"},{"@type":"ListItem","position":3,"name":"MLOps","item":"__SITE_URL__mlops/"},{"@type":"ListItem","position":4,"name":"Experiment tracking and the model registry","item":"__SITE_URL__ml-track/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Experiment tracking and the model registry","description":"Track every training run with MLflow, make runs reproducible, tune hyperparameters, and promote and roll back models with a model registry.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ml-track/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/" aria-current="true">AI</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08788c">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../ai/">AI</a><span>/</span><a href="../mlops/">MLOps</a><span>/</span><span>Foundations</span></nav><h1>Experiment tracking and the model registry</h1><p class="lmeta"><span>Lesson 3 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Which data and settings produced the model in production?" If nobody can answer that, nobody can fix or roll back the model. Tracking and the registry are how teams answer it.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Experiment tracking is a <b>lab notebook</b> that writes itself. The model registry is the <b>release shelf</b>: only models that passed their checks go there, each with a label saying where it's used.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>What to track for every run</h3>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Example</th></tr></thead><tbody><tr><td>Code version</td><td>Git commit</td></tr><tr><td>Data version</td><td>Dataset hash or table snapshot</td></tr><tr><td>Parameters</td><td>Learning rate, tree depth, features used</td></tr><tr><td>Metrics</td><td>AUC, F1, RMSE, per segment</td></tr><tr><td>Artefacts</td><td>Model file, plots, confusion matrix</td></tr><tr><td>Environment</td><td>Library versions, Docker image, hardware</td></tr></tbody></table></div>
+<pre><code>import mlflow
+
+with mlflow.start_run():
+    mlflow.log_params({"max_depth": 6, "lr": 0.1})
+    model = train(X_train, y_train)
+    mlflow.log_metric("val_auc", evaluate(model, X_val, y_val))
+    mlflow.sklearn.log_model(model, "model", registered_model_name="churn")</code></pre>
+<p>Tracking lets you compare runs in a table, see what changed and rebuild any model later.</p>
+<h3>Reproducibility</h3>
+<p>Fix random seeds, pin library versions (lock files, Docker images), record the data version and keep training code in Git. Some randomness remains on GPUs, so aim for results that are reproducible within a small margin.</p>
+<h3>Hyperparameter tuning</h3>
+<p>Grid search is simple but slow. Random search usually finds good values faster. <b>Bayesian optimisation</b> (for example Optuna) picks the next trial based on earlier results. Stop bad trials early. Always tune on a validation set and report on a test set you never tuned on.</p>
+<h3>The model registry</h3>
+<p>A registry stores model <b>versions</b> with metadata and their stage:</p>
+<ol><li>A training run registers a new version with its metrics and lineage.</li><li>Automated checks run: better than the current model on the test set, no worse on important segments, latency within budget, fairness checks.</li><li>A person or a rule <b>approves</b> it.</li><li>It's promoted, for example labelled <code>staging</code>, then <code>production</code>. Serving loads "the production version", not a file path.</li><li><b>Rollback</b> means pointing the label back at the previous version.</li></ol>
+<h3>Model cards and lineage</h3>
+<p>Document each model: purpose, training data, metrics by segment, known limits and owner. <b>Lineage</b> links a prediction back to the model version, the data and the code. Regulated domains such as lending and health often require this.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Tracking only the best run</b><p>You lose what didn't work and why. Log every run.</p></div><div class="pit"><b>Reporting the score you tuned on</b><p>It's too optimistic. Keep a separate test set.</p></div><div class="pit"><b>Serving a model from a file path on a laptop</b><p>No history, no approval, no rollback. Serve from the registry.</p></div><div class="pit"><b>Comparing runs with different data</b><p>The difference may come from the data, not the model. Record and fix the data version.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is experiment tracking in machine learning?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Recording the code version, data version, parameters, metrics and artefacts of every training run so runs can be compared and any model rebuilt.</p></div></details><details class="iq"><summary><span>What is a model registry?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A central store of model versions with metadata, lineage and stages such as staging and production, used for approval, deployment and rollback.</p></div></details><details class="iq"><summary><span>How do you make an ML training run reproducible?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Pin code, library and data versions, fix random seeds, run in a fixed environment such as a Docker image, and log everything with a tracking tool.</p></div></details><details class="iq"><summary><span>How would you decide whether a new model can replace the current one?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Compare both on the same held-out test set, check important segments and edge cases, check latency and cost, then run it in shadow or as a canary before full rollout.</p></div></details><details class="iq"><summary><span>What is Bayesian hyperparameter optimisation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A search that uses the results of earlier trials to choose the next settings to try, finding good values with fewer runs than grid or random search.</p></div></details><details class="iq"><summary><span>What is a model card?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A short document for a model that records its purpose, training data, metrics by segment, limits and owner, so others can use it safely.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a MLOps mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="mlops">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Log code, data, parameters, metrics and artefacts.</li><li>Tune on validation, report on test.</li><li>Serve from the registry, roll back with a label.</li><li>Document with model cards and lineage.</li></ol></div></div></section><nav class="pnav"><a href="../ml-data/"><span>Previous lesson</span><b>Data, features and feature stores</b></a><a href="../ml-cicd/"><span>Next lesson</span><b>CI/CD and pipelines for ML</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in MLOps</h2><ul><li><a href="../ml-lifecycle/">The ML lifecycle and MLOps maturity</a></li><li><a href="../ml-data/">Data, features and feature stores</a></li><li><a href="../ml-cicd/">CI/CD and pipelines for ML</a></li><li><a href="../ml-serve/">Serving models: batch, online and rollout patterns</a></li><li><a href="../ml-monitor/">Monitoring, drift and retraining</a></li><li><a href="../ml-llmops/">LLMOps: running LLMs in production</a></li><li><a href="../questions-mlops/">MLOps interview questions</a></li><li><a href="../quiz-mlops/">MLOps quiz</a></li><li><a href="../cards-mlops/">MLOps flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=debd3393ff"></script>
+</body>
+</html>
