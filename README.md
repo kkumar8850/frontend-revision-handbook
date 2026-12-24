@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend, DevOps, software testing and AI, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring and DevSecOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA, and AI engineering, AIOps and MLOps: 59 modules, 529 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA, and AI engineering with LLMs, RAG and agents: 59 modules, 529 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 

@@ -17,6 +17,7 @@ const TRACKS=[
 ['Delivery','From a commit to a running system',['cicd','kubernetes']],
 ['Cloud and infrastructure','Servers, networks and how to create them',['aws','azure','terraform','ansible']],
 ['Running it safely','Keeping an eye on it, and keeping attackers out',['monitoring','devsecops']],
+['AI and ML in operations','Running ML models, and using AI to run systems',['mlops','aiops']],
 ['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]},
 {id:'software-testing',title:'Testing',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, ISTQB, SQL, APIs, Selenium, Playwright, Cypress, security and ETL.',lead:'From the first test case to automation that a team can trust.',groups:[
 ['Foundations','Asked in every testing round',['manual-testing','istqb','sql-testing','api-testing']],
@@ -26,10 +27,8 @@ const TRACKS=[
 {id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, two pointers, sliding window, binary search, sorting.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
 ['Start here','What every coding round builds on',['dsa-basics']],
 ['Patterns','The questions that come up most',['arrays','search-sort']]]},
-{id:'ai',title:'AI',seo:'AI Engineering, AIOps and MLOps Interview Preparation',desc:'Prepare for AI engineering, AIOps and MLOps interviews: {n} lessons and {q} questions on LLMs, RAG, agents, evals, drift and incidents.',lead:'Building products with LLMs, using AI to run systems, and keeping machine learning models working in production.',groups:[
-['Building with AI','LLMs, RAG, agents and evals',['ai-engineering']],
-['AI for operations','Alert noise, root cause and automation',['aiops']],
-['Running models','Pipelines, serving, drift and LLMOps',['mlops']]]}];
+{id:'ai',title:'AI Engineering',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
+['Building with LLMs','From tokens to RAG, agents, evals and safety',['ai-engineering']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -109,14 +108,10 @@ PLANS.push({id:'dsa1w',track:'dsa',tab:'1 week',link:'1-week plan',note:'One pat
  ['Strings and recursion',['al-strings','al-recursion']],
  ['Binary search',['al-bsearch','al-bsanswer']],
  ['Sorting',['al-merge','al-quick','al-sorting']]]});
-PLANS.push({id:'ai1w',track:'ai',tab:'1 week',link:'1-week plan',note:'One theme a day. Say each answer aloud before you open it, and finish the day with the topic’s quiz.',days:[
- ['How LLMs work',['ae-llm','ae-prompt']],
- ['Search and RAG',['ae-embed','ae-rag']],
- ['Agents and evals',['ae-agents','ae-evals']],
- ['AI in production',['ae-finetune','ae-safety','ml-llmops']],
- ['The ML lifecycle',['ml-lifecycle','ml-data','ml-track']],
- ['Shipping and watching models',['ml-cicd','ml-serve','ml-monitor']],
- ['AIOps',['ao-basics','ao-anomaly','ao-correlate','ao-rca','ao-auto']]]});
+PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it, and finish with the quiz.',days:[
+ ['How LLMs work',['ae-llm','ae-prompt','ae-embed']],
+ ['RAG, agents and evals',['ae-rag','ae-agents','ae-evals']],
+ ['Shipping AI features',['ae-finetune','ae-safety']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
@@ -131,7 +126,7 @@ const PAGES={
 'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Senior',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
 <p>Spoken questions, spoken answers, and your results at the end: how close each answer was to ours, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
-<p>Interview Revision is a free site for revising frontend, backend, DevOps, software testing, DSA and AI before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
+<p>Interview Revision is a free site for revising frontend, backend, DevOps, software testing, DSA and AI engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
 <h3>Why it exists</h3>
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
@@ -214,7 +209,7 @@ function dsaHTML(x){const ps=PROBS.filter(prIsDsa),n=ps.length;
 const dsaNote=(x,t)=>t.id==='dsa'?`<p class="hd-n"><b>${PROBS.filter(prIsDsa).length} problems to solve.</b> Write them in JavaScript or Python and run the tests in your browser. <a href="${x.H('practice-problems')}">Open the DSA problems</a></p>`:`<p class="hd-n"><b>Is there a DSA round as well?</b> Many companies add one, whatever the role. <a href="${x.H('dsa')}">Prepare for the DSA round</a></p>`;
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
   return `<section class="hero"><div class="hero-in"><div class="h-text"><h1>Revise for your next interview</h1>
-  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>/^(DevOps|DSA|AI)$/.test(t.title)?t.title:t.title.toLowerCase()))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
+  <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>/^(DevOps|DSA)$/.test(t.title)?t.title:t.title.toLowerCase().replace(/^ai\b/,'AI')))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
   <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#subjects" data-go="subjects">Choose your subject</a>`}</div></div>
   <section class="hm" aria-labelledby="hm-t">${waveHTML(x)}<div class="hm-g"><h2 id="hm-t">Mock interview with your voice</h2><p class="hm-q"><span>The interviewer asks</span>Why should a container not run as root?</p><p class="hm-y"><span class="hm-m">${MICSVG}</span><span>Then it’s your turn to speak</span></p><p class="hm-l">Pick your level to start</p><div class="hm-b"><button data-ivl="j">Junior</button><button data-ivl="m">Mid-level</button><button data-ivl="s">Senior</button></div></div></section></div>
   ${specHTML(x,x.M,'All topics')}</section>
