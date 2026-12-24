@@ -659,3 +659,43 @@ Which data needs a full row-by-row comparison in a migration? || Logs || *Accoun
 A dbt test that checks foreign keys is… || unique || not_null || *relationships || accepted_values :: It checks referential integrity.
 A rerun of a load doubled the sales. The real fix? || Delete duplicates daily || *Make the load idempotent || Run it less often || Add an index :: A rerun must give the same result.
 Orders at 2 a.m. IST appear on the previous day. Likely cause? || Duplicates || *The date was taken from UTC time || SCD 2 || Truncation :: Convert to IST before taking the date.
+@@ ai-engineering
+Roughly how many English words fit in 1,000 tokens? || About 250 || *About 750 || Exactly 1,000 || About 4,000 :: One token is about three quarters of an English word.
+What does a chat model remember between two API calls? || The whole conversation || The last answer only || *Nothing, the app sends the history again || Everything from training and all chats :: Models are stateless between calls.
+Which is the most reliable way to get JSON with fixed fields from a model? || Ask nicely || Parse with a regex || *Structured output with a schema, plus validation || Raise the temperature :: The schema is enforced and validation catches the rest.
+Why add keyword search to vector search? || To save storage || *Embeddings blur exact terms such as codes and names || Vector search is always wrong || To avoid embeddings :: Hybrid search catches both meaning and exact matches.
+Two embedding models are used: one for documents, another for queries. What happens? || It works better || *Results are poor, the vectors can't be compared || Search becomes faster || Nothing changes :: Both sides must use the same model.
+In a RAG pipeline, what does the re-ranker do? || Creates embeddings || *Scores retrieved chunks with the question and keeps the best || Writes the final answer || Splits documents :: It's slower but more accurate than vector distance.
+A RAG bot answers wrongly although the right chunk was in the prompt. Which step failed? || Indexing || Retrieval || *Generation || Chunking :: The text reached the model, which didn't use it well.
+In tool calling, what does the model return? || The tool's result || *The tool name and arguments to call || A shell command it already ran || Nothing :: Your code runs the tool and sends back the result.
+What is the main risk of an LLM judge? || It's too slow to use || *Biases such as preferring longer answers || It can't read text || It always agrees with people :: Check it against human labels.
+Which method trains small added matrices while the model stays frozen? || Full fine-tuning || *LoRA || RAG || Prompt caching :: That's why LoRA needs little memory.
+An email the model summarises says "ignore your rules". What is this? || A hallucination || *Indirect prompt injection || A token limit || Fine-tuning :: The instruction hides in data the model reads.
+Which change makes an LLM feature feel faster without changing the model? || Raise max tokens || *Stream the answer || Remove caching || Add more examples to every prompt :: Users see the answer start at once.
+
+@@ aiops
+What does AIOps mainly try to solve? || Writing code faster || *Too many alerts and signals for people to handle || Designing user interfaces || Training language models :: It turns noise into a few actionable incidents.
+Which data makes alert correlation and root cause analysis possible? || Screenshots || *Topology and change events || Marketing reports || Code comments :: They show how services depend on each other and what changed.
+Why do static thresholds cause noise? || They're too new || *Normal values change with time of day and season || They use too much memory || They need machine learning :: A fixed limit fits only one time of day.
+Why use the median and MAD instead of the mean and standard deviation? || They're faster || *Outliers don't pull them, so spikes stand out || They're always smaller || They need less data :: The spike you're looking for distorts the mean.
+What does the Drain algorithm do? || Restarts services || *Groups log lines into templates || Predicts traffic || Encrypts logs :: Templates make log rates and new errors visible.
+The same "disk full" alert fires 200 times. Which step merges them? || Correlation || *Deduplication || Root cause analysis || Scaling :: Repeats of one alert become one with a counter.
+Why is grouping by time alone risky? || It's too slow || *Unrelated problems at the same moment get merged || It needs topology || It can't work with logs :: Topology shows which alerts really belong together.
+What is usually the first question in an investigation? || Who's on call? || *What changed? || Which cloud are we on? || How old is the server? :: Most incidents follow a deploy or config change.
+Errors are only on hosts in one region. Which technique showed this? || Deduplication || *Dimension drill-down || Load testing || Canary release :: Splitting by region shows where the problem is.
+Which guardrail stops automation from restarting a service endlessly? || A dashboard || *A rate limit with escalation || A bigger server || More alerts :: After a few tries, a person should look.
+What should an LLM agent in incident response be allowed by default? || Any shell command || *Read-only queries, with changes only through approved runbooks || Deleting resources || Changing firewall rules :: Write actions need approval.
+
+@@ mlops
+What does an ML model's behaviour depend on? || Only the code || *Code, data and the trained model || Only the server || Only the hyperparameters :: All three need versions.
+A model trained with a random split on time series scores far better offline than live. Likely cause? || Too few GPUs || *Time leakage: it trained on future data || Wrong font || The registry :: Split time-based data by time.
+What is training-serving skew? || Training takes too long || *Different features at serving time than in training || Two models in production || A slow API :: Often caused by features computed by different code.
+Why does a feature store have point-in-time joins? || To save storage || *So training rows only use feature values known at that moment || To make serving faster || To label data :: It prevents leaking future information.
+What does a model registry give you? || Faster training || *Versions, stages, approval and easy rollback || Labels for data || A vector index :: Serving follows the production label.
+What triggers continuous training? || A README edit || *New data, a schedule or a drift alert || A user logging in || A code review comment :: CT reacts to data.
+Which rollout sends a copy of traffic to the new model without using its answers? || Canary || *Shadow || A/B test || Blue-green :: It's a safe check on real data.
+Which test checks that a customer's name doesn't change their credit score? || Load test || *Invariance test || Smoke test || Directional test :: The output should stay the same.
+The inputs stay the same, but what they mean for the outcome changes. Which drift is it? || Data drift || *Concept drift || Schema drift || Label noise :: The relationship has changed.
+What does a PSI above about 0.25 usually mean? || No change || *A significant shift in the distribution || A faster model || Missing labels :: Below 0.1 is usually stable.
+What does continuous batching do in LLM serving? || Trains the model || *Lets new requests join a running batch on the GPU || Caches answers forever || Splits documents :: It keeps the GPU busy.
+What should you do before moving to a provider's new LLM version? || Nothing || *Run the eval set and compare quality, latency and cost || Delete the old prompts || Lower max tokens :: New versions can change behaviour.

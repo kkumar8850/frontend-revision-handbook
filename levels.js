@@ -511,6 +511,26 @@ et-checks mmjmmjm
 et-migration ssmmmm
 et-auto sjjmsm
 et-cases ssmmmm
+ae-llm jjjmmm
+ae-prompt jjmmsm
+ae-embed jjmsms
+ae-rag jmmmss
+ae-agents jmmjsm
+ae-evals jmsmmm
+ae-finetune smmmms
+ae-safety jsmmmm
+ao-basics jjmmjm
+ao-anomaly jjmmms
+ao-correlate sjmmjm
+ao-rca jmmmsm
+ao-auto jmmjsm
+ml-lifecycle jmjmjs
+ml-data mmjsmm
+ml-track jjmsmj
+ml-cicd jmmmmj
+ml-serve jmmsjm
+ml-monitor msmmsm
+ml-llmops jsmmmm
 `;
 const LV=Object.fromEntries(LVS.trim().split('\n').map(l=>l.split(' ')));
 const lvOf=(sid,i)=>(LV[sid]||'')[i]||'m';

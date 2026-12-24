@@ -25,7 +25,11 @@ const TRACKS=[
 ['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]},
 {id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, two pointers, sliding window, binary search, sorting.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
 ['Start here','What every coding round builds on',['dsa-basics']],
-['Patterns','The questions that come up most',['arrays','search-sort']]]}];
+['Patterns','The questions that come up most',['arrays','search-sort']]]},
+{id:'ai',title:'AI',seo:'AI Engineering, AIOps and MLOps Interview Preparation',desc:'Prepare for AI engineering, AIOps and MLOps interviews: {n} lessons and {q} questions on LLMs, RAG, agents, evals, drift and incidents.',lead:'Building products with LLMs, using AI to run systems, and keeping machine learning models working in production.',groups:[
+['Building with AI','LLMs, RAG, agents and evals',['ai-engineering']],
+['AI for operations','Alert noise, root cause and automation',['aiops']],
+['Running models','Pipelines, serving, drift and LLMOps',['mlops']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -105,6 +109,14 @@ PLANS.push({id:'dsa1w',track:'dsa',tab:'1 week',link:'1-week plan',note:'One pat
  ['Strings and recursion',['al-strings','al-recursion']],
  ['Binary search',['al-bsearch','al-bsanswer']],
  ['Sorting',['al-merge','al-quick','al-sorting']]]});
+PLANS.push({id:'ai1w',track:'ai',tab:'1 week',link:'1-week plan',note:'One theme a day. Say each answer aloud before you open it, and finish the day with the topic’s quiz.',days:[
+ ['How LLMs work',['ae-llm','ae-prompt']],
+ ['Search and RAG',['ae-embed','ae-rag']],
+ ['Agents and evals',['ae-agents','ae-evals']],
+ ['AI in production',['ae-finetune','ae-safety','ml-llmops']],
+ ['The ML lifecycle',['ml-lifecycle','ml-data','ml-track']],
+ ['Shipping and watching models',['ml-cicd','ml-serve','ml-monitor']],
+ ['AIOps',['ao-basics','ao-anomaly','ao-correlate','ao-rca','ao-auto']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},

@@ -300,7 +300,31 @@ j:`Write a binary search without an endless loop, and sort objects by a field.`,
 m:`Find the first or last match, search a rotated array, and merge intervals.`,
 s:`See that the answer itself can be searched, and use quickselect when only the top k matter.`,
 path:[['al-bsearch','learn one version with exact boundaries'],['al-bsanswer','the form that’s hard to recognise'],['al-sorting','comparators and intervals come up often']],
-slip:`Sorting numbers in JavaScript without a comparator. <code>[10, 9, 1].sort()</code> compares them as text and gives <code>[1, 10, 9]</code>.`}
+slip:`Sorting numbers in JavaScript without a comparator. <code>[10, 9, 1].sort()</code> compares them as text and gives <code>[1, 10, 9]</code>.`},
+'ai-engineering':{
+name:'AI engineering questions',
+ask:`AI engineering rounds check whether you can build something real on top of an LLM, not whether you can train one. Expect to explain tokens and context, design a RAG system for company documents, decide between prompting, RAG and fine-tuning, and say how you’d test it and keep it safe.`,
+j:`Explain tokens, temperature and embeddings, and write a prompt that returns valid JSON.`,
+m:`Build and debug a RAG pipeline, use tool calling, and set up an eval set for a feature.`,
+s:`Design an agent with safe permissions, defend against prompt injection, and control quality, latency and cost in production.`,
+path:[['ae-llm','every round starts with the basics'],['ae-rag','the most common design question'],['ae-evals','separates demos from products'],['ae-safety','the usual senior follow-up']],
+slip:`Answering every problem with “fine-tune the model”. Most teams start with better prompts and RAG, and fine-tune only when evals show a gap.`},
+aiops:{
+name:'AIOps questions',
+ask:`AIOps questions are about operations first and AI second. You’ll be asked how to cut thousands of alerts down to a few incidents, how to spot an anomaly without a fixed threshold, how to find the cause quickly, and which fixes you’d let a system run by itself.`,
+j:`Explain the AIOps loop and the data it needs, and what MTTD and MTTR mean.`,
+m:`Set up dynamic baselines, deduplicate and group alerts, and use recent changes to find a cause.`,
+s:`Design noise reduction for many teams, decide what to automate with which guardrails, and use LLM agents safely in incidents.`,
+path:[['ao-basics','the question behind every AIOps round'],['ao-correlate','“we get too many alerts” is the classic scenario'],['ao-rca','shows how you think during an incident'],['ao-auto','the judgement question for senior roles']],
+slip:`Starting with a complex machine learning model. Clean labels, topology, change data and simple seasonal baselines solve most of the problem.`},
+mlops:{
+name:'MLOps questions',
+ask:`MLOps interviews ask how a model gets from a notebook to production and stays good there. Expect questions on data leakage and training-serving skew, tracking and the model registry, automated retraining, safe rollouts and drift. More and more roles add LLM serving.`,
+j:`Explain the ML lifecycle, and track runs and register models with a tool such as MLflow.`,
+m:`Build a training pipeline with data checks and quality gates, and roll out a model with shadow and canary traffic.`,
+s:`Design monitoring and retraining for many models, handle late labels and feedback loops, and run LLMs at a reasonable cost.`,
+path:[['ml-lifecycle','“what is MLOps?” opens most rounds'],['ml-data','leakage and skew are asked every time'],['ml-serve','where MLOps meets system design'],['ml-monitor','the core question: is the model still good?']],
+slip:`Monitoring only latency and errors. A model can be fast, error-free and wrong, so watch inputs, predictions and outcomes too.`}
 };
 {const ids=new Set(M.flatMap(m=>m.secs.map(s=>s.id)));
 for(const [id,g] of Object.entries(GUIDES)){const m=M.find(x=>x.id===id);if(!m)throw new Error('guides.js: unknown topic '+id);

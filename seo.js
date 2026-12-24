@@ -3,7 +3,7 @@
 // A page missing here falls back to "<lesson title>: <module> interview questions".
 // Module overview pages target "<topic> revision notes"; the questions page is the one that targets "<topic> interview questions",
 // so the two don't compete for the same search. QN gives the topic name searchers use where the module title differs.
-const QN={celery:'Celery',istqb:'ISTQB','etl-testing':'ETL Testing','python-rounds':'Python Coding Round',browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural','dsa-basics':'DSA',scenarios:'Scenario-Based Frontend'};
+const QN={celery:'Celery',istqb:'ISTQB','etl-testing':'ETL Testing','python-rounds':'Python Coding Round',browser:'Browser Internals',security:'Web Security',storage:'Browser Storage',caching:'Web Caching',testing:'Frontend Testing',tooling:'Git, npm and Tooling',rounds:'Coding and Behavioural','dsa-basics':'DSA',scenarios:'Scenario-Based Frontend','ai-engineering':'AI Engineer'};
 const qName=m=>QN[m.id]||m.title;
 const qTitle=(m,n)=>{const t=`${n} ${qName(m)} Interview Questions and Answers`;return t.length>60?`${n} ${qName(m)} Interview Questions`:t};
 const SEO={
@@ -583,5 +583,28 @@ arrays:'Arrays and Strings Revision Notes for DSA Interviews',
 "pf-cases":"Performance Testing Scenarios: What Would You Do?",
 "mb-android":"Android App Testing: adb, Permissions, Espresso",
 "mb-ios":"iOS App Testing: Simulator, TestFlight, XCUITest",
-"mb-quality":"Mobile Performance, Security (MASVS), Accessibility"
+"mb-quality":"Mobile Performance, Security (MASVS), Accessibility",
+"ai-engineering":"AI Engineering Interview Revision Notes",
+"aiops":"AIOps Interview Revision Notes",
+"mlops":"MLOps Interview Revision Notes",
+"ae-llm":"How LLMs Work: Tokens, Context Window, Temperature",
+"ae-prompt":"Prompt Engineering and Structured JSON Output",
+"ae-embed":"Embeddings and Vector Databases: Cosine, HNSW",
+"ae-rag":"RAG Explained: Chunking, Re-ranking, Debugging",
+"ae-agents":"LLM Tool Calling and AI Agents: ReAct, MCP",
+"ae-evals":"LLM Evals: Test Sets, LLM as a Judge, Metrics",
+"ae-finetune":"Fine-tuning vs RAG vs Prompting, LoRA and QLoRA",
+"ae-safety":"Prompt Injection, Guardrails and LLM Cost Control",
+"ao-basics":"What Is AIOps? Alert Noise, MTTR and the AIOps Loop",
+"ao-anomaly":"Anomaly Detection for Metrics and Logs: Baselines",
+"ao-correlate":"Alert Correlation and Alert Fatigue: Noise Reduction",
+"ao-rca":"Root Cause Analysis and Change Correlation in Ops",
+"ao-auto":"Auto-Remediation, Self-Healing Systems and ChatOps",
+"ml-lifecycle":"What Is MLOps? ML Lifecycle and Maturity Levels",
+"ml-data":"Feature Stores, Data Leakage, Training-Serving Skew",
+"ml-track":"Experiment Tracking and Model Registry with MLflow",
+"ml-cicd":"CI/CD for Machine Learning and Continuous Training",
+"ml-serve":"Model Serving: Batch vs Online, Shadow and Canary",
+"ml-monitor":"Model Drift: Data vs Concept Drift, PSI, Retraining",
+"ml-llmops":"LLMOps: vLLM, KV Cache, Prompt Versions, Tracing"
 };

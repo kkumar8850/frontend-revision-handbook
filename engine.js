@@ -12,6 +12,9 @@ const VIZ={};
 const ANS={};
 
 const GROUPS={
+'ai-engineering':[['Foundations',['ae-llm','ae-prompt']],['Building with LLMs',['ae-embed','ae-rag','ae-agents']],['Shipping it',['ae-evals','ae-finetune','ae-safety']]],
+aiops:[['Signals',['ao-basics','ao-anomaly']],['From alert to cause',['ao-correlate','ao-rca']],['Acting on it',['ao-auto']]],
+mlops:[['Foundations',['ml-lifecycle','ml-data','ml-track']],['Delivery',['ml-cicd','ml-serve']],['Running models',['ml-monitor','ml-llmops']]],
 'dsa-basics':[['Before you code',['al-approach','ir-complexity','al-complexity']],['Tools',['al-structures','al-recursion','ir-patterns']]],
 arrays:[['Patterns',['al-hash','al-twoptr','al-window','al-prefix']],['In place and strings',['al-inplace','al-strings']]],
 'search-sort':[['Searching',['al-bsearch','al-bsanswer']],['Sorting',['al-merge','al-quick','al-sorting']]],
@@ -75,7 +78,7 @@ M.forEach(m=>{
   m.groups=g.filter(x=>x[1].length);m.secs=m.groups.flatMap(x=>x[1]);
   m.secs.forEach((x,i)=>{x.k=m.n+'.'+(i+1);});
 });
-const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607','dsa-basics':'#5b5fd6',arrays:'#a3480f','search-sort':'#0a7a63',pytest:'#5b7906',celery:'#377e0a',pandas:'#4e39c6','python-rounds':'#b83d9a',cypress:'#1e8017',istqb:'#9e39c6','security-testing':'#b0262e','etl-testing':'#1b8036'};const MC=id=>MCOL[id]||'var(--acc)';
+const MCOL={html:'#a56007',css:'#3a67e7',js:'#6b7702',browser:'#0d7f6d',security:'#944ed4',storage:'#008249',caching:'#d02e68',react:'#097a9f',nextjs:'#8852db',angular:'#d4312d',vue:'#08815b',sysdesign:'#886e00',typescript:'#5063e8',testing:'#497e08',tooling:'#ae5b00',rounds:'#b93ca9',scenarios:'#117d83',nodejs:'#208304',python:'#0572cd',express:'#047b93',nestjs:'#d32d54',django:'#068064',fastapi:'#007e7e',flask:'#757508',linux:'#7f7207',docker:'#0175bc',kubernetes:'#685de6',cicd:'#cc307b',aws:'#8f6b02',terraform:'#b240b5',monitoring:'#c34a02',git:'#b75404',ansible:'#d33507',azure:'#156ce5',devsecops:'#0c7f75','devops-rounds':'#9d4acc','manual-testing':'#d42e43','api-testing':'#956909',selenium:'#058333',playwright:'#057c8b','test-frameworks':'#7858e2','performance-testing':'#c6348d','sql-testing':'#0878ad','mobile-testing':'#a845c2','qa-rounds':'#9b6607','dsa-basics':'#5b5fd6',arrays:'#a3480f','search-sort':'#0a7a63',pytest:'#5b7906',celery:'#377e0a',pandas:'#4e39c6','python-rounds':'#b83d9a',cypress:'#1e8017',istqb:'#9e39c6','security-testing':'#b0262e','etl-testing':'#1b8036','ai-engineering':'#8546c9',aiops:'#b8430a',mlops:'#08788c'};const MC=id=>MCOL[id]||'var(--acc)';
 const OPEN=new Set();let RENDERED=null;
 const CHEV='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sideNav(cur){
