@@ -1,7 +1,7 @@
 // Homepage content (plans, module groups, sample questions), the About and Privacy pages, and the footer.
 // Used by the app (engine.js) and by the pre-rendered pages (gh_build.js).
 // Subjects. Each one gets a row on the homepage, a link in the top bar and its own page at /<id>/ with its topics and plans.
-// To add one: create its modules, then add an entry here. The id must not be the id of a module or a lesson ("testing" is a Frontend module).
+// To add one: create its modules, then add an entry here. nav is an optional shorter name for the top bar. The id must not be the id of a module or a lesson ("testing" is a Frontend module).
 const TRACKS=[
 {id:'frontend',title:'Frontend',seo:'Frontend Interview Preparation: Topics and Study Plans',desc:'Frontend interview prep: {m} topics from HTML, CSS and JavaScript to React, Next.js and system design, {q} questions, and 3-day and 2-week plans.',lead:'From the first HTML tag to system design, in the order interviews tend to go deeper.',groups:[
 ['Core web','What every round starts with',['html','css','js','browser']],
@@ -34,7 +34,12 @@ const TRACKS=[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
 ['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
-['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]}];
+['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]},
+{id:'network-engineering',title:'Network Engineering',nav:'Networking',seo:'Network Engineer Interview Preparation: CCNA to Design',desc:'Prepare for a network engineer interview with {n} lessons and {q} questions on subnetting, VLANs, STP, OSPF, BGP, firewalls, VPNs, Wi-Fi and design.',lead:'For the people who build the network itself: switching, routing, security and Wi-Fi, up to designing a campus, an airport or a data center.',groups:[
+['Foundations','Models, addressing and core services',['net-basics']],
+['Switching and routing','How traffic moves through the network',['switching','routing']],
+['Security, WAN and wireless','Protecting and connecting sites',['net-security']],
+['Design and operations','Whole networks, and keeping them running',['net-design','net-ops']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -141,6 +146,14 @@ PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics
  ['Quality and models',['ae-evals','ae-halluc','ae-finetune','ae-data']],
  ['Production',['ae-inference','ae-serving','ae-safety','ae-responsible','ae-vision','ae-speech']],
  ['System design',['ae-sysrag','ae-sysagent']]]});
+PLANS.push({id:'ne1w',track:'network-engineering',tab:'1 week',link:'1-week plan',note:'One theme a day. Do the subnetting drills by hand first, then check yourself with the playground.',days:[
+ ['Models and packet flow',['nb-models','nb-flow']],
+ ['Subnetting and IPv6',['nb-subnet','nb-ipv6','nb-services']],
+ ['VLANs and Spanning Tree',['sw-vlan','sw-stp']],
+ ['Redundancy and layer 2 security',['sw-redund','sw-security']],
+ ['Routing, OSPF and BGP',['rt-basics','rt-ospf','rt-bgp']],
+ ['Security, WAN and Wi-Fi',['wn-acl','wn-vpn','wn-wan','wn-wifi']],
+ ['Design and troubleshooting',['dn-campus','dn-dc','dn-case','op-trouble','op-drills']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
@@ -198,7 +211,7 @@ function planHTML(x,p){
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>x.vis.includes(s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
-const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice-problems')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
+const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.nav||t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice-problems')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
 const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
