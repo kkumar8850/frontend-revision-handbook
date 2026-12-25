@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST API Design Interview Questions: PUT vs PATCH</title>
+<meta name="description" content="Design a REST API in an interview: methods and status codes, 401 vs 403, PUT vs PATCH, validation, cursor pagination, idempotency and versioning.">
+<link rel="canonical" href="__SITE_URL__nd-rest/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nd-rest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="REST API Design Interview Questions: PUT vs PATCH">
+<meta property="og:description" content="Design a REST API in an interview: methods and status codes, 401 vs 403, PUT vs PATCH, validation, cursor pagination, idempotency and versioning.">
+<meta property="og:url" content="__SITE_URL__nd-rest/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST API Design Interview Questions: PUT vs PATCH">
+<meta name="twitter:description" content="Design a REST API in an interview: methods and status codes, 401 vs 403, PUT vs PATCH, validation, cursor pagination, idempotency and versioning.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Node.js","item":"__SITE_URL__nodejs/"},{"@type":"ListItem","position":4,"name":"REST API design and validation","item":"__SITE_URL__nd-rest/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"REST API design and validation","description":"Design a REST API in an interview: methods and status codes, 401 vs 403, PUT vs PATCH, validation, cursor pagination, idempotency and versioning.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__nd-rest/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#208304">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nodejs/">Node.js</a><span>/</span><span>Building APIs</span></nav><h1>REST API design and validation</h1><p class="lmeta"><span>Lesson 8 of 16</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Design the API for an online shop" is a standard task. Interviewers check names, status codes, pagination, and what happens when a client sends the same payment twice.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An API is a <b>restaurant menu</b>. Dishes have clear names, prices don't change without notice, and ordering twice by mistake shouldn't mean paying twice.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Names and methods</h3>
+<div class="tbl"><table><thead><tr><th>Request</th><th>Meaning</th><th>Success</th></tr></thead><tbody><tr><td><code>GET /orders?status=paid</code></td><td>List</td><td>200</td></tr><tr><td><code>POST /orders</code></td><td>Create</td><td>201 with a <code>Location</code> header</td></tr><tr><td><code>GET /orders/7</code></td><td>Read one</td><td>200</td></tr><tr><td><code>PATCH /orders/7</code></td><td>Change some fields</td><td>200</td></tr><tr><td><code>PUT /orders/7</code></td><td>Replace it</td><td>200</td></tr><tr><td><code>DELETE /orders/7</code></td><td>Delete</td><td>204</td></tr><tr><td><code>POST /orders/7/refunds</code></td><td>An action, as its own resource</td><td>201</td></tr></tbody></table></div>
+<p><code>GET</code>, <code>PUT</code> and <code>DELETE</code> are <b>idempotent</b>: repeating them leaves the same state. <code>POST</code> isn't.</p>
+<h3>Status codes people mix up</h3>
+<ul><li><b>400</b> the request is malformed, <b>422</b> it's well formed but the values are wrong</li><li><b>401</b> not signed in, <b>403</b> signed in but not allowed</li><li><b>404</b> not found, also used to hide something a user mustn't know about</li><li><b>409</b> conflict with the current state, <b>429</b> too many requests</li><li><b>500</b> our bug, <b>502</b>, <b>503</b> and <b>504</b> a problem behind or in front of us</li></ul>
+<h3>Check everything that comes in</h3>
+<pre><code>import { z } from 'zod';
+
+const NewOrder = z.strictObject({
+  items: z.array(z.object({ sku: z.string().min(1), qty: z.int().min(1).max(99) })).min(1),
+  note: z.string().max(500).optional(),
+});
+
+export function parseOrder(body) {
+  const result = NewOrder.safeParse(body);
+  if (result.success) return { order: result.data };
+  return { status: 422, errors: z.flattenError(result.error).fieldErrors };
+}</code></pre>
+<p>Prices, roles and user ids never come from the client. Look them up on the server.</p>
+<h3>Pagination</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Offset: <code>?page=3</code></th><th>Cursor: <code>?after=abc</code></th></tr></thead><tbody><tr><td>Jump to a page</td><td>Yes</td><td>No</td></tr><tr><td>Speed on page 5,000</td><td>Slow, the database reads and skips all rows before it</td><td>Fast with an index</td></tr><tr><td>New rows while reading</td><td>Items repeat or go missing</td><td>Stable</td></tr></tbody></table></div>
+<p>Use a cursor for feeds and large tables. Sort by something unique, such as <code>(created_at, id)</code>.</p>
+<h3>The same request twice</h3>
+<p>A client sends a payment, the network drops, and it tries again. Let it send an <code>Idempotency-Key</code>. The server stores the key with the result, and for a repeat it returns the <b>stored answer</b> instead of charging again. A unique index on the key covers two requests at the same moment.</p>
+<h3>Changing an API</h3>
+<p>Adding a field is safe. Removing or renaming one isn't. Add the new one, keep the old one for a while, and use a new version such as <code>/v2</code> only for changes you can't avoid.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>200 with <code>{ "error": … }</code></b><p>Clients, caches and monitoring think it worked. Use the right status.</p></div><div class="pit"><b>Verbs in URLs, such as <code>/getOrders</code></b><p>The method is the verb. Use nouns.</p></div><div class="pit"><b>A list without a limit</b><p>One call can read the whole table. Set a default and a maximum.</p></div><div class="pit"><b>Returning database rows directly</b><p>A new column such as <code>password_hash</code> becomes public. Choose the fields.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What makes an API RESTful?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Resources with URLs, standard methods and status codes, stateless requests, and responses that can be cached. Most APIs follow these points without the hypermedia part.</p></div></details><details class="iq"><summary><span>PUT vs PATCH vs POST?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>PUT replaces a resource and can be repeated. PATCH changes some fields. POST creates something or starts an action, and repeating it may create a second one.</p></div></details><details class="iq"><summary><span>401 vs 403?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>401 means we don't know who you are, so sign in. 403 means we know, and you aren't allowed.</p></div></details><details class="iq"><summary><span>How do you make a payment endpoint safe to retry?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With an idempotency key from the client, stored with a unique constraint together with the result. A repeat returns the first result.</p></div></details><details class="iq"><summary><span>Offset vs cursor pagination?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Offset is simple and allows page numbers but gets slower and can skip rows. Cursor pagination continues after the last item, stays fast and stable, and can't jump.</p></div></details><details class="iq"><summary><span>REST vs GraphQL vs gRPC?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>REST is simple, cacheable and good for public APIs. GraphQL lets clients choose fields, at the cost of caching and query limits. gRPC is fast and typed, for communication between services.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Node.js mock interview with your voice.</p><a class="cta" href="../nodejs-mock-interview/" data-mock="nodejs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Nouns in URLs, verbs in methods.</li><li>Use status codes precisely.</li><li>Validate input, and never trust prices or ids.</li><li>Cursor pagination for large lists.</li><li>Idempotency keys for anything that costs money.</li></ol></div></div></section><nav class="pnav"><a href="../nd-express/"><span>Previous lesson</span><b>HTTP servers: Express, Fastify and NestJS</b></a><a href="../nd-auth/"><span>Next lesson</span><b>Authentication: passwords, sessions and JWT</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Node.js</h2><ul><li><a href="../nd-arch/">How Node.js works</a></li><li><a href="../nd-loop/">The event loop, nextTick and setImmediate</a></li><li><a href="../nd-modules/">Modules, npm and TypeScript</a></li><li><a href="../nd-async/">Async patterns, errors and EventEmitter</a></li><li><a href="../nd-streams/">Streams, buffers and backpressure</a></li><li><a href="../nd-scale/">Worker threads, cluster and child processes</a></li><li><a href="../nd-express/">HTTP servers: Express, Fastify and NestJS</a></li><li><a href="../nd-auth/">Authentication: passwords, sessions and JWT</a></li><li><a href="../nd-db/">Databases: pools, transactions and N+1</a></li><li><a href="../nd-cache/">Caching, queues and rate limiting</a></li><li><a href="../nd-security/">Securing a Node.js API</a></li><li><a href="../nd-testing/">Testing Node.js APIs</a></li><li><a href="../nd-prod/">Running Node.js in production</a></li><li><a href="../nd-output/">Predict the output: Node.js</a></li><li><a href="../nd-machine/">Coding round: LRU cache and other classics</a></li><li><a href="../questions-nodejs/">Node.js interview questions</a></li><li><a href="../quiz-nodejs/">Node.js quiz</a></li><li><a href="../cards-nodejs/">Node.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

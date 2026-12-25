@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Tree Basics: Height, Depth and Recursion</title>
+<meta name="description" content="Learn binary tree terms (height, depth, complete, balanced), how trees are stored, the recursive template for tree problems and when to go iterative.">
+<link rel="canonical" href="__SITE_URL__bt-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="bt-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Binary Tree Basics: Height, Depth and Recursion">
+<meta property="og:description" content="Learn binary tree terms (height, depth, complete, balanced), how trees are stored, the recursive template for tree problems and when to go iterative.">
+<meta property="og:url" content="__SITE_URL__bt-basics/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Tree Basics: Height, Depth and Recursion">
+<meta name="twitter:description" content="Learn binary tree terms (height, depth, complete, balanced), how trees are stored, the recursive template for tree problems and when to go iterative.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Trees and BSTs","item":"__SITE_URL__trees/"},{"@type":"ListItem","position":4,"name":"Binary trees: terms, shapes and recursion on a tree","item":"__SITE_URL__bt-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Binary trees: terms, shapes and recursion on a tree","description":"Learn binary tree terms (height, depth, complete, balanced), how trees are stored, the recursive template for tree problems and when to go iterative.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__bt-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1f7a2e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../trees/">Trees and BSTs</a><span>/</span><span>Traversals</span></nav><h1>Binary trees: terms, shapes and recursion on a tree</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Trees are where loops stop being enough and recursion becomes the natural tool. Most tree questions are solved with one template: handle the empty tree, ask both children, combine their answers. Learn the words and that template, and the rest of this topic is variations on it.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A binary tree is a <b>company with managers</b>. Each manager has at most two direct reports. To count the staff, a manager asks both reports for the size of their team, adds the two numbers and adds one for themselves. Nobody needs to see the whole company at once.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The words interviewers use</h3>
+<div class="tbl"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody><tr><td>Root</td><td>The top node, the only one without a parent</td></tr><tr><td>Leaf</td><td>A node with no children</td></tr><tr><td>Depth of a node</td><td>Edges from the root down to it (the root has depth 0)</td></tr><tr><td>Height of a node</td><td>Edges on the longest path from it down to a leaf (a leaf has height 0)</td></tr><tr><td>Height of the tree</td><td>The height of the root</td></tr><tr><td>Subtree</td><td>A node together with everything below it</td></tr></tbody></table></div>
+<p>Some problems count nodes instead of edges. "Maximum depth" on most practice sites is the number of <b>nodes</b> on the longest root-to-leaf path, so a single node has depth 1. Ask which one is meant, or say which one you use.</p>
+<h3>Shapes</h3>
+<div class="tbl"><table><thead><tr><th>Shape</th><th>Rule</th></tr></thead><tbody><tr><td>Full</td><td>Every node has 0 or 2 children</td></tr><tr><td>Complete</td><td>Every level is full except maybe the last, which fills from the left</td></tr><tr><td>Perfect</td><td>Every level is full: 2^(h+1) - 1 nodes for height h</td></tr><tr><td>Balanced</td><td>At every node, the heights of the two subtrees differ by at most 1</td></tr><tr><td>Degenerate</td><td>Every node has at most one child: a linked list in disguise</td></tr></tbody></table></div>
+<p>Why the shape matters: most tree operations cost O(h), where h is the height. A balanced tree with n nodes has a height of about log₂ n, and a degenerate one has a height of n - 1. For a million nodes, that's about 20 levels or a million levels.</p>
+<h3>How a tree is stored</h3>
+<p>In interviews, a node is an object with a value and two links:</p>
+<pre><code>class TreeNode {
+  constructor(val, left = null, right = null) {
+    this.val = val;
+    this.left = left;
+    this.right = right;
+  }
+}</code></pre>
+<pre><code>class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right</code></pre>
+<p>Test cases are usually written as a <b>level-order array</b> with <code>null</code> for a missing child: <code>[3, 9, 20, null, null, 15, 7]</code> means 3 at the root, 9 and 20 below it, nothing under 9, and 15 and 7 under 20.</p>
+<p>A complete tree can also live in a plain array with no links at all. The children of index <code>i</code> are at <code>2i + 1</code> and <code>2i + 2</code>, and its parent is at <code>(i - 1) &gt;&gt; 1</code>. That's how a binary heap is stored.</p>
+<h3>The template: ask both children</h3>
+<p>Almost every tree function has the same three parts:</p>
+<pre><code>function solve(node) {
+  if (node === null) return BASE;           // 1. the empty tree
+  const left = solve(node.left);            // 2. ask both children
+  const right = solve(node.right);
+  return combine(node.val, left, right);    // 3. combine
+}</code></pre>
+<p>Maximum depth, counting nodes:</p>
+<pre><code>function maxDepth(node) {
+  if (node === null) return 0;
+  return 1 + Math.max(maxDepth(node.left), maxDepth(node.right));
+}</code></pre>
+<p>To count the nodes, add up the values or find the largest value, only <code>BASE</code> and <code>combine</code> change. The real decision is what the empty tree returns: 0 for a count or a sum, <code>-Infinity</code> for a maximum, <code>true</code> for "is every node valid?".</p>
+<p><b>Trust the recursion.</b> Don't trace every call in your head. Assume that the call on a child returns the right answer for that subtree, then check two things: the base case is right, and you combine correctly. This is the same step as in a proof by induction.</p>
+<h3>Information that goes down</h3>
+<p>The template sends answers <b>up</b> as return values. Some questions also need information going <b>down</b>, such as the depth so far or the range a value must fall in. Pass it as an argument:</p>
+<pre><code>function printDepths(node, depth = 0) {
+  if (node === null) return;
+  console.log(node.val, 'is at depth', depth);
+  printDepths(node.left, depth + 1);
+  printDepths(node.right, depth + 1);
+}</code></pre>
+<h3>Recursion depth and the iterative version</h3>
+<p>Every call that's still open takes a frame on the call stack, so recursion on a tree uses O(h) space: O(log n) when balanced, O(n) for a degenerate tree. Python stops at about 1,000 nested calls by default (<code>sys.getrecursionlimit()</code>). JavaScript engines allow around ten thousand, depending on the engine and the size of each frame. A tree built from sorted data can be one long chain and crash the recursion.</p>
+<p>The fix is a stack that you manage yourself:</p>
+<pre><code>function maxDepthIterative(root) {
+  if (root === null) return 0;
+  let best = 0;
+  const stack = [[root, 1]];                // node and its depth
+  while (stack.length) {
+    const [node, depth] = stack.pop();
+    best = Math.max(best, depth);
+    if (node.left) stack.push([node.left, depth + 1]);
+    if (node.right) stack.push([node.right, depth + 1]);
+  }
+  return best;
+}</code></pre>
+<p>It's still O(n) time and O(h) extra space, but the stack lives on the heap, which is far larger than the call stack. In an interview, write the recursive version first, then mention the iterative one if the tree could be very deep.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Mixing up height and depth</b><p>Depth is measured from the root down to the node, height from the node down to its deepest leaf. Say which one you mean, and whether you count nodes or edges.</p></div><div class="pit"><b>Forgetting the empty tree</b><p>Reading <code>node.left</code> on <code>null</code> throws. Make <code>null</code> the base case, and leaves then need no special code.</p></div><div class="pit"><b>Returning the wrong base value</b><p>The largest value of an empty tree can't be 0 when values can be negative. Return <code>-Infinity</code>, or skip empty children.</p></div><div class="pit"><b>Assuming the tree is balanced</b><p>Without a guarantee, h can be n, so O(h) means O(n) and deep recursion can overflow the stack. Say so, and offer the iterative version.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What's the difference between the height and the depth of a node?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Depth counts the edges from the root down to the node, so the root has depth 0. Height counts the edges on the longest path from the node down to a leaf, so a leaf has height 0. The height of the tree is the height of the root, and I always check whether the question counts nodes or edges.</p></div></details><details class="iq"><summary><span>What's the difference between a full, a complete and a perfect binary tree?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>In a full tree every node has 0 or 2 children. In a complete tree every level is full except maybe the last, which fills from the left, which is why a heap fits in an array. In a perfect tree every level is full, so a tree of height h has 2^(h+1) - 1 nodes.</p></div></details><details class="iq"><summary><span>How do you find the maximum depth of a binary tree?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I recurse: an empty tree has depth 0, and any other node has 1 plus the larger depth of its two children. Each node is visited once, so it's O(n) time and O(h) space for the call stack.</p></div></details><details class="iq"><summary><span>Why do most tree operations cost O(h), and what is h in the worst case?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They follow a path from the root down, and the longest path has h edges. In a balanced tree h is about log n. In a degenerate tree, such as a search tree built from sorted input without balancing, h is n - 1, so the same code becomes O(n).</p></div></details><details class="iq"><summary><span>When would you write a tree traversal iteratively instead of recursively?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the tree can be very deep, because each recursive call takes a stack frame and Python stops at about 1,000 by default. With my own stack on the heap I avoid the overflow. The time is still O(n) and the extra space is still O(h) for a depth-first walk.</p></div></details><details class="iq"><summary><span>How do you approach a tree problem you haven't seen before?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I ask what each node needs from its children and what the empty tree should return. Then I write the base case, call both children and combine their answers. If a node also needs something from above, such as its depth or an allowed range, I pass it down as an argument.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Trees and BSTs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="trees">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Handle null, ask both children, combine: that solves most tree questions.</li><li>Answers go up as return values, context goes down as arguments.</li><li>Operations cost O(h): about log n when balanced, n when degenerate.</li><li>Recursion uses O(h) stack space, so very deep trees need an explicit stack.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-max-depth/">Maximum depth of a binary tree</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-invert-tree/">Invert a binary tree</a><span>JavaScript or Python · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../trees/"><span>Back to</span><b>Trees and BSTs</b></a><a href="../bt-dfs/"><span>Next lesson</span><b>DFS traversals: preorder, inorder and postorder</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Trees and BSTs</h2><ul><li><a href="../bt-dfs/">DFS traversals: preorder, inorder and postorder</a></li><li><a href="../bt-bfs/">BFS and level order traversal</a></li><li><a href="../bt-bst/">Binary search trees: search, insert, delete and validate</a></li><li><a href="../bt-paths/">Depth, diameter and path sums</a></li><li><a href="../bt-build/">Lowest common ancestor, building and serializing trees</a></li><li><a href="../questions-trees/">Trees and BSTs interview questions</a></li><li><a href="../quiz-trees/">Trees and BSTs quiz</a></li><li><a href="../cards-trees/">Trees and BSTs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

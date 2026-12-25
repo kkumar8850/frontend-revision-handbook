@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Troubleshooting Scenarios: Read the Output</title>
+<meta name="description" content="Ten network troubleshooting drills with real show output: err-disabled ports, trunks, OSPF ExStart, BGP Active, rogue DHCP, VPN MTU and Wi-Fi.">
+<link rel="canonical" href="__SITE_URL__op-drills/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="op-drills">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Network Troubleshooting Scenarios: Read the Output">
+<meta property="og:description" content="Ten network troubleshooting drills with real show output: err-disabled ports, trunks, OSPF ExStart, BGP Active, rogue DHCP, VPN MTU and Wi-Fi.">
+<meta property="og:url" content="__SITE_URL__op-drills/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Network Troubleshooting Scenarios: Read the Output">
+<meta name="twitter:description" content="Ten network troubleshooting drills with real show output: err-disabled ports, trunks, OSPF ExStart, BGP Active, rogue DHCP, VPN MTU and Wi-Fi.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Network Engineering","item":"__SITE_URL__network-engineering/"},{"@type":"ListItem","position":3,"name":"Network Operations","item":"__SITE_URL__net-ops/"},{"@type":"ListItem","position":4,"name":"Network troubleshooting drills: read the output, find the fault","item":"__SITE_URL__op-drills/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Network troubleshooting drills: read the output, find the fault","description":"Ten network troubleshooting drills with real show output: err-disabled ports, trunks, OSPF ExStart, BGP Active, rogue DHCP, VPN MTU and Wi-Fi.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__op-drills/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/" aria-current="true">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#6d7a00">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../network-engineering/">Network Engineering</a><span>/</span><a href="../net-ops/">Network Operations</a><span>/</span><span>Practice</span></nav><h1>Network troubleshooting drills: read the output, find the fault</h1><p class="lmeta"><span>Lesson 3 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many interviews hand you output or a short story and ask "what's wrong?". These drills train the habit: read what the device tells you, name the layer, and say the next command. Try each one before you open the answer.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Each drill is a <b>case file</b>. The clues are in the output; the skill is noticing the one line that doesn't fit.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Drill 1: the port that won't work</h3>
+<pre><code>Switch# show interfaces status
+Port      Name   Status       Vlan   Duplex  Speed Type
+Gi1/0/12         err-disabled 10     auto    auto  10/100/1000BaseTX</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>The port was shut by a protection feature. Run <code>show logging</code> or <code>show errdisable recovery</code> to see why: often BPDU Guard (someone plugged in a switch) or port security (too many MACs). Remove the cause, then <code>shutdown</code> / <code>no shutdown</code>.</p></details>
+<h3>Drill 2: VLAN 30 can't cross</h3>
+<pre><code>Switch# show interfaces trunk
+Port        Mode   Encapsulation  Status    Native vlan
+Gi1/0/48    on     802.1q         trunking  1
+Port        Vlans allowed on trunk
+Gi1/0/48    10,20</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>VLAN 30 isn't in the allowed list. Add it with <code>switchport trunk allowed vlan add 30</code> (the word add matters, or you replace the list). Also note the native VLAN is 1, which should be changed to an unused VLAN on both ends.</p></details>
+<h3>Drill 3: the OSPF neighbour</h3>
+<pre><code>R1# show ip ospf neighbor
+Neighbor ID   Pri  State          Dead Time  Address     Interface
+2.2.2.2       1    EXSTART/DR     00:00:36   10.0.12.2   Gi0/1</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>Stuck in ExStart almost always means an MTU mismatch between R1 and R2's interfaces. Compare <code>show ip ospf interface Gi0/1</code> or <code>show interfaces</code> MTU on both sides and make them equal.</p></details>
+<h3>Drill 4: the slow link</h3>
+<pre><code>R1# show interfaces Gi0/2
+  Full-duplex, 1000Mb/s
+  5 minute input rate 912000000 bits/sec
+  Total output drops: 184227
+  0 input errors, 0 CRC</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>No errors, so the cabling is fine. Input near 912 Mbit/s on a 1 Gbit/s link and many output drops mean congestion. Find the top talkers with NetFlow, apply QoS so important traffic is protected, and plan more bandwidth or an EtherChannel.</p></details>
+<h3>Drill 5: the BGP session</h3>
+<pre><code>R1# show ip bgp summary
+Neighbor     V    AS   MsgRcvd MsgSent  Up/Down  State/PfxRcd
+203.0.113.2  4  64500       0       0   never    Active</code></pre>
+<details class="ans"><summary>Show the answer</summary><p>Active means the TCP session on port 179 isn't up. Check that 203.0.113.2 is reachable (ping with the right source), the remote AS is correct, nothing blocks TCP 179, and the MD5 password matches. "never" means it has never come up, so a configuration mismatch is likely.</p></details>
+<h3>Drill 6: users get the wrong gateway</h3>
+<p>Users on the fourth floor suddenly receive 192.168.0.1 as their default gateway, while the real gateway is 10.14.10.1.</p>
+<details class="ans"><summary>Show the answer</summary><p>A rogue DHCP server, most likely a home router someone plugged in. Find it with <code>show ip dhcp snooping binding</code> or by the server's MAC in the MAC table, shut the port, and enable DHCP snooping with only the uplink trusted.</p></details>
+<h3>Drill 7: pings fine, the file share hangs</h3>
+<p>A branch reaches headquarters over an IPsec VPN. Ping works and small web pages load, but copying files and some web apps hang.</p>
+<details class="ans"><summary>Show the answer</summary><p>An MTU problem: IPsec adds overhead and large packets with the DF bit are dropped while ICMP "fragmentation needed" messages are blocked. Lower the tunnel MTU (for example 1400) and set <code>ip tcp adjust-mss 1360</code> on the tunnel interface.</p></details>
+<h3>Drill 8: half the users lost the internet after a change</h3>
+<p>After adding a second internet link with a floating static route, half the users lose internet access.</p>
+<details class="ans"><summary>Show the answer</summary><p>Check the administrative distance: if the backup route got the same AD as the primary, both are installed and traffic is shared across the two links, but NAT or the provider only allows return traffic on one. Give the backup a higher AD (and track the primary with IP SLA).</p></details>
+<h3>Drill 9: wireless complaints in the food court</h3>
+<p>Users in a busy food court see full Wi-Fi bars but very slow speeds and drops at lunchtime.</p>
+<details class="ans"><summary>Show the answer</summary><p>A capacity and interference problem, not coverage. Check channel utilisation and client counts per AP: likely too few APs, wide 80 MHz channels, or high transmit power causing co-channel interference. Add APs at lower power, use 20/40 MHz channels on 5 and 6 GHz, and limit SSIDs.</p></details>
+<h3>Drill 10: one-way traffic through the firewall</h3>
+<p>A new server in VLAN 50 can be reached from VLAN 10, but connections from the server to VLAN 10 time out. The firewall logs show the server's SYN-ACK packets dropped as "no session".</p>
+<details class="ans"><summary>Show the answer</summary><p>Asymmetric routing: requests reach the server through one path (bypassing the firewall), and replies come back through the firewall, which never saw the SYN and drops them. Fix the routing so both directions use the same path through the firewall.</p></details></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Reading only the first line of output</b><p>The useful fact is often a counter or a single word (Active, ExStart, err-disabled, drops).</p></div><div class="pit"><b>Fixing the symptom only</b><p>Re-enabling an err-disabled port without removing the cause brings the same shutdown back.</p></div><div class="pit"><b>Forgetting <code>add</code> on trunk VLAN lists</b><p><code>switchport trunk allowed vlan 30</code> replaces the list and cuts every other VLAN.</p></div><div class="pit"><b>Calling it a network problem without proof</b><p>Use counters and captures to show where packets stop.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>A switch port shows err-disabled. What do you do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Check the logs to see which feature disabled it, such as BPDU Guard or port security, remove the cause, then bounce the port with shutdown and no shutdown, or let errdisable recovery do it.</p></div></details><details class="iq"><summary><span>An interface has many output drops but no errors. What does it mean?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The link is congested: more traffic is queued than the interface can send. Find the top talkers, apply QoS and plan more bandwidth.</p></div></details><details class="iq"><summary><span>How do you find and stop a rogue DHCP server?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Find its MAC from the offers or the DHCP snooping database, locate the port with the MAC address table, shut it, then enable DHCP snooping with only the uplink to the real server trusted.</p></div></details><details class="iq"><summary><span>What causes asymmetric routing problems with firewalls?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Requests and replies take different paths, so a stateful firewall sees only half of the session and drops packets that don't match a known connection. Make both directions use the same firewall.</p></div></details><details class="iq"><summary><span>Why might adding a backup internet route break half the traffic?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>If the backup route has the same administrative distance as the primary, both are used and traffic is split across two links, but return traffic or NAT only works on one. Give the backup a higher AD.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Network Operations mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="net-ops">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Name the layer from the output.</li><li>Find the cause, not only the symptom.</li><li>ExStart means MTU, Active means no TCP session.</li><li>Output drops mean congestion, CRC means physical.</li><li>Full bars and slow Wi-Fi means capacity.</li></ol></div></div></section><nav class="pnav"><a href="../op-auto/"><span>Previous lesson</span><b>Network automation, monitoring and observability</b></a><a href="../quiz-net-ops/"><span>Last lesson done</span><b>Take the Network Operations quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Network Operations</h2><ul><li><a href="../op-trouble/">Troubleshooting methodology and show commands</a></li><li><a href="../op-auto/">Network automation, monitoring and observability</a></li><li><a href="../questions-net-ops/">Network Operations interview questions</a></li><li><a href="../quiz-net-ops/">Network Operations quiz</a></li><li><a href="../cards-net-ops/">Network Operations flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

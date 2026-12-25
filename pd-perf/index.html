@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast pandas: Vectorising, Memory and Common Tasks</title>
+<meta name="description" content="Make pandas fast: vectorise instead of iterrows and apply, save memory, process files in chunks, DuckDB and Polars, and common interview tasks.">
+<link rel="canonical" href="__SITE_URL__pd-perf/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pd-perf">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Fast pandas: Vectorising, Memory and Common Tasks">
+<meta property="og:description" content="Make pandas fast: vectorise instead of iterrows and apply, save memory, process files in chunks, DuckDB and Polars, and common interview tasks.">
+<meta property="og:url" content="__SITE_URL__pd-perf/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fast pandas: Vectorising, Memory and Common Tasks">
+<meta name="twitter:description" content="Make pandas fast: vectorise instead of iterrows and apply, save memory, process files in chunks, DuckDB and Polars, and common interview tasks.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"pandas and NumPy","item":"__SITE_URL__pandas/"},{"@type":"ListItem","position":4,"name":"Speed, memory and common pandas tasks","item":"__SITE_URL__pd-perf/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Speed, memory and common pandas tasks","description":"Make pandas fast: vectorise instead of iterrows and apply, save memory, process files in chunks, DuckDB and Polars, and common interview tasks.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__pd-perf/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#4e39c6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pandas/">pandas and NumPy</a><span>/</span><span>Interview practice</span></nav><h1>Speed, memory and common pandas tasks</h1><p class="lmeta"><span>Lesson 6 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"This script takes two hours, how would you speed it up?" and "the file doesn't fit in memory" are common senior questions. And many rounds end with a small task such as the second highest salary or customers active three days in a row.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p><code>iterrows</code> is <b>counting rice grain by grain</b>. Vectorised code is <b>weighing the whole bag</b>. Both give the number, but only one finishes before dinner.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>From slowest to fastest</h3>
+<div class="tbl"><table><thead><tr><th>Way</th><th>Speed</th></tr></thead><tbody><tr><td><code>for _, row in df.iterrows()</code></td><td>slowest</td></tr><tr><td><code>df.apply(f, axis=1)</code></td><td>still a Python loop</td></tr><tr><td><code>itertuples()</code></td><td>better, still a loop</td></tr><tr><td>Vectorised: <code>df["a"] * df["b"]</code>, <code>np.where</code>, <code>.str</code>, <code>.dt</code></td><td>fast</td></tr></tbody></table></div>
+<pre><code># slow
+df["total"] = df.apply(lambda r: r["price"] * r["qty"] * (0.9 if r["member"] else 1), axis=1)
+# fast
+df["total"] = df["price"] * df["qty"] * np.where(df["member"], 0.9, 1.0)</code></pre>
+<h3>Less memory</h3>
+<pre><code>df.memory_usage(deep=True).sum()
+df["city"] = df["city"].astype("category")          # few distinct values
+df["qty"] = pd.to_numeric(df["qty"], downcast="integer")
+pd.read_csv("big.csv", usecols=["order_id", "amount", "city"])</code></pre>
+<h3>Bigger than memory</h3>
+<pre><code>totals = {}
+for chunk in pd.read_csv("orders.csv", chunksize=500_000, usecols=["city", "amount"]):
+    for city, s in chunk.groupby("city")["amount"].sum().items():
+        totals[city] = totals.get(city, 0) + s</code></pre>
+<p>Other options: Parquet with only the needed columns, <b>DuckDB</b> to run SQL directly on Parquet or CSV files, or <b>Polars</b>, a fast DataFrame library with lazy queries. For truly big data, Spark.</p>
+<h3>Common tasks</h3>
+<pre><code># Second highest salary
+salaries["salary"].drop_duplicates().nlargest(2).iloc[-1]
+
+# Highest paid employee in each department
+emp.loc[emp.groupby("dept")["salary"].idxmax()]
+
+# Customers who ordered on 3 days in a row
+d = orders[["customer_id", "day"]].drop_duplicates().sort_values(["customer_id", "day"])
+d["grp"] = d["day"] - pd.to_timedelta(d.groupby("customer_id").cumcount(), unit="D")
+streaks = d.groupby(["customer_id", "grp"]).size()
+three_in_a_row = streaks[streaks &gt;= 3].index.get_level_values(0).unique()
+
+# Month-on-month growth
+monthly = orders.groupby(orders["created_at"].dt.to_period("M"))["amount"].sum()
+monthly.pct_change().mul(100).round(1)
+
+# Running total per customer
+orders["running"] = orders.sort_values("created_at").groupby("customer_id")["amount"].cumsum()</code></pre>
+<p>The streak trick: subtracting the row number from the date gives the same value for days in a row.</p>
+<h3>How to answer a pandas task in an interview</h3>
+<ol><li>Say what the input looks like and what one output row means.</li><li>Ask about duplicates, missing values and ties.</li><li>Write it in steps with good names, not one long chain.</li><li>Check the shape and a few rows after each step.</li></ol></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>apply(axis=1)</code> for simple arithmetic</b><p>It's a Python loop. Use column operations.</p></div><div class="pit"><b>Loading every column of a huge CSV</b><p>Use <code>usecols</code> and the right types, or Parquet.</p></div><div class="pit"><b><code>nlargest(2)</code> without removing duplicates</b><p>Two people with the top salary make the "second highest" equal to the highest.</p></div><div class="pit"><b>Long method chains in interviews</b><p>One mistake and nobody can follow. Use steps with names.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you speed up slow pandas code?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Replace <code>iterrows</code> and <code>apply</code> with vectorised operations, use <code>np.where</code> and the <code>.str</code> and <code>.dt</code> methods, reduce memory with categories and smaller types, and read only the needed columns.</p></div></details><details class="iq"><summary><span>How do you process a file larger than memory?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Read it in chunks with <code>chunksize</code> and combine partial results, or convert to Parquet and use DuckDB or Polars, which handle larger-than-memory queries.</p></div></details><details class="iq"><summary><span>How do you reduce a DataFrame's memory?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Measure with <code>memory_usage(deep=True)</code>, turn repeated text into <code>category</code>, downcast numbers, and load only needed columns.</p></div></details><details class="iq"><summary><span>Find the second highest salary in pandas.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>s.drop_duplicates().nlargest(2).iloc[-1]</code>, so equal top salaries don't count twice.</p></div></details><details class="iq"><summary><span>How do you find the highest paid employee per department?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>emp.loc[emp.groupby("dept")["salary"].idxmax()]</code>, or sort and <code>groupby().head(1)</code>.</p></div></details><details class="iq"><summary><span>When would you use pandas, Polars or DuckDB?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>pandas is the standard with the widest ecosystem. Polars is a faster DataFrame library with lazy queries and multiple threads. DuckDB runs SQL on files and DataFrames very quickly. They work well together.</p></div></details><details class="iq"><summary><span>How do you find customers active on three consecutive days?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Keep one row per customer and day, subtract each row's position from its date within the customer, and group by that value. Groups of three or more are streaks.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pandas and NumPy mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pandas">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Vectorise, don't loop.</li><li>Categories and <code>usecols</code> save memory.</li><li>Chunks, Parquet, DuckDB or Polars for big data.</li><li>Remove duplicates before "second highest".</li><li>Steps with names in interviews.</li></ol></div></div></section><nav class="pnav"><a href="../pd-merge/"><span>Previous lesson</span><b>merge, join, concat and reshaping</b></a><a href="../quiz-pandas/"><span>Last lesson done</span><b>Take the pandas and NumPy quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pandas and NumPy</h2><ul><li><a href="../pd-numpy/">NumPy: arrays, broadcasting and views</a></li><li><a href="../pd-basics/">pandas basics: Series, DataFrames, loc and iloc</a></li><li><a href="../pd-clean/">Cleaning data: missing values, duplicates, types and dates</a></li><li><a href="../pd-group/">groupby, aggregation, pivot tables and windows</a></li><li><a href="../pd-merge/">merge, join, concat and reshaping</a></li><li><a href="../questions-pandas/">pandas and NumPy interview questions</a></li><li><a href="../quiz-pandas/">pandas and NumPy quiz</a></li><li><a href="../cards-pandas/">pandas and NumPy flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Interview Problems: Anagrams and Palindromes</title>
+<meta name="description" content="String questions for coding interviews: substring or subsequence, anagram checks, longest palindrome, slow string building and emoji length.">
+<link rel="canonical" href="__SITE_URL__al-strings/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-strings">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="String Interview Problems: Anagrams and Palindromes">
+<meta property="og:description" content="String questions for coding interviews: substring or subsequence, anagram checks, longest palindrome, slow string building and emoji length.">
+<meta property="og:url" content="__SITE_URL__al-strings/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="String Interview Problems: Anagrams and Palindromes">
+<meta name="twitter:description" content="String questions for coding interviews: substring or subsequence, anagram checks, longest palindrome, slow string building and emoji length.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Arrays and Strings","item":"__SITE_URL__arrays/"},{"@type":"ListItem","position":4,"name":"String problems: characters, substrings and building","item":"__SITE_URL__al-strings/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"String problems: characters, substrings and building","description":"String questions for coding interviews: substring or subsequence, anagram checks, longest palindrome, slow string building and emoji length.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__al-strings/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a3480f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../arrays/">Arrays and Strings</a><span>/</span><span>In place and strings</span></nav><h1>String problems: characters, substrings and building</h1><p class="lmeta"><span>Lesson 6 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>String questions use the same patterns as arrays, plus a few traps of their own: strings can't be changed, building them can be slow, and one visible character isn't always one unit in memory.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A string is an array of characters <b>behind glass</b>. You can look at any of them, but to change one you have to make a new string.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Build with a list, then join</h3>
+<pre><code>const out = [];
+for (const c of s) if (c !== ' ') out.push(c);
+return out.join('');</code></pre>
+<p>In Python, adding to a string in a loop can cost O(n²), because each step may copy what's already there. <code>"".join(parts)</code> is O(n). JavaScript engines often optimise <code>+=</code>, but collecting parts and joining is a safe answer in both.</p>
+<h3>Substring or subsequence?</h3>
+<div class="tbl"><table><thead><tr><th>Word</th><th>Meaning</th><th>In "abcde"</th></tr></thead><tbody><tr><td>Substring</td><td>Neighbours, in order</td><td>"bcd"</td></tr><tr><td>Subsequence</td><td>In order, gaps allowed</td><td>"ace"</td></tr></tbody></table></div>
+<p>A substring question often leads to a sliding window. A subsequence question often leads to two pointers or dynamic programming.</p>
+<pre><code>function isSubsequence(small, big) {
+  let i = 0;
+  for (const c of big) if (c === small[i]) i++;
+  return i === small.length;
+}</code></pre>
+<h3>Is it an anagram?</h3>
+<p>Same length, then count up for one word and down for the other:</p>
+<pre><code>function isAnagram(a, b) {
+  if (a.length !== b.length) return false;
+  const count = new Map();
+  for (const c of a) count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of b) {
+    if (!count.get(c)) return false;        // missing, or used up
+    count.set(c, count.get(c) - 1);
+  }
+  return true;
+}</code></pre>
+<p>This is O(n), compared with O(n log n) for sorting both.</p>
+<h3>Longest palindromic substring</h3>
+<p>A palindrome grows from its middle. Try each middle, and also each gap between two letters for the even lengths:</p>
+<pre><code>function longestPalindrome(s) {
+  let best = '';
+  const grow = (l, r) =&gt; {
+    while (l &gt;= 0 &amp;&amp; r &lt; s.length &amp;&amp; s[l] === s[r]) { l--; r++; }
+    if (r - l - 1 &gt; best.length) best = s.slice(l + 1, r);
+  };
+  for (let i = 0; i &lt; s.length; i++) { grow(i, i); grow(i, i + 1); }
+  return best;
+}                                           // O(n²) time, and best is the only copy</code></pre>
+<p>There's an O(n) method called Manacher's algorithm. Naming it is enough in most interviews.</p>
+<h3>Emoji and accents</h3>
+<p>In JavaScript, <code>'😀'.length</code> is 2, because strings are stored as UTF-16 units. <code>[...s]</code> splits by code points, so it keeps that emoji in one piece. Ask whether the input is plain lower-case letters. It usually is, and then a count array of 26 is enough.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Trying s[0] = 'x'</b><p>JavaScript ignores it (or throws in strict mode), and Python raises an error. Work on an array of characters.</p></div><div class="pit"><b>Mixing up substring and subsequence</b><p>Ask, or show an example. They need different algorithms.</p></div><div class="pit"><b>Forgetting even palindromes</b><p>"abba" has no middle letter. Check the gaps too.</p></div><div class="pit"><b>Slicing inside a loop</b><p>Each slice is O(k). That can turn an O(n) idea into O(n²).</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you check whether two strings are anagrams?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>If the lengths differ, they aren't. Otherwise I count the characters of the first and subtract those of the second, and stop if one is missing. That's O(n). Sorting both and comparing is shorter but O(n log n).</p></div></details><details class="iq"><summary><span>What's the difference between a substring and a subsequence?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A substring is a run of neighbours. A subsequence keeps the order but can skip characters. "ace" is a subsequence of "abcde", but not a substring.</p></div></details><details class="iq"><summary><span>Why can building a string in a loop be slow?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Strings are immutable, so each addition may copy everything built so far, which adds up to O(n²). I collect the parts in a list and join them once at the end, which is O(n).</p></div></details><details class="iq"><summary><span>How do you find the longest palindromic substring?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I expand from every possible middle: each character, and each gap between two characters for even lengths. Each expansion is O(n), so the total is O(n²) with O(1) extra space. Manacher's algorithm does it in O(n).</p></div></details><details class="iq"><summary><span>Why can "length" be misleading for text with emoji?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>JavaScript counts UTF-16 units, so many emoji count as two or more. Spreading the string gives code points. Combined emoji still need Intl.Segmenter to count what the user sees.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Arrays and Strings mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="arrays">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Strings are immutable: collect parts, then join.</li><li>Substring means neighbours, subsequence allows gaps.</li><li>Count characters instead of sorting when you can.</li><li>Palindromes grow from the middle, odd and even.</li><li>Ask which characters can appear.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-py-palindrome/">Valid palindrome</a><span>JavaScript or Python · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-inplace/"><span>Previous lesson</span><b>Changing an array in place</b></a><a href="../quiz-arrays/"><span>Last lesson done</span><b>Take the Arrays and Strings quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Arrays and Strings</h2><ul><li><a href="../al-hash/">Hash maps and sets: count, group and find pairs</a></li><li><a href="../al-twoptr/">Two pointers</a></li><li><a href="../al-window/">Sliding window</a></li><li><a href="../al-prefix/">Prefix sums</a></li><li><a href="../al-inplace/">Changing an array in place</a></li><li><a href="../questions-arrays/">Arrays and Strings interview questions</a></li><li><a href="../quiz-arrays/">Arrays and Strings quiz</a></li><li><a href="../cards-arrays/">Arrays and Strings flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

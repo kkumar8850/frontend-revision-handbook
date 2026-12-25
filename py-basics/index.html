@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Mutable vs Immutable, is vs == and Copies</title>
+<meta name="description" content="Python names and objects explained: mutable vs immutable, is vs ==, how arguments are passed, shallow vs deep copy and the default list trap.">
+<link rel="canonical" href="__SITE_URL__py-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python Mutable vs Immutable, is vs == and Copies">
+<meta property="og:description" content="Python names and objects explained: mutable vs immutable, is vs ==, how arguments are passed, shallow vs deep copy and the default list trap.">
+<meta property="og:url" content="__SITE_URL__py-basics/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python Mutable vs Immutable, is vs == and Copies">
+<meta name="twitter:description" content="Python names and objects explained: mutable vs immutable, is vs ==, how arguments are passed, shallow vs deep copy and the default list trap.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"__SITE_URL__python/"},{"@type":"ListItem","position":4,"name":"Names, objects and mutability","item":"__SITE_URL__py-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Names, objects and mutability","description":"Python names and objects explained: mutable vs immutable, is vs ==, how arguments are passed, shallow vs deep copy and the default list trap.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__py-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Language core</span></nav><h1>Names, objects and mutability</h1><p class="lmeta"><span>Lesson 1 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Most Python surprises in interviews come from one idea: a variable is a name for an object, not a box with a value. Once you have it, <code>is</code>, copying and the famous default argument bug all make sense.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Variables are <b>name tags tied to objects with string</b>. <code>b = a</code> ties a second tag to the same balloon. Paint the balloon, and both tags show the new colour. Tie one tag to another balloon, and the first doesn't notice.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>a = [1, 2]
+b = a          # the same list, a second name
+b.append(3)
+print(a)       # [1, 2, 3]
+
+b = b + [4]    # a new list, b now points to it
+print(a)       # [1, 2, 3]</code></pre>
+<h3>Mutable and immutable</h3>
+<div class="tbl"><table><thead><tr><th>Immutable</th><th>Mutable</th></tr></thead><tbody><tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>bytes</code></td><td><code>list</code>, <code>dict</code>, <code>set</code></td></tr><tr><td><code>tuple</code>, <code>frozenset</code>, <code>None</code></td><td>Most of your own classes</td></tr></tbody></table></div>
+<p>Changing an immutable value always creates a new object. A tuple can't be changed, but a list <b>inside</b> it can.</p>
+<h3>== and is</h3>
+<p><code>==</code> compares values, <code>is</code> asks whether it's the <b>same object</b>. Use <code>is</code> only for <code>None</code>, <code>True</code>, <code>False</code> and sentinels: <code>if user is None</code>. CPython reuses small integers and some strings, so <code>is</code> sometimes seems to work for them. Don't rely on it.</p>
+<h3>The default argument trap</h3>
+<pre><code>def add(item, items=[]):      # created once, when def runs
+    items.append(item)
+    return items
+
+add(1)
+print(add(2))                 # [1, 2]</code></pre>
+<p>Use <code>None</code> and create the list inside: <code>items = [] if items is None else items</code>.</p>
+<h3>How arguments are passed</h3>
+<p>Python passes <b>the object itself</b> under a new name. The function can change a mutable object you gave it, but assigning to the parameter doesn't affect the caller.</p>
+<h3>Copies</h3>
+<p><code>list(a)</code>, <code>a[:]</code> and <code>a.copy()</code> are <b>shallow</b>: inner lists are still shared. <code>copy.deepcopy(a)</code> copies everything.</p>
+<h3>Truthiness</h3>
+<p>Empty things are false: <code>0</code>, <code>''</code>, <code>[]</code>, <code>{}</code>, <code>set()</code>, <code>None</code>. So <code>if items:</code> means "not empty". If 0 is a valid value, test <code>is not None</code> instead.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A list or dict as a default argument</b><p>It's shared by all calls. Use <code>None</code>.</p></div><div class="pit"><b><code>[[0] * 3] * 3</code> for a grid</b><p>All rows are the same list. Use a comprehension.</p></div><div class="pit"><b><code>if count:</code> when 0 is a valid value</b><p>Zero is false. Write <code>if count is not None</code>.</p></div><div class="pit"><b><code>is</code> for strings and numbers</b><p>It compares identity and works only by accident. Use <code>==</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Mutable vs immutable types?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A mutable object can change in place, like a list or dict. An immutable one can't, like a string or tuple, so each change makes a new object. Dict keys must be hashable, which usually means immutable.</p></div></details><details class="iq"><summary><span><code>is</code> vs <code>==</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>==</code> compares values through <code>__eq__</code>. <code>is</code> checks whether both names point to the same object. I use <code>is</code> for <code>None</code>.</p></div></details><details class="iq"><summary><span>Is Python pass by value or pass by reference?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Neither exactly. It passes a reference to the object by assignment. Changing a mutable argument is visible outside, assigning a new object to the name isn't.</p></div></details><details class="iq"><summary><span>Why is a mutable default argument a problem?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Defaults are evaluated once, when the function is defined, so every call shares the same list. Use <code>None</code> and create a new one inside.</p></div></details><details class="iq"><summary><span>Shallow vs deep copy?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A shallow copy creates a new outer container with the same inner objects. A deep copy copies all levels.</p></div></details><details class="iq"><summary><span>Why can a tuple contain a list, and is it still immutable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The tuple holds fixed references. The list behind a reference can change. Such a tuple isn't hashable, so it can't be a dict key.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Names point to objects, and assignment never copies.</li><li><code>==</code> for values, <code>is</code> for None.</li><li>Never use a mutable default.</li><li>Normal copies are shallow.</li><li>Empty containers are false.</li></ol></div></div></section><nav class="pnav"><a href="../python/"><span>Back to</span><b>Python</b></a><a href="../py-collections/"><span>Next lesson</span><b>Lists, dicts, sets and comprehensions</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

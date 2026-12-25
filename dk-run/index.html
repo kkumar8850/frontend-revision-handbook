@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Networks, Volumes and Port Mapping Explained</title>
+<meta name="description" content="How containers find each other, why localhost fails, volumes vs bind mounts, port mapping, resource limits and everyday Docker commands.">
+<link rel="canonical" href="__SITE_URL__dk-run/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dk-run">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Docker Networks, Volumes and Port Mapping Explained">
+<meta property="og:description" content="How containers find each other, why localhost fails, volumes vs bind mounts, port mapping, resource limits and everyday Docker commands.">
+<meta property="og:url" content="__SITE_URL__dk-run/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docker Networks, Volumes and Port Mapping Explained">
+<meta name="twitter:description" content="How containers find each other, why localhost fails, volumes vs bind mounts, port mapping, resource limits and everyday Docker commands.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"__SITE_URL__docker/"},{"@type":"ListItem","position":4,"name":"Networks, volumes and running containers","item":"__SITE_URL__dk-run/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Networks, volumes and running containers","description":"How containers find each other, why localhost fails, volumes vs bind mounts, port mapping, resource limits and everyday Docker commands.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dk-run/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0175bc">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../docker/">Docker</a><span>/</span><span>Core</span></nav><h1>Networks, volumes and running containers</h1><p class="lmeta"><span>Lesson 3 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>After the Dockerfile come the questions about running: "how do two containers talk to each other?" and "where is my data?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Each container is an <b>office with a closed door</b>. <code>-p</code> cuts a window to the street. A network is a corridor inside the building. A volume is a filing cabinet that stays when the tenant moves out.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Networks</h3>
+<pre><code>docker network create shop
+docker run -d --name db --network shop -e POSTGRES_PASSWORD_FILE=/run/secrets/pw -v pgdata:/var/lib/postgresql postgres:18
+docker run -d --name api --network shop -p 8080:3000 my-api:1.4</code></pre>
+<ul><li>In the same network, containers find each other by <b>name</b>: the API connects to <code>db:5432</code>.</li><li><code>-p 8080:3000</code> means host port 8080 to container port 3000.</li><li>The database has no <code>-p</code>. Nobody outside can reach it.</li><li><code>localhost</code> inside a container is <b>the container itself</b>, not your computer.</li></ul>
+<h3>Data</h3>
+<div class="tbl"><table><thead><tr><th>Type</th><th>Use</th></tr></thead><tbody><tr><td><b>Volume</b> <code>pgdata:/path</code></td><td>Data of databases. Docker manages it</td></tr><tr><td><b>Bind mount</b> <code>./src:/app</code></td><td>Your code during development</td></tr><tr><td><b>tmpfs</b></td><td>Secrets or cache in memory only</td></tr></tbody></table></div>
+<h3>Everyday commands</h3>
+<pre><code>docker ps -a
+docker logs -f --tail 100 api
+docker exec -it api sh
+docker stats
+docker inspect api
+docker system df</code></pre>
+<h3>Limits</h3>
+<pre><code>docker run -d --memory 512m --cpus 1 --restart unless-stopped --read-only --tmpfs /tmp my-api:1.4</code></pre>
+<p>Without a memory limit, one container can bring down the whole host. With a limit, only this container is stopped when it uses too much.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>The API connects to <code>localhost:5432</code></b><p>That's the API's own container. Use the name of the database container.</p></div><div class="pit"><b>The app listens on <code>127.0.0.1</code></b><p><code>-p</code> then leads to nothing. Listen on <code>0.0.0.0</code>.</p></div><div class="pit"><b><code>docker exec</code> to fix something in production</b><p>The fix is gone with the next container. Change the image.</p></div><div class="pit"><b>Logs that fill the disk</b><p>The default driver doesn't limit the size. Set <code>max-size</code> and <code>max-file</code>, or use the <code>local</code> driver.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do containers talk to each other?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>In a user-defined network they reach each other by container name, because Docker has its own DNS there. In the old default bridge names don't work.</p></div></details><details class="iq"><summary><span>Volume vs bind mount?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Docker manages a volume, and it doesn't depend on the host's folders. A bind mount shows a folder of the host in the container, which is useful for development.</p></div></details><details class="iq"><summary><span>What does <code>-p 8080:80</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It forwards port 8080 on the host to port 80 in the container.</p></div></details><details class="iq"><summary><span>How do you debug a container that stops immediately?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>docker logs</code>, then the exit code with <code>docker inspect</code>, then start it with another command, such as <code>docker run -it --entrypoint sh image</code>.</p></div></details><details class="iq"><summary><span>What are the network types?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>bridge</code> for a private network on one host, <code>host</code> to use the host's network directly, <code>none</code> for no network, and <code>overlay</code> across several hosts.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Docker mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="docker">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Containers find each other by name.</li><li><code>localhost</code> is the container itself.</li><li>Data goes into volumes.</li><li>Always set limits.</li></ol></div></div></section><nav class="pnav"><a href="../dk-file/"><span>Previous lesson</span><b>Writing a good Dockerfile</b></a><a href="../dk-compose/"><span>Next lesson</span><b>Docker Compose</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Docker</h2><ul><li><a href="../dk-what/">Containers, images and virtual machines</a></li><li><a href="../dk-file/">Writing a good Dockerfile</a></li><li><a href="../dk-compose/">Docker Compose</a></li><li><a href="../dk-registry/">Registries, tags and images for several platforms</a></li><li><a href="../dk-secure/">Small and secure images</a></li><li><a href="../dk-review/">Review this Dockerfile</a></li><li><a href="../dk-trouble/">Docker problems and exit codes</a></li><li><a href="../questions-docker/">Docker interview questions</a></li><li><a href="../quiz-docker/">Docker quiz</a></li><li><a href="../cards-docker/">Docker flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

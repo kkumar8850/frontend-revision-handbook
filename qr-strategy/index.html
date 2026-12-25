@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Strategy Interview: Food Delivery App Example</title>
+<meta name="description" content="Design a test strategy in 40 minutes, with a food delivery example: risks, levels, data, release, and a plan for the first 90 days.">
+<link rel="canonical" href="__SITE_URL__qr-strategy/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="qr-strategy">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Test Strategy Interview: Food Delivery App Example">
+<meta property="og:description" content="Design a test strategy in 40 minutes, with a food delivery example: risks, levels, data, release, and a plan for the first 90 days.">
+<meta property="og:url" content="__SITE_URL__qr-strategy/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test Strategy Interview: Food Delivery App Example">
+<meta name="twitter:description" content="Design a test strategy in 40 minutes, with a food delivery example: risks, levels, data, release, and a plan for the first 90 days.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"QA Scenarios and Rounds","item":"__SITE_URL__qa-rounds/"},{"@type":"ListItem","position":4,"name":"Design a test strategy","item":"__SITE_URL__qr-strategy/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Design a test strategy","description":"Design a test strategy in 40 minutes, with a food delivery example: risks, levels, data, release, and a plan for the first 90 days.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__qr-strategy/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#9b6607">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../qa-rounds/">QA Scenarios and Rounds</a><span>/</span><span>Technical rounds</span></nav><h1>Design a test strategy</h1><p class="lmeta"><span>Lesson 3 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>For senior and lead roles there's a task like "We're building a food delivery app. How would you test it?" You have 30 to 45 minutes, and nobody helps you with the structure.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>You plan <b>security for a city</b>. You don't put a guard at every door. You ask where the bank is.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A plan for 40 minutes</h3>
+<div class="tbl"><table><thead><tr><th>Minutes</th><th>Step</th></tr></thead><tbody><tr><td>0–5</td><td>Questions: users, goals, team, release rhythm, laws</td></tr><tr><td>5–12</td><td>Map: parts of the system and where they talk to each other</td></tr><tr><td>12–18</td><td>Risks: what hurts most?</td></tr><tr><td>18–30</td><td>Levels, tools, data, environments</td></tr><tr><td>30–36</td><td>Pipeline, release, monitoring</td></tr><tr><td>36–40</td><td>Plan for the first 90 days, and what you leave out</td></tr></tbody></table></div>
+<h3>Example: food delivery</h3>
+<p><b>Parts</b>: customer app, restaurant app, driver app, API, payment, maps, notifications.</p>
+<p><b>Risks</b></p>
+<div class="tbl"><table><thead><tr><th>Risk</th><th>Likely × bad</th><th>Answer</th></tr></thead><tbody><tr><td>Paid twice, or paid without an order</td><td>medium × very high</td><td>API tests for idempotency, comparison every night</td></tr><tr><td>Order doesn't reach the restaurant</td><td>medium × high</td><td>Test with three roles, alarm for orders without a reaction</td></tr><tr><td>Friday evening: ten times the load</td><td>high × high</td><td>Load test before each season</td></tr><tr><td>Wrong allergens shown</td><td>low × <b>very high</b></td><td>Checks of the data, review by people</td></tr><tr><td>Map is slightly off</td><td>high × low</td><td>Accept</td></tr></tbody></table></div>
+<p><b>Levels</b></p>
+<ul><li>Unit: prices, discounts, delivery times</li><li>API: each service, access rights, contracts between the apps</li><li>Browser and app: five ways, such as ordering, cancelling, refund</li><li>By hand: new functions, usability, on the street with a real phone</li><li>Non-functional: load, security, accessibility, battery of the driver app</li></ul>
+<p><b>Data and environments</b>: test restaurants and cards, simulated drivers, a new environment for each pull request.</p>
+<p><b>Release</b>: every day behind feature flags, 5% first, then everyone. Smoke test in production with marked orders.</p>
+<p><b>Measuring</b>: failed orders, escaped bugs, time until feedback.</p>
+<h3>First 90 days</h3>
+<p>30: understand, smoke tests for the most important way. 60: API tests and contract with payment. 90: load test, device selection, report for the team.</p>
+<h3>What they listen for</h3>
+<p>Do you ask first? Do you set priorities? Do you give a reason for each choice, and what it costs? Do you say what you would <b>not</b> do?</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Listing tools</b><p>"Selenium, JMeter, Postman" isn't a strategy. First risks, then levels, then tools.</p></div><div class="pit"><b>Testing everything equally</b><p>Then the payment gets as much time as the profile picture.</p></div><div class="pit"><b>Forgetting people</b><p>Who writes the tests? What can the team do?</p></div><div class="pit"><b>A plan without an end</b><p>Say when it's good enough.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you create a test strategy?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Goals and risks first, then levels and responsibilities, tools, data and environments, pipeline, and how we measure success.</p></div></details><details class="iq"><summary><span>How would you test a food delivery app?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Three roles in one process, payment and order status as the largest risks, API tests as the basis, a few ways in the app, load at peak times and monitoring after the release.</p></div></details><details class="iq"><summary><span>How do you test microservices?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Each service on its own with mocks, contracts between them, a few tests across everything, and traces and monitoring in production.</p></div></details><details class="iq"><summary><span>How do you test AI features, such as a chatbot?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Not for exact texts. With a collection of questions and criteria, limits for wrong or harmful answers, comparison between versions, attempts to trick it, and people who check samples.</p></div></details><details class="iq"><summary><span>How do you build a QA team?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Testers in the product teams, common standards and tools, hiring for curiosity and communication, and showing results with few numbers.</p></div></details><details class="iq"><summary><span>How do you know that the strategy works?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Fewer escaped bugs, faster feedback, and the team dares to release on a Friday.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a QA Scenarios and Rounds mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="qa-rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Risks before tools.</li><li>Payment before profile picture.</li><li>Say what you leave out.</li><li>End with a plan for 90 days.</li></ol></div></div></section><nav class="pnav"><a href="../qr-coding/"><span>Previous lesson</span><b>Coding tasks for test engineers</b></a><a href="../qr-talk/"><span>Next lesson</span><b>Your experience, and questions from HR</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in QA Scenarios and Rounds</h2><ul><li><a href="../qr-cases/">Situations: release, conflict, escaped bugs</a></li><li><a href="../qr-coding/">Coding tasks for test engineers</a></li><li><a href="../qr-talk/">Your experience, and questions from HR</a></li><li><a href="../questions-qa-rounds/">QA Scenarios and Rounds interview questions</a></li><li><a href="../quiz-qa-rounds/">QA Scenarios and Rounds quiz</a></li><li><a href="../cards-qa-rounds/">QA Scenarios and Rounds flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

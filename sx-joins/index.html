@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Joins Explained: Inner, Left, Self and Anti Joins</title>
+<meta name="description" content="Inner, left, right, full and cross joins with examples, ON vs WHERE in outer joins, anti and semi joins, self joins and why rows get duplicated.">
+<link rel="canonical" href="__SITE_URL__sx-joins/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sx-joins">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SQL Joins Explained: Inner, Left, Self and Anti Joins">
+<meta property="og:description" content="Inner, left, right, full and cross joins with examples, ON vs WHERE in outer joins, anti and semi joins, self joins and why rows get duplicated.">
+<meta property="og:url" content="__SITE_URL__sx-joins/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL Joins Explained: Inner, Left, Self and Anti Joins">
+<meta name="twitter:description" content="Inner, left, right, full and cross joins with examples, ON vs WHERE in outer joins, anti and semi joins, self joins and why rows get duplicated.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Databases","item":"__SITE_URL__databases/"},{"@type":"ListItem","position":3,"name":"SQL","item":"__SITE_URL__sql/"},{"@type":"ListItem","position":4,"name":"SQL joins: inner, outer, self and anti joins","item":"__SITE_URL__sx-joins/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"SQL joins: inner, outer, self and anti joins","description":"Inner, left, right, full and cross joins with examples, ON vs WHERE in outer joins, anti and semi joins, self joins and why rows get duplicated.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sx-joins/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/" aria-current="true">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b8480b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../databases/">Databases</a><span>/</span><a href="../sql/">SQL</a><span>/</span><span>Combining rows</span></nav><h1>SQL joins: inner, outer, self and anti joins</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Joins are the single most tested SQL topic. Interviewers ask you to explain each type, then write one live: "customers who never ordered", "employees who earn more than their manager", "why did my row count double?".</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A join <b>pairs up rows from two lists</b> using a rule. An inner join keeps only the pairs that found a partner. A left join keeps <b>everyone from the left list</b>, with an empty seat (NULLs) where no partner turned up. If someone on the right matches twice, the left row appears twice: that's where surprise duplicates come from.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The sample tables</h3>
+<pre><code>users(id, name)            orders(id, user_id, total)
+1 Asha                     10  1  500
+2 Ravi                     11  1  150
+3 Meera                    12  3  200
+                           13  9   75   -- user 9 doesn't exist</code></pre>
+<h3>The join types</h3>
+<div class="tbl"><table><thead><tr><th>Join</th><th>Keeps</th><th>Rows here</th></tr></thead><tbody><tr><td><code>INNER JOIN</code></td><td>Only matching pairs</td><td>Asha×2, Meera = 3</td></tr><tr><td><code>LEFT JOIN</code></td><td>Every left row; NULLs if no match</td><td>Asha×2, Ravi (NULL), Meera = 4</td></tr><tr><td><code>RIGHT JOIN</code></td><td>Every right row</td><td>Asha×2, Meera, (NULL, order 13) = 4</td></tr><tr><td><code>FULL OUTER JOIN</code></td><td>Every row from both sides</td><td>5</td></tr><tr><td><code>CROSS JOIN</code></td><td>Every combination</td><td>3 × 4 = 12</td></tr></tbody></table></div>
+<p>MySQL has no <code>FULL OUTER JOIN</code>: use a <code>LEFT JOIN ... UNION ... RIGHT JOIN</code>.</p>
+<h3>Filters in ON versus WHERE</h3>
+<pre><code>-- Keeps every user; only joins their big orders
+SELECT u.name, o.total
+FROM users u LEFT JOIN orders o ON o.user_id = u.id AND o.total &gt; 300;
+
+-- Turns the LEFT JOIN into an INNER JOIN: Ravi disappears
+SELECT u.name, o.total
+FROM users u LEFT JOIN orders o ON o.user_id = u.id
+WHERE o.total &gt; 300;</code></pre>
+<p>A condition on the <b>right table</b> of a left join belongs in <code>ON</code>, unless you mean to drop the unmatched rows.</p>
+<h3>Anti join: rows with no match</h3>
+<pre><code>-- Users who never ordered
+SELECT u.name FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE o.id IS NULL;
+
+SELECT u.name FROM users u
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);</code></pre>
+<p>Avoid <code>WHERE id NOT IN (SELECT user_id FROM orders)</code>: if any <code>user_id</code> is NULL, the whole result is empty.</p>
+<h3>Semi join: rows with at least one match</h3>
+<pre><code>SELECT u.name FROM users u
+WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);</code></pre>
+<p>A plain join would repeat Asha twice; <code>EXISTS</code> returns each user once.</p>
+<h3>Self join</h3>
+<pre><code>-- Employees who earn more than their manager
+SELECT e.name
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary &gt; m.salary;</code></pre>
+<h3>Why row counts explode</h3>
+<p>Joining two one-to-many relationships at once (users → orders and users → addresses) multiplies rows: 3 orders × 2 addresses = 6 rows per user, and <code>SUM(total)</code> counts each order twice. Aggregate each side in a subquery first, then join.</p>
+<h3>Join order and performance</h3>
+<p>The planner reorders inner joins freely. Index the <b>foreign key</b> columns used in <code>ON</code>. Join on matching types: joining an <code>INT</code> to a <code>VARCHAR</code> forces a cast and skips the index.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Putting the right table's filter in WHERE</b><p>It turns a LEFT JOIN into an INNER JOIN. Move it into the ON clause.</p></div><div class="pit"><b>NOT IN with NULLs</b><p>One NULL in the subquery makes NOT IN return nothing. Use NOT EXISTS or a LEFT JOIN anti join.</p></div><div class="pit"><b>Summing after a fan-out join</b><p>Joining two child tables multiplies rows and double counts. Aggregate each child first.</p></div><div class="pit"><b>Forgetting the join condition</b><p>A missing ON produces a cross join with millions of rows.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Explain the different types of joins.<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Inner join returns only matching pairs. Left join returns every left row, with NULLs where nothing matches; right join is the mirror. Full outer join returns all rows from both sides. Cross join returns every combination.</p></div></details><details class="iq"><summary><span>How do you find rows in one table with no match in another?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An anti join: LEFT JOIN and keep rows where the right side's key IS NULL, or WHERE NOT EXISTS with a correlated subquery. Avoid NOT IN when the subquery can return NULL.</p></div></details><details class="iq"><summary><span>What is the difference between a condition in ON and in WHERE for a LEFT JOIN?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A condition in ON decides which right rows are joined, but every left row is kept. The same condition on the right table in WHERE removes the left rows that had no match, turning it into an inner join.</p></div></details><details class="iq"><summary><span>What is a self join? Give an example.<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Joining a table to itself with two aliases, used for hierarchies or comparing rows, for example employees e JOIN employees m ON e.manager_id = m.id to compare each employee with their manager.</p></div></details><details class="iq"><summary><span>Why did my query return duplicate rows after a join?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The join key isn't unique on one side, so each match repeats the other row, or two one-to-many joins multiplied together. Check the keys, use EXISTS for a yes/no check, or aggregate before joining.</p></div></details><details class="iq"><summary><span>What is the difference between EXISTS and IN?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Both test membership. EXISTS stops at the first match and handles NULLs safely; IN compares against a list of values. NOT IN returns nothing if the list contains a NULL, so NOT EXISTS is safer.</p></div></details><details class="iq"><summary><span>How do you do a full outer join in MySQL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>MySQL lacks FULL OUTER JOIN, so combine a LEFT JOIN and a RIGHT JOIN with UNION, which also removes the duplicate matched rows.</p></div></details><details class="iq"><summary><span>How would you make a slow join faster?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Check the plan, index the join columns, especially foreign keys, make sure both columns have the same type, filter early, select only needed columns, and keep statistics fresh.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a SQL mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="sql">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Inner keeps matches; left keeps every left row.</li><li>Right-table filters of a left join go in ON.</li><li>Anti join with NOT EXISTS, not NOT IN.</li><li>Aggregate before joining two child tables.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-sql-orders-per-customer/">Orders per customer, including zero</a><span>SQL · Easy</span></li><li><a href="../practice-sql-top-product-category/">Best-selling product in each category</a><span>SQL · Medium</span></li><li><a href="../practice-sql-day1-retention/">Day-1 retention rate</a><span>SQL · Hard</span></li><li><a href="../practice-sql-friend-suggestions/">Friends of friends to suggest</a><span>SQL · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../sql/"><span>Back to</span><b>SQL</b></a><a href="../sx-group/"><span>Next lesson</span><b>GROUP BY, HAVING and aggregates</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in SQL</h2><ul><li><a href="../sx-group/">GROUP BY, HAVING and aggregates</a></li><li><a href="../sx-window/">Window functions: ranking, running totals and LAG</a></li><li><a href="../sx-cte/">CTEs, recursive queries and subqueries</a></li><li><a href="../sx-nulls/">NULLs, CASE, dates and SQL traps</a></li><li><a href="../sx-drills/">SQL interview drills: write the query</a></li><li><a href="../questions-sql/">SQL interview questions</a></li><li><a href="../quiz-sql/">SQL quiz</a></li><li><a href="../cards-sql/">SQL flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

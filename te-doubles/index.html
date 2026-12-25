@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock vs Stub vs Spy vs Fake, and Fake Timers</title>
+<meta name="description" content="Mocks, stubs, spies and fake timers: when not to mock, testing debounced code, clear vs reset vs restore mocks, and mocking browser APIs.">
+<link rel="canonical" href="__SITE_URL__te-doubles/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="te-doubles">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Mock vs Stub vs Spy vs Fake, and Fake Timers">
+<meta property="og:description" content="Mocks, stubs, spies and fake timers: when not to mock, testing debounced code, clear vs reset vs restore mocks, and mocking browser APIs.">
+<meta property="og:url" content="__SITE_URL__te-doubles/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mock vs Stub vs Spy vs Fake, and Fake Timers">
+<meta name="twitter:description" content="Mocks, stubs, spies and fake timers: when not to mock, testing debounced code, clear vs reset vs restore mocks, and mocking browser APIs.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Frontend Testing","item":"__SITE_URL__testing/"},{"@type":"ListItem","position":4,"name":"Mocks, stubs, spies and fake timers","item":"__SITE_URL__te-doubles/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Mocks, stubs, spies and fake timers","description":"Mocks, stubs, spies and fake timers: when not to mock, testing debounced code, clear vs reset vs restore mocks, and mocking browser APIs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__te-doubles/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#497e08">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../testing/">Frontend Testing</a><span>/</span><span>Foundations</span></nav><h1>Mocks, stubs, spies and fake timers</h1><p class="lmeta"><span>Lesson 3 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"When would you mock, and when wouldn't you?" is a judgement question. Over-mocking is the most common reason test suites pass while the product is broken.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Test doubles are <b>stunt doubles</b>. A stub stands in and says its line. A spy watches and remembers what happened. A fake really does the job in a simpler way. Use them for the dangerous scenes (network, time, payment), not for the whole film.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>Double</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td>Stub</td><td>Returns a fixed answer</td><td><code>getUser</code> always resolves to Asha</td></tr><tr><td>Spy</td><td>Records calls to something</td><td>Was <code>track</code> called once?</td></tr><tr><td>Mock</td><td>A stub with expectations about calls</td><td><code>send</code> must be called with this payload</td></tr><tr><td>Fake</td><td>A simple working version</td><td>An in-memory store instead of IndexedDB</td></tr></tbody></table></div>
+<pre><code>import { vi, it, expect } from 'vitest';
+
+it('tracks a purchase', () =&gt; {
+  const track = vi.fn();                        // pass it in: no module mocking needed
+  checkout({ items: ['book'], track });
+  expect(track).toHaveBeenCalledWith('purchase', { count: 1 });
+});
+
+const spy = vi.spyOn(console, 'error').mockImplementation(() =&gt; {});
+// …
+spy.mockRestore();</code></pre>
+<h3>Mocking a module</h3>
+<pre><code>vi.mock('./analytics', () =&gt; ({ track: vi.fn() }));</code></pre>
+<p><code>vi.mock</code> (and <code>jest.mock</code>) is hoisted above the imports, so the factory can't use variables defined later in the file. Use <code>vi.hoisted</code> if you need one. Passing dependencies as arguments usually avoids the problem.</p>
+<h3>Fake timers</h3>
+<pre><code>beforeEach(() =&gt; vi.useFakeTimers());
+afterEach(() =&gt; vi.useRealTimers());
+
+it('debounces', () =&gt; {
+  const fn = vi.fn();
+  const run = debounce(fn, 300);
+  run(); run(); run();
+  vi.advanceTimersByTime(299);
+  expect(fn).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(fn).toHaveBeenCalledTimes(1);
+});</code></pre>
+<p>Use <code>vi.setSystemTime(new Date('2026-01-31'))</code> for logic that depends on the date. With promises involved, use <code>advanceTimersByTimeAsync</code> so that microtasks run too.</p>
+<h3>What to mock</h3>
+<ul><li><b>Yes:</b> network, time, randomness, payment providers, analytics.</li><li><b>Rarely:</b> your own child components and hooks. Render the real ones.</li><li><b>No:</b> the thing you're testing.</li></ul>
+<p>Don't mock what you don't own, directly. Wrap a third-party SDK in a small module of your own, and mock that. Your tests then survive an SDK upgrade.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Mocks leaking between tests</b><p>Call history and implementations persist. Turn on <code>restoreMocks</code>, or reset in <code>afterEach</code>.</p></div><div class="pit"><b>A mock that differs from the real thing</b><p>Your mock returns <code>{ data }</code>, but the API returns <code>{ items }</code>. Share types or handlers so they can't drift apart.</p></div><div class="pit"><b>Checking calls instead of results</b><p>Prefer what the user sees to "this internal function was called".</p></div><div class="pit"><b>Fake timers with user-event</b><p>Pass <code>advanceTimers</code> to <code>userEvent.setup</code>, or the test hangs.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Stub vs mock vs spy vs fake?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A stub returns set answers, a spy records calls (and may pass them through), a mock also checks how it was called, and a fake is a simplified working version, such as an in-memory database. In Jest and Vitest, <code>fn()</code> can play the first three roles.</p></div></details><details class="iq"><summary><span>When should you avoid mocking?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the real thing is fast and reliable, such as your own modules and child components. Each mock removes confidence, so I mock at the edges: network, time and third-party services.</p></div></details><details class="iq"><summary><span>How do you test a debounced function?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With fake timers. Call it several times, advance to just before the delay and check nothing has happened, then advance past it and check it was called once with the last arguments.</p></div></details><details class="iq"><summary><span>clearAllMocks vs resetAllMocks vs restoreAllMocks?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Clear wipes the call history. Reset also removes custom implementations. Restore puts back the original methods replaced by <code>spyOn</code>. Exact behaviour differs a little between versions, so check the docs when upgrading.</p></div></details><details class="iq"><summary><span>How do you mock window.matchMedia or IntersectionObserver?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>jsdom doesn't provide them, so define a simple fake in the test setup file. If the behaviour really depends on them, run that test in a real browser instead.</p></div></details><details class="iq"><summary><span>What's wrong with a test that has ten mocks?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It mostly tests the mocks, and breaks on every refactor. It usually means the unit has too many dependencies. Split the code, or test at a higher level with only the network mocked.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Frontend Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Mock at the edges: network, time, randomness, third parties.</li><li>Inject dependencies and you'll rarely need module mocks.</li><li>Use fake timers for debounce, polling and dates.</li><li>Reset mocks between tests.</li><li>Wrap third-party SDKs and mock the wrapper.</li></ol></div></div></section><nav class="pnav"><a href="../te-unit/"><span>Previous lesson</span><b>Unit tests with Vitest and Jest</b></a><a href="../te-network/"><span>Next lesson</span><b>Testing async code and the network with MSW</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Frontend Testing</h2><ul><li><a href="../te-strategy/">What to test, and at which level</a></li><li><a href="../te-unit/">Unit tests with Vitest and Jest</a></li><li><a href="../te-network/">Testing async code and the network with MSW</a></li><li><a href="../te-component/">Component tests that survive refactoring</a></li><li><a href="../te-e2e/">End-to-end tests with Playwright</a></li><li><a href="../te-visual/">Visual regression and accessibility testing</a></li><li><a href="../te-practice/">Test suites in practice: flakiness, TDD and contracts</a></li><li><a href="../questions-testing/">Frontend Testing interview questions</a></li><li><a href="../quiz-testing/">Frontend Testing quiz</a></li><li><a href="../cards-testing/">Frontend Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

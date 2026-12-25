@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Data Management and Test Environments</title>
+<meta name="description" content="Independent test data with builders and APIs, no real customer data, environments, Testcontainers, and cleaning up safely.">
+<link rel="canonical" href="__SITE_URL__fw-data/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fw-data">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Test Data Management and Test Environments">
+<meta property="og:description" content="Independent test data with builders and APIs, no real customer data, environments, Testcontainers, and cleaning up safely.">
+<meta property="og:url" content="__SITE_URL__fw-data/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test Data Management and Test Environments">
+<meta name="twitter:description" content="Independent test data with builders and APIs, no real customer data, environments, Testcontainers, and cleaning up safely.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Test Automation Frameworks","item":"__SITE_URL__test-frameworks/"},{"@type":"ListItem","position":4,"name":"Test data and environments","item":"__SITE_URL__fw-data/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Test data and environments","description":"Independent test data with builders and APIs, no real customer data, environments, Testcontainers, and cleaning up safely.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__fw-data/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7858e2">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../test-frameworks/">Test Automation Frameworks</a><span>/</span><span>Design</span></nav><h1>Test data and environments</h1><p class="lmeta"><span>Lesson 3 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you manage test data?" sounds boring, but most unstable suites fail exactly here.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Test data is like <b>milk</b>: fresh from the cow is best. What's been standing in the shared fridge for months, somebody has already drunk.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Four ways</h3>
+<div class="tbl"><table><thead><tr><th>Way</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><td><b>Created in the test</b> through the API</td><td>Independent, clear</td><td>Needs an API</td></tr><tr><td><b>Builders and factories</b></td><td>Readable, only what matters</td><td>Some work</td></tr><tr><td><b>Fixed basic data</b> (countries, roles)</td><td>Fast</td><td>Nobody may change it</td></tr><tr><td><b>Copy of production</b></td><td>Realistic</td><td>Personal data!</td></tr></tbody></table></div>
+<p>Rule: <b>every test creates what it changes</b>. Fixed data is only read.</p>
+<h3>A builder</h3>
+<pre><code>let counter = 0;
+
+const aUser = (changes = {}) =&gt; {
+  counter += 1;
+  return {
+    email: `user-${Date.now()}-${counter}@example.com`,
+    name: 'Test User',
+    role: 'customer',
+    active: true,
+    ...changes,
+  };
+};
+
+const blockedAdmin = aUser({ role: 'admin', active: false });</code></pre>
+<p>The test only names what's <b>important for it</b>. Unique emails make parallel runs possible.</p>
+<h3>Random data?</h3>
+<p>Good for variety, bad if you can't repeat the failure. Solution: print the <b>seed</b> and set it again. And never use random values in the expectation.</p>
+<h3>Personal data</h3>
+<p>Real customer data doesn't belong in test environments: in India under the DPDP Act, in Europe under the GDPR. Replace it (<b>masking</b>) or generate artificial data. Use <code>example.com</code> for emails, so that no real person gets mail from your test.</p>
+<h3>Environments</h3>
+<div class="tbl"><table><thead><tr><th>Environment</th><th>Purpose</th></tr></thead><tbody><tr><td>Local</td><td>Developing</td></tr><tr><td>Test or QA</td><td>Testing together</td></tr><tr><td><b>Staging</b></td><td>As close to production as possible</td></tr><tr><td><b>Preview</b></td><td>New for each pull request, and thrown away afterwards</td></tr></tbody></table></div>
+<p>Configuration comes from outside: <code>BASE_URL</code>, users, keys. The code is the same everywhere.</p>
+<h3>Cleaning up</h3>
+<p>Afterwards (can be forgotten after a crash), beforehand (safer), or the best: isolated data that disturbs nobody, plus a job that deletes old test data at night.</p>
+<p>With <b>Testcontainers</b> every run starts a fresh real database in Docker.</p>
+<h3>Testing in production?</h3>
+<p>Yes, carefully: a few smoke tests with marked test accounts, no real payments, and no effects on statistics and emails.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>All tests use <code>testuser1</code></b><p>Someone changes the password, and 200 tests are red.</p></div><div class="pit"><b>Passwords in the repository</b><p>Also for test systems. Use CI secrets.</p></div><div class="pit"><b>Expected values calculated with the same formula as the app</b><p>The mistake is then in both. Write down the number.</p></div><div class="pit"><b>"Today" in a test</b><p>It fails at midnight, at the end of the month or on 29 February. Set the date.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you manage test data?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Each test creates its own through the API, with builders and unique values. Basic data is only read, and old data is deleted at night.</p></div></details><details class="iq"><summary><span>May you use production data for testing?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Not with personal data. Mask it or generate artificial data.</p></div></details><details class="iq"><summary><span>How do you run the same tests in several environments?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Addresses, users and keys come from environment variables or configuration files. The code doesn't change.</p></div></details><details class="iq"><summary><span>How do you make random data repeatable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I log the seed and can set it again.</p></div></details><details class="iq"><summary><span>What is Testcontainers?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A library that starts real services such as PostgreSQL in Docker for a test and removes them afterwards.</p></div></details><details class="iq"><summary><span>The environment is often broken. What do you do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A health check before the suite, so that 300 failures become one message. Record the failures, name an owner, and work towards environments for each pull request.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Test Automation Frameworks mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="test-frameworks">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Create what you change.</li><li>Unique values for parallel runs.</li><li>No real personal data.</li><li>Configuration from outside.</li></ol></div></div></section><nav class="pnav"><a href="../fw-bdd/"><span>Previous lesson</span><b>BDD with Cucumber</b></a><a href="../fw-java/"><span>Next lesson</span><b>Java and Python for automation engineers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Test Automation Frameworks</h2><ul><li><a href="../fw-design/">Page objects and framework design</a></li><li><a href="../fw-bdd/">BDD with Cucumber</a></li><li><a href="../fw-java/">Java and Python for automation engineers</a></li><li><a href="../fw-strategy/">What to automate, and proving its value</a></li><li><a href="../questions-test-frameworks/">Test Automation Frameworks interview questions</a></li><li><a href="../quiz-test-frameworks/">Test Automation Frameworks quiz</a></li><li><a href="../cards-test-frameworks/">Test Automation Frameworks flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

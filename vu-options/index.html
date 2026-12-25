@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue 2 to Vue 3 Migration and the Options API</title>
+<meta name="description" content="Work with Vue 2 and the Options API: why data is a function, what changed in Vue 3, and a step-by-step migration plan for a large app.">
+<link rel="canonical" href="__SITE_URL__vu-options/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-options">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vue 2 to Vue 3 Migration and the Options API">
+<meta property="og:description" content="Work with Vue 2 and the Options API: why data is a function, what changed in Vue 3, and a step-by-step migration plan for a large app.">
+<meta property="og:url" content="__SITE_URL__vu-options/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vue 2 to Vue 3 Migration and the Options API">
+<meta name="twitter:description" content="Work with Vue 2 and the Options API: why data is a function, what changed in Vue 3, and a step-by-step migration plan for a large app.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"__SITE_URL__vue/"},{"@type":"ListItem","position":4,"name":"Options API, Vue 2 and migration","item":"__SITE_URL__vu-options/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Options API, Vue 2 and migration","description":"Work with Vue 2 and the Options API: why data is a function, what changed in Vue 3, and a step-by-step migration plan for a large app.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__vu-options/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>Production and older apps</span></nav><h1>Options API, Vue 2 and migration</h1><p class="lmeta"><span>Lesson 21 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Plenty of companies still run Vue 2 or Options API code. Interviewers want to know whether you can work in it, what changed in Vue 3, and how you'd migrate without stopping feature work.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Migrating is <b>renovating a house while living in it</b>: one room at a time, with the kitchen always working. Knocking everything down means living in a tent for a year.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Reading the Options API</h3>
+<pre><code>&lt;script&gt;
+export default {
+  props: { userId: { type: Number, required: true } },
+  emits: ['saved'],
+  data() {
+    return { user: null, busy: false }
+  },
+  computed: {
+    title() { return this.user ? this.user.name : 'Loading' },
+  },
+  watch: {
+    userId: { immediate: true, handler: 'load' },
+  },
+  methods: {
+    async load() {
+      this.busy = true
+      this.user = await fetch('/api/users/' + this.userId).then(r =&gt; r.json())
+      this.busy = false
+    },
+  },
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h2&gt;{{ title }}&lt;/h2&gt;
+&lt;/template&gt;</code></pre>
+<p><code>data</code> is a <b>function</b> so that each instance gets its own object. <code>this</code> connects everything, so arrow functions as methods don't work: they have no own <code>this</code>. The Options API isn't deprecated and works in Vue 3.</p>
+<h3>What changed from Vue 2 to Vue 3</h3>
+<div class="tbl"><table><thead><tr><th>Vue 2</th><th>Vue 3</th></tr></thead><tbody><tr><td><code>new Vue({ … })</code></td><td><code>createApp(App).mount('#app')</code></td></tr><tr><td><code>Object.defineProperty</code>, <code>Vue.set</code></td><td>Proxies</td></tr><tr><td><code>value</code> and <code>input</code> for <code>v-model</code></td><td><code>modelValue</code> and <code>update:modelValue</code></td></tr><tr><td><code>.sync</code></td><td><code>v-model:title</code></td></tr><tr><td>One root element</td><td>Several allowed</td></tr><tr><td>Filters</td><td>Removed. Use functions or <code>computed</code></td></tr><tr><td><code>$on</code>, <code>$off</code> event bus</td><td>Removed. Use props, a store or <code>mitt</code></td></tr><tr><td><code>beforeDestroy</code>, <code>destroyed</code></td><td><code>beforeUnmount</code>, <code>unmounted</code></td></tr><tr><td><code>v-for</code> wins over <code>v-if</code></td><td><code>v-if</code> wins</td></tr><tr><td>Vuex, Vue CLI</td><td>Pinia, Vite</td></tr></tbody></table></div>
+<p>Vue 2 reached its end of life on 31 December 2023, so it no longer gets security fixes.</p>
+<h3>A migration plan</h3>
+<ol><li>Upgrade to <b>Vue 2.7</b>. It includes the Composition API and <code>&lt;script setup&gt;</code>, so new code is ready early.</li><li>Remove what Vue 3 dropped: filters, the event bus, <code>.sync</code>.</li><li>Check every dependency. The UI library is usually the hardest part.</li><li>Move to Vite.</li><li>Switch to the <b>migration build</b>, <code>@vue/compat</code>, which runs Vue 2 behaviour on Vue 3 with warnings. Fix the warnings one at a time.</li><li>Remove it, then move from Vuex to Pinia one store at a time.</li></ol>
+<p>For a very large app, route some pages to a new Vue 3 app and move them over gradually.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>data</code> as an object</b><p>In Vue 2 all instances shared it. In Vue 3 it must be a function.</p></div><div class="pit"><b>Arrow functions in <code>methods</code> or <code>computed</code></b><p><code>this</code> is undefined. Use the method shorthand.</p></div><div class="pit"><b>Rewriting every component to the Composition API during the migration</b><p>It mixes two big changes. Do it later, where it helps.</p></div><div class="pit"><b>Starting before checking the UI library</b><p>An unsupported component library can block the whole project.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why is <code>data</code> a function?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each component instance needs its own state. A shared object would make a change in one instance appear in all of them.</p></div></details><details class="iq"><summary><span>What are the main changes in Vue 3?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The Composition API, proxy-based reactivity, several root elements, Teleport, better TypeScript support, a smaller tree-shakable core and a faster compiler. Filters and the event bus were removed.</p></div></details><details class="iq"><summary><span>How would you migrate a large Vue 2 app?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>In steps: 2.7 first, remove dropped features, check dependencies, move to Vite, use the migration build to find problems, then switch. Tests for the key flows come before all of that, and features keep shipping.</p></div></details><details class="iq"><summary><span>Can you use both APIs together?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Yes. An options component can have a <code>setup()</code> function, and its result is available on <code>this</code>. New components can use <code>&lt;script setup&gt;</code> next to old ones.</p></div></details><details class="iq"><summary><span>What replaced the event bus?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Props and emits for nearby components, <code>provide</code> and <code>inject</code> for a subtree, and Pinia for the app. For real events, a small library such as <code>mitt</code>.</p></div></details><details class="iq"><summary><span>Vue vs React: what would you tell a team?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Vue has templates, automatic dependency tracking and official router and store packages, so there are fewer decisions. React has a larger ecosystem and job market, JSX, and more freedom. Both can build the same products, so team experience matters most.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The Options API is supported, and Vue 2 isn't.</li><li><code>data</code> must be a function.</li><li>Migrate through 2.7 and the migration build.</li><li>Check the UI library first.</li><li>Change the framework and the code style separately.</li></ol></div></div></section><nav class="pnav"><a href="../vu-testing/"><span>Previous lesson</span><b>TypeScript and testing</b></a><a href="../vu-output/"><span>Next lesson</span><b>Predict the output: Vue reactivity</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-computed/">computed, watch and watchEffect</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-slots/">Slots, Teleport and KeepAlive</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-directives/">Custom directives and plugins</a></li><li><a href="../vu-transition/">Transitions and animations</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-pinia/">State management with Pinia</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

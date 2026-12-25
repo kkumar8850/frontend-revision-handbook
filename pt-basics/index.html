@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytest Basics: Discovery, Asserts, Markers, Config</title>
+<meta name="description" content="How pytest finds tests, why a plain assert works, pytest.raises, running only some tests, skip vs xfail, markers and TOML config in pytest 9.">
+<link rel="canonical" href="__SITE_URL__pt-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pt-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="pytest Basics: Discovery, Asserts, Markers, Config">
+<meta property="og:description" content="How pytest finds tests, why a plain assert works, pytest.raises, running only some tests, skip vs xfail, markers and TOML config in pytest 9.">
+<meta property="og:url" content="__SITE_URL__pt-basics/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pytest Basics: Discovery, Asserts, Markers, Config">
+<meta name="twitter:description" content="How pytest finds tests, why a plain assert works, pytest.raises, running only some tests, skip vs xfail, markers and TOML config in pytest 9.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"pytest","item":"__SITE_URL__pytest/"},{"@type":"ListItem","position":4,"name":"pytest basics: finding, running and choosing tests","item":"__SITE_URL__pt-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"pytest basics: finding, running and choosing tests","description":"How pytest finds tests, why a plain assert works, pytest.raises, running only some tests, skip vs xfail, markers and TOML config in pytest 9.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__pt-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b7906">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pytest/">pytest</a><span>/</span><span>Writing tests</span></nav><h1>pytest basics: finding, running and choosing tests</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Every Python role asks about pytest, and the first questions are simple: how does it find tests, why is a plain <code>assert</code> enough, and how do you run only the tests you need. Fast answers here leave time for the hard questions about fixtures and mocks.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>pytest is a <b>librarian with a naming rule</b>. It walks through your folders, picks every file and function whose name starts with <code>test</code>, and reads each one out loud. You only follow the naming rule.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>How pytest finds tests</h3>
+<div class="tbl"><table><thead><tr><th>What</th><th>Rule</th></tr></thead><tbody><tr><td>Files</td><td><code>test_*.py</code> or <code>*_test.py</code></td></tr><tr><td>Functions</td><td>start with <code>test</code></td></tr><tr><td>Classes</td><td>start with <code>Test</code> and have no <code>__init__</code></td></tr><tr><td>Where</td><td>from the folders in <code>testpaths</code>, or the current folder</td></tr></tbody></table></div>
+<pre><code># tests/test_cart.py
+from shop.cart import Cart
+
+def test_empty_cart_total_is_zero():
+    assert Cart().total() == 0
+
+def test_total_adds_prices():
+    cart = Cart()
+    cart.add("pen", 20)
+    cart.add("book", 300)
+    assert cart.total() == 320</code></pre>
+<h3>Why a plain assert works</h3>
+<p>pytest rewrites <code>assert</code> statements while it imports the test files. When one fails, it shows both sides:</p>
+<pre><code>&gt;       assert cart.total() == 320
+E       assert 300 == 320
+E        +  where 300 = &lt;Cart&gt;.total()</code></pre>
+<p>No <code>assertEqual</code> or <code>assertTrue</code> is needed. For floats, use <code>pytest.approx</code>: <code>assert 0.1 + 0.2 == pytest.approx(0.3)</code>.</p>
+<h3>Checking errors and warnings</h3>
+<pre><code>def test_negative_price_is_refused():
+    with pytest.raises(ValueError, match="negative"):
+        Cart().add("pen", -5)
+
+def test_old_function_warns():
+    with pytest.warns(DeprecationWarning):
+        old_total()</code></pre>
+<p><code>match</code> is a regular expression, searched in the message.</p>
+<h3>Running only what you need</h3>
+<div class="tbl"><table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody><tr><td><code>pytest tests/test_cart.py</code></td><td>One file</td></tr><tr><td><code>pytest tests/test_cart.py::test_total_adds_prices</code></td><td>One test</td></tr><tr><td><code>pytest -k "total and not empty"</code></td><td>Tests whose names match</td></tr><tr><td><code>pytest -m slow</code></td><td>Tests with a marker</td></tr><tr><td><code>pytest -x</code></td><td>Stops at the first failure</td></tr><tr><td><code>pytest --lf</code> / <code>--ff</code></td><td>Only the last failures / failures first</td></tr><tr><td><code>pytest -vv -s</code></td><td>Long names, and <code>print</code> output shown</td></tr><tr><td><code>pytest --durations=10</code></td><td>Also lists the 10 slowest tests</td></tr></tbody></table></div>
+<h3>Markers: skip, xfail and your own</h3>
+<pre><code>@pytest.mark.skipif(sys.platform == "win32", reason="uses fork")
+def test_workers(): ...
+
+@pytest.mark.xfail(reason="bug 412, fixed in the next release", strict=True)
+def test_discount_rounding(): ...
+
+@pytest.mark.slow
+def test_full_import(): ...</code></pre>
+<ul><li><code>skip</code> means "don't run it".</li><li><code>xfail</code> means "run it, I expect it to fail". With <code>strict=True</code>, an unexpected pass fails the run, so you notice when the bug is fixed.</li><li>Your own markers such as <code>slow</code> must be registered, or a typo like <code>@pytest.mark.slwo</code> goes unnoticed.</li></ul>
+<h3>Configuration</h3>
+<p>Since pytest 9 the settings can be written as real TOML:</p>
+<pre><code># pyproject.toml
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = ["slow: takes more than a few seconds"]</code></pre>
+<p>Older projects use <code>[tool.pytest.ini_options]</code>, <code>pytest.ini</code> or <code>setup.cfg</code>, and all of them still work. pytest 9 also added a <code>strict</code> setting that switches on all the strict checks at once.</p>
+<h3>pytest or unittest?</h3>
+<p>pytest runs <code>unittest</code> tests too, so a team can switch without rewriting. New code is usually written for pytest because of plain asserts, fixtures and plugins.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Naming a file <code>cart_tests.py</code></b><p>pytest skips it. Use <code>test_cart.py</code> or <code>cart_test.py</code>.</p></div><div class="pit"><b>Comparing floats with <code>==</code></b><p><code>0.1 + 0.2 == 0.3</code> is false. Use <code>pytest.approx</code>.</p></div><div class="pit"><b><code>pytest.raises</code> around many lines</b><p>The test passes if any of them raises. Put only the call that should fail inside.</p></div><div class="pit"><b>Leaving <code>xfail</code> without <code>strict=True</code></b><p>The bug gets fixed, the test passes quietly, and nobody removes the marker.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does pytest discover tests?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It looks in <code>testpaths</code> or the current folder for files named <code>test_*.py</code> or <code>*_test.py</code>, then collects functions starting with <code>test</code> and classes starting with <code>Test</code>.</p></div></details><details class="iq"><summary><span>Why can pytest use a plain <code>assert</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It rewrites assert statements when it imports test modules, so a failure shows the values on both sides. No special assert methods are needed.</p></div></details><details class="iq"><summary><span>How do you check that a function raises an exception?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>With <code>with pytest.raises(ValueError, match="text"):</code> around the single call that should fail.</p></div></details><details class="iq"><summary><span>What is the difference between <code>skip</code> and <code>xfail</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>skip</code> doesn't run the test. <code>xfail</code> runs it and expects a failure, and with <code>strict=True</code> an unexpected pass fails the run.</p></div></details><details class="iq"><summary><span>How do you run only some tests?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>By path or node id, with <code>-k</code> for names, <code>-m</code> for markers, <code>--lf</code> for the last failures, and <code>-x</code> to stop at the first failure.</p></div></details><details class="iq"><summary><span>Why register custom markers?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>So <code>--strict-markers</code> turns a misspelt marker into an error, and <code>pytest --markers</code> lists them for the team.</p></div></details><details class="iq"><summary><span>What's new in pytest 9?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Native TOML configuration under <code>[tool.pytest]</code>, built-in subtests, and a strict mode that turns on the strict checks together.</p></div></details><details class="iq"><summary><span>Can pytest run unittest tests?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Yes. It collects <code>unittest.TestCase</code> classes as they are, so a project can move to pytest step by step.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pytest mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pytest">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Follow the naming rules, and pytest finds the tests.</li><li>A plain <code>assert</code> shows both values.</li><li><code>pytest.raises</code> around one call only.</li><li>Select with <code>-k</code>, <code>-m</code>, <code>--lf</code> and <code>-x</code>.</li><li>Register markers and use <code>strict=True</code> on <code>xfail</code>.</li></ol></div></div></section><nav class="pnav"><a href="../pytest/"><span>Back to</span><b>pytest</b></a><a href="../pt-fixtures/"><span>Next lesson</span><b>Fixtures in depth: scope, conftest and teardown</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pytest</h2><ul><li><a href="../pt-fixtures/">Fixtures in depth: scope, conftest and teardown</a></li><li><a href="../pt-param/">Parametrize, subtests and property-based tests</a></li><li><a href="../pt-mock/">Mocking in pytest: patch, monkeypatch and fakes</a></li><li><a href="../pt-integration/">Testing APIs, databases and async code with pytest</a></li><li><a href="../pt-suite/">Large suites: parallel runs, coverage, flaky tests and plugins</a></li><li><a href="../questions-pytest/">pytest interview questions</a></li><li><a href="../quiz-pytest/">pytest quiz</a></li><li><a href="../cards-pytest/">pytest flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

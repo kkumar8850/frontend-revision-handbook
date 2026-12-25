@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Production Scenario Questions with Answers</title>
+<meta name="description" content="Eight production scenarios with hidden answers: failed releases, expired certificates, full disks, deleted rows and doubled costs.">
+<link rel="canonical" href="__SITE_URL__dv-cases/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dv-cases">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="DevOps Production Scenario Questions with Answers">
+<meta property="og:description" content="Eight production scenarios with hidden answers: failed releases, expired certificates, full disks, deleted rows and doubled costs.">
+<meta property="og:url" content="__SITE_URL__dv-cases/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DevOps Production Scenario Questions with Answers">
+<meta name="twitter:description" content="Eight production scenarios with hidden answers: failed releases, expired certificates, full disks, deleted rows and doubled costs.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"DevOps Scenarios and Rounds","item":"__SITE_URL__devops-rounds/"},{"@type":"ListItem","position":4,"name":"Production scenarios","item":"__SITE_URL__dv-cases/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Production scenarios","description":"Eight production scenarios with hidden answers: failed releases, expired certificates, full disks, deleted rows and doubled costs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dv-cases/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#9d4acc">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../devops-rounds/">DevOps Scenarios and Rounds</a><span>/</span><span>Technical rounds</span></nav><h1>Production scenarios</h1><p class="lmeta"><span>Lesson 1 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Senior interviews are mostly stories: "it's Friday evening, and…" There's no single right answer. They listen for order, for questions and for what you protect first.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think <b>aloud in four steps</b>: limit the damage, find facts, repair, prevent. If you get stuck, say which step you're in.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Answer each case aloud in two minutes, and only then open it.</p>
+<p><b>1. After a deployment at 18:00, 5% of the requests fail. The team wants to look for the bug.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Roll back first, if the database allows it, and then search calmly with the saved logs. Check whether the error rate really falls after the rollback. If not, the deployment wasn't the cause. Afterwards: why did no canary or alarm stop it?</p></details>
+<p><b>2. A certificate expired, and the website shows a warning.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Issue a new one at once and load it. Check all places: CDN, load balancer, internal services. After that: automatic renewal, plus an alarm 14 days before the end that's <b>independent</b> of the renewal.</p></details>
+<p><b>3. The database disk is 95% full and growing by 1% every ten minutes.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>You have about 50 minutes. Enlarge the disk first, because that's usually possible while running. In parallel, find out what's growing: transaction logs because a replica hangs, a runaway query with temporary files, or a log table. Don't delete transaction logs by hand. Afterwards: an alarm on the <b>forecast</b> and not only on 90%.</p></details>
+<p><b>4. One customer sends 50 times more requests than normal, and everyone is slow.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Limit this customer with a rate limit at the gateway, and tell them. Is it an attack, a bug in their client with retries, or success? Afterwards: limits for each customer as a standard, and separate queues or resources for large ones.</p></details>
+<p><b>5. The cloud region has an outage.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Confirm it on the provider's status page and with your own data. Decide with the plan you have: wait, or switch to the second region? A switch that was never practiced is often worse than waiting. Inform customers early. Afterwards: compare the cost of a second region with the cost of the outage.</p></details>
+<p><b>6. All pods restart every few minutes since this morning, but nobody deployed.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>"Nobody deployed" means only: nobody deployed <b>the app</b>. What else changed? Node upgrade, a config or secret, a certificate, traffic, a dependency, a feature flag. Exit code and events tell whether it's memory, the probe or a crash.</p></details>
+<p>**7. A colleague ran <code>DELETE</code> without <code>WHERE</code> on production.**</p>
+<details class="ans"><summary>Show the answer</summary><p>Stop writing to this table, so nothing else is lost. Restore to a point in time just before it, in a <b>second</b> database, and copy the missing rows back. Don't blame anyone. Afterwards: no direct write access, changes through reviewed scripts, and a tested restore.</p></details>
+<p><b>8. Costs doubled in one month.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Break them down by service, then by tag and day. When did the curve bend, and what changed on that day? Typical: logs at debug level, a NAT gateway, forgotten test clusters, an endless loop of functions. Stop it, then set budgets with alarms.</p></details></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Naming the cause in the first sentence</b><p>You can't know it yet. Say which facts you'd collect.</p></div><div class="pit"><b>Forgetting the users</b><p>Say early how you limit the damage and who you inform.</p></div><div class="pit"><b>Only technical answers</b><p>"I'd call the database team and name one person to lead" is a good answer.</p></div><div class="pit"><b>Ending with the repair</b><p>Always add how you prevent it next time.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>A release caused errors. Roll back or fix forward?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Roll back, if it's possible and quick. I fix forward only when the rollback is riskier, for example because data has already changed.</p></div></details><details class="iq"><summary><span>How do you start with an unknown problem?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Who is affected, since when, what changed, and is it getting worse? Then I go through the system in halves until I find the broken part.</p></div></details><details class="iq"><summary><span>What do you do if you can't find the cause?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Say so, get help early, keep the damage small, and write down what's already been ruled out.</p></div></details><details class="iq"><summary><span>How do you decide between two risky options?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I compare what can go wrong, whether it can be undone, and how long it takes. If possible I choose the one that can be undone.</p></div></details><details class="iq"><summary><span>When do you wake other people up?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>When users are affected and I'm not making progress within about 15 minutes, or when somebody else has the needed knowledge or rights.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a DevOps Scenarios and Rounds mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="devops-rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Damage, facts, repair, prevention.</li><li>"What changed?" includes more than code.</li><li>Prefer steps you can undo.</li><li>Ask for help early.</li></ol></div></div></section><nav class="pnav"><a href="../devops-rounds/"><span>Back to</span><b>DevOps Scenarios and Rounds</b></a><a href="../dv-design/"><span>Next lesson</span><b>Designing a platform</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in DevOps Scenarios and Rounds</h2><ul><li><a href="../dv-design/">Designing a platform</a></li><li><a href="../dv-code/">The scripting round</a></li><li><a href="../dv-talk/">Your experience: culture and behaviour</a></li><li><a href="../questions-devops-rounds/">DevOps Scenarios and Rounds interview questions</a></li><li><a href="../quiz-devops-rounds/">DevOps Scenarios and Rounds quiz</a></li><li><a href="../cards-devops-rounds/">DevOps Scenarios and Rounds flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

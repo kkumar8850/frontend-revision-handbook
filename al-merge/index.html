@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge Sort Explained: Code, Complexity, Stability</title>
+<meta name="description" content="Merge sort step by step: the merge function, O(n log n) explained, stability, external sorting and counting inversions, in JavaScript and Python.">
+<link rel="canonical" href="__SITE_URL__al-merge/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-merge">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Merge Sort Explained: Code, Complexity, Stability">
+<meta property="og:description" content="Merge sort step by step: the merge function, O(n log n) explained, stability, external sorting and counting inversions, in JavaScript and Python.">
+<meta property="og:url" content="__SITE_URL__al-merge/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Merge Sort Explained: Code, Complexity, Stability">
+<meta name="twitter:description" content="Merge sort step by step: the merge function, O(n log n) explained, stability, external sorting and counting inversions, in JavaScript and Python.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Searching and Sorting","item":"__SITE_URL__search-sort/"},{"@type":"ListItem","position":4,"name":"Merge sort","item":"__SITE_URL__al-merge/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Merge sort","description":"Merge sort step by step: the merge function, O(n log n) explained, stability, external sorting and counting inversions, in JavaScript and Python.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__al-merge/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0a7a63">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../search-sort/">Searching and Sorting</a><span>/</span><span>Sorting</span></nav><h1>Merge sort</h1><p class="lmeta"><span>Lesson 3 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Merge sort is the clearest example of divide and conquer, and it's the sort you're most likely to be asked to write. Its merge step is also a question of its own: merging two sorted arrays or lists.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Two people each hold a <b>sorted pile of exam papers</b>. To make one sorted pile, you only ever compare the top two papers and take the smaller one. To get those two sorted piles, you ask two people to do the same thing with half the papers each.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The merge step</h3>
+<pre><code>function merge(a, b) {
+  const out = [];
+  let i = 0, j = 0;
+  while (i &lt; a.length &amp;&amp; j &lt; b.length) {
+    if (a[i] &lt;= b[j]) out.push(a[i++]);     // &lt;= keeps equal items in order
+    else out.push(b[j++]);
+  }
+  while (i &lt; a.length) out.push(a[i++]);
+  while (j &lt; b.length) out.push(b[j++]);
+  return out;
+}                                           // O(n + m)</code></pre>
+<h3>The whole sort</h3>
+<pre><code>function mergeSort(a) {
+  if (a.length &lt;= 1) return a;              // base case
+  const mid = a.length &gt;&gt; 1;
+  return merge(mergeSort(a.slice(0, mid)), mergeSort(a.slice(mid)));
+}</code></pre>
+<p>In Python:</p>
+<pre><code>def merge_sort(a):
+    if len(a) &lt;= 1:
+        return a
+    mid = len(a) // 2
+    left, right = merge_sort(a[:mid]), merge_sort(a[mid:])
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]</code></pre>
+<h3>Why O(n log n)?</h3>
+<p>Halving n items down to single ones takes log₂ n levels. On each level, all the merges together touch n items. So the total is n × log n, whatever the input looks like: best, average and worst case are the same.</p>
+<h3>What it's good for</h3>
+<ul><li><b>Stable:</b> equal items keep their order, thanks to <code>&lt;=</code>.</li><li><b>Predictable:</b> there's no bad input.</li><li><b>Linked lists:</b> merging needs no index access.</li><li><b>Data larger than memory:</b> sort pieces, write them to disk, then merge them. This is called external sorting.</li></ul>
+<p>The price is O(n) extra memory for arrays.</p>
+<h3>Questions built on it</h3>
+<p>Counting inversions (pairs in the wrong order) is merge sort with one extra line: when an item from the right goes first, it jumps over everything that's left in the left half. Merging k sorted lists uses a heap to pick the smallest top item, for O(n log k).</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using &lt; in the merge</b><p>Equal items from the right would go first, and the sort is no longer stable.</p></div><div class="pit"><b>Forgetting the leftovers</b><p>When one side is empty, the rest of the other side still has to be added.</p></div><div class="pit"><b>Using shift() to take the first item</b><p>Each call can cost O(n). Use indexes.</p></div><div class="pit"><b>Splitting off an empty half</b><p>With <code>mid = 0</code> for two items, the recursion never ends. <code>length &gt;&gt; 1</code> is right.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Explain merge sort and its complexity.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It splits the array in halves until each piece has one item, then merges sorted pieces by taking the smaller front item. There are log n levels and each costs O(n), so it's O(n log n) in every case. It needs O(n) extra space for arrays.</p></div></details><details class="iq"><summary><span>What makes a sort stable, and why does it matter?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Equal items keep their original order. It matters when you sort by several things in turn, such as by name and then by department: a stable second sort keeps the names in order within each department.</p></div></details><details class="iq"><summary><span>How do you merge two sorted arrays when the first has free space at its end?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I fill it from the back. I compare the last real items of both, write the larger one at the last free place, and move backwards. Nothing that's still needed gets overwritten, so it's O(n + m) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you sort a file that doesn't fit into memory?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>External merge sort. I read pieces that fit, sort each one and write it to disk. Then I merge the pieces, reading a small part of each at a time and using a heap to find the smallest item.</p></div></details><details class="iq"><summary><span>How do you count inversions in O(n log n)?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With merge sort. When I take an item from the right half before the left half is empty, it forms an inversion with every item still waiting on the left, so I add that number to the count.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Searching and Sorting mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="search-sort">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Split, sort the halves, merge.</li><li>log n levels with n work each: O(n log n), always.</li><li><code>&lt;=</code> in the merge makes it stable.</li><li>It needs O(n) extra memory for arrays.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-py-merge-sorted/">Merge two sorted lists</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-merge-sort/">Merge sort</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-bsanswer/"><span>Previous lesson</span><b>Binary search on rotated arrays and on the answer</b></a><a href="../al-quick/"><span>Next lesson</span><b>Quick sort and quickselect</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Searching and Sorting</h2><ul><li><a href="../al-bsearch/">Binary search and its boundaries</a></li><li><a href="../al-bsanswer/">Binary search on rotated arrays and on the answer</a></li><li><a href="../al-quick/">Quick sort and quickselect</a></li><li><a href="../al-sorting/">Sorting in practice: built-in sort, comparators and intervals</a></li><li><a href="../questions-search-sort/">Searching and Sorting interview questions</a></li><li><a href="../quiz-search-sort/">Searching and Sorting quiz</a></li><li><a href="../cards-search-sort/">Searching and Sorting flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

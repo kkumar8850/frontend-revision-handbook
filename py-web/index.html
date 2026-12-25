@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI vs Django vs Flask: Interview Questions</title>
+<meta name="description" content="Django vs FastAPI vs Flask: when to choose each, dependency injection, def vs async def endpoints, WSGI vs ASGI, middleware and CSRF.">
+<link rel="canonical" href="__SITE_URL__py-web/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-web">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="FastAPI vs Django vs Flask: Interview Questions">
+<meta property="og:description" content="Django vs FastAPI vs Flask: when to choose each, dependency injection, def vs async def endpoints, WSGI vs ASGI, middleware and CSRF.">
+<meta property="og:url" content="__SITE_URL__py-web/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FastAPI vs Django vs Flask: Interview Questions">
+<meta name="twitter:description" content="Django vs FastAPI vs Flask: when to choose each, dependency injection, def vs async def endpoints, WSGI vs ASGI, middleware and CSRF.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"__SITE_URL__python/"},{"@type":"ListItem","position":4,"name":"FastAPI, Django and Flask","item":"__SITE_URL__py-web/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"FastAPI, Django and Flask","description":"Django vs FastAPI vs Flask: when to choose each, dependency injection, def vs async def endpoints, WSGI vs ASGI, middleware and CSRF.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__py-web/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Backend with Python</span></nav><h1>FastAPI, Django and Flask</h1><p class="lmeta"><span>Lesson 12 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Which framework would you choose?" needs reasons, not taste. After that, questions go into how a request travels through your framework and what WSGI and ASGI mean.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Django is a <b>furnished flat</b>: move in today, and the sofa is already chosen. Flask is an <b>empty flat</b> with good walls. FastAPI is a <b>new flat with smart meters</b>: everything that comes in is measured and recorded.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Django</th><th>FastAPI</th><th>Flask</th></tr></thead><tbody><tr><td>Comes with</td><td>ORM, admin, auth, forms, migrations</td><td>Validation, docs, dependency injection</td><td>Routing and templates</td></tr><tr><td>Style</td><td>Conventions</td><td>Type hints</td><td>Your decision</td></tr><tr><td>Async</td><td>Yes, partly in the ORM</td><td>Yes, from the start</td><td>Limited</td></tr><tr><td>Good for</td><td>Complete products, back offices</td><td>APIs, ML services</td><td>Small services</td></tr></tbody></table></div>
+<h3>FastAPI</h3>
+<pre><code>from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+DB: dict[int, dict] = {}
+
+class ItemIn(BaseModel):
+    name: str = Field(min_length=1)
+    price: int = Field(gt=0)
+
+class ItemOut(ItemIn):
+    id: int
+
+def get_db() -&gt; dict[int, dict]:
+    return DB
+
+Db = Annotated[dict[int, dict], Depends(get_db)]
+
+@app.post("/items", status_code=status.HTTP_201_CREATED)
+def create(item: ItemIn, db: Db) -&gt; ItemOut:
+    new = {"id": len(db) + 1, **item.model_dump()}
+    db[new["id"]] = new
+    return ItemOut(**new)
+
+@app.get("/items/{item_id}")
+def read(item_id: int, db: Db) -&gt; ItemOut:
+    if item_id not in db:
+        raise HTTPException(404, "Item not found")
+    return ItemOut(**db[item_id])</code></pre>
+<p>The hints do three jobs: they check the input (422 if it's wrong), filter the output, and create the OpenAPI documentation at <code>/docs</code>.</p>
+<h3>def or async def in FastAPI</h3>
+<ul><li><code>async def</code> runs <b>on the event loop</b>. Only use it if everything inside is async.</li><li><code>def</code> runs in a <b>thread pool</b>, so blocking code is fine there.</li></ul>
+<p>A blocking call inside <code>async def</code> is the worst combination.</p>
+<h3>How a Django request travels</h3>
+<p>URL patterns, middleware, view, model and ORM, template or serializer, and back through the middleware. Django REST Framework adds serializers, view sets and permissions.</p>
+<h3>WSGI and ASGI</h3>
+<p><b>WSGI</b> is the older standard: one request, one worker until it's done. <b>ASGI</b> supports async, WebSockets and long connections. Gunicorn runs WSGI apps and Uvicorn ASGI apps, usually behind a proxy such as Nginx.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>async def</code> with a blocking database driver</b><p>The whole worker stops. Use <code>def</code>, or an async driver.</p></div><div class="pit"><b>Running the development server in production</b><p>It isn't made for load or attacks. Use Uvicorn or Gunicorn with several workers.</p></div><div class="pit"><b><code>DEBUG = True</code> in production Django</b><p>It shows code and settings to everyone.</p></div><div class="pit"><b>Returning the database object directly</b><p>Private fields get out. Declare the output model.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Django vs FastAPI vs Flask?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Django for a complete product with admin, auth and ORM. FastAPI for APIs with typed validation and async. Flask for small services or when you want to choose everything yourself.</p></div></details><details class="iq"><summary><span>What does dependency injection do in FastAPI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>Depends</code> runs a function for each request and passes in its result: a database session, the current user, settings. With <code>yield</code> it also cleans up, and tests can replace it.</p></div></details><details class="iq"><summary><span><code>def</code> vs <code>async def</code> in FastAPI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>def</code> functions run in a thread pool, so blocking calls are OK. <code>async def</code> runs on the event loop and must never block.</p></div></details><details class="iq"><summary><span>WSGI vs ASGI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>WSGI is synchronous, with one request per worker at a time. ASGI is asynchronous and supports WebSockets and many waiting requests per worker.</p></div></details><details class="iq"><summary><span>What is Django middleware?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Code that runs around each request, in order on the way in and in reverse on the way out: sessions, authentication, CSRF, security headers.</p></div></details><details class="iq"><summary><span>How does Django protect against CSRF?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Forms carry a secret token that must match the one in the cookie or session. Another site can't read it. APIs with bearer tokens don't need it, because browsers don't send those by themselves.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Django for products, FastAPI for APIs, Flask for small services.</li><li>Type hints give validation and docs in FastAPI.</li><li>Blocking code belongs in <code>def</code>.</li><li>ASGI for async and WebSockets.</li><li>Never run the development server in production.</li></ol></div></div></section><nav class="pnav"><a href="../py-async/"><span>Previous lesson</span><b>asyncio</b></a><a href="../py-db/"><span>Next lesson</span><b>Databases with SQLAlchemy and the Django ORM</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

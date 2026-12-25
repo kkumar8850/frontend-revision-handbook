@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diameter of Binary Tree and Maximum Path Sum Explained</title>
+<meta name="description" content="One pattern for diameter, the balanced check and maximum path sum: return one value to the parent, record the answer. Plus path sums with prefix sums.">
+<link rel="canonical" href="__SITE_URL__bt-paths/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="bt-paths">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Diameter of Binary Tree and Maximum Path Sum Explained">
+<meta property="og:description" content="One pattern for diameter, the balanced check and maximum path sum: return one value to the parent, record the answer. Plus path sums with prefix sums.">
+<meta property="og:url" content="__SITE_URL__bt-paths/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Diameter of Binary Tree and Maximum Path Sum Explained">
+<meta name="twitter:description" content="One pattern for diameter, the balanced check and maximum path sum: return one value to the parent, record the answer. Plus path sums with prefix sums.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Trees and BSTs","item":"__SITE_URL__trees/"},{"@type":"ListItem","position":4,"name":"Depth, diameter and path sums","item":"__SITE_URL__bt-paths/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Depth, diameter and path sums","description":"One pattern for diameter, the balanced check and maximum path sum: return one value to the parent, record the answer. Plus path sums with prefix sums.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__bt-paths/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1f7a2e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../trees/">Trees and BSTs</a><span>/</span><span>Search trees and paths</span></nav><h1>Depth, diameter and path sums</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Diameter, the balanced check and the maximum path sum look like different problems, but they share one pattern: each call returns one value to its parent and updates a best answer on the side. Once you see it, a whole group of tree questions that look hard becomes one template.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Back to the <b>company with managers</b>. Each manager reports one number upward: the length of the longest chain of command below them. But each manager also notices something nobody above can see: a chain that comes up from their left team, passes through them and goes down into their right team. They write that on a shared whiteboard if it beats the record. The report and the whiteboard hold different numbers.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The pattern: return one thing, record another</h3>
+<p>Some answers are paths that <b>bend</b> at a node: they come up from one child and go down into the other. A parent can't extend a bent path, so returning it is pointless. Instead it's recorded in a variable outside the recursion, and the function returns only the best <b>straight</b> path, the one a parent can extend.</p>
+<pre><code>let best = 0;
+function down(node) {
+  if (!node) return 0;
+  const left = down(node.left), right = down(node.right);
+  best = Math.max(best, left + right);      // a path that bends here
+  return 1 + Math.max(left, right);         // a path the parent can extend
+}</code></pre>
+<h3>Diameter</h3>
+<p>The diameter is the number of edges on the longest path between any two nodes. That path doesn't have to pass through the root. The function above is already the solution: it returns the height counted in nodes, so <code>left + right</code> is the number of edges on the longest path that bends at this node.</p>
+<pre><code>function diameterOfBinaryTree(root) {
+  let best = 0;
+  const height = node =&gt; {
+    if (!node) return 0;
+    const l = height(node.left), r = height(node.right);
+    best = Math.max(best, l + r);
+    return 1 + Math.max(l, r);
+  };
+  height(root);
+  return best;
+}</code></pre>
+<p>Each node is visited once, so it's O(n). The tempting version calls a separate height function at every node and computes the same heights again and again: O(n log n) on a balanced tree, O(n²) on a chain.</p>
+<p>In Python, declare <code>nonlocal best</code> inside the nested function, or the assignment creates a new local variable:</p>
+<pre><code>def diameter_of_binary_tree(root):
+    best = 0
+    def height(node):
+        nonlocal best
+        if not node:
+            return 0
+        l, r = height(node.left), height(node.right)
+        best = max(best, l + r)
+        return 1 + max(l, r)
+    height(root)
+    return best</code></pre>
+<h3>Balanced check</h3>
+<p>A tree is height-balanced if, at every node, the heights of the two subtrees differ by at most 1. Return the height, and use -1 to mean "already unbalanced somewhere below", so that one pass is enough:</p>
+<pre><code>function isBalanced(root) {
+  const h = node =&gt; {
+    if (!node) return 0;
+    const l = h(node.left);
+    if (l === -1) return -1;
+    const r = h(node.right);
+    if (r === -1 || Math.abs(l - r) &gt; 1) return -1;
+    return 1 + Math.max(l, r);
+  };
+  return h(root) !== -1;
+}</code></pre>
+<p>Here the answer on the side is carried by a special return value instead of a variable. It's O(n), where calling a height function at every node would again be O(n log n) to O(n²).</p>
+<h3>Path sum: root to leaf</h3>
+<p>Does any path from the root to a leaf add up to a target? This one passes information <b>down</b>: subtract each value from the target on the way.</p>
+<pre><code>function hasPathSum(node, target) {
+  if (!node) return false;
+  if (!node.left &amp;&amp; !node.right) return node.val === target;   // a leaf
+  return hasPathSum(node.left, target - node.val) ||
+         hasPathSum(node.right, target - node.val);
+}</code></pre>
+<p>The path must end at a leaf. A node with one child isn't a leaf, which is why an empty child returns <code>false</code> and not "is the target 0?".</p>
+<p>To list every such path, keep the current path in an array: push before the calls, pop after them, and copy the array when a leaf matches. That push and pop is backtracking.</p>
+<h3>Maximum path sum</h3>
+<p>Now the path can start and end at any node, and values can be negative. It's the same pattern with one change: a child whose best straight path is negative adds nothing, so count it as 0.</p>
+<pre><code>function maxPathSum(root) {
+  let best = -Infinity;
+  const gain = node =&gt; {
+    if (!node) return 0;
+    const l = Math.max(0, gain(node.left));
+    const r = Math.max(0, gain(node.right));
+    best = Math.max(best, node.val + l + r);   // the path bends here
+    return node.val + Math.max(l, r);          // straight, for the parent
+  };
+  gain(root);
+  return best;
+}</code></pre>
+<p>Start <code>best</code> at <code>-Infinity</code>, not 0. A path has at least one node, so in a tree of negative values the answer is the largest single value. For <code>[-10, 9, 20, null, null, 15, 7]</code> the answer is 42: 15, 20, 7.</p>
+<h3>Path sum III: any downward path</h3>
+<p>Count the paths that go downwards, from any node to any node below it, and add up to <code>k</code>. Every root-to-node path is an array, so this is "subarray sum equals k" on that array. Keep a map of the prefix sums on the current path:</p>
+<pre><code>function pathSum(root, k) {
+  const seen = new Map([[0, 1]]);           // the empty prefix
+  const go = (node, sum) =&gt; {
+    if (!node) return 0;
+    sum += node.val;
+    let count = seen.get(sum - k) ?? 0;
+    seen.set(sum, (seen.get(sum) ?? 0) + 1);
+    count += go(node.left, sum) + go(node.right, sum);
+    seen.set(sum, seen.get(sum) - 1);       // leaving this node: undo
+    return count;
+  };
+  return go(root, 0);
+}</code></pre>
+<p>The undo matters. When the recursion leaves a node, its prefix sum is no longer on the path, and a node in another branch must not pair with it. It's O(n) time. Starting a fresh search at every node also works, but costs O(n log n) on a balanced tree and O(n²) on a chain.</p>
+<h3>Which pattern is it?</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Returned to the parent</th><th>Recorded on the side</th></tr></thead><tbody><tr><td>Diameter</td><td>Height</td><td><code>left + right</code></td></tr><tr><td>Balanced?</td><td>Height, or -1</td><td>(the -1 itself)</td></tr><tr><td>Maximum path sum</td><td>Best straight gain</td><td><code>val + left + right</code>, gains at least 0</td></tr><tr><td>Longest path with equal values</td><td>Length of the equal chain below</td><td><code>left + right</code></td></tr><tr><td>Root-to-leaf path sum</td><td>(the target goes down instead)</td><td>true at a matching leaf</td></tr></tbody></table></div></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Returning the bent path to the parent</b><p>A parent can only extend a straight path. Record <code>left + right</code> on the side, and return <code>1 + max(left, right)</code>.</p></div><div class="pit"><b>Calling a height function at every node</b><p>The same heights are computed again and again, O(n²) on a chain. Get the height and the answer from the same call.</p></div><div class="pit"><b>Starting the maximum path sum at 0</b><p>With only negative values, the answer is the largest single value. Start at <code>-Infinity</code>.</p></div><div class="pit"><b>Forgetting to undo the prefix sum in path sum III</b><p>A sum from a branch you've left stays in the map and makes false matches. Decrease its count when the call returns.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you find the diameter of a binary tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I compute heights bottom up. At each node, the longest path that bends there is the left height plus the right height, and I keep the largest one in a variable outside the recursion while returning 1 plus the larger height to the parent. It's O(n) time and O(h) space.</p></div></details><details class="iq"><summary><span>How do you check whether a binary tree is height-balanced in O(n)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I write one function that returns the height of a subtree, or -1 if it's already unbalanced. Each node compares its children's heights and passes -1 up as soon as they differ by more than 1. That visits each node once, so it's O(n), instead of calling a height function at every node.</p></div></details><details class="iq"><summary><span>How do you solve binary tree maximum path sum?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>For each node I compute the best gain of a straight path going down from it, treating a negative child gain as 0. The best path that bends at the node is its value plus both gains, and I keep the maximum of those in a variable that starts at minus infinity. I return the value plus the larger gain, so it's O(n).</p></div></details><details class="iq"><summary><span>In tree path problems, why does the recursive function return one value but record another?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A path that bends at a node uses both children, so the parent can't extend it. The parent can only extend a straight path, so that's what I return, and the bent path is a candidate answer that I record on the side. Keeping the two apart is the key to this family of problems.</p></div></details><details class="iq"><summary><span>How do you count the downward paths in a binary tree that add up to k?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I treat each root-to-node path as an array and use prefix sums with a hash map, as in subarray sum equals k. At each node I add the count of <code>sum - k</code>, store the sum, recurse, and remove the sum again when I leave the node. It's O(n) time and O(n) space at most.</p></div></details><details class="iq"><summary><span>How do you check whether a root-to-leaf path adds up to a target?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I subtract each node's value from the target on the way down, and at a leaf I check whether what's left equals the leaf's value. A node with one child isn't a leaf, so an empty child returns false. It's O(n) time and O(h) space.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Trees and BSTs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="trees">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Return what the parent can extend, record what bends here.</li><li>Get the height and the answer from the same call: O(n).</li><li>In maximum path sum, a negative gain counts as 0.</li><li>Any downward path with sum k: prefix sums on the path, undone on the way back.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-diameter-tree/">Diameter of a binary tree</a><span>JavaScript or Python · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../bt-bst/"><span>Previous lesson</span><b>Binary search trees: search, insert, delete and validate</b></a><a href="../bt-build/"><span>Next lesson</span><b>Lowest common ancestor, building and serializing trees</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Trees and BSTs</h2><ul><li><a href="../bt-basics/">Binary trees: terms, shapes and recursion on a tree</a></li><li><a href="../bt-dfs/">DFS traversals: preorder, inorder and postorder</a></li><li><a href="../bt-bfs/">BFS and level order traversal</a></li><li><a href="../bt-bst/">Binary search trees: search, insert, delete and validate</a></li><li><a href="../bt-build/">Lowest common ancestor, building and serializing trees</a></li><li><a href="../questions-trees/">Trees and BSTs interview questions</a></li><li><a href="../quiz-trees/">Trees and BSTs quiz</a></li><li><a href="../cards-trees/">Trees and BSTs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

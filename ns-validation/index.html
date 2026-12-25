@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestJS Validation: ValidationPipe, DTOs and Zod</title>
+<meta name="description" content="Validate requests in NestJS with ValidationPipe and class-validator, or with Zod schemas in NestJS 12. Covers whitelist, transform and own pipes.">
+<link rel="canonical" href="__SITE_URL__ns-validation/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ns-validation">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="NestJS Validation: ValidationPipe, DTOs and Zod">
+<meta property="og:description" content="Validate requests in NestJS with ValidationPipe and class-validator, or with Zod schemas in NestJS 12. Covers whitelist, transform and own pipes.">
+<meta property="og:url" content="__SITE_URL__ns-validation/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NestJS Validation: ValidationPipe, DTOs and Zod">
+<meta name="twitter:description" content="Validate requests in NestJS with ValidationPipe and class-validator, or with Zod schemas in NestJS 12. Covers whitelist, transform and own pipes.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"NestJS","item":"__SITE_URL__nestjs/"},{"@type":"ListItem","position":4,"name":"Validation: pipes, DTOs and schemas","item":"__SITE_URL__ns-validation/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Validation: pipes, DTOs and schemas","description":"Validate requests in NestJS with ValidationPipe and class-validator, or with Zod schemas in NestJS 12. Covers whitelist, transform and own pipes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ns-validation/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d32d54">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nestjs/">NestJS</a><span>/</span><span>The request</span></nav><h1>Validation: pipes, DTOs and schemas</h1><p class="lmeta"><span>Lesson 4 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you validate requests in NestJS?" has had one answer for years: <code>ValidationPipe</code> with class-validator. Since version 12 there's a second official one, and knowing both sounds current.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The pipe is a <b>customs officer</b> with a form (the DTO or schema). Goods that aren't on the form are removed or sent back.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The classic way: a class</h3>
+<pre><code>import { IsEmail, IsInt, IsOptional, Min } from 'class-validator';
+
+export class CreateUserDto {
+  @IsEmail()
+  email!: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(18)
+  age?: number;
+}</code></pre>
+<pre><code>app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));</code></pre>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>whitelist</code></td><td>Removes fields without a decorator</td></tr><tr><td><code>forbidNonWhitelisted</code></td><td>Answers 400 instead of removing them</td></tr><tr><td><code>transform</code></td><td>Turns the plain object into the class and converts simple types</td></tr></tbody></table></div>
+<p>A DTO must be a <b>class</b>, not an interface, because the pipe needs it at runtime.</p>
+<h3>The new way: a schema</h3>
+<pre><code>import { z } from 'zod';
+
+export const createUser = z.object({ email: z.email(), age: z.int().min(18).optional() });
+type CreateUser = z.infer&lt;typeof createUser&gt;;
+
+@Controller('users')
+export class UsersController {
+  @Post()
+  create(@Body({ schema: createUser }) user: CreateUser) {
+    return { id: 1, ...user };
+  }
+}</code></pre>
+<pre><code>app.useGlobalPipes(new StandardSchemaValidationPipe());</code></pre>
+<p>NestJS 12 accepts any <b>Standard Schema</b> library, such as Zod, Valibot or ArkType. The decorator only attaches the schema. The pipe does the checking. One definition gives you the type and the check.</p>
+<h3>Your own pipe</h3>
+<pre><code>@Injectable()
+export class ParseDatePipe implements PipeTransform&lt;string, Date&gt; {
+  transform(value: string) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) throw new BadRequestException('Not a date');
+    return date;
+  }
+}</code></pre></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A DTO as an interface or <code>import type</code></b><p>Nothing is checked, because the class is gone at runtime.</p></div><div class="pit"><b>No <code>whitelist</code></b><p>A client can send <code>isAdmin: true</code>, and you save it.</p></div><div class="pit"><b>Nested objects aren't checked</b><p>With class-validator they need <code>@ValidateNested()</code> and <code>@Type(() =&gt; Address)</code>.</p></div><div class="pit"><b>A <code>schema</code> without the pipe</b><p>The decorator alone checks nothing.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does validation work in NestJS?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A global pipe checks the input before the controller runs. Either the DTO class has class-validator decorators, or since version 12 the parameter has a schema from a library such as Zod.</p></div></details><details class="iq"><summary><span>What does <code>whitelist: true</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It removes every field that has no validation decorator. It protects against extra fields, such as a role.</p></div></details><details class="iq"><summary><span>Why are DTOs classes?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Interfaces disappear when TypeScript is compiled. The pipe needs something that exists at runtime.</p></div></details><details class="iq"><summary><span>What can a pipe do besides validating?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Transform: text into a number, an id into an entity, or an empty value into a default.</p></div></details><details class="iq"><summary><span>class-validator or Zod?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>class-validator fits existing apps and Swagger decorators. A schema keeps type and rules together and can be shared with the frontend. Both are supported.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a NestJS mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="nestjs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Validate with a global pipe.</li><li><code>whitelist</code> against extra fields.</li><li>DTOs are classes.</li><li>Schemas work with <code>StandardSchemaValidationPipe</code>.</li></ol></div></div></section><nav class="pnav"><a href="../ns-pipeline/"><span>Previous lesson</span><b>The request lifecycle: guards, pipes and interceptors</b></a><a href="../ns-auth/"><span>Next lesson</span><b>Guards, roles and JWT</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in NestJS</h2><ul><li><a href="../ns-modules/">Modules, controllers and providers</a></li><li><a href="../ns-di/">Dependency injection, scopes and custom providers</a></li><li><a href="../ns-pipeline/">The request lifecycle: guards, pipes and interceptors</a></li><li><a href="../ns-auth/">Guards, roles and JWT</a></li><li><a href="../ns-interceptors/">Interceptors and exception filters</a></li><li><a href="../ns-data/">Configuration, databases and dynamic modules</a></li><li><a href="../ns-micro/">Queues, events and microservices</a></li><li><a href="../ns-testing/">Testing NestJS</a></li><li><a href="../questions-nestjs/">NestJS interview questions</a></li><li><a href="../quiz-nestjs/">NestJS quiz</a></li><li><a href="../cards-nestjs/">NestJS flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

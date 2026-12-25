@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Processes, Signals (SIGTERM vs SIGKILL), systemd</title>
+<meta name="description" content="How Linux stops processes, what zombies and state D are, finding who uses a port, writing a systemd service, and reading logs with journalctl.">
+<link rel="canonical" href="__SITE_URL__lx-proc/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-proc">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Linux Processes, Signals (SIGTERM vs SIGKILL), systemd">
+<meta property="og:description" content="How Linux stops processes, what zombies and state D are, finding who uses a port, writing a systemd service, and reading logs with journalctl.">
+<meta property="og:url" content="__SITE_URL__lx-proc/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linux Processes, Signals (SIGTERM vs SIGKILL), systemd">
+<meta name="twitter:description" content="How Linux stops processes, what zombies and state D are, finding who uses a port, writing a systemd service, and reading logs with journalctl.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"__SITE_URL__linux/"},{"@type":"ListItem","position":4,"name":"Processes, signals and systemd","item":"__SITE_URL__lx-proc/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Processes, signals and systemd","description":"How Linux stops processes, what zombies and state D are, finding who uses a port, writing a systemd service, and reading logs with journalctl.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__lx-proc/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>The system</span></nav><h1>Processes, signals and systemd</h1><p class="lmeta"><span>Lesson 2 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you stop a process?" leads to signals, and signals lead to graceful shutdown, containers and Kubernetes. It's one chain.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A signal is a <b>message to a process</b>. SIGTERM is a polite request: "please finish". SIGKILL doesn't talk to the process at all. The kernel removes it.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Signals</h3>
+<div class="tbl"><table><thead><tr><th>Signal</th><th>Meaning</th><th>Can be handled?</th></tr></thead><tbody><tr><td><code>SIGTERM</code> (15)</td><td>Please stop. The default of <code>kill</code></td><td>Yes</td></tr><tr><td><code>SIGINT</code> (2)</td><td>Ctrl+C</td><td>Yes</td></tr><tr><td><code>SIGHUP</code> (1)</td><td>Often: read the configuration again</td><td>Yes</td></tr><tr><td><code>SIGKILL</code> (9)</td><td>Removed at once</td><td><b>No</b></td></tr></tbody></table></div>
+<p>First SIGTERM, then wait, and SIGKILL only if nothing happens. With SIGKILL the program can't finish requests or close files.</p>
+<h3>Looking at processes</h3>
+<pre><code>ps aux --sort=-%mem | head      # who uses the most memory
+pgrep -af node                  # find by name
+ss -ltnp                        # who listens on which port
+lsof -p 1234                    # open files of a process</code></pre>
+<p>A process in state <b>D</b> waits for a disk or network file system and can't be killed until that answers. A <b>zombie</b> (Z) has finished, but its parent hasn't collected the result. It uses no memory, only a number.</p>
+<h3>systemd</h3>
+<p>A service is described by a unit file:</p>
+<pre><code>[Unit]
+Description=Orders API
+After=network-online.target
+
+[Service]
+User=app
+WorkingDirectory=/srv/orders
+EnvironmentFile=/etc/orders.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=2
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre><code>systemctl daemon-reload
+systemctl enable --now orders
+systemctl status orders
+journalctl -u orders -f --since "10 min ago"</code></pre>
+<p><code>enable</code> starts it at boot, <code>start</code> starts it now. <code>--now</code> does both.</p>
+<h3>Scheduled work</h3>
+<p><code>0 3 * * 1</code> in cron means Monday at 03:00. The fields are minute, hour, day, month and weekday. systemd timers do the same, with logs in the journal and a catch-up after downtime.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>kill -9</code> as the first step</b><p>Open requests are lost and files can be left half written. Send SIGTERM first.</p></div><div class="pit"><b>Starting a server with <code>&amp;</code> in the shell</b><p>It may end with your session and nobody restarts it. Use a systemd service.</p></div><div class="pit"><b>Changing a unit file without <code>daemon-reload</code></b><p>systemd still uses the old version.</p></div><div class="pit"><b>A cron job that works by hand but not in cron</b><p>Cron has a short <code>PATH</code> and no shell profile. Use full paths and write the output to a log.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>SIGTERM vs SIGKILL?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>SIGTERM asks the process to stop, and the process can clean up. SIGKILL ends it immediately and can't be caught.</p></div></details><details class="iq"><summary><span>What is a zombie process?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A process that has ended while its parent hasn't read its exit status. You fix or restart the parent, because the zombie itself is already dead.</p></div></details><details class="iq"><summary><span>How do you find which process uses port 8080?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>ss -ltnp 'sport = :8080'</code> or <code>lsof -i :8080</code>.</p></div></details><details class="iq"><summary><span>What is the difference between a process and a thread?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A process has its own memory. Threads belong to one process and share its memory.</p></div></details><details class="iq"><summary><span>What does systemd do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It starts services in the right order, restarts them, limits their resources and collects their logs.</p></div></details><details class="iq"><summary><span>What is load average?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The average number of processes that run or wait for the CPU or disk, over 1, 5 and 15 minutes. Compare it with the number of cores.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>SIGTERM first, SIGKILL last.</li><li><code>ss -ltnp</code> shows the listeners.</li><li>Servers run as systemd services.</li><li><code>journalctl -u name</code> shows their logs.</li></ol></div></div></section><nav class="pnav"><a href="../lx-files/"><span>Previous lesson</span><b>Files, permissions and users</b></a><a href="../lx-disk/"><span>Next lesson</span><b>Disks, file systems and boot</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-disk/">Disks, file systems and boot</a></li><li><a href="../lx-bash/">Shell scripts that don't break</a></li><li><a href="../lx-ssh/">SSH and server access</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-web/">TLS, reverse proxies and Nginx</a></li><li><a href="../lx-cmds/">Read the output: what's going on here?</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing FastAPI and Django with pytest and Databases</title>
+<meta name="description" content="Test FastAPI, Django and Flask with pytest: test clients, a real database with rollback per test, testcontainers, factory_boy and async tests.">
+<link rel="canonical" href="__SITE_URL__pt-integration/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pt-integration">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Testing FastAPI and Django with pytest and Databases">
+<meta property="og:description" content="Test FastAPI, Django and Flask with pytest: test clients, a real database with rollback per test, testcontainers, factory_boy and async tests.">
+<meta property="og:url" content="__SITE_URL__pt-integration/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing FastAPI and Django with pytest and Databases">
+<meta name="twitter:description" content="Test FastAPI, Django and Flask with pytest: test clients, a real database with rollback per test, testcontainers, factory_boy and async tests.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"pytest","item":"__SITE_URL__pytest/"},{"@type":"ListItem","position":4,"name":"Testing APIs, databases and async code with pytest","item":"__SITE_URL__pt-integration/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Testing APIs, databases and async code with pytest","description":"Test FastAPI, Django and Flask with pytest: test clients, a real database with rollback per test, testcontainers, factory_boy and async tests.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__pt-integration/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b7906">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pytest/">pytest</a><span>/</span><span>Real projects</span></nav><h1>Testing APIs, databases and async code with pytest</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Unit tests alone don't show whether your queries, migrations and endpoints work together. Backend interviews ask how you test a FastAPI or Django app with a real database, keep the tests fast, and test async code.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An integration test is a <b>dress rehearsal</b>. The real stage, the real lights, the real props, but no audience. You find the problems that the read-through at the table never shows.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A test client for the web layer</h3>
+<pre><code># FastAPI
+from fastapi.testclient import TestClient
+
+@pytest.fixture
+def client(db_session):
+    app.dependency_overrides[get_db] = lambda: db_session
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+def test_create_order(client):
+    r = client.post("/orders", json={"item": "pen", "qty": 2})
+    assert r.status_code == 201
+    assert r.json()["qty"] == 2</code></pre>
+<div class="tbl"><table><thead><tr><th>Framework</th><th>Client</th></tr></thead><tbody><tr><td>FastAPI</td><td><code>TestClient</code>, or <code>httpx.AsyncClient</code> with <code>ASGITransport</code></td></tr><tr><td>Django</td><td><code>client</code> fixture from pytest-django, <code>APIClient</code> for DRF</td></tr><tr><td>Flask</td><td><code>app.test_client()</code></td></tr></tbody></table></div>
+<h3>A real database, rolled back after each test</h3>
+<pre><code>@pytest.fixture(scope="session")
+def engine():
+    with PostgresContainer("postgres:17") as pg:      # testcontainers
+        eng = create_engine(pg.get_connection_url())
+        run_migrations(eng)
+        yield eng
+
+@pytest.fixture
+def db_session(engine):
+    conn = engine.connect()
+    tx = conn.begin()
+    session = Session(bind=conn, join_transaction_mode="create_savepoint")
+    yield session
+    session.close()
+    tx.rollback()
+    conn.close()</code></pre>
+<ul><li>Use the <b>same database</b> as production. SQLite accepts things PostgreSQL refuses, and the other way round.</li><li>Run the <b>migrations</b>, not <code>create_all</code>, so the migrations are tested too.</li><li>The container starts once, and the rollback makes each test start clean.</li></ul>
+<p>With pytest-django, <code>@pytest.mark.django_db</code> wraps a test in a transaction. <code>transaction=True</code> is slower but needed when the code itself commits or uses <code>on_commit</code>.</p>
+<h3>Test data with factories</h3>
+<pre><code>class OrderFactory(factory.alchemy.SQLAlchemyModelFactory):
+    class Meta:
+        model = Order
+    item = "pen"
+    qty = 1
+    customer = factory.SubFactory(CustomerFactory)
+
+def test_big_order_gets_discount(db_session):
+    order = OrderFactory(qty=100)
+    assert price(order) &lt; order.qty * 20</code></pre>
+<p>The test only names the values that matter for it. Everything else gets a valid default.</p>
+<h3>async tests</h3>
+<pre><code>@pytest.mark.anyio
+async def test_fetch_profile():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.get("/me")
+    assert r.status_code == 401</code></pre>
+<p><code>pytest-asyncio</code> (<code>@pytest.mark.asyncio</code>) or the AnyIO plugin (<code>@pytest.mark.anyio</code>) run the event loop for you. Async fixtures are written with <code>async def</code> and <code>yield</code>. A common error is sharing one async database connection between event loops of different tests.</p>
+<h3>What to cover at this level</h3>
+<ul><li>Each endpoint's success case and its main errors: 400 or 422, 401, 403, 404, 409.</li><li>That an action changed the database, not only the response.</li><li>Queries that are easy to get wrong: filters, pagination, permissions per user.</li><li>Outside services faked at the HTTP level.</li></ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>SQLite in tests, PostgreSQL in production</b><p>Types, locking and JSON behave differently. Test on the same engine.</p></div><div class="pit"><b><code>create_all</code> instead of migrations</b><p>A broken migration reaches production untested.</p></div><div class="pit"><b>Tests that depend on rows created by an earlier test</b><p>They fail when run alone or in parallel. Each test creates what it needs.</p></div><div class="pit"><b>Checking only the status code</b><p>A 201 with the wrong data still passes. Check the body and the database.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you test a FastAPI endpoint?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>TestClient</code> or an async <code>httpx</code> client, replacing dependencies such as the database with <code>app.dependency_overrides</code>, and checking status, body and database state.</p></div></details><details class="iq"><summary><span>How do you give each test a clean database without slowing down the suite?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Start the database and run migrations once per session, then wrap each test in a transaction or savepoint that's rolled back afterwards.</p></div></details><details class="iq"><summary><span>Why not use SQLite for tests if production runs PostgreSQL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The engines differ in types, constraints, locking and SQL features, so tests can pass on SQLite and fail in production.</p></div></details><details class="iq"><summary><span>What does testcontainers do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A library that starts real services such as PostgreSQL or Redis in Docker containers from the test code and removes them afterwards.</p></div></details><details class="iq"><summary><span>When do you need <code>django_db(transaction=True)</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the code commits itself, uses <code>on_commit</code> hooks or needs data visible to another connection. The default wraps the test in a transaction that's never committed.</p></div></details><details class="iq"><summary><span>What is factory_boy for?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Creating test objects with valid defaults and related objects, so each test only states the values it cares about.</p></div></details><details class="iq"><summary><span>How do you test async code with pytest?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With pytest-asyncio or the AnyIO plugin, writing <code>async def</code> tests and fixtures, and using <code>AsyncMock</code> or an async HTTP client.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pytest mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pytest">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Same database engine as production.</li><li>Migrations once, rollback per test.</li><li>Factories with valid defaults.</li><li>Check the body and the database, not only the status.</li><li>Async tests need a plugin for the event loop.</li></ol></div></div></section><nav class="pnav"><a href="../pt-mock/"><span>Previous lesson</span><b>Mocking in pytest: patch, monkeypatch and fakes</b></a><a href="../pt-suite/"><span>Next lesson</span><b>Large suites: parallel runs, coverage, flaky tests and plugins</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pytest</h2><ul><li><a href="../pt-basics/">pytest basics: finding, running and choosing tests</a></li><li><a href="../pt-fixtures/">Fixtures in depth: scope, conftest and teardown</a></li><li><a href="../pt-param/">Parametrize, subtests and property-based tests</a></li><li><a href="../pt-mock/">Mocking in pytest: patch, monkeypatch and fakes</a></li><li><a href="../pt-suite/">Large suites: parallel runs, coverage, flaky tests and plugins</a></li><li><a href="../questions-pytest/">pytest interview questions</a></li><li><a href="../quiz-pytest/">pytest quiz</a></li><li><a href="../cards-pytest/">pytest flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

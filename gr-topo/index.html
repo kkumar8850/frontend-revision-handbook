@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topological Sort and Cycle Detection: Course Schedule</title>
+<meta name="description" content="Topological sort with Kahn's algorithm and three-colour DFS: course schedule, build order and cycle detection in directed and undirected graphs.">
+<link rel="canonical" href="__SITE_URL__gr-topo/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gr-topo">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Topological Sort and Cycle Detection: Course Schedule">
+<meta property="og:description" content="Topological sort with Kahn's algorithm and three-colour DFS: course schedule, build order and cycle detection in directed and undirected graphs.">
+<meta property="og:url" content="__SITE_URL__gr-topo/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Topological Sort and Cycle Detection: Course Schedule">
+<meta name="twitter:description" content="Topological sort with Kahn's algorithm and three-colour DFS: course schedule, build order and cycle detection in directed and undirected graphs.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"__SITE_URL__graphs/"},{"@type":"ListItem","position":4,"name":"Topological sort and cycle detection","item":"__SITE_URL__gr-topo/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Topological sort and cycle detection","description":"Topological sort with Kahn's algorithm and three-colour DFS: course schedule, build order and cycle detection in directed and undirected graphs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__gr-topo/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#3d5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../graphs/">Graphs</a><span>/</span><span>Ordering and grouping</span></nav><h1>Topological sort and cycle detection</h1><p class="lmeta"><span>Lesson 4 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Course schedules, build systems, task dependencies and spreadsheet formulas all ask the same thing: in what order can these be done, and is it possible at all? Topological sort answers both, and course schedule is one of the most asked graph questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of <b>getting dressed</b>. Socks before shoes, underwear before trousers, trousers before shoes. A topological order is any order that breaks none of these rules. If the rules said shoes before socks and socks before shoes, there would be no order: that's a cycle.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>DAGs and topological order</h3>
+<p>A directed edge <code>a → b</code> means "a must come before b". A <b>topological order</b> lists every node so that each edge points forwards. It exists exactly when the graph has no directed cycle, that is, when it's a <b>DAG</b>. There can be many valid orders.</p>
+<p>Watch the direction in the input. In course schedule, <code>[a, b]</code> means "to take a, you must first take b", so the edge is <code>b → a</code>.</p>
+<h3>Kahn's algorithm: BFS on in-degrees</h3>
+<p>The <b>in-degree</b> of a node is the number of edges pointing into it: how many things it still waits for. A node with in-degree 0 can go now.</p>
+<ol><li>Count the in-degree of every node.</li><li>Put every node with in-degree 0 in a queue.</li><li>Take a node out, add it to the order, and lower the in-degree of each node it points to. Any that drop to 0 join the queue.</li><li>If the order holds all n nodes, it's valid. If not, the rest are stuck on a cycle or behind one.</li></ol>
+<pre><code>function topoSort(n, edges) {                   // edges: [from, to]
+  const adj = Array.from({ length: n }, () =&gt; []);
+  const indeg = new Array(n).fill(0);
+  for (const [a, b] of edges) { adj[a].push(b); indeg[b]++; }
+  const queue = [];
+  for (let i = 0; i &lt; n; i++) if (indeg[i] === 0) queue.push(i);
+  const order = [];
+  for (let head = 0; head &lt; queue.length; head++) {
+    const node = queue[head];
+    order.push(node);
+    for (const next of adj[node]) {
+      if (--indeg[next] === 0) queue.push(next);
+    }
+  }
+  return order.length === n ? order : null;     // null: there's a cycle
+}</code></pre>
+<p>It's <b>O(V + E)</b>, it never recurses, and the cycle check comes for free. That makes it a safe first choice in interviews.</p>
+<h3>DFS with three colours</h3>
+<p>DFS finds a cycle when it walks back into a node that's still <b>on the current path</b>. A plain visited set can't tell that apart from a node finished earlier on another branch, so each node gets one of three states:</p>
+<ul><li><b>white</b> (0): not visited yet</li><li><b>grey</b> (1): on the current path, still being explored</li><li><b>black</b> (2): finished, together with everything it leads to</li></ul>
+<p>An edge to a grey node is a cycle. An edge to a black node is fine: that part was already checked.</p>
+<pre><code>function topoDfs(n, adj) {
+  const state = new Array(n).fill(0), order = [];
+  const visit = u =&gt; {
+    state[u] = 1;
+    for (const v of adj[u]) {
+      if (state[v] === 1) return false;          // back onto the current path: a cycle
+      if (state[v] === 0 &amp;&amp; !visit(v)) return false;
+    }
+    state[u] = 2;
+    order.push(u);                               // u finishes after everything it points to
+    return true;
+  };
+  for (let i = 0; i &lt; n; i++) if (state[i] === 0 &amp;&amp; !visit(i)) return null;
+  return order.reverse();
+}</code></pre>
+<p>A node finishes only after everything it points to, so the finishing order reversed is a topological order. The recursion can go V calls deep, so for 10,000 courses in a chain, prefer Kahn's algorithm or an explicit stack.</p>
+<h3>Cycles in undirected graphs</h3>
+<p>Undirected graphs are simpler. During a DFS or BFS, reaching a visited node that isn't the one you just came from means a cycle, so pass the parent along. Union-find works too: an edge whose two ends are already connected closes a cycle. Grey and black aren't needed, because every edge goes both ways.</p>
+<h3>Questions that are topological sort</h3>
+<ul><li><b>Course schedule</b>: can all courses be finished? That's "is there a cycle?". Course schedule II asks for an order.</li><li><b>Build order</b>: packages and their dependencies.</li><li><b>Alien dictionary</b>: compare neighbouring words to find rules between letters, then sort the letters.</li><li><b>Parallel courses</b>: the fewest terms is the number of levels in Kahn's algorithm.</li></ul>
+<p>If the question wants the smallest order in dictionary order, replace the queue with a min-heap.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Getting the edge direction backwards</b><p><code>[a, b]</code> in course schedule means b comes first, so the edge is b → a. Draw one example before coding.</p></div><div class="pit"><b>Using a plain visited set to find directed cycles</b><p>A node finished on another branch then looks like a cycle. Use three states, or Kahn's algorithm.</p></div><div class="pit"><b>Forgetting nodes with no edges</b><p>They have in-degree 0 and belong in the order. Loop over all n nodes, not only those in the edge list.</p></div><div class="pit"><b>Not counting the output</b><p>In Kahn's algorithm a cycle shows only as missing nodes. Compare the length of the order with n.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What's a topological sort, and when does one exist?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's an order of the nodes of a directed graph where every edge points from an earlier node to a later one. It exists exactly when the graph has no directed cycle, so for DAGs, and there can be several valid orders. Finding one takes O(V + E).</p></div></details><details class="iq"><summary><span>How does Kahn's algorithm work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I count each node's in-degree and queue the nodes with in-degree 0. I repeatedly take one, add it to the order and lower the in-degree of its neighbours, queueing any that reach 0. If the order ends up shorter than n, there's a cycle. It's O(V + E).</p></div></details><details class="iq"><summary><span>How do you solve course schedule?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I add an edge from each prerequisite to the course that needs it and run Kahn's algorithm. If every course gets taken, the answer is true. If some are left, they're on or behind a cycle and the answer is false. It's O(V + E) time and space.</p></div></details><details class="iq"><summary><span>How do you detect a cycle in a directed graph with DFS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I give each node three states: unvisited, on the current path and finished. If the DFS meets a node that's on the current path, it has walked back into its own path, which is a cycle. A finished node is safe to skip. It's O(V + E).</p></div></details><details class="iq"><summary><span>How is cycle detection different in an undirected graph?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Every edge goes both ways, so I must ignore the edge back to the node I came from. Reaching any other visited node means a cycle. Union-find also works: if an edge joins two nodes that are already connected, it closes a cycle.</p></div></details><details class="iq"><summary><span>Kahn's algorithm or DFS for topological sort?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I usually choose Kahn's: it's iterative, so a long chain can't overflow the stack, and the cycle check is just a count. DFS is shorter when I already have a recursive walk, and its reversed finishing order is the answer. Both are O(V + E).</p></div></details><details class="iq"><summary><span>How would you return the smallest topological order in dictionary order?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I'd run Kahn's algorithm with a min-heap instead of a queue, so that among the nodes that are ready, the smallest always goes first. That makes it O(V log V + E).</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Graphs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="graphs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A topological order exists only if the directed graph has no cycle.</li><li>Kahn's algorithm: queue the in-degree 0 nodes, and count what comes out.</li><li>DFS needs three states to tell the current path from finished nodes.</li><li>Draw one prerequisite pair to get the edge direction right.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-course-schedule/">Course schedule</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../gr-shortest/"><span>Previous lesson</span><b>Shortest paths: BFS, multi-source BFS and Dijkstra</b></a><a href="../gr-union/"><span>Next lesson</span><b>Union-find: connected components and redundant edges</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Graphs</h2><ul><li><a href="../gr-basics/">Graphs: adjacency lists, matrices and edge lists</a></li><li><a href="../gr-traverse/">BFS and DFS on graphs and grids</a></li><li><a href="../gr-shortest/">Shortest paths: BFS, multi-source BFS and Dijkstra</a></li><li><a href="../gr-union/">Union-find: connected components and redundant edges</a></li><li><a href="../gr-patterns/">Graph problems in disguise</a></li><li><a href="../questions-graphs/">Graphs interview questions</a></li><li><a href="../quiz-graphs/">Graphs quiz</a></li><li><a href="../cards-graphs/">Graphs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

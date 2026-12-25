@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure DevOps Pipelines and Bicep Interview Questions</title>
+<meta name="description" content="Azure DevOps for people who know GitHub Actions: stages, service connections, approvals, templates, three kinds of variables and Bicep.">
+<link rel="canonical" href="__SITE_URL__az-devops/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="az-devops">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Azure DevOps Pipelines and Bicep Interview Questions">
+<meta property="og:description" content="Azure DevOps for people who know GitHub Actions: stages, service connections, approvals, templates, three kinds of variables and Bicep.">
+<meta property="og:url" content="__SITE_URL__az-devops/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Azure DevOps Pipelines and Bicep Interview Questions">
+<meta name="twitter:description" content="Azure DevOps for people who know GitHub Actions: stages, service connections, approvals, templates, three kinds of variables and Bicep.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Azure","item":"__SITE_URL__azure/"},{"@type":"ListItem","position":4,"name":"Azure DevOps and Bicep","item":"__SITE_URL__az-devops/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Azure DevOps and Bicep","description":"Azure DevOps for people who know GitHub Actions: stages, service connections, approvals, templates, three kinds of variables and Bicep.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__az-devops/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#156ce5">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../azure/">Azure</a><span>/</span><span>Services and delivery</span></nav><h1>Azure DevOps and Bicep</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Companies on Azure often use Azure DevOps for code and pipelines. If you know GitHub Actions, you only need the other words and three special features.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>It's the <b>same orchestra with other names</b>: workflow becomes pipeline, job stays job, and between movements there's a conductor who waits for a nod (approval).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Five parts</h3>
+<p><b>Repos</b> (Git), <b>Pipelines</b> (CI/CD), <b>Boards</b> (planning), <b>Artifacts</b> (packages), <b>Test Plans</b>.</p>
+<h3>A pipeline</h3>
+<pre><code>trigger:
+  branches: { include: [main] }
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: orders-common
+  - name: tag
+    value: $(Build.BuildId)
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Image
+        steps:
+          - script: npm ci &amp;&amp; npm test
+            displayName: Test
+          - task: AzureCLI@2
+            displayName: Build the image
+            inputs:
+              azureSubscription: azure-orders
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: az acr build -r shopregistry -t orders:$(tag) .
+
+  - stage: Production
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Deploy
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: azure-orders
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: az containerapp update -n orders -g shop --image shopregistry.azurecr.io/orders:$(tag)</code></pre>
+<div class="tbl"><table><thead><tr><th>Azure DevOps</th><th>GitHub Actions</th></tr></thead><tbody><tr><td>Stage</td><td>Group of jobs</td></tr><tr><td><code>task</code></td><td><code>uses</code></td></tr><tr><td>Service connection</td><td>Secret or OIDC role</td></tr><tr><td>Variable group, Key Vault</td><td>Secrets and variables</td></tr><tr><td>Environment with approvals and checks</td><td>Environment with rules</td></tr><tr><td>Template (<code>extends</code>)</td><td>Reusable workflow</td></tr><tr><td>Agent</td><td>Runner</td></tr></tbody></table></div>
+<h3>What interviewers ask for</h3>
+<ul><li><b>Service connection</b> with workload identity federation, so no secret expires.</li><li><b>Approvals</b> belong to the environment, not to the YAML. Nobody can remove them in a pull request.</li><li><b>Templates</b> with <code>extends</code> make all teams follow the same security steps.</li></ul>
+<h3>Three ways to write variables</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Filled in</th><th>Use</th></tr></thead><tbody><tr><td><code>$(x)</code></td><td>Just before the task runs</td><td>Normal</td></tr><tr><td><code>${{ x }}</code></td><td>When the pipeline is read</td><td>Templates, parameters</td></tr><tr><td><code>$[ x ]</code></td><td>At the start of a job or stage</td><td>Conditions, outputs of others</td></tr></tbody></table></div>
+<h3>Bicep</h3>
+<pre><code>param location string = resourceGroup().location
+param env string
+
+resource store 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'shop${env}${uniqueString(resourceGroup().id)}'
+  location: location
+  sku: { name: 'Standard_ZRS' }
+  kind: 'StorageV2'
+  properties: {
+    allowSharedKeyAccess: false
+    minimumTlsVersion: 'TLS1_2'
+  }
+}
+
+output id string = store.id</code></pre>
+<p>Bicep is translated into ARM templates. There's <b>no state file</b>: Azure itself is the truth. <code>az deployment group what-if</code> shows the changes first.</p>
+<p><b>Bicep or Terraform?</b> Bicep knows new Azure features at once and needs no state. Terraform works across clouds and is better known.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Classic release pipelines for new projects</b><p>They're clicked together and not in Git. Use YAML.</p></div><div class="pit"><b>Secret variables in pull requests from forks</b><p>Leave them off. A stranger could print them.</p></div><div class="pit"><b>The <code>Complete</code> mode in ARM and Bicep deployments</b><p>It deletes everything in the group that isn't in the template. <code>Incremental</code> is the default.</p></div><div class="pit"><b>A service connection for all projects with Owner</b><p>One connection for each project and environment, with few rights.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a service connection?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The stored access of Azure DevOps to another system, such as a subscription. The best type uses federation instead of a secret.</p></div></details><details class="iq"><summary><span>How do you require approval before production?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With an environment that has an approval check. The deployment job uses this environment and waits.</p></div></details><details class="iq"><summary><span>Stage vs job vs step?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Stages are large phases, jobs run on an agent, and steps run one after the other inside a job.</p></div></details><details class="iq"><summary><span>Bicep vs ARM vs Terraform?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>ARM is JSON, and Bicep is the readable language for it. Terraform has its own state and works for many providers.</p></div></details><details class="iq"><summary><span>What are variable groups?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Variables that several pipelines share. They can be connected to Key Vault.</p></div></details><details class="iq"><summary><span>What are pipeline templates for?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For reusing steps, jobs or whole pipelines. With <code>extends</code>, a central team can require certain steps.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Azure mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="azure">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Stages, jobs, steps.</li><li>Approvals are part of the environment.</li><li>Federation instead of secrets.</li><li>Bicep has no state file.</li></ol></div></div></section><nav class="pnav"><a href="../az-compute/"><span>Previous lesson</span><b>Compute, AKS and storage</b></a><a href="../az-trouble/"><span>Next lesson</span><b>Azure situations: what would you do?</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Azure</h2><ul><li><a href="../az-core/">Azure structure, Entra ID and RBAC</a></li><li><a href="../az-net/">Azure networking</a></li><li><a href="../az-compute/">Compute, AKS and storage</a></li><li><a href="../az-trouble/">Azure situations: what would you do?</a></li><li><a href="../questions-azure/">Azure interview questions</a></li><li><a href="../quiz-azure/">Azure quiz</a></li><li><a href="../cards-azure/">Azure flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

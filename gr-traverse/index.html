@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BFS and DFS on Graphs and Grids: Number of Islands</title>
+<meta name="description" content="BFS and DFS on graphs and grids: visited sets, iterative DFS, counting components, number of islands and flood fill, all in O(V + E).">
+<link rel="canonical" href="__SITE_URL__gr-traverse/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gr-traverse">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="BFS and DFS on Graphs and Grids: Number of Islands">
+<meta property="og:description" content="BFS and DFS on graphs and grids: visited sets, iterative DFS, counting components, number of islands and flood fill, all in O(V + E).">
+<meta property="og:url" content="__SITE_URL__gr-traverse/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BFS and DFS on Graphs and Grids: Number of Islands">
+<meta name="twitter:description" content="BFS and DFS on graphs and grids: visited sets, iterative DFS, counting components, number of islands and flood fill, all in O(V + E).">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"__SITE_URL__graphs/"},{"@type":"ListItem","position":4,"name":"BFS and DFS on graphs and grids","item":"__SITE_URL__gr-traverse/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"BFS and DFS on graphs and grids","description":"BFS and DFS on graphs and grids: visited sets, iterative DFS, counting components, number of islands and flood fill, all in O(V + E).","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__gr-traverse/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#3d5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../graphs/">Graphs</a><span>/</span><span>Building and walking</span></nav><h1>BFS and DFS on graphs and grids</h1><p class="lmeta"><span>Lesson 2 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>BFS and DFS are the two ways to walk a graph, and almost every graph question is one of them with a small change. Number of islands, flood fill and counting groups of friends are among the most asked medium questions, and they all follow the same short template.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>BFS is a <b>ripple in a pond</b>: it reaches everything one step away, then everything two steps away. DFS is <b>exploring a maze with a ball of string</b>: you follow one corridor to its end, then go back to the last junction and try the next one. Both leave a mark in every room they've seen, so no room is explored twice.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The visited set</h3>
+<p>Graphs can have cycles. Without a record of what you've seen, a walk around a cycle never ends. Keep a <code>visited</code> set (or an array of booleans), and check it before you go to a neighbour.</p>
+<h3>BFS with a queue</h3>
+<pre><code>function bfs(adj, start) {
+  const visited = new Set([start]);
+  const queue = [start];
+  const order = [];
+  for (let head = 0; head &lt; queue.length; head++) {   // a moving head instead of shift()
+    const node = queue[head];
+    order.push(node);
+    for (const next of adj[node]) {
+      if (!visited.has(next)) {
+        visited.add(next);                            // mark when you push
+        queue.push(next);
+      }
+    }
+  }
+  return order;
+}</code></pre>
+<p><b>Mark on push, not on pop.</b> If you mark a node only when it leaves the queue, several neighbours can push it before then, and the queue fills with copies. Marking on push keeps every node in the queue at most once.</p>
+<p><code>queue.shift()</code> in JavaScript moves every other item along, so it costs O(n). A moving <code>head</code> index keeps each step O(1). In Python, use <code>collections.deque</code> and <code>popleft()</code>.</p>
+<h3>DFS: recursive or with a stack</h3>
+<pre><code>function dfs(adj, node, visited) {
+  visited.add(node);
+  for (const next of adj[node]) {
+    if (!visited.has(next)) dfs(adj, next, visited);
+  }
+}</code></pre>
+<p>The recursive version is the shortest, but each call waits on the call stack. A path of 100,000 nodes, or a 1000 × 1000 grid of land, can overflow it. Python's default limit is about 1,000 calls. The iterative version uses your own stack instead:</p>
+<pre><code>function dfsIter(adj, start) {
+  const visited = new Set([start]);
+  const stack = [start];
+  while (stack.length) {
+    const node = stack.pop();
+    for (const next of adj[node]) {
+      if (!visited.has(next)) {
+        visited.add(next);
+        stack.push(next);
+      }
+    }
+  }
+  return visited;
+}</code></pre>
+<p>This is the BFS loop with a stack instead of a queue. It reaches the same nodes in a different order. The order isn't exactly the recursive DFS order, which matters only when a question asks for that order.</p>
+<p>Both cost <b>O(V + E)</b>: every node enters once, and every edge is looked at once from each end.</p>
+<h3>Counting components</h3>
+<p>Loop over every node. Each time you meet one that isn't visited, you've found a new component: count it, then walk all of it.</p>
+<pre><code>function countComponents(n, adj) {
+  const visited = new Array(n).fill(false);
+  let count = 0;
+  for (let s = 0; s &lt; n; s++) {
+    if (visited[s]) continue;
+    count++;
+    visited[s] = true;
+    const stack = [s];
+    while (stack.length) {
+      const node = stack.pop();
+      for (const next of adj[node]) {
+        if (!visited[next]) { visited[next] = true; stack.push(next); }
+      }
+    }
+  }
+  return count;
+}</code></pre>
+<h3>Grids: number of islands</h3>
+<p>An island is a group of <code>"1"</code> cells joined up, down, left or right. It's the same component count, with cells instead of nodes:</p>
+<pre><code>function numIslands(grid) {
+  const R = grid.length, C = grid[0].length;
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let islands = 0;
+  for (let r = 0; r &lt; R; r++) {
+    for (let c = 0; c &lt; C; c++) {
+      if (grid[r][c] !== '1') continue;
+      islands++;
+      grid[r][c] = '0';                               // sink it: the grid is the visited set
+      const stack = [[r, c]];
+      while (stack.length) {
+        const [cr, cc] = stack.pop();
+        for (const [dr, dc] of DIRS) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr &lt; 0 || nr &gt;= R || nc &lt; 0 || nc &gt;= C || grid[nr][nc] !== '1') continue;
+          grid[nr][nc] = '0';
+          stack.push([nr, nc]);
+        }
+      }
+    }
+  }
+  return islands;
+}</code></pre>
+<p>Changing the grid saves the memory of a visited set. Ask first whether you may change the input. If not, copy it or keep a separate <code>seen</code> grid.</p>
+<p><b>Flood fill</b>, as in a paint bucket tool, is one walk from a single cell: every connected cell of the old colour gets the new one. If the new colour equals the old one, return straight away. Otherwise a filled cell still looks unfilled, and the walk never ends.</p>
+<h3>BFS or DFS?</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Use</th></tr></thead><tbody><tr><td>Shortest path, fewest steps, nearest</td><td>BFS</td></tr><tr><td>Is there a path? How many groups?</td><td>Either</td></tr><tr><td>All paths, or backtracking</td><td>DFS</td></tr><tr><td>Cycle detection, topological order</td><td>DFS (or Kahn's BFS)</td></tr></tbody></table></div>
+<p>Complexity: O(V + E) for a graph and O(R·C) for a grid, with O(V) or O(R·C) extra space for the visited set and the queue or stack.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Marking a node when it leaves the queue</b><p>The same node can be pushed many times before then. Mark it as visited when you push it.</p></div><div class="pit"><b>Using shift() on a big queue</b><p>Each shift moves the whole array, so BFS turns O(n²). Use a head index, or a deque in Python.</p></div><div class="pit"><b>Recursive DFS on a large grid</b><p>A long snake of land overflows the call stack. Use an explicit stack.</p></div><div class="pit"><b>Flood fill when the new colour equals the old one</b><p>The cells never look finished and the walk loops forever. Return the image unchanged first.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you count the number of islands in a grid?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I scan every cell. When I find land that I haven't visited, I count an island and run BFS or DFS from it to mark the whole island, either by sinking the cells or with a seen grid. Every cell is handled a constant number of times, so it's O(R·C) time and up to O(R·C) space for the stack.</p></div></details><details class="iq"><summary><span>Why do you mark a node as visited when you push it rather than when you pop it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>So each node enters the queue only once. If I wait until it's popped, several neighbours can push it in the meantime, and the queue can grow to O(E) items instead of O(V). Marking on push keeps the work and the memory at O(V + E) and O(V).</p></div></details><details class="iq"><summary><span>When would you use iterative DFS instead of recursion?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the graph can be deep, such as a long path or a large grid, because each recursive call takes a frame on the call stack. JavaScript engines allow some thousands of frames, and Python about 1,000 by default. With my own stack, the depth is limited only by memory.</p></div></details><details class="iq"><summary><span>How do you count connected components in an undirected graph?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I build an adjacency list and keep a visited array. I loop over every node, and each unvisited one starts a new component, which I walk fully with BFS or DFS. It's O(V + E). Union-find works too, especially if the edges arrive one at a time.</p></div></details><details class="iq"><summary><span>What's the time complexity of BFS and DFS?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>O(V + E) with an adjacency list: every node is pushed once and every edge is checked once from each end. With an adjacency matrix it's O(V²), because finding a node's neighbours scans a whole row.</p></div></details><details class="iq"><summary><span>BFS or DFS: how do you choose?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For the shortest path in an unweighted graph, or anything about the nearest, I use BFS, because it reaches nodes in order of distance. For "is there a path", counting groups or exploring all paths, either works, and DFS is often shorter to write. For very deep graphs I avoid recursive DFS.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Graphs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="graphs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Keep a visited set, and mark nodes when you push them.</li><li>BFS uses a queue, DFS a stack or recursion. Both are O(V + E).</li><li>Count components by starting a walk at each unvisited node.</li><li>In grids, use a directions array and check the bounds first.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-num-islands/">Number of islands</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-flood-fill/">Flood fill</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-rotting-oranges/">Rotting oranges</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-count-components/">Number of connected components</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../gr-basics/"><span>Previous lesson</span><b>Graphs: adjacency lists, matrices and edge lists</b></a><a href="../gr-shortest/"><span>Next lesson</span><b>Shortest paths: BFS, multi-source BFS and Dijkstra</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Graphs</h2><ul><li><a href="../gr-basics/">Graphs: adjacency lists, matrices and edge lists</a></li><li><a href="../gr-shortest/">Shortest paths: BFS, multi-source BFS and Dijkstra</a></li><li><a href="../gr-topo/">Topological sort and cycle detection</a></li><li><a href="../gr-union/">Union-find: connected components and redundant edges</a></li><li><a href="../gr-patterns/">Graph problems in disguise</a></li><li><a href="../questions-graphs/">Graphs interview questions</a></li><li><a href="../quiz-graphs/">Graphs quiz</a></li><li><a href="../cards-graphs/">Graphs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

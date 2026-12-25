@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLI vs SLO vs SLA, Error Budgets and Burn Rate</title>
+<meta name="description" content="Set reliability goals that work: SLI, SLO and SLA, downtime per nine, error budgets, burn rate alerts, and a calculator to try.">
+<link rel="canonical" href="__SITE_URL__mo-slo/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="mo-slo">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SLI vs SLO vs SLA, Error Budgets and Burn Rate">
+<meta property="og:description" content="Set reliability goals that work: SLI, SLO and SLA, downtime per nine, error budgets, burn rate alerts, and a calculator to try.">
+<meta property="og:url" content="__SITE_URL__mo-slo/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SLI vs SLO vs SLA, Error Budgets and Burn Rate">
+<meta name="twitter:description" content="Set reliability goals that work: SLI, SLO and SLA, downtime per nine, error budgets, burn rate alerts, and a calculator to try.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Monitoring and Incidents","item":"__SITE_URL__monitoring/"},{"@type":"ListItem","position":4,"name":"SLOs, error budgets and good alerts","item":"__SITE_URL__mo-slo/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"SLOs, error budgets and good alerts","description":"Set reliability goals that work: SLI, SLO and SLA, downtime per nine, error budgets, burn rate alerts, and a calculator to try.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__mo-slo/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#c34a02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../monitoring/">Monitoring and Incidents</a><span>/</span><span>Reliability</span></nav><h1>SLOs, error budgets and good alerts</h1><p class="lmeta"><span>Lesson 5 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How reliable should the service be?" sounds simple. Whoever answers "100%" is out. SRE interviews are about error budgets and alarms that don't burn people out.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The error budget is <b>pocket money</b>. As long as there's some left, you may take risks. When it's spent, you stay at home and tidy up.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Three abbreviations</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><b>SLI</b></td><td>What you <b>measure</b></td><td>Share of requests under 300 ms without an error</td></tr><tr><td><b>SLO</b></td><td>The <b>goal</b> you set yourself</td><td>99.9% in 30 days</td></tr><tr><td><b>SLA</b></td><td>The <b>contract</b> with customers</td><td>99.5%, otherwise money back</td></tr></tbody></table></div>
+<p>The SLO is stricter than the SLA, so you notice before it gets expensive.</p>
+<h3>The error budget</h3>
+<p>100% minus the SLO. In 30 days:</p>
+<div class="tbl"><table><thead><tr><th>SLO</th><th>Allowed downtime</th></tr></thead><tbody><tr><td>99%</td><td>7 hours 12 minutes</td></tr><tr><td>99.9%</td><td>43 minutes</td></tr><tr><td>99.95%</td><td>22 minutes</td></tr><tr><td>99.99%</td><td>4 minutes</td></tr></tbody></table></div>
+<p>Each nine costs about ten times more. And users on a phone network don't notice the last one.</p>
+<p><b>Budget left</b>: release quickly, try things. <b>Budget used up</b>: reliability comes before new features. Product and engineering agree on that <b>beforehand</b>.</p>
+<h3>When to wake someone</h3>
+<p>Only if users are suffering <b>and</b> a person has to act now. High CPU isn't a reason if nobody notices it.</p>
+<p><b>Burn rate</b>: how fast is the budget being used? 1 means it lasts exactly 30 days.</p>
+<div class="tbl"><table><thead><tr><th>Burn rate</th><th>Budget used up after</th><th>Reaction</th></tr></thead><tbody><tr><td>14.4</td><td>About 2 days</td><td>Call someone now</td></tr><tr><td>6</td><td>5 days</td><td>Call someone soon</td></tr><tr><td>1</td><td>30 days</td><td>A ticket for tomorrow</td></tr></tbody></table></div>
+<p>Use two windows, such as 1 hour <b>and</b> 5 minutes. The long one shows that it's serious, the short one that it's still going on.</p>
+<h3>Every alarm needs</h3>
+<ul><li>a symptom that users feel</li><li>a link to a <b>runbook</b>: what to check, what to do</li><li>an owner</li></ul>
+<p>If an alarm is ignored three times, fix it or delete it.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>100% as a goal</b><p>It's impossible and stops every change. Your users' network isn't at 100% either.</p></div><div class="pit"><b>Alarms on causes: "CPU over 80%"</b><p>It's often harmless, and real problems have other causes. Set alarms on symptoms.</p></div><div class="pit"><b>Measuring only inside the data centre</b><p>DNS, CDN and certificate can be broken. Also test from outside.</p></div><div class="pit"><b>Dependencies</b><p>Five services one after the other at 99.9% give only about 99.5%.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>SLI vs SLO vs SLA?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The SLI is the measured value, the SLO is the internal goal and the SLA is the contract with consequences.</p></div></details><details class="iq"><summary><span>What is an error budget?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The allowed share of failures, 100% minus the SLO. It decides whether the team releases features or works on stability.</p></div></details><details class="iq"><summary><span>Why not 100% availability?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The cost rises extremely, every change would be forbidden, and users wouldn't notice the difference.</p></div></details><details class="iq"><summary><span>What makes a good alert?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It reports a symptom for users, needs action now, has a runbook and an owner. Everything else is a ticket or a dashboard.</p></div></details><details class="iq"><summary><span>What is alert fatigue?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>So many alarms that people ignore them, including the important one. Remove, group or improve alarms.</p></div></details><details class="iq"><summary><span>What is a burn rate alert?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>It measures how fast the budget is being used. A fast burn wakes someone, a slow one creates a ticket.</p></div></details><details class="iq"><summary><span>DevOps vs SRE?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>DevOps is a culture of shared responsibility for building and running. SRE is one way to do it, with software methods, SLOs and error budgets.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Monitoring and Incidents mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="monitoring">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Measure what users feel.</li><li>The budget decides between speed and stability.</li><li>Wake people only for symptoms.</li><li>Every alarm has a runbook.</li></ol></div></div></section><nav class="pnav"><a href="../mo-logs/"><span>Previous lesson</span><b>Logging and tracing in practice</b></a><a href="../mo-incident/"><span>Next lesson</span><b>Incidents and postmortems</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Monitoring and Incidents</h2><ul><li><a href="../mo-basics/">Metrics, logs and traces</a></li><li><a href="../mo-prom/">Prometheus and PromQL</a></li><li><a href="../mo-grafana/">Dashboards and alert routing</a></li><li><a href="../mo-logs/">Logging and tracing in practice</a></li><li><a href="../mo-incident/">Incidents and postmortems</a></li><li><a href="../mo-load/">Load tests and capacity</a></li><li><a href="../questions-monitoring/">Monitoring and Incidents interview questions</a></li><li><a href="../quiz-monitoring/">Monitoring and Incidents quiz</a></li><li><a href="../cards-monitoring/">Monitoring and Incidents flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular CDK and Angular Aria: Accessible UI Explained</title>
+<meta name="description" content="Build accessible dialogs and tabs in Angular with the CDK and Angular Aria: focus management, keyboard support and screen reader messages.">
+<link rel="canonical" href="__SITE_URL__ng-cdk/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-cdk">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular CDK and Angular Aria: Accessible UI Explained">
+<meta property="og:description" content="Build accessible dialogs and tabs in Angular with the CDK and Angular Aria: focus management, keyboard support and screen reader messages.">
+<meta property="og:url" content="__SITE_URL__ng-cdk/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular CDK and Angular Aria: Accessible UI Explained">
+<meta name="twitter:description" content="Build accessible dialogs and tabs in Angular with the CDK and Angular Aria: focus management, keyboard support and screen reader messages.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"__SITE_URL__angular/"},{"@type":"ListItem","position":4,"name":"Accessible UI with the CDK and Angular Aria","item":"__SITE_URL__ng-cdk/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Accessible UI with the CDK and Angular Aria","description":"Build accessible dialogs and tabs in Angular with the CDK and Angular Aria: focus management, keyboard support and screen reader messages.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ng-cdk/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Building apps</span></nav><h1>Accessible UI with the CDK and Angular Aria</h1><p class="lmeta"><span>Lesson 18 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Build a modal" and "make this dropdown accessible" are popular tasks. Knowing which parts Angular already gives you saves time, and knowing why they're needed is what gets you the job.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The CDK is a <b>box of tested car parts</b> without paint: brakes, steering, seat belts. You choose the colour. Building your own brakes is possible, and it's rarely a good idea.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Three layers</h3>
+<div class="tbl"><table><thead><tr><th>Package</th><th>Gives you</th><th>Looks</th></tr></thead><tbody><tr><td><code>@angular/aria</code></td><td>Accessible patterns as directives: tabs, menu, listbox, combobox, tree, grid, accordion, toolbar</td><td>None</td></tr><tr><td><code>@angular/cdk</code></td><td>Overlays, dialogs, focus, drag and drop, virtual scrolling</td><td>None</td></tr><tr><td><code>@angular/material</code></td><td>Finished components</td><td>Material Design</td></tr></tbody></table></div>
+<p>Angular Aria is stable since Angular 22. It handles roles, states, keyboard use and focus. You write the HTML and CSS.</p>
+<pre><code>import { Component } from '@angular/core';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+
+@Component({
+  selector: 'app-product-tabs',
+  imports: [Tabs, TabList, Tab, TabPanel, TabContent],
+  template: `
+    &lt;div ngTabs&gt;
+      &lt;div ngTabList selectedTab="details" aria-label="Product"&gt;
+        &lt;button ngTab value="details"&gt;Details&lt;/button&gt;
+        &lt;button ngTab value="reviews"&gt;Reviews&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div ngTabPanel value="details"&gt;&lt;ng-template ngTabContent&gt;Size and weight&lt;/ng-template&gt;&lt;/div&gt;
+      &lt;div ngTabPanel value="reviews"&gt;&lt;ng-template ngTabContent&gt;Four stars&lt;/ng-template&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  `,
+})
+export class ProductTabs {}</code></pre>
+<h3>A dialog</h3>
+<pre><code>import { Component, inject } from '@angular/core';
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+
+@Component({
+  selector: 'app-confirm',
+  template: `
+    &lt;h2 id="confirm-title"&gt;Delete {{ data.name }}?&lt;/h2&gt;
+    &lt;p&gt;You can’t undo this.&lt;/p&gt;
+    &lt;button type="button" (click)="ref.close(false)"&gt;Keep it&lt;/button&gt;
+    &lt;button type="button" (click)="ref.close(true)"&gt;Delete&lt;/button&gt;
+  `,
+})
+export class Confirm {
+  ref = inject&lt;DialogRef&lt;boolean&gt;&gt;(DialogRef);
+  data = inject&lt;{ name: string }&gt;(DIALOG_DATA);
+}
+
+@Component({ selector: 'app-files', template: `&lt;button type="button" (click)="remove()"&gt;Delete file&lt;/button&gt;` })
+export class Files {
+  private dialog = inject(Dialog);
+  remove() {
+    this.dialog
+      .open&lt;boolean&gt;(Confirm, { data: { name: 'report.pdf' }, ariaLabelledBy: 'confirm-title' })
+      .closed.subscribe(ok =&gt; console.log(ok ? 'delete' : 'keep'));
+  }
+}</code></pre>
+<p>The CDK dialog does what people forget: it moves focus in, <b>keeps it inside</b>, closes with Escape, stops background scrolling, and returns focus to the button afterwards.</p>
+<h3>Small helpers</h3>
+<ul><li><code>LiveAnnouncer.announce('3 results')</code> tells screen readers about a change on the page.</li><li><code>cdkTrapFocus</code> keeps focus inside an element.</li><li><code>FocusMonitor</code> tells you whether focus came from the keyboard or the mouse.</li><li><code>cdk-virtual-scroll-viewport</code> shows only the visible rows.</li></ul>
+<h3>After a route change</h3>
+<p>The browser doesn't announce a new page in a single-page app. Give each route a <code>title</code>, then move focus to the main heading when navigation ends.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A clickable div as a button</b><p>No keyboard, no role, no focus. Use <code>&lt;button&gt;</code>.</p></div><div class="pit"><b><code>role="menu"</code> for a list of links</b><p>That role promises arrow-key behaviour. A <code>nav</code> with links is enough.</p></div><div class="pit"><b>A dialog without a name</b><p>Screen readers only say "dialog". Point <code>aria-labelledby</code> to its heading.</p></div><div class="pit"><b>Removing the focus outline</b><p>Keyboard users lose their place. Style <code>:focus-visible</code> instead.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is the Angular CDK?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A set of behaviours without styling: overlays, dialogs, focus management, drag and drop, virtual scrolling. Angular Material is built on it, and it's the base for your own design system.</p></div></details><details class="iq"><summary><span>CDK vs Angular Aria vs Material?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Aria gives accessible patterns such as tabs and menus as directives. The CDK gives lower-level behaviour such as overlays. Material gives finished components with a design.</p></div></details><details class="iq"><summary><span>What must an accessible modal do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Have the dialog role and a name, take focus when it opens, keep it inside, close with Escape, make the background inert and return focus to where it was.</p></div></details><details class="iq"><summary><span>How do you make a single-page app accessible on navigation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Set the page title per route, move focus to the new page's heading or main region, and offer a skip link.</p></div></details><details class="iq"><summary><span>How do you test accessibility?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Automated checks with axe in unit or end-to-end tests, then by hand: use only the keyboard, and try a screen reader on the main flows. Tools find only part of the problems.</p></div></details><details class="iq"><summary><span>How would you build a design system on Angular?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Native elements first, then Aria and CDK for behaviour, CSS variables for design tokens, and Storybook with accessibility checks. Wrap them in components with small, stable APIs.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Start with native elements.</li><li>Aria for patterns, the CDK for behaviour, Material for a finished look.</li><li>A modal has to manage focus.</li><li>Announce changes people can't see.</li><li>Test with a keyboard.</li></ol></div></div></section><nav class="pnav"><a href="../ng-state/"><span>Previous lesson</span><b>State management: services, NgRx and SignalStore</b></a><a href="../ng-perf/"><span>Next lesson</span><b>Performance: defer, SSR and hydration</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

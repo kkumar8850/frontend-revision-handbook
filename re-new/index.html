@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React 19.3 and 19.2: What Is New</title>
+<meta name="description" content="What's new in React 19.2 and 19.3: Activity, useEffectEvent, View Transitions and more, with what each replaces and the interview answers to give.">
+<link rel="canonical" href="__SITE_URL__re-new/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-new">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="React 19.3 and 19.2: What Is New">
+<meta property="og:description" content="What's new in React 19.2 and 19.3: Activity, useEffectEvent, View Transitions and more, with what each replaces and the interview answers to give.">
+<meta property="og:url" content="__SITE_URL__re-new/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React 19.3 and 19.2: What Is New">
+<meta name="twitter:description" content="What's new in React 19.2 and 19.3: Activity, useEffectEvent, View Transitions and more, with what each replaces and the interview answers to give.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"React","item":"__SITE_URL__react/"},{"@type":"ListItem","position":4,"name":"What's new: React 19.2 and 19.3","item":"__SITE_URL__re-new/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"What's new: React 19.2 and 19.3","description":"What's new in React 19.2 and 19.3: Activity, useEffectEvent, View Transitions and more, with what each replaces and the interview answers to give.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__re-new/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#097a9f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Async UI and React 19</span></nav><h1>What's new: React 19.2 and 19.3</h1><p class="lmeta"><span>Lesson 27 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What's new in React?" is an easy question to prepare and a quick way to show that you keep up. It also helps to know which older workarounds these features replace.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>React 19.0 changed how <b>data and forms</b> work. The releases since then are about <b>polish</b>: hiding screens without losing them (Activity), moving smoothly between them (View Transitions), and small tools that remove awkward workarounds.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>Version</th><th>Released</th><th>Headline</th></tr></thead><tbody><tr><td>19.0</td><td>December 2024</td><td>Actions, <code>use</code>, ref as a prop, Server Components stable</td></tr><tr><td>19.2</td><td>October 2025</td><td><code>&lt;Activity&gt;</code>, <code>useEffectEvent</code>, <code>cacheSignal</code>, partial pre-rendering</td></tr><tr><td>19.3</td><td>September 2026</td><td><code>&lt;ViewTransition&gt;</code> and Fragment refs stable, <code>browser()</code>, Trusted Types</td></tr></tbody></table></div>
+<h3>Activity: hide without destroying</h3>
+<pre><code>&lt;Activity mode={tab === 'posts' ? 'visible' : 'hidden'}&gt;
+  &lt;Posts /&gt;
+&lt;/Activity&gt;</code></pre>
+<div class="tbl"><table><thead><tr><th></th><th><code>{show &amp;&amp; &lt;Posts /&gt;}</code></th><th><code>&lt;Activity mode="hidden"&gt;</code></th></tr></thead><tbody><tr><td>State and typed text</td><td>Lost</td><td>Kept</td></tr><tr><td>DOM</td><td>Removed</td><td>Kept, with <code>display: none</code></td></tr><tr><td>Effects</td><td>Cleaned up</td><td>Cleaned up, and started again when shown</td></tr><tr><td>Rendering while hidden</td><td>None</td><td>At low priority</td></tr></tbody></table></div>
+<p>It suits tabs, back navigation and preparing the next screen. Because effects are cleaned up, a hidden video player should pause in its cleanup.</p>
+<h3>useEffectEvent: read the latest without re-running</h3>
+<pre><code>function Room({ roomId, theme }) {
+  const onConnected = useEffectEvent(() =&gt; showToast('Connected', theme));   // always the latest theme
+  useEffect(() =&gt; {
+    const c = connect(roomId);
+    c.on('connected', onConnected);
+    return () =&gt; c.close();
+  }, [roomId]);                       // changing the theme doesn't reconnect
+}</code></pre>
+<p>Call it only from effects, and don't add it to the dependencies. Don't use it just to silence the linter.</p>
+<h3>ViewTransition: animate changes</h3>
+<pre><code>import { ViewTransition, startTransition, addTransitionType } from 'react';
+
+&lt;ViewTransition key={index} enter={{ next: 'from-right', previous: 'from-left' }}&gt;
+  &lt;Slide index={index} /&gt;        {/* a new key means: the old one exits, the new one enters */}
+&lt;/ViewTransition&gt;
+
+const next = () =&gt; startTransition(() =&gt; {
+  addTransitionType('next');
+  setIndex(i =&gt; i + 1);
+});</code></pre>
+<p>It uses the browser's View Transition API, and cross-fades by default. It handles four cases: <code>enter</code>, <code>exit</code>, <code>update</code> and <code>share</code> (the same <code>name</code> in two places, such as a thumbnail growing into a photo). It <b>only</b> animates transitions, Suspense reveals and deferred updates. A normal <code>setState</code> doesn't animate, so typing stays immediate. Respect reduced-motion settings in your CSS.</p>
+<h3>Fragment refs</h3>
+<pre><code>const ref = useRef(null);
+&lt;Fragment ref={ref}&gt;{children}&lt;/Fragment&gt;
+ref.current.focus();                          // the first focusable element inside
+ref.current.observeUsing(intersectionObserver);</code></pre>
+<p>You can observe, measure or focus a group of elements without adding a wrapper <code>div</code>.</p>
+<h3>browser(): client-only rendering without a mismatch</h3>
+<pre><code>import { use } from 'react';
+import { browser } from 'react-dom';
+
+function LocalTime() {
+  use(browser());                 // suspends on the server, so the Suspense fallback is in the HTML
+  return new Date().toLocaleTimeString();
+}</code></pre>
+<p>It replaces the pattern of a <code>mounted</code> state set in an effect.</p>
+<h3>Smaller things</h3>
+<ul><li>Server Components can render a Context imported from a <code>'use client'</code> file directly, without a wrapper provider.</li><li>Independent transitions no longer block each other.</li><li>Trusted Types values are passed to the DOM unchanged, so <code>require-trusted-types-for 'script'</code> works.</li><li><code>cacheSignal()</code> gives Server Components a signal to cancel work that's no longer needed.</li></ul>
+<h3>Security reminder</h3>
+<p>In December 2025, a critical flaw in React Server Components (CVE-2025-55182) allowed remote code execution on unpatched servers. Apps that only run in the browser weren't affected. It's a good example of why framework updates can't wait for the next quarter.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Expecting every state change to animate</b><p><code>&lt;ViewTransition&gt;</code> ignores urgent updates. Use <code>startTransition</code>.</p></div><div class="pit"><b>Leaving media playing in a hidden Activity</b><p>The DOM stays, so pause it in an effect cleanup.</p></div><div class="pit"><b>Using useEffectEvent to hide a dependency</b><p>If the effect should react to a value, keep it in the dependencies.</p></div><div class="pit"><b>Upgrading for features and skipping patches</b><p>Security fixes come in patch releases. Follow them closely if you use Server Components.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is the Activity component for?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Hiding part of the interface while keeping its state and DOM. Effects are cleaned up while it's hidden, and it renders at low priority. Tabs, back navigation and pre-rendering the next screen are typical uses.</p></div></details><details class="iq"><summary><span>What problem does useEffectEvent solve?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An effect sometimes needs the latest value of something without restarting when it changes. An effect event reads the latest props and state but isn't a dependency, so the effect runs only for the values that matter.</p></div></details><details class="iq"><summary><span>How do View Transitions work in React?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>You wrap an element in <code>&lt;ViewTransition&gt;</code>. When a transition, Suspense reveal or deferred update changes it, React uses the browser's View Transition API to animate between the two states. Types added with <code>addTransitionType</code> let you vary the animation.</p></div></details><details class="iq"><summary><span>How do you render something only on the client without a hydration mismatch?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>In 19.3, call <code>use(browser())</code> inside a Suspense boundary: the server sends the fallback and the client renders the content. Before that, you set a <code>mounted</code> state in an effect or disabled server rendering for the component.</p></div></details><details class="iq"><summary><span>What changed in React 19 compared with 18?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Actions with <code>useActionState</code>, <code>useFormStatus</code> and <code>useOptimistic</code>, the <code>use</code> API, ref as a normal prop, metadata tags in components, better hydration errors and stable Server Components. <code>ReactDOM.render</code>, string refs and <code>propTypes</code> checks were removed.</p></div></details><details class="iq"><summary><span>How do you keep a React app's version up to date safely?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Apply security patches at once and minor versions regularly. Read the release notes, let automated tests and a preview deployment check the upgrade, fix deprecation warnings before a major version, and use the official codemods.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a React mock interview with your voice.</p><a class="cta" href="../react-mock-interview/" data-mock="react">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Activity hides UI and keeps its state.</li><li>useEffectEvent reads the latest values without re-running an effect.</li><li>ViewTransition animates transitions, not urgent updates.</li><li><code>use(browser())</code> replaces the mounted-state workaround.</li><li>Patch Server Components quickly.</li></ol></div></div></section><nav class="pnav"><a href="../re-react19/"><span>Previous lesson</span><b>React 19 and the React Compiler</b></a><a href="../re-rsc/"><span>Next lesson</span><b>SSR, hydration and Server Components</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-class/">Class components and lifecycle methods</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-context/">Context in depth</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-query/">TanStack Query in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-output/">Predict the output: React snippets</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../re-solved/">Solved machine coding: search, infinite scroll and modal</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

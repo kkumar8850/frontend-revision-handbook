@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy as Code, Runtime Security and Zero Trust</title>
+<meta name="description" content="Enforce rules in CI, in the cluster and in the cloud, watch containers at runtime, and know what to do when an attack is running.">
+<link rel="canonical" href="__SITE_URL__ds-policy/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ds-policy">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Policy as Code, Runtime Security and Zero Trust">
+<meta property="og:description" content="Enforce rules in CI, in the cluster and in the cloud, watch containers at runtime, and know what to do when an attack is running.">
+<meta property="og:url" content="__SITE_URL__ds-policy/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Policy as Code, Runtime Security and Zero Trust">
+<meta name="twitter:description" content="Enforce rules in CI, in the cluster and in the cloud, watch containers at runtime, and know what to do when an attack is running.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"DevSecOps","item":"__SITE_URL__devsecops/"},{"@type":"ListItem","position":4,"name":"Policy as code and runtime security","item":"__SITE_URL__ds-policy/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Policy as code and runtime security","description":"Enforce rules in CI, in the cluster and in the cloud, watch containers at runtime, and know what to do when an attack is running.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ds-policy/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0c7f75">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../devsecops/">DevSecOps</a><span>/</span><span>Enforcing and proving</span></nav><h1>Policy as code and runtime security</h1><p class="lmeta"><span>Lesson 3 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Rules in a wiki don't stop anyone. Interviewers ask how you enforce "no public buckets", and how you notice an attack that's already running.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Policy as code is a <b>turnstile</b>: without a valid ticket you can't get through, and nobody has to argue. Runtime security is the <b>camera</b> behind it, for those who climbed over.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Checks at three points</h3>
+<div class="tbl"><table><thead><tr><th>Where</th><th>Example</th><th>Tool</th></tr></thead><tbody><tr><td>In the pull request</td><td>Terraform opens port 22 to everyone</td><td>Checkov, Trivy, Conftest</td></tr><tr><td>At the entrance of the cluster</td><td>Image without a signature</td><td>Kyverno, Gatekeeper</td></tr><tr><td>In the cloud account</td><td>Someone creates a public bucket by hand</td><td>SCP, Azure Policy, AWS Config</td></tr></tbody></table></div>
+<p>You need all three. The first gives fast feedback, and the others can't be bypassed.</p>
+<h3>A rule in Kubernetes, without extra tools</h3>
+<pre><code>apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: no-latest-tag }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - { apiGroups: [apps], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [deployments] }
+  validations:
+    - expression: "object.spec.template.spec.containers.all(c, !c.image.endsWith(':latest') &amp;&amp; c.image.contains(':'))"
+      message: "Use a fixed image version, not latest."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: no-latest-tag }
+spec:
+  policyName: no-latest-tag
+  validationActions: [Deny]</code></pre>
+<p>Start with <code>Warn</code> or <code>Audit</code>, look at what would be refused, and switch to <code>Deny</code> later.</p>
+<h3>What happens at runtime?</h3>
+<p><b>Falco</b>, Tetragon and similar tools watch system calls with <b>eBPF</b> and report unusual things:</p>
+<ul><li>a shell starts in a web server container</li><li>a process reads <code>/etc/shadow</code></li><li>a pod connects to an unknown address</li></ul>
+<p>Because containers do the same thing every day, deviations are easy to see.</p>
+<h3>An attack is running. What now?</h3>
+<ol><li><b>Isolate, don't delete</b>: a network policy that blocks everything, and take the pod out of the Service by changing its label.</li><li><b>Save evidence</b>: logs, a snapshot of the disk, the list of processes.</li><li><b>Replace all secrets</b> that the pod could read.</li><li>Find the way in, close it, and start from a clean image.</li><li>Inform the right people. Data protection laws set deadlines, for example 72 hours in the GDPR.</li></ol>
+<h3>Zero trust</h3>
+<p>"Inside the network" is no longer a reason for trust. Every request is checked: who, from which device, for what? In practice: mTLS between services, short-lived identities, network policies, and access for people through a proxy with single sign-on instead of a VPN for everything.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Policies without an exception process</b><p>At 3 a.m. somebody switches off everything. Plan a documented emergency way.</p></div><div class="pit"><b><code>failurePolicy: Fail</code> for your own webhook with one replica</b><p>If the webhook is down, nothing can be deployed. Exclude system namespaces and run several replicas.</p></div><div class="pit"><b>Deleting the hacked pod at once</b><p>The evidence is gone, and the attacker comes back through the same hole.</p></div><div class="pit"><b>Alarms that nobody reads</b><p>Start with five rules that are almost always right.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is policy as code?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Rules are written as code, versioned, tested and enforced automatically, for example in CI and at the entrance of the cluster.</p></div></details><details class="iq"><summary><span>OPA Gatekeeper vs Kyverno?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Gatekeeper uses the language Rego and fits complex rules. Kyverno writes policies in YAML and can also change or create objects. Simple checks work with the built-in ValidatingAdmissionPolicy.</p></div></details><details class="iq"><summary><span>What does Falco do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It watches system calls on the nodes and reports behaviour that doesn't fit, such as a shell in a container.</p></div></details><details class="iq"><summary><span>A container has been compromised. What do you do?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Isolate it, save evidence, replace its secrets, find and close the way in, and deploy a clean version. I don't delete it first.</p></div></details><details class="iq"><summary><span>What is zero trust?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>No trust because of the network location. Every access is checked by identity, device and context, with as few rights as possible.</p></div></details><details class="iq"><summary><span>How do you introduce new policies without stopping everyone?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>First only report, fix existing violations with the teams, then block, with a documented way for exceptions.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a DevSecOps mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="devsecops">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Check in CI and at the entrance.</li><li>Warn first, then deny.</li><li>Isolate before you delete.</li><li>The network isn't a reason for trust.</li></ol></div></div></section><nav class="pnav"><a href="../ds-secrets/"><span>Previous lesson</span><b>Managing secrets</b></a><a href="../ds-cloud/"><span>Next lesson</span><b>Hardening and compliance</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in DevSecOps</h2><ul><li><a href="../ds-shift/">Security in the whole process</a></li><li><a href="../ds-secrets/">Managing secrets</a></li><li><a href="../ds-cloud/">Hardening and compliance</a></li><li><a href="../questions-devsecops/">DevSecOps interview questions</a></li><li><a href="../quiz-devsecops/">DevSecOps quiz</a></li><li><a href="../cards-devsecops/">DevSecOps flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

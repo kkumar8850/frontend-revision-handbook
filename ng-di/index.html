@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular Dependency Injection Interview Questions</title>
+<meta name="description" content="Angular dependency injection: providedIn root, hierarchical injectors, inject() vs constructor, InjectionToken, and one service per component.">
+<link rel="canonical" href="__SITE_URL__ng-di/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-di">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular Dependency Injection Interview Questions">
+<meta property="og:description" content="Angular dependency injection: providedIn root, hierarchical injectors, inject() vs constructor, InjectionToken, and one service per component.">
+<meta property="og:url" content="__SITE_URL__ng-di/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Dependency Injection Interview Questions">
+<meta name="twitter:description" content="Angular dependency injection: providedIn root, hierarchical injectors, inject() vs constructor, InjectionToken, and one service per component.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"__SITE_URL__angular/"},{"@type":"ListItem","position":4,"name":"Dependency injection","item":"__SITE_URL__ng-di/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Dependency injection","description":"Angular dependency injection: providedIn root, hierarchical injectors, inject() vs constructor, InjectionToken, and one service per component.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ng-di/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Services and data</span></nav><h1>Dependency injection</h1><p class="lmeta"><span>Lesson 10 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Dependency injection is what most separates Angular from React and Vue. Interviewers check that you know <b>where</b> an instance lives and how to swap it, not only that you can inject a service.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Ordering from <b>room service</b>. You ask for tea and don't care who makes it. Your floor's kitchen is asked first, then the hotel's main kitchen. Put a different cook on one floor, and only the rooms there get different tea.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+export const API_URL = new InjectionToken&lt;string&gt;('API_URL');
+
+interface Item { id: number; price: number }
+
+@Injectable({ providedIn: 'root' })
+export class CartStore {
+  private http = inject(HttpClient);
+  private url = inject(API_URL);
+  private _items = signal&lt;Item[]&gt;([]);
+
+  items = this._items.asReadonly();
+  total = computed(() =&gt; this._items().reduce((sum, i) =&gt; sum + i.price, 0));
+
+  add(item: Item) {
+    this._items.update(list =&gt; [...list, item]);
+    return this.http.post(`${this.url}/cart`, item);
+  }
+}</code></pre>
+<p><code>providedIn: 'root'</code> creates one shared instance and removes the service from the bundle if nobody uses it. Angular 22 adds <code>@Service()</code>, a shorter way to write the same thing.</p>
+<h3>Ways to provide a value</h3>
+<div class="tbl"><table><thead><tr><th>Provider</th><th>Meaning</th></tr></thead><tbody><tr><td><code>{ provide: Logger, useClass: RemoteLogger }</code></td><td>Create this class instead</td></tr><tr><td><code>{ provide: API_URL, useValue: '/api' }</code></td><td>Use this value</td></tr><tr><td><code>{ provide: Cache, useFactory: createCache }</code></td><td>Call this function, which can <code>inject()</code></td></tr><tr><td><code>{ provide: OldApi, useExisting: NewApi }</code></td><td>Another name for the same instance</td></tr></tbody></table></div>
+<p>Interfaces disappear at runtime, so they can't be tokens. That's what <code>InjectionToken</code> is for. <code>multi: true</code> collects many values under one token.</p>
+<h3>The lookup</h3>
+<ol><li>The <b>element injectors</b>: this component's <code>providers</code>, then its parents' up the tree.</li><li>The <b>environment injectors</b>: the lazy route's <code>providers</code>, then the application's.</li><li>Nothing found: NG0201, "No provider found".</li></ol>
+<p>So the same service can be one instance per application, per route or per component. Providing an <code>OrderForm</code> service on a component gives each copy of that component its own, destroyed with it.</p>
+<h3>Injection context</h3>
+<p><code>inject()</code> works only while Angular is creating something: in field initialisers, constructors, factories, functional guards and interceptors. In a click handler or after an <code>await</code>, it throws NG0203. Inject into a field first.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Adding a root service to a component's <code>providers</code></b><p>You get a second, separate instance, and state seems to disappear.</p></div><div class="pit"><b>Calling <code>inject()</code> in an event handler</b><p>There's no injection context. Store the dependency in a field.</p></div><div class="pit"><b>Two services that inject each other</b><p>Angular reports a circular dependency (NG0200). Move the shared part into a third service.</p></div><div class="pit"><b>Forgetting that root services never reset</b><p>After logout they still hold the previous user's data. Add a <code>reset()</code> method.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is dependency injection, and why does Angular use it?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A class asks for what it needs instead of creating it. Angular's injector supplies it. Classes stay loosely coupled, and you can replace a dependency by configuration or in a test.</p></div></details><details class="iq"><summary><span>What does <code>providedIn: 'root'</code> mean?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>One instance for the whole application, created on first use and removed from the bundle if unused. In Angular 22 <code>@Service()</code> is a shorter form.</p></div></details><details class="iq"><summary><span>How does hierarchical injection work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Angular looks in the component's own providers, then up through its parents, then in the route and application injectors. The first match wins, so providers closer to the component override those further away.</p></div></details><details class="iq"><summary><span>How do you get a separate service instance per component?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>List the service in that component's <code>providers</code>. It's created and destroyed with the component and shared with its children.</p></div></details><details class="iq"><summary><span><code>inject()</code> vs constructor injection?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They give the same result. <code>inject()</code> needs no constructor, keeps types simple with inheritance and works in functional guards, interceptors and reusable functions.</p></div></details><details class="iq"><summary><span>What is an InjectionToken?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A token for something that isn't a class, such as a URL, a config object or an interface. It can have a default factory.</p></div></details><details class="iq"><summary><span>What do <code>optional</code>, <code>self</code>, <code>skipSelf</code> and <code>host</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They limit the lookup. <code>optional</code> returns null instead of throwing, <code>self</code> looks only here, <code>skipSelf</code> starts at the parent, and <code>host</code> stops at the host component.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Classes ask for dependencies, and the injector provides them.</li><li>Where you provide decides how many instances exist.</li><li>The closest provider wins.</li><li>Use <code>InjectionToken</code> for values and interfaces.</li><li><code>inject()</code> needs an injection context.</li></ol></div></div></section><nav class="pnav"><a href="../ng-interop/"><span>Previous lesson</span><b>Signals and RxJS together</b></a><a href="../ng-rxjs/"><span>Next lesson</span><b>RxJS that interviews ask about</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

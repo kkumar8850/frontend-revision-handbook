@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Window Functions: RANK vs DENSE_RANK, LAG</title>
+<meta name="description" content="SQL window functions for testers: PARTITION BY, ROW_NUMBER vs RANK vs DENSE_RANK, top N per group, running totals, LAG, LEAD and shares.">
+<link rel="canonical" href="__SITE_URL__sq-window/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sq-window">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SQL Window Functions: RANK vs DENSE_RANK, LAG">
+<meta property="og:description" content="SQL window functions for testers: PARTITION BY, ROW_NUMBER vs RANK vs DENSE_RANK, top N per group, running totals, LAG, LEAD and shares.">
+<meta property="og:url" content="__SITE_URL__sq-window/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL Window Functions: RANK vs DENSE_RANK, LAG">
+<meta name="twitter:description" content="SQL window functions for testers: PARTITION BY, ROW_NUMBER vs RANK vs DENSE_RANK, top N per group, running totals, LAG, LEAD and shares.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"SQL for Testers","item":"__SITE_URL__sql-testing/"},{"@type":"ListItem","position":4,"name":"Window functions: rank, running totals and the previous row","item":"__SITE_URL__sq-window/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Window functions: rank, running totals and the previous row","description":"SQL window functions for testers: PARTITION BY, ROW_NUMBER vs RANK vs DENSE_RANK, top N per group, running totals, LAG, LEAD and shares.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sq-window/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0878ad">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../sql-testing/">SQL for Testers</a><span>/</span><span>Queries</span></nav><h1>Window functions: rank, running totals and the previous row</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Window functions turn hard questions into short queries: rank customers, compute running totals, compare each month with the one before. Testing rounds ask about them more and more, especially the difference between <code>ROW_NUMBER</code>, <code>RANK</code> and <code>DENSE_RANK</code>.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A window function is <b>a teacher writing each student's rank on their own answer sheet</b>. Every sheet stays on the desk, nothing is grouped together, and each one gets an extra number based on the others.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>GROUP BY vs window</h3>
+<pre><code>-- one row per customer
+SELECT customer_id, SUM(total) FROM orders GROUP BY customer_id;
+
+-- every order stays, with the customer's total next to it
+SELECT id, customer_id, total,
+       SUM(total) OVER (PARTITION BY customer_id) AS customer_total
+FROM orders;</code></pre>
+<p><code>PARTITION BY</code> is like <code>GROUP BY</code>, but the rows aren't collapsed.</p>
+<h3>ROW_NUMBER, RANK, DENSE_RANK</h3>
+<p>For totals 900, 900, 800:</p>
+<div class="tbl"><table><thead><tr><th>total</th><th>ROW_NUMBER</th><th>RANK</th><th>DENSE_RANK</th></tr></thead><tbody><tr><td>900</td><td>1</td><td>1</td><td>1</td></tr><tr><td>900</td><td>2</td><td>1</td><td>1</td></tr><tr><td>800</td><td>3</td><td><b>3</b></td><td><b>2</b></td></tr></tbody></table></div>
+<ul><li><code>ROW_NUMBER</code>: always unique, ties get an arbitrary order unless you add a tie-breaker.</li><li><code>RANK</code>: ties share, then a gap.</li><li><code>DENSE_RANK</code>: ties share, no gap. Use it for "the second highest value".</li></ul>
+<h3>Top 3 orders per city</h3>
+<pre><code>SELECT *
+FROM (
+  SELECT o.id, c.city, o.total,
+         DENSE_RANK() OVER (PARTITION BY c.city ORDER BY o.total DESC) AS place
+  FROM orders o JOIN customers c ON c.id = o.customer_id
+) ranked
+WHERE place &lt;= 3;</code></pre>
+<p>Window functions can't be used in <code>WHERE</code> directly, so wrap them in a subquery or a CTE.</p>
+<h3>Running totals and moving averages</h3>
+<pre><code>SELECT created_at::date AS day,
+       SUM(total) AS sales,
+       SUM(SUM(total)) OVER (ORDER BY created_at::date) AS running_total,
+       AVG(SUM(total)) OVER (ORDER BY created_at::date
+                             ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7_days
+FROM orders
+GROUP BY created_at::date;</code></pre>
+<p>The <code>ROWS BETWEEN</code> part is the <b>frame</b>: which rows around the current one are used.</p>
+<h3>The previous and next row: LAG and LEAD</h3>
+<pre><code>SELECT month, sales,
+       LAG(sales) OVER (ORDER BY month) AS last_month,
+       ROUND(100.0 * (sales - LAG(sales) OVER (ORDER BY month))
+             / LAG(sales) OVER (ORDER BY month), 1) AS growth_pct
+FROM monthly_sales;</code></pre>
+<p>The first month has no previous row, so <code>LAG</code> gives <code>NULL</code>.</p>
+<h3>Share of the total</h3>
+<pre><code>SELECT city, SUM(total) AS sales,
+       ROUND(100.0 * SUM(total) / SUM(SUM(total)) OVER (), 1) AS pct
+FROM orders o JOIN customers c ON c.id = o.customer_id
+GROUP BY city;</code></pre>
+<p><code>OVER ()</code> with nothing inside means "all rows".</p>
+<h3>Testing with window functions</h3>
+<ul><li>Find the latest row per key, to check that an update created a new version.</li><li>Find gaps in sequences: <code>id - LAG(id) OVER (ORDER BY id) &gt; 1</code>.</li><li>Compare each day's count with the previous day's to spot a load that's missing data.</li></ul>
+<p>Window functions work in PostgreSQL, MySQL 8, SQL Server, Oracle and SQLite.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>ROW_NUMBER</code> when ties matter</b><p>Two equal values get different numbers, and one of them is dropped.</p></div><div class="pit"><b>Using a window function in <code>WHERE</code></b><p>It's not allowed. Filter in an outer query.</p></div><div class="pit"><b>Forgetting <code>ORDER BY</code> in the window</b><p>Running totals and <code>LAG</code> need an order, or the result is undefined.</p></div><div class="pit"><b>Integer division for percentages</b><p><code>100 * 1 / 3</code> is 33 in some databases. Multiply by <code>100.0</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a window function?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A function that computes a value over a set of rows related to the current row, without collapsing them like <code>GROUP BY</code>. It uses <code>OVER</code>, with optional <code>PARTITION BY</code>, <code>ORDER BY</code> and a frame.</p></div></details><details class="iq"><summary><span>ROW_NUMBER vs RANK vs DENSE_RANK?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>ROW_NUMBER</code> gives unique numbers. <code>RANK</code> gives ties the same number and leaves gaps. <code>DENSE_RANK</code> gives ties the same number without gaps.</p></div></details><details class="iq"><summary><span>How do you get the top 3 per group?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Rank within each group with <code>DENSE_RANK() OVER (PARTITION BY group ORDER BY value DESC)</code> in a subquery, and keep rows with rank 3 or less.</p></div></details><details class="iq"><summary><span>How do you calculate a running total?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>SUM(value) OVER (ORDER BY date)</code>, optionally with <code>PARTITION BY</code> for one total per group.</p></div></details><details class="iq"><summary><span>What do LAG and LEAD do?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>They return a value from the previous or next row in the window order, for comparisons such as month-on-month growth.</p></div></details><details class="iq"><summary><span>Why can't you filter on a window function in WHERE?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>WHERE</code> is applied before window functions are calculated. Use a subquery or CTE, or <code>QUALIFY</code> where the database supports it.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a SQL for Testers mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="sql-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>PARTITION BY</code> keeps the rows.</li><li>Ties: <code>RANK</code> leaves gaps, <code>DENSE_RANK</code> doesn't.</li><li><code>SUM() OVER (ORDER BY ...)</code> is a running total.</li><li><code>LAG</code> for the previous row.</li><li>Filter on window results in an outer query.</li></ol></div></div></section><nav class="pnav"><a href="../sq-joins/"><span>Previous lesson</span><b>Joins and subqueries</b></a><a href="../sq-checks/"><span>Next lesson</span><b>Testing data: what to check in the database</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in SQL for Testers</h2><ul><li><a href="../sq-select/">SQL for testers: select, filter, group</a></li><li><a href="../sq-joins/">Joins and subqueries</a></li><li><a href="../sq-checks/">Testing data: what to check in the database</a></li><li><a href="../sq-change/">Changing data safely: inserts, updates, transactions and CTEs</a></li><li><a href="../sq-practice/">Practice queries that interviews ask</a></li><li><a href="../questions-sql-testing/">SQL for Testers interview questions</a></li><li><a href="../quiz-sql-testing/">SQL for Testers quiz</a></li><li><a href="../cards-sql-testing/">SQL for Testers flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

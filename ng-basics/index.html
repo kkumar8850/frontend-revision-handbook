@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular Components, Templates and Data Binding</title>
+<meta name="description" content="Angular components for interviews: the four data bindings, @if, @for and track, standalone components, and property vs attribute binding.">
+<link rel="canonical" href="__SITE_URL__ng-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular Components, Templates and Data Binding">
+<meta property="og:description" content="Angular components for interviews: the four data bindings, @if, @for and track, standalone components, and property vs attribute binding.">
+<meta property="og:url" content="__SITE_URL__ng-basics/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Components, Templates and Data Binding">
+<meta name="twitter:description" content="Angular components for interviews: the four data bindings, @if, @for and track, standalone components, and property vs attribute binding.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"__SITE_URL__angular/"},{"@type":"ListItem","position":4,"name":"Components, templates and data binding","item":"__SITE_URL__ng-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Components, templates and data binding","description":"Angular components for interviews: the four data bindings, @if, @for and track, standalone components, and property vs attribute binding.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ng-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Components and templates</span></nav><h1>Components, templates and data binding</h1><p class="lmeta"><span>Lesson 1 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Angular interviews usually open here: what a component is made of, the four kinds of binding and the built-in control flow. If you can explain current syntax and recognise the older <code>*ngIf</code> style, you sound like someone who works with Angular today.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A component is a <b>shop</b>: the class is the stockroom, the template is the shop window. Property binding puts goods in the window, event binding carries customers' requests to the back. The customer never walks into the stockroom.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>A component is a TypeScript class with a template. Components are <b>standalone</b> by default since Angular 19, so each one lists what its template uses in <code>imports</code>.</p>
+<pre><code>import { Component, computed, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+@Component({
+  selector: 'app-cart',
+  imports: [CurrencyPipe],
+  template: `
+    &lt;h2&gt;Cart ({{ items().length }})&lt;/h2&gt;
+    @for (item of items(); track item.id) {
+      &lt;p&gt;{{ item.name }}: {{ item.price | currency: 'INR' }}&lt;/p&gt;
+    } @empty {
+      &lt;p&gt;Your cart is empty.&lt;/p&gt;
+    }
+    @if (total() &gt; 999) {
+      &lt;p&gt;Free delivery&lt;/p&gt;
+    } @else {
+      &lt;p&gt;Add {{ 1000 - total() | currency: 'INR' }} more for free delivery&lt;/p&gt;
+    }
+    &lt;button type="button" [disabled]="!items().length" (click)="clear()"&gt;Clear&lt;/button&gt;
+  `,
+})
+export class Cart {
+  items = signal([{ id: 1, name: 'Keyboard', price: 899 }]);
+  total = computed(() =&gt; this.items().reduce((sum, i) =&gt; sum + i.price, 0));
+  clear() {
+    this.items.set([]);
+  }
+}</code></pre>
+<h3>The four bindings</h3>
+<div class="tbl"><table><thead><tr><th>Binding</th><th>Syntax</th><th>Direction</th></tr></thead><tbody><tr><td>Interpolation</td><td><code>{{ name() }}</code></td><td>Class to template</td></tr><tr><td>Property</td><td><code>[disabled]="busy()"</code></td><td>Class to template</td></tr><tr><td>Event</td><td><code>(click)="save()"</code></td><td>Template to class</td></tr><tr><td>Two-way</td><td><code>[(ngModel)]="name"</code></td><td>Both</td></tr></tbody></table></div>
+<p><code>[(x)]</code> is short for <code>[x]</code> plus <code>(xChange)</code>. <code>[value]</code> sets a DOM <b>property</b>. Use <code>[attr.aria-label]</code> when only an HTML <b>attribute</b> exists.</p>
+<h3>Control flow blocks</h3>
+<ul><li><code>@if</code>, <code>@else if</code> and <code>@else</code> replaced <code>*ngIf</code>.</li><li><code>@for</code> replaced <code>*ngFor</code>, and <code>track</code> is required. It tells Angular which DOM node belongs to which item, like a React key.</li><li><code>@switch</code> replaced <code>ngSwitch</code>.</li><li><code>@let total = price() * qty();</code> names a value inside the template.</li></ul>
+<p><code>*ngIf</code>, <code>*ngFor</code> and <code>ngSwitch</code> still work, but they have been deprecated since Angular 20.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Forgetting imports</b><p>A standalone component must import every component, directive and pipe its template uses. Otherwise you get "is not a known element".</p></div><div class="pit"><b>Reading a signal without calling it</b><p><code>@if (loading)</code> is always true because <code>loading</code> is a function. Write <code>loading()</code>.</p></div><div class="pit"><b>Tracking by index for data that moves</b><p><code>track $index</code> reuses the wrong DOM nodes after a sort or delete. Track a stable id.</p></div><div class="pit"><b>Heavy work in a template method</b><p>A method in a template runs on every check of that component. Use <code>computed</code> or a pure pipe.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a component in Angular?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A class with the <code>@Component</code> decorator that pairs state and behaviour with a template and styles. The selector says where it renders, and <code>imports</code> lists what the template can use. An application is a tree of components.</p></div></details><details class="iq"><summary><span>What types of data binding does Angular have?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Interpolation and property binding send data from the class to the view, event binding sends events from the view to the class, and two-way binding combines the two with <code>[( )]</code>.</p></div></details><details class="iq"><summary><span>Property binding vs attribute binding?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>[value]</code> sets a property on the DOM object, which can change over time. <code>[attr.colspan]</code> sets the HTML attribute. Use attribute binding for ARIA, SVG and other attributes that have no matching property.</p></div></details><details class="iq"><summary><span>What does <code>track</code> do in <code>@for</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It gives each item an identity. When the list changes, Angular moves, adds or removes only the matching DOM nodes instead of rebuilding them. That keeps focus and input state, and it's faster.</p></div></details><details class="iq"><summary><span>What is a standalone component?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A component that declares its own dependencies in <code>imports</code> instead of belonging to an NgModule. It has been the default since Angular 19, so you no longer write <code>standalone: true</code>.</p></div></details><details class="iq"><summary><span>How do <code>@if</code> and <code>[hidden]</code> differ?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>@if</code> creates and destroys the DOM and any components inside it. <code>[hidden]</code> keeps them alive and only hides them. Use <code>@if</code> for things rarely shown, and hiding when you toggle often or must keep state.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A component is a class, a template and a list of imports.</li><li>Data flows out through property binding and comes back through events.</li><li>Use <code>@if</code>, <code>@for</code> and <code>@switch</code>. The star syntax is deprecated.</li><li><code>track</code> needs a stable id.</li><li>Call signals in templates: <code>name()</code>.</li></ol></div></div></section><nav class="pnav"><a href="../angular/"><span>Back to</span><b>Angular</b></a><a href="../ng-comm/"><span>Next lesson</span><b>Inputs, outputs and content projection</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

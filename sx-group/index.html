@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GROUP BY vs HAVING, Aggregates and Pivots in SQL</title>
+<meta name="description" content="The order SQL runs clauses in, WHERE vs HAVING, COUNT(*) vs COUNT(col), how aggregates treat NULL, conditional aggregation pivots and zero-count groups.">
+<link rel="canonical" href="__SITE_URL__sx-group/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sx-group">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="GROUP BY vs HAVING, Aggregates and Pivots in SQL">
+<meta property="og:description" content="The order SQL runs clauses in, WHERE vs HAVING, COUNT(*) vs COUNT(col), how aggregates treat NULL, conditional aggregation pivots and zero-count groups.">
+<meta property="og:url" content="__SITE_URL__sx-group/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GROUP BY vs HAVING, Aggregates and Pivots in SQL">
+<meta name="twitter:description" content="The order SQL runs clauses in, WHERE vs HAVING, COUNT(*) vs COUNT(col), how aggregates treat NULL, conditional aggregation pivots and zero-count groups.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Databases","item":"__SITE_URL__databases/"},{"@type":"ListItem","position":3,"name":"SQL","item":"__SITE_URL__sql/"},{"@type":"ListItem","position":4,"name":"GROUP BY, HAVING and aggregates","item":"__SITE_URL__sx-group/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"GROUP BY, HAVING and aggregates","description":"The order SQL runs clauses in, WHERE vs HAVING, COUNT(*) vs COUNT(col), how aggregates treat NULL, conditional aggregation pivots and zero-count groups.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sx-group/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/" aria-current="true">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b8480b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../databases/">Databases</a><span>/</span><a href="../sql/">SQL</a><span>/</span><span>Combining rows</span></nav><h1>GROUP BY, HAVING and aggregates</h1><p class="lmeta"><span>Lesson 2 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Reports, dashboards and half of all SQL interview questions are aggregates: counts per day, revenue per customer, departments with more than five people. You need to know the order SQL runs its clauses in, and the difference between WHERE and HAVING.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>GROUP BY <b>sorts rows into buckets</b>, one bucket per value, then each aggregate <b>squashes a bucket into one number</b>. WHERE throws rows away <b>before</b> they go into buckets; HAVING throws whole buckets away <b>after</b> they've been counted.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Logical order of a query</h3>
+<ol><li><code>FROM</code> and <code>JOIN</code></li><li><code>WHERE</code> (row filter)</li><li><code>GROUP BY</code></li><li><code>HAVING</code> (group filter)</li><li><code>SELECT</code> (and window functions)</li><li><code>DISTINCT</code></li><li><code>ORDER BY</code></li><li><code>LIMIT</code> / <code>OFFSET</code></li></ol>
+<p>That's why a <code>SELECT</code> alias can't be used in <code>WHERE</code>, but usually can in <code>ORDER BY</code>.</p>
+<h3>Aggregates</h3>
+<div class="tbl"><table><thead><tr><th>Function</th><th>Note</th></tr></thead><tbody><tr><td><code>COUNT(*)</code></td><td>Counts rows, including NULLs</td></tr><tr><td><code>COUNT(col)</code></td><td>Counts non-NULL values</td></tr><tr><td><code>COUNT(DISTINCT col)</code></td><td>Counts distinct non-NULL values</td></tr><tr><td><code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code></td><td>Ignore NULLs; <code>SUM</code> of no rows is NULL</td></tr><tr><td><code>STRING_AGG</code> / <code>GROUP_CONCAT</code></td><td>Joins values into one string</td></tr></tbody></table></div>
+<p><code>AVG(col)</code> ignores NULLs, so the average of 10, NULL, 20 is 15, not 10. Use <code>COALESCE(col, 0)</code> if a missing value means zero.</p>
+<h3>WHERE versus HAVING</h3>
+<pre><code>SELECT dept_id, COUNT(*) AS staff, AVG(salary) AS avg_salary
+FROM employees
+WHERE active = true            -- rows
+GROUP BY dept_id
+HAVING COUNT(*) &gt; 5            -- groups
+ORDER BY avg_salary DESC;</code></pre>
+<p>Filter rows in <code>WHERE</code> whenever you can: fewer rows are grouped, and indexes apply.</p>
+<h3>Every selected column must be grouped or aggregated</h3>
+<p><code>SELECT dept_id, name, COUNT(*) ... GROUP BY dept_id</code> is an error in PostgreSQL and standard SQL (which <code>name</code>?). Old MySQL modes picked an arbitrary row; <code>ONLY_FULL_GROUP_BY</code> (the default since 5.7) rejects it.</p>
+<h3>Conditional aggregation</h3>
+<p>One pass, many counts:</p>
+<pre><code>SELECT
+  DATE(created_at)                                     AS day,
+  COUNT(*)                                             AS orders,
+  SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
+  SUM(total) FILTER (WHERE status = 'paid')            AS revenue   -- PostgreSQL
+FROM orders
+GROUP BY DATE(created_at);</code></pre>
+<p>This is also how you <b>pivot</b> rows into columns.</p>
+<h3>Including empty groups</h3>
+<p>Grouping only shows values that exist. To show departments with zero staff, start from <code>departments</code> and <code>LEFT JOIN employees</code>, then <code>COUNT(e.id)</code> (not <code>COUNT(*)</code>, which would count the NULL row as 1).</p>
+<h3>ROLLUP and GROUPING SETS</h3>
+<p><code>GROUP BY ROLLUP (country, city)</code> adds subtotals per country and a grand total. <code>GROUPING SETS</code> lets you pick exactly which groupings to compute in one query.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>COUNT(*) after a LEFT JOIN</b><p>Counts the NULL row as 1 for groups with no match. Use COUNT(child.id).</p></div><div class="pit"><b>Filtering an aggregate in WHERE</b><p>WHERE COUNT(*) &gt; 5 is an error. Aggregates are filtered in HAVING.</p></div><div class="pit"><b>AVG over NULLs</b><p>NULLs are skipped, not treated as zero. COALESCE first if missing means zero.</p></div><div class="pit"><b>Grouping by a formatted string</b><p>GROUP BY TO_CHAR(date) can't use an index and sorts as text. Group by the date or date_trunc.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is the difference between WHERE and HAVING?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>WHERE filters rows before grouping and can't use aggregates. HAVING filters groups after aggregation, so it can use COUNT, SUM and the like.</p></div></details><details class="iq"><summary><span>In what order does SQL evaluate a SELECT statement?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>FROM and joins, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, then LIMIT. That's why SELECT aliases aren't available in WHERE.</p></div></details><details class="iq"><summary><span>What is the difference between COUNT(*), COUNT(column) and COUNT(DISTINCT column)?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>COUNT(*) counts rows. COUNT(column) counts rows where the column isn't NULL. COUNT(DISTINCT column) counts distinct non-NULL values.</p></div></details><details class="iq"><summary><span>How do aggregate functions treat NULL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>SUM, AVG, MIN, MAX and COUNT(column) ignore NULLs. SUM or AVG over no rows returns NULL, so wrap it in COALESCE when you need zero.</p></div></details><details class="iq"><summary><span>How do you count several conditions in one query?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Conditional aggregation: SUM(CASE WHEN condition THEN 1 ELSE 0 END) for each condition, or COUNT(*) FILTER (WHERE condition) in PostgreSQL. It also pivots rows into columns.</p></div></details><details class="iq"><summary><span>How do you show groups with a count of zero?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Start from the table that lists every group and LEFT JOIN the detail table, then count a column from the detail side, such as COUNT(e.id), so unmatched groups count as 0.</p></div></details><details class="iq"><summary><span>Why can't I select a column that isn't in GROUP BY?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each output row is one group, and that column could have many values in the group, so the database can't pick one. Group by it, aggregate it, or use a window function instead.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a SQL mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="sql">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.</li><li>WHERE filters rows; HAVING filters groups.</li><li>COUNT(col) skips NULLs; COUNT(*) doesn't.</li><li>Conditional aggregation pivots in one pass.</li><li>LEFT JOIN plus COUNT(child.id) for zero groups.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-sql-orders-per-customer/">Orders per customer, including zero</a><span>SQL · Easy</span></li><li><a href="../practice-sql-busy-departments/">Departments with several high earners</a><span>SQL · Easy</span></li><li><a href="../practice-sql-status-pivot/">Orders by status per day (pivot)</a><span>SQL · Medium</span></li><li><a href="../practice-sql-double-booked-seats/">Find seats booked twice for the same show</a><span>SQL · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../sx-joins/"><span>Previous lesson</span><b>SQL joins: inner, outer, self and anti joins</b></a><a href="../sx-window/"><span>Next lesson</span><b>Window functions: ranking, running totals and LAG</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in SQL</h2><ul><li><a href="../sx-joins/">SQL joins: inner, outer, self and anti joins</a></li><li><a href="../sx-window/">Window functions: ranking, running totals and LAG</a></li><li><a href="../sx-cte/">CTEs, recursive queries and subqueries</a></li><li><a href="../sx-nulls/">NULLs, CASE, dates and SQL traps</a></li><li><a href="../sx-drills/">SQL interview drills: write the query</a></li><li><a href="../questions-sql/">SQL interview questions</a></li><li><a href="../quiz-sql/">SQL quiz</a></li><li><a href="../cards-sql/">SQL flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

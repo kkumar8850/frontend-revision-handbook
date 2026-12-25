@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid DP, LCS and Edit Distance Explained with Tables</title>
+<meta name="description" content="2D DP for interviews: unique paths, minimum path sum, longest common subsequence and edit distance, what each cell means and how to rebuild the answer.">
+<link rel="canonical" href="__SITE_URL__dp-grid/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dp-grid">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Grid DP, LCS and Edit Distance Explained with Tables">
+<meta property="og:description" content="2D DP for interviews: unique paths, minimum path sum, longest common subsequence and edit distance, what each cell means and how to rebuild the answer.">
+<meta property="og:url" content="__SITE_URL__dp-grid/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grid DP, LCS and Edit Distance Explained with Tables">
+<meta name="twitter:description" content="2D DP for interviews: unique paths, minimum path sum, longest common subsequence and edit distance, what each cell means and how to rebuild the answer.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"__SITE_URL__dp/"},{"@type":"ListItem","position":4,"name":"Grid and two-string DP: paths, LCS and edit distance","item":"__SITE_URL__dp-grid/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Grid and two-string DP: paths, LCS and edit distance","description":"2D DP for interviews: unique paths, minimum path sum, longest common subsequence and edit distance, what each cell means and how to rebuild the answer.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dp-grid/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a63c8a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dp/">Dynamic Programming</a><span>/</span><span>Foundations</span></nav><h1>Grid and two-string DP: paths, LCS and edit distance</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Grid paths, the longest common subsequence and edit distance are the classic two-dimensional DP questions. Edit distance also sits behind spell checkers and diff tools, so interviewers like to ask what each cell of the table means.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A 2D DP is <b>a spreadsheet where each cell's formula points up and to the left</b>. You fill it row by row, and every formula only refers to cells that already have values. The answer ends up in the bottom-right corner.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Unique paths</h3>
+<p>A robot moves only right or down on an m × n grid. Every cell is reached from the cell above or the cell on the left, so its number of paths is the sum of theirs:</p>
+<pre><code>paths[r][c] = paths[r - 1][c] + paths[r][c - 1]</code></pre>
+<p>The first row and the first column have exactly one path each. One row of memory is enough: before the update, <code>row[c]</code> still holds the value from above, and <code>row[c - 1]</code> already holds the new value on the left.</p>
+<pre><code>function uniquePaths(m, n) {
+  const row = new Array(n).fill(1);
+  for (let r = 1; r &lt; m; r++)
+    for (let c = 1; c &lt; n; c++) row[c] += row[c - 1];
+  return row[n - 1];
+}                                           // O(m·n) time, O(n) space</code></pre>
+<p>With obstacles, a blocked cell gets 0 paths, and the first row and column stop being all 1s after the first obstacle.</p>
+<h3>Minimum path sum</h3>
+<p>Each cell has a cost. Find the cheapest path from the top-left to the bottom-right, moving right or down. Now the cell adds its own cost to the cheaper of its two neighbours:</p>
+<pre><code>function minPathSum(grid) {
+  const rows = grid.length, cols = grid[0].length, dp = new Array(cols).fill(0);
+  for (let r = 0; r &lt; rows; r++) {
+    for (let c = 0; c &lt; cols; c++) {
+      if (r === 0 &amp;&amp; c === 0) dp[c] = grid[0][0];
+      else if (r === 0) dp[c] = dp[c - 1] + grid[r][c];         // only from the left
+      else if (c === 0) dp[c] = dp[c] + grid[r][c];             // only from above
+      else dp[c] = Math.min(dp[c], dp[c - 1]) + grid[r][c];
+    }
+  }
+  return dp[cols - 1];
+}                                           // [[1,3,1],[1,5,1],[4,2,1]] -&gt; 7</code></pre>
+<h3>Two strings: add a row and a column for "empty"</h3>
+<p>For two strings <code>a</code> and <code>b</code>, let <code>dp[i][j]</code> be the answer for the first i characters of <code>a</code> and the first j characters of <code>b</code>. The table has <code>(m + 1) × (n + 1)</code> cells. Row 0 and column 0 stand for an empty prefix, and their values are known. That removes every special case for the first character.</p>
+<h3>Longest common subsequence</h3>
+<p>Compare the last characters of the two prefixes:</p>
+<ul><li>They match: they can end the common subsequence. <code>dp[i][j] = dp[i - 1][j - 1] + 1</code>.</li><li>They differ: at least one of them isn't used. <code>dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</code>.</li></ul>
+<pre><code>function lcs(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () =&gt; new Array(b.length + 1).fill(0));
+  for (let i = 1; i &lt;= a.length; i++)
+    for (let j = 1; j &lt;= b.length; j++)
+      dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  return dp[a.length][b.length];
+}                                           // "abcde", "ace" -&gt; 3</code></pre>
+<h3>Edit distance</h3>
+<p>The fewest inserts, deletes and replacements that turn <code>a</code> into <code>b</code>. <code>dp[i][j]</code> is the cost of turning the first i characters of <code>a</code> into the first j of <code>b</code>.</p>
+<ul><li>Row 0: <code>dp[0][j] = j</code> (insert j characters). Column 0: <code>dp[i][0] = i</code> (delete i characters).</li><li>The last characters match: no cost, <code>dp[i - 1][j - 1]</code>.</li><li>They differ: <code>1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])</code>, which is delete, insert and replace.</li></ul>
+<p>The table for "horse" into "ros":</p>
+<div class="tbl"><table><thead><tr><th></th><th>""</th><th>r</th><th>o</th><th>s</th></tr></thead><tbody><tr><td>""</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td>h</td><td>1</td><td>1</td><td>2</td><td>3</td></tr><tr><td>o</td><td>2</td><td>2</td><td>1</td><td>2</td></tr><tr><td>r</td><td>3</td><td>2</td><td>2</td><td>2</td></tr><tr><td>s</td><td>4</td><td>3</td><td>3</td><td>2</td></tr><tr><td>e</td><td>5</td><td>4</td><td>4</td><td>3</td></tr></tbody></table></div>
+<p>The corner says 3: replace h with r, delete r, delete e. Each cell is a complete answer for two prefixes, so "ho" into "ro" costs 1.</p>
+<h3>Reading the table back</h3>
+<p>The corner gives a number. To rebuild the actual subsequence or the list of edits, keep the full table and walk back from the corner. For LCS: on a match, take the letter and go diagonally; otherwise move to the larger of the cell above and the cell on the left.</p>
+<pre><code>let i = a.length, j = b.length, out = [];
+while (i &gt; 0 &amp;&amp; j &gt; 0) {
+  if (a[i - 1] === b[j - 1]) { out.push(a[i - 1]); i--; j--; }
+  else if (dp[i - 1][j] &gt;= dp[i][j - 1]) i--;
+  else j--;
+}
+return out.reverse().join('');</code></pre>
+<p>This is the one case where you can't shrink the table to a single row: the walk needs every cell.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Forgetting the empty row and column</b><p>Without them, the first character needs its own if branches, which are easy to get wrong. Size the table (m + 1) × (n + 1).</p></div><div class="pit"><b>Mixing up string and table indexes</b><p>Cell (i, j) compares <code>a[i - 1]</code> and <code>b[j - 1]</code>, because row 0 is the empty prefix.</p></div><div class="pit"><b>Wrong base values in edit distance</b><p>Row 0 and column 0 aren't 0: turning a prefix into an empty string costs its length.</p></div><div class="pit"><b>Shrinking to one row when you need the path</b><p>Rebuilding the answer needs the full table. Keep it, or store the choice made in each cell.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you count paths in a grid moving only right or down?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each cell is reached from above or from the left, so its count is the sum of those two, and the first row and column are 1. I fill it row by row with one array: O(m·n) time and O(n) space. The answer is also the binomial coefficient C(m + n − 2, m − 1).</p></div></details><details class="iq"><summary><span>Why add an extra row and column to a two-string DP table?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They stand for the empty prefix, whose answers are known: 0 for LCS, and the prefix length for edit distance. With them, the first characters follow the same rule as all the others and need no special cases.</p></div></details><details class="iq"><summary><span>Explain the LCS recurrence.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>If the last characters of both prefixes match, they extend the LCS of the shorter prefixes, so it's the diagonal plus one. If not, one of them is unused, so I take the larger of dropping a character from either string. It's O(m·n) time.</p></div></details><details class="iq"><summary><span>What does each cell mean in edit distance?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>dp[i][j] is the fewest operations to turn the first i characters of the first string into the first j of the second. A match copies the diagonal. Otherwise it's 1 plus the smallest of the cell above (delete), the cell on the left (insert) and the diagonal (replace).</p></div></details><details class="iq"><summary><span>How do you rebuild the actual subsequence, not just its length?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I keep the full table and walk back from the bottom-right corner. On a match I record the character and move diagonally, otherwise I move towards the larger neighbour. I reverse what I collected at the end. That costs O(m + n) after the table is filled.</p></div></details><details class="iq"><summary><span>How do you reduce the memory of LCS?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Each row only reads the row above, so two rows are enough, or one row with a saved diagonal value. Putting the shorter string along the row gives O(min(m, n)) space. I can't then rebuild the subsequence, so I only do it when the length is all that's needed.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Dynamic Programming mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dp">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Grid cells combine the cell above and the cell on the left.</li><li>Two strings: an (m + 1) × (n + 1) table with a row and column for empty.</li><li>Match: diagonal. No match: the better neighbour.</li><li>Keep the full table if you need to rebuild the answer.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-unique-paths/">Unique paths</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-longest-common-subsequence/">Longest common subsequence</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dp-1d/"><span>Previous lesson</span><b>1D DP: house robber, coin change and decode ways</b></a><a href="../dp-knapsack/"><span>Next lesson</span><b>Knapsack: 0/1, unbounded and subset sum</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Dynamic Programming</h2><ul><li><a href="../dp-intro/">From recursion to dynamic programming</a></li><li><a href="../dp-1d/">1D DP: house robber, coin change and decode ways</a></li><li><a href="../dp-knapsack/">Knapsack: 0/1, unbounded and subset sum</a></li><li><a href="../dp-lis/">Subsequences and palindromes: LIS and longest palindrome</a></li><li><a href="../dp-states/">Spotting DP, state machines and saving space</a></li><li><a href="../questions-dp/">Dynamic Programming interview questions</a></li><li><a href="../quiz-dp/">Dynamic Programming quiz</a></li><li><a href="../cards-dp/">Dynamic Programming flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

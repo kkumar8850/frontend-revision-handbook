@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js Event Loop: nextTick vs setImmediate</title>
+<meta name="description" content="The Node.js event loop, phase by phase: process.nextTick vs promises vs setImmediate vs setTimeout, with a step-by-step visual and blocking fixes.">
+<link rel="canonical" href="__SITE_URL__nd-loop/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nd-loop">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Node.js Event Loop: nextTick vs setImmediate">
+<meta property="og:description" content="The Node.js event loop, phase by phase: process.nextTick vs promises vs setImmediate vs setTimeout, with a step-by-step visual and blocking fixes.">
+<meta property="og:url" content="__SITE_URL__nd-loop/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Node.js Event Loop: nextTick vs setImmediate">
+<meta name="twitter:description" content="The Node.js event loop, phase by phase: process.nextTick vs promises vs setImmediate vs setTimeout, with a step-by-step visual and blocking fixes.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Node.js","item":"__SITE_URL__nodejs/"},{"@type":"ListItem","position":4,"name":"The event loop, nextTick and setImmediate","item":"__SITE_URL__nd-loop/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"The event loop, nextTick and setImmediate","description":"The Node.js event loop, phase by phase: process.nextTick vs promises vs setImmediate vs setTimeout, with a step-by-step visual and blocking fixes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__nd-loop/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#208304">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nodejs/">Node.js</a><span>/</span><span>How Node works</span></nav><h1>The event loop, nextTick and setImmediate</h1><p class="lmeta"><span>Lesson 2 of 16</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>The most common Node question of all, usually as "what does this print?". You need the order of the phases and the two queues that run between them.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A <b>security guard doing rounds</b>. He visits the same rooms in the same order: timers, waiting letters, the post room, the check-out desk. Before he leaves any room, he clears two notes on his own desk first: nextTick, then promises.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The phases</h3>
+<div class="tbl"><table><thead><tr><th>Phase</th><th>Runs</th></tr></thead><tbody><tr><td>Timers</td><td><code>setTimeout</code> and <code>setInterval</code> callbacks that are due</td></tr><tr><td>Pending</td><td>A few system callbacks, such as some TCP errors</td></tr><tr><td><b>Poll</b></td><td>Waits for I/O and runs its callbacks</td></tr><tr><td><b>Check</b></td><td><code>setImmediate</code> callbacks</td></tr><tr><td>Close</td><td><code>close</code> events, such as a destroyed socket</td></tr></tbody></table></div>
+<p>After <b>every callback</b>, before anything else, Node empties two queues:</p>
+<ol><li><code>process.nextTick</code> callbacks</li><li>Promise callbacks, the microtasks</li></ol>
+<h3>The order to remember</h3>
+<pre><code>const fs = require('node:fs');
+
+setTimeout(() =&gt; console.log('timeout'), 0);
+setImmediate(() =&gt; console.log('immediate'));
+Promise.resolve().then(() =&gt; console.log('promise'));
+process.nextTick(() =&gt; console.log('nextTick'));
+console.log('sync');</code></pre>
+<p><code>sync</code>, <code>nextTick</code>, <code>promise</code>, and then <code>timeout</code> and <code>immediate</code> <b>in either order</b>. From the main script it depends on whether a millisecond has passed when the loop starts.</p>
+<p>Inside an I/O callback the order is certain:</p>
+<pre><code>fs.readFile(__filename, () =&gt; {
+  setTimeout(() =&gt; console.log('timeout'), 0);
+  setImmediate(() =&gt; console.log('immediate'));
+});</code></pre>
+<p>Always <code>immediate</code> first. The callback runs in the poll phase, the check phase is next, and timers have to wait for the next round.</p>
+<h3>A detail about ES modules</h3>
+<p>The classic answer is for CommonJS files and for callbacks. At the top level of an ES module it depends on the version: up to Node 24, promise callbacks run <b>before</b> <code>nextTick</code> there, because the module itself runs inside a promise job. In Node 26 it's the classic order again, unless the code comes after a top-level <code>await</code>.</p>
+<h3>Blocking the loop</h3>
+<p>A calculation of 200 ms delays every other request by 200 ms. Usual causes: large <code>JSON.parse</code>, sync <code>crypto</code> or <code>fs</code> calls, loops over huge arrays, and slow regular expressions.</p>
+<p>Measure it with <code>monitorEventLoopDelay()</code> from <code>node:perf_hooks</code>. Fix it by splitting the work with <code>setImmediate</code>, streaming, or using worker threads.</p><p>The browser's event loop works differently, with a rendering step between tasks: see <a href="../js-loop/">The JavaScript event loop</a>.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Recursive <code>process.nextTick</code></b><p>The queue never empties, so I/O never runs. Use <code>setImmediate</code>.</p></div><div class="pit"><b>"setTimeout 0 runs immediately"</b><p>The minimum is 1 ms, and it waits for the current code and both queues.</p></div><div class="pit"><b>Claiming a fixed order for timeout and immediate in the main script</b><p>There isn't one.</p></div><div class="pit"><b>Thinking <code>await</code> frees the CPU</b><p>It only helps while something is waiting. A loop inside an async function still blocks.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Explain the Node.js event loop.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It goes round a set of phases: timers, pending callbacks, poll for I/O, check for setImmediate, and close events. After each callback it empties the nextTick queue and then the promise queue.</p></div></details><details class="iq"><summary><span><code>process.nextTick</code> vs <code>setImmediate</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>nextTick</code> runs right after the current operation, before the loop continues. <code>setImmediate</code> runs in the check phase of the loop. Despite the names, nextTick is the earlier one.</p></div></details><details class="iq"><summary><span><code>setTimeout(fn, 0)</code> vs <code>setImmediate(fn)</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>From the main script the order isn't guaranteed. Inside an I/O callback, <code>setImmediate</code> always comes first.</p></div></details><details class="iq"><summary><span>How does it differ from the browser's event loop?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Both have tasks and microtasks. Node's tasks are divided into phases, it has <code>nextTick</code> and <code>setImmediate</code>, and there's no rendering step.</p></div></details><details class="iq"><summary><span>How do you find out that the event loop is blocked?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Measure the delay with <code>monitorEventLoopDelay</code>, watch response times that rise together on all routes, and record a CPU profile to find the function.</p></div></details><details class="iq"><summary><span>How would you process a million items without blocking?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>In chunks with <code>setImmediate</code> between them, as a stream, or in a worker thread. For long jobs I'd use a queue and a separate process.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Node.js mock interview with your voice.</p><a class="cta" href="../nodejs-mock-interview/" data-mock="nodejs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Timers, poll, check, close.</li><li>nextTick, then promises, after every callback.</li><li><code>setImmediate</code> beats <code>setTimeout</code> inside I/O callbacks.</li><li>The order at the top of an ES module depends on the Node version.</li><li>Long synchronous code blocks everybody.</li></ol></div></div></section><nav class="pnav"><a href="../nd-arch/"><span>Previous lesson</span><b>How Node.js works</b></a><a href="../nd-modules/"><span>Next lesson</span><b>Modules, npm and TypeScript</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Node.js</h2><ul><li><a href="../nd-arch/">How Node.js works</a></li><li><a href="../nd-modules/">Modules, npm and TypeScript</a></li><li><a href="../nd-async/">Async patterns, errors and EventEmitter</a></li><li><a href="../nd-streams/">Streams, buffers and backpressure</a></li><li><a href="../nd-scale/">Worker threads, cluster and child processes</a></li><li><a href="../nd-express/">HTTP servers: Express, Fastify and NestJS</a></li><li><a href="../nd-rest/">REST API design and validation</a></li><li><a href="../nd-auth/">Authentication: passwords, sessions and JWT</a></li><li><a href="../nd-db/">Databases: pools, transactions and N+1</a></li><li><a href="../nd-cache/">Caching, queues and rate limiting</a></li><li><a href="../nd-security/">Securing a Node.js API</a></li><li><a href="../nd-testing/">Testing Node.js APIs</a></li><li><a href="../nd-prod/">Running Node.js in production</a></li><li><a href="../nd-output/">Predict the output: Node.js</a></li><li><a href="../nd-machine/">Coding round: LRU cache and other classics</a></li><li><a href="../questions-nodejs/">Node.js interview questions</a></li><li><a href="../quiz-nodejs/">Node.js quiz</a></li><li><a href="../cards-nodejs/">Node.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue Custom Directives and Plugins: v-click-outside</title>
+<meta name="description" content="Write Vue custom directives such as v-click-outside, understand bindings and hooks, and create a typed plugin. With a live playground.">
+<link rel="canonical" href="__SITE_URL__vu-directives/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-directives">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vue Custom Directives and Plugins: v-click-outside">
+<meta property="og:description" content="Write Vue custom directives such as v-click-outside, understand bindings and hooks, and create a typed plugin. With a live playground.">
+<meta property="og:url" content="__SITE_URL__vu-directives/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vue Custom Directives and Plugins: v-click-outside">
+<meta name="twitter:description" content="Write Vue custom directives such as v-click-outside, understand bindings and hooks, and create a typed plugin. With a live playground.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"__SITE_URL__vue/"},{"@type":"ListItem","position":4,"name":"Custom directives and plugins","item":"__SITE_URL__vu-directives/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Custom directives and plugins","description":"Write Vue custom directives such as v-click-outside, understand bindings and hooks, and create a typed plugin. With a live playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__vu-directives/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>Components</span></nav><h1>Custom directives and plugins</h1><p class="lmeta"><span>Lesson 9 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Write a <code>v-click-outside</code>" is a favourite short exercise. It tests DOM access, cleanup and whether you know when a directive is the right tool and when a composable is better.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A directive is a <b>clip-on tool</b> for an element: it needs something to clip on to. A plugin is <b>installing something in the whole building</b>, like a new intercom.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>&lt;script setup lang="ts"&gt;
+import { ref, type Directive } from 'vue'
+
+type Handler = (e: Event) =&gt; void
+const handlers = new WeakMap&lt;HTMLElement, Handler&gt;()
+
+const vClickOutside: Directive&lt;HTMLElement, Handler&gt; = {
+  mounted(el, binding) {
+    const listener = (e: Event) =&gt; {
+      if (!el.contains(e.target as Node)) binding.value(e)
+    }
+    handlers.set(el, listener)
+    document.addEventListener('pointerdown', listener)
+  },
+  beforeUnmount(el) {
+    document.removeEventListener('pointerdown', handlers.get(el)!)
+  },
+}
+
+const open = ref(true)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div v-if="open" v-click-outside="() =&gt; (open = false)"&gt;Menu&lt;/div&gt;
+&lt;/template&gt;</code></pre>
+<p>In <code>&lt;script setup&gt;</code>, any variable named <code>vSomething</code> can be used as <code>v-something</code>.</p>
+<h3>What a directive receives</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Example for <code>v-tip:top.slow="text"</code></th></tr></thead><tbody><tr><td><code>el</code></td><td>The element</td></tr><tr><td><code>binding.value</code></td><td>The content of <code>text</code></td></tr><tr><td><code>binding.oldValue</code></td><td>The previous value, in update hooks</td></tr><tr><td><code>binding.arg</code></td><td><code>'top'</code></td></tr><tr><td><code>binding.modifiers</code></td><td><code>{ slow: true }</code></td></tr></tbody></table></div>
+<p>The hooks have the same names as component hooks: <code>created</code>, <code>beforeMount</code>, <code>mounted</code>, <code>beforeUpdate</code>, <code>updated</code>, <code>beforeUnmount</code>, <code>unmounted</code>. A plain function is short for <code>mounted</code> and <code>updated</code> together.</p>
+<h3>Directive, composable or component?</h3>
+<ul><li><b>Directive:</b> small DOM behaviour on any element, such as focus, click outside or lazy images.</li><li><b>Composable:</b> state or logic, even if it touches the DOM through a template ref.</li><li><b>Component:</b> anything with markup.</li></ul>
+<h3>Plugins</h3>
+<pre><code>import type { App, InjectionKey } from 'vue'
+import { inject } from 'vue'
+
+type Translate = (key: string) =&gt; string
+const KEY: InjectionKey&lt;Translate&gt; = Symbol('i18n')
+
+export const i18n = {
+  install(app: App, options: { messages: Record&lt;string, string&gt; }) {
+    const t: Translate = key =&gt; options.messages[key] ?? key
+    app.provide(KEY, t)
+    app.config.globalProperties.$t = t
+  },
+}
+
+export function useI18n(): Translate {
+  const t = inject(KEY)
+  if (!t) throw new Error('Call app.use(i18n) first')
+  return t
+}</code></pre>
+<p><code>app.use(i18n, { messages })</code> calls <code>install</code>. A plugin can provide values, register components and directives, and add global properties. Prefer <code>provide</code> with a composable to global properties: the types work, and you can see where it comes from.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Adding listeners without removing them</b><p>They outlive the element. Clean up in <code>beforeUnmount</code>.</p></div><div class="pit"><b>Doing work in <code>updated</code> every time</b><p>It runs whenever the parent re-renders. Compare <code>value</code> with <code>oldValue</code>.</p></div><div class="pit"><b>Directives on components</b><p>They go to the root element, and don't work with several roots. Use them on native elements.</p></div><div class="pit"><b>Using a directive to show data</b><p>It bypasses rendering and is skipped on the server. Use a component.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you write a custom directive?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An object with hooks such as <code>mounted</code> and <code>beforeUnmount</code>, which receive the element and a binding with the value, argument and modifiers. In <code>&lt;script setup&gt;</code>, name it <code>vName</code>.</p></div></details><details class="iq"><summary><span>When would you use a directive instead of a composable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For small behaviour attached to an element in the template, where the user only writes <code>v-focus</code>. If it returns state or needs several parts, a composable is better.</p></div></details><details class="iq"><summary><span>How would you build <code>v-click-outside</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>In <code>mounted</code>, add a document listener that calls the handler if the element doesn't contain the target. Remove it in <code>beforeUnmount</code>.</p></div></details><details class="iq"><summary><span>What is a Vue plugin?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An object with an <code>install(app, options)</code> function, used with <code>app.use()</code>. It sets things up for the whole app: router, store, translations.</p></div></details><details class="iq"><summary><span><code>globalProperties</code> vs <code>provide</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Global properties are available in every template as <code>$x</code> but are hard to type and invisible in <code>&lt;script setup&gt;</code>. <code>provide</code> with a composable is typed and explicit.</p></div></details><details class="iq"><summary><span>Do directives run on the server?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Their DOM hooks don't. If a directive must add attributes during SSR, it can define <code>getSSRProps</code>.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Directives are for small DOM behaviour.</li><li>Clean up in <code>beforeUnmount</code>.</li><li>Compare values in <code>updated</code>.</li><li><code>vName</code> in script setup becomes <code>v-name</code>.</li><li>Plugins set up the app, and <code>provide</code> is better than global properties.</li></ol></div></div></section><nav class="pnav"><a href="../vu-composables/"><span>Previous lesson</span><b>Composables and the Composition API</b></a><a href="../vu-transition/"><span>Next lesson</span><b>Transitions and animations</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-computed/">computed, watch and watchEffect</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-slots/">Slots, Teleport and KeepAlive</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-transition/">Transitions and animations</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-pinia/">State management with Pinia</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-options/">Options API, Vue 2 and migration</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

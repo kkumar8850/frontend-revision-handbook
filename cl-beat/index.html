@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celery Beat: Scheduled Jobs Done Right</title>
+<meta name="description" content="Celery Beat scheduling: crontab and intervals, running exactly one Beat, database schedules, time zones, locks against overlap and catch-up jobs.">
+<link rel="canonical" href="__SITE_URL__cl-beat/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cl-beat">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Celery Beat: Scheduled Jobs Done Right">
+<meta property="og:description" content="Celery Beat scheduling: crontab and intervals, running exactly one Beat, database schedules, time zones, locks against overlap and catch-up jobs.">
+<meta property="og:url" content="__SITE_URL__cl-beat/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Celery Beat: Scheduled Jobs Done Right">
+<meta name="twitter:description" content="Celery Beat scheduling: crontab and intervals, running exactly one Beat, database schedules, time zones, locks against overlap and catch-up jobs.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Celery and Background Jobs","item":"__SITE_URL__celery/"},{"@type":"ListItem","position":4,"name":"Scheduled jobs with Celery Beat","item":"__SITE_URL__cl-beat/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Scheduled jobs with Celery Beat","description":"Celery Beat scheduling: crontab and intervals, running exactly one Beat, database schedules, time zones, locks against overlap and catch-up jobs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__cl-beat/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#377e0a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../celery/">Celery and Background Jobs</a><span>/</span><span>Workflows and schedules</span></nav><h1>Scheduled jobs with Celery Beat</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Nightly reports, reminders and clean-ups are in almost every backend. The interview questions are about running exactly one scheduler, time zones, and making sure a job that runs late or twice does no harm.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Beat is an <b>alarm clock</b> that drops an order slip on the rail at the right time. It doesn't cook anything. If you put two alarm clocks in the kitchen, every order arrives twice.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A schedule</h3>
+<pre><code>from celery.schedules import crontab
+
+app.conf.timezone = "Asia/Kolkata"
+app.conf.beat_schedule = {
+    "nightly-sales-report": {
+        "task": "shop.tasks.build_sales_report",
+        "schedule": crontab(hour=2, minute=30),
+    },
+    "expire-carts": {
+        "task": "shop.tasks.expire_old_carts",
+        "schedule": 300.0,                 # every 5 minutes
+    },
+}</code></pre>
+<pre><code>celery -A shop beat</code></pre>
+<p>Beat only <b>sends</b> tasks. Workers run them as usual.</p>
+<h3>Exactly one Beat</h3>
+<p>Two Beat processes send every scheduled task twice. That happens easily with several containers or pods that each start Beat. Run Beat as <b>one separate</b> process or deployment with one replica. If you need high availability, use a scheduler with a lock, such as RedBeat, which keeps the schedule in Redis.</p>
+<h3>Schedules in the database</h3>
+<p><code>django-celery-beat</code> stores schedules in the database, so admins can change them without a deploy:</p>
+<pre><code>celery -A shop beat --scheduler django_celery_beat.schedulers:DatabaseScheduler</code></pre>
+<h3>Time zones</h3>
+<p><code>crontab(hour=2)</code> uses Celery's <code>timezone</code> setting, which is UTC unless you set it. In countries with daylight saving time, a job at 02:30 may run twice or not at all on the night the clocks change. Pick a time outside the change, or schedule in UTC.</p>
+<h3>Jobs that overlap</h3>
+<p>A job every 5 minutes that sometimes takes 7 minutes runs twice at the same time. Protect it with a lock:</p>
+<pre><code>@app.task(bind=True)
+def expire_old_carts(self):
+    lock = redis.lock("lock:expire-carts", timeout=600, blocking=False)
+    if not lock.acquire():
+        return                      # the previous run is still busy
+    try:
+        do_the_work()
+    finally:
+        lock.release()</code></pre>
+<h3>Write jobs that catch up</h3>
+<p>Don't write "process yesterday's orders". Write "process every order not yet processed". Then a job that was skipped during an outage, or ran twice, still gives the right result.</p>
+<h3>Cron, Beat or something else?</h3>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Good when</th></tr></thead><tbody><tr><td>Linux cron</td><td>One server, a simple script</td></tr><tr><td>Celery Beat</td><td>You already run Celery and want retries and monitoring</td></tr><tr><td>Kubernetes CronJob</td><td>Each job is its own container, with <code>concurrencyPolicy: Forbid</code></td></tr><tr><td>Cloud schedulers</td><td>Serverless setups</td></tr></tbody></table></div></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Starting Beat inside every web container</b><p>Every job runs as often as there are containers.</p></div><div class="pit"><b>Forgetting the time zone setting</b><p>The 2 a.m. report runs at 7:30 a.m. in India.</p></div><div class="pit"><b>Jobs that process "yesterday"</b><p>A missed or repeated run gives wrong numbers. Process what's still open.</p></div><div class="pit"><b>No lock on frequent jobs</b><p>Runs overlap and work on the same rows.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What does Celery Beat do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's a scheduler that sends tasks to the broker at set times or intervals. Normal workers run them.</p></div></details><details class="iq"><summary><span>What happens if you run two Beat processes?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Every scheduled task is sent twice. Run exactly one, or use a scheduler with a lock such as RedBeat.</p></div></details><details class="iq"><summary><span>How do you change schedules without a deploy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Store them in the database with <code>django-celery-beat</code> and its <code>DatabaseScheduler</code>, so they can be edited in the admin.</p></div></details><details class="iq"><summary><span>How do you stop a scheduled job from overlapping with its previous run?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Take a lock in Redis or the database at the start and return if it's held. Give the lock a timeout so a crash doesn't keep it forever.</p></div></details><details class="iq"><summary><span>Why can daylight saving time break a schedule?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>On the night the clocks change, a local time may happen twice or not at all, so a job runs twice or is skipped. Schedule outside that hour or in UTC.</p></div></details><details class="iq"><summary><span>How do you make a nightly job safe to repeat?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Make it process everything that's still open instead of a fixed date range, and mark what's done, so a skipped or repeated run still gives the right result.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Celery and Background Jobs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="celery">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Beat sends, workers run.</li><li>Exactly one Beat.</li><li>Set the time zone.</li><li>Lock frequent jobs.</li><li>Process what's open, not "yesterday".</li></ol></div></div></section><nav class="pnav"><a href="../cl-canvas/"><span>Previous lesson</span><b>Workflows, queues and rate limits</b></a><a href="../cl-prod/"><span>Next lesson</span><b>Running Celery in production: pools, monitoring and testing</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Celery and Background Jobs</h2><ul><li><a href="../cl-basics/">Celery basics: broker, workers and tasks</a></li><li><a href="../cl-reliable/">Reliable tasks: retries, idempotency and acknowledgements</a></li><li><a href="../cl-canvas/">Workflows, queues and rate limits</a></li><li><a href="../cl-prod/">Running Celery in production: pools, monitoring and testing</a></li><li><a href="../questions-celery/">Celery and Background Jobs interview questions</a></li><li><a href="../quiz-celery/">Celery and Background Jobs quiz</a></li><li><a href="../cards-celery/">Celery and Background Jobs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

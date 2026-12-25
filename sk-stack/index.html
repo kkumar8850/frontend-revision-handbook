@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack Interview Questions: Brackets, Min Stack and RPN</title>
+<meta name="description" content="Use a stack in coding interviews: valid parentheses, min stack in O(1), reverse Polish notation, decode string, simplify path and the call stack.">
+<link rel="canonical" href="__SITE_URL__sk-stack/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sk-stack">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Stack Interview Questions: Brackets, Min Stack and RPN">
+<meta property="og:description" content="Use a stack in coding interviews: valid parentheses, min stack in O(1), reverse Polish notation, decode string, simplify path and the call stack.">
+<meta property="og:url" content="__SITE_URL__sk-stack/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stack Interview Questions: Brackets, Min Stack and RPN">
+<meta name="twitter:description" content="Use a stack in coding interviews: valid parentheses, min stack in O(1), reverse Polish notation, decode string, simplify path and the call stack.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Stacks and Queues","item":"__SITE_URL__stacks-queues/"},{"@type":"ListItem","position":4,"name":"Stacks: brackets, min stack and expression evaluation","item":"__SITE_URL__sk-stack/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Stacks: brackets, min stack and expression evaluation","description":"Use a stack in coding interviews: valid parentheses, min stack in O(1), reverse Polish notation, decode string, simplify path and the call stack.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sk-stack/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#6f6a00">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../stacks-queues/">Stacks and Queues</a><span>/</span><span>Stacks</span></nav><h1>Stacks: brackets, min stack and expression evaluation</h1><p class="lmeta"><span>Lesson 1 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Stacks solve every question about nesting: brackets, expressions, file paths and encoded strings. Valid parentheses is one of the most asked easy questions, and min stack and reverse Polish notation are common follow-ups. They test whether you can spot "the last thing I opened is the first thing I close".</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A stack is a <b>pile of plates</b>. You put a plate on top and you take one from the top. You never pull a plate out of the middle. Whatever went on last comes off first: last in, first out (LIFO).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A stack in JavaScript and Python</h3>
+<p>You don't need a class. An array is a stack if you only use its end:</p>
+<pre><code>const stack = [];
+stack.push(1);                       // add on top: O(1)
+stack.push(2);
+const top = stack[stack.length - 1]; // look at the top: 2
+stack.pop();                         // take the top away: O(1)
+stack.length === 0;                  // is it empty?</code></pre>
+<p>In Python, a <code>list</code> with <code>append</code>, <code>pop</code> and <code>stack[-1]</code> does the same. Both ends you use are at the back, so nothing has to move.</p>
+<h3>Valid parentheses</h3>
+<p>Every closing bracket must match the <b>most recent</b> opening bracket that is still open. That's exactly what the top of a stack holds. A map from closing to opening bracket keeps the code short:</p>
+<pre><code>function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const c of s) {
+    if (c in pairs) {
+      if (stack.pop() !== pairs[c]) return false;   // wrong type, or nothing open
+    } else stack.push(c);
+  }
+  return stack.length === 0;                        // something left open?
+}</code></pre>
+<p><code>pop()</code> on an empty array returns <code>undefined</code>, which never equals a bracket, so <code>")("</code> fails at once. In Python, check <code>if not stack</code> before you pop, because popping an empty list raises an error. The last line catches <code>"(("</code>. It's O(n) time and O(n) space.</p>
+<h3>Min stack</h3>
+<p>Design a stack that also returns its smallest item in O(1). One variable for the minimum isn't enough: when you pop the minimum, you'd need the one before it. So store, next to every item, the minimum <b>at the time it was pushed</b>:</p>
+<pre><code>class MinStack {
+  #s = [];                                  // [value, smallest so far]
+  push(x) {
+    const min = this.#s.length ? Math.min(x, this.getMin()) : x;
+    this.#s.push([x, min]);
+  }
+  pop() { return this.#s.pop()[0]; }
+  top() { return this.#s[this.#s.length - 1][0]; }
+  getMin() { return this.#s[this.#s.length - 1][1]; }
+}</code></pre>
+<p>A popular variant uses a second stack that only receives a value when it's smaller than or equal to the current minimum. That saves memory when the minimum rarely changes. The "or equal" matters: with duplicates of the minimum, popping one must not lose the other.</p>
+<h3>Evaluate reverse Polish notation</h3>
+<p>In reverse Polish notation the operator comes after its two operands: <code>["2", "1", "+", "3", "*"]</code> means (2 + 1) × 3 = 9. Numbers go on the stack. An operator pops two, works them out and pushes the result:</p>
+<pre><code>function evalRPN(tokens) {
+  const stack = [];
+  for (const t of tokens) {
+    if (t === '+' || t === '-' || t === '*' || t === '/') {
+      const b = stack.pop(), a = stack.pop();       // b was pushed last
+      stack.push(t === '+' ? a + b : t === '-' ? a - b : t === '*' ? a * b : Math.trunc(a / b));
+    } else stack.push(Number(t));
+  }
+  return stack.pop();
+}</code></pre>
+<p>Two details catch people. First, the order: the top is the <b>right</b> operand, so <code>["3", "5", "-"]</code> is 3 − 5 = −2. Second, division truncates toward zero, so −7 / 2 is −3. JavaScript's <code>Math.trunc</code> does that. Python's <code>//</code> rounds down instead and gives −4, so write <code>int(a / b)</code> in Python. And <code>"-11"</code> is a number, not an operator: compare the whole token, not its first character.</p>
+<h3>Decode string</h3>
+<p><code>"3[a2[c]]"</code> becomes <code>"accaccacc"</code>. Brackets nest, so a stack remembers the unfinished outer part while you build the inner one:</p>
+<pre><code>function decodeString(s) {
+  const counts = [], outer = [];
+  let cur = '', k = 0;
+  for (const c of s) {
+    if (c &gt;= '0' &amp;&amp; c &lt;= '9') k = k * 10 + Number(c);   // counts can have several digits
+    else if (c === '[') { counts.push(k); outer.push(cur); k = 0; cur = ''; }
+    else if (c === ']') cur = outer.pop() + cur.repeat(counts.pop());
+    else cur += c;
+  }
+  return cur;
+}</code></pre>
+<p>At <code>[</code> you save what you had and start fresh. At <code>]</code> you repeat the inner part and glue it to the saved outer part. Walk through it on <code>"3[a2[c]]"</code>: the inner <code>2[c]</code> becomes <code>cc</code>, then <code>a</code> + <code>cc</code> is repeated three times.</p>
+<h3>A calculator with brackets</h3>
+<p>For an expression with <code>+</code>, <code>-</code> and brackets, such as <code>"1 - (2 + 3)"</code>, keep a running <code>result</code> and the <code>sign</code> of the next number. At <code>(</code>, push the result and the sign so far, and start a new result inside. At <code>)</code>, finish the inner result, multiply it by the saved sign and add the saved result. When <code>*</code> and <code>/</code> are allowed too, a common way is a stack of terms: push <code>+num</code> or <code>-num</code>, but for <code>*</code> or <code>/</code> replace the top with the product or quotient. The answer is the sum of the stack, because multiplication was already done first.</p>
+<h3>Simplify a path</h3>
+<p><code>"/a/./b/../../c/"</code> becomes <code>"/c"</code>. Split on <code>/</code>. Skip empty parts and <code>.</code>, pop for <code>..</code> (if anything is there), and push every other name:</p>
+<pre><code>function simplifyPath(path) {
+  const stack = [];
+  for (const part of path.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') stack.pop();       // popping an empty array is harmless here
+    else stack.push(part);
+  }
+  return '/' + stack.join('/');
+}</code></pre>
+<h3>The call stack connection</h3>
+<p>Every recursive call is pushed on the call stack and popped when it returns. So any recursion can be rewritten with your own array as the stack, which is how you avoid a stack overflow on deep input. Depth-first search, undo and redo, the browser's back button and matching HTML tags all work this way.</p>
+<h3>How to recognise it</h3>
+<ul><li>Things open and close, or nest inside each other.</li><li>The most recent item decides what happens next.</li><li>You need to undo, or go back to the state before.</li></ul></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Popping an empty stack</b><p>In Python <code>pop()</code> on an empty list raises an error, and in JavaScript it returns <code>undefined</code> quietly. Check the length first, or make sure the comparison fails safely.</p></div><div class="pit"><b>Forgetting what's left at the end</b><p><code>"(("</code> never meets a wrong closing bracket. The stack must be empty at the end for the string to be valid.</p></div><div class="pit"><b>Swapping the operands in RPN</b><p>The first pop is the right operand. <code>a - b</code> and <code>a / b</code> need <code>b = pop()</code> first, then <code>a = pop()</code>.</p></div><div class="pit"><b>Using // for RPN division in Python</b><p><code>//</code> rounds down, so −7 // 2 is −4. The question wants truncation toward zero: <code>int(a / b)</code>, or <code>Math.trunc</code> in JavaScript.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you check whether brackets are balanced?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I push every opening bracket on a stack. For a closing bracket I pop and check that it's the matching opening one, using a map from closing to opening brackets. At the end the stack must be empty. That's O(n) time and O(n) space.</p></div></details><details class="iq"><summary><span>How do you design a stack that returns its minimum in O(1)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I store each item together with the minimum at the moment it was pushed, so the top always knows the current minimum. Popping the minimum then reveals the previous one for free. Every operation is O(1), and the extra memory is O(n). A second stack that only gets values smaller than or equal to the current minimum saves memory.</p></div></details><details class="iq"><summary><span>How do you evaluate reverse Polish notation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I push numbers on a stack. For an operator I pop the right operand first, then the left, apply the operator and push the result. Division truncates toward zero, so I use <code>Math.trunc</code>, or <code>int(a / b)</code> in Python. It's O(n) time and O(n) space.</p></div></details><details class="iq"><summary><span>How would you decode a string like "3[a2[c]]"?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I keep a stack of counts and a stack of the strings built so far. At an opening bracket I push both and start a new string, and at a closing bracket I pop, repeat the inner string and append it to the outer one. Counts can have more than one digit, so I build them digit by digit. Most of the time goes into building the output string, and the stacks hold one entry per open bracket.</p></div></details><details class="iq"><summary><span>Why does a stack fit nesting problems?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The innermost open thing is always the one that must be closed next, and that's the most recently opened one. A stack gives me exactly that item in O(1). The same idea is behind the call stack in recursion.</p></div></details><details class="iq"><summary><span>How do you turn a recursive function into an iterative one?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I keep my own stack in an array. I push the starting state, and in a loop I pop a state, handle it and push the states it would have called. This avoids a stack overflow on deep input, and the order can be kept by pushing children in reverse.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Stacks and Queues mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="stacks-queues">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>An array or a list is a stack: push and pop at the end, both O(1).</li><li>The top of the stack is the most recent unfinished thing.</li><li>In RPN, the first pop is the right operand, and division truncates toward zero.</li><li>Store the minimum with each item to get it in O(1).</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-eval-rpn/">Evaluate reverse Polish notation</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../stacks-queues/"><span>Back to</span><b>Stacks and Queues</b></a><a href="../sk-mono/"><span>Next lesson</span><b>Monotonic stack: next greater element and largest rectangle</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Stacks and Queues</h2><ul><li><a href="../sk-mono/">Monotonic stack: next greater element and largest rectangle</a></li><li><a href="../sk-queue/">Queues and deques: BFS, queues from stacks and window maximum</a></li><li><a href="../questions-stacks-queues/">Stacks and Queues interview questions</a></li><li><a href="../quiz-stacks-queues/">Stacks and Queues quiz</a></li><li><a href="../cards-stacks-queues/">Stacks and Queues flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

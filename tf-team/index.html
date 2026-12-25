@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform in CI/CD, Drift and Terraform vs Ansible</title>
+<meta name="description" content="Terraform with a team: plans in pull requests, applying a saved plan, finding drift, failed applies, and when Ansible is the better tool.">
+<link rel="canonical" href="__SITE_URL__tf-team/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="tf-team">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Terraform in CI/CD, Drift and Terraform vs Ansible">
+<meta property="og:description" content="Terraform with a team: plans in pull requests, applying a saved plan, finding drift, failed applies, and when Ansible is the better tool.">
+<meta property="og:url" content="__SITE_URL__tf-team/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terraform in CI/CD, Drift and Terraform vs Ansible">
+<meta name="twitter:description" content="Terraform with a team: plans in pull requests, applying a saved plan, finding drift, failed applies, and when Ansible is the better tool.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Terraform","item":"__SITE_URL__terraform/"},{"@type":"ListItem","position":4,"name":"Terraform in a team, drift and Ansible","item":"__SITE_URL__tf-team/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Terraform in a team, drift and Ansible","description":"Terraform with a team: plans in pull requests, applying a saved plan, finding drift, failed applies, and when Ansible is the better tool.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__tf-team/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b240b5">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../terraform/">Terraform</a><span>/</span><span>In a team</span></nav><h1>Terraform in a team, drift and Ansible</h1><p class="lmeta"><span>Lesson 6 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>With one person Terraform is easy. Interviewers ask how ten people work with it, what drift is and where Ansible fits in.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Drift is when somebody <b>moves the furniture</b> without changing the floor plan. The next time you order by the plan, the sofa doesn't fit.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The way of a change</h3>
+<ol><li>A branch and a <b>pull request</b>.</li><li>CI runs <code>fmt</code>, <code>validate</code>, lint and scan, and then <code>plan</code>. The <b>plan is shown in the pull request</b>.</li><li>Somebody reviews the code <b>and</b> the plan.</li><li>After the merge, CI applies <b>exactly this saved plan</b>.</li></ol>
+<pre><code>terraform plan -out=tfplan -input=false
+terraform show -no-color tfplan
+terraform apply -input=false tfplan</code></pre>
+<p>Nobody needs admin rights on their own computer. CI gets a role through OIDC: a reading one for the plan, a writing one for the apply. Tools for this are HCP Terraform, Spacelift, Atlantis or normal CI.</p>
+<h3>Drift</h3>
+<p>Drift is a difference between code and reality, usually because of changes by hand.</p>
+<ul><li><b>Find it</b>: a nightly <code>terraform plan -detailed-exitcode</code>. Exit code 2 means "there are changes".</li><li><b>Fix it</b>: take the change into the code, or let <code>apply</code> reset it.</li><li><b>Prevent it</b>: only reading rights in the console, and an emergency role with an alarm.</li></ul>
+<h3>An apply fails halfway</h3>
+<p>Terraform has <b>no transaction</b> and no rollback. What was created stays and is in the state. Read the error, correct it and run <code>apply</code> again. It goes on from there.</p>
+<h3>Terraform or Ansible?</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Terraform</th><th>Ansible</th></tr></thead><tbody><tr><td>Task</td><td><b>Create</b> infrastructure</td><td><b>Configure</b> machines</td></tr><tr><td>Style</td><td>Desired state, with a state file</td><td>List of tasks, without a state file</td></tr><tr><td>Connection</td><td>APIs of the cloud</td><td>SSH</td></tr></tbody></table></div>
+<pre><code>- hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt: { name: nginx, state: present, update_cache: true }
+    - name: Copy the configuration
+      ansible.builtin.template: { src: shop.conf.j2, dest: /etc/nginx/conf.d/shop.conf, mode: "0644" }
+      notify: Reload nginx
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service: { name: nginx, state: reloaded }</code></pre>
+<p>Good Ansible modules are <b>idempotent</b>: running them again changes nothing. A handler runs only if something has changed. With containers and ready images you need Ansible less often.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Plan and apply with time in between</b><p>The world has changed since. Use the saved plan. Terraform refuses it if the state is newer.</p></div><div class="pit"><b>Apply from laptops</b><p>Different versions, no history, too many rights.</p></div><div class="pit"><b>Secrets in the plan output</b><p>A pull request can be read by many. Mark values as sensitive and limit who may read.</p></div><div class="pit"><b><code>terraform destroy</code> with the wrong environment</b><p>Separate accounts and rights, not only names.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you use Terraform in CI/CD?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The plan runs in the pull request and is reviewed. After the merge, the saved plan is applied with a role that only CI has.</p></div></details><details class="iq"><summary><span>What is drift and how do you handle it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Reality differs from the code. I find it with regular plans, and then either change the code or restore the state. Then I look for the reason.</p></div></details><details class="iq"><summary><span>What happens if <code>apply</code> fails halfway?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The resources created so far stay and are in the state. I fix the cause and run it again. There's no automatic rollback.</p></div></details><details class="iq"><summary><span>Terraform vs Ansible?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Terraform creates infrastructure and knows its state. Ansible configures machines over SSH. They're often used together.</p></div></details><details class="iq"><summary><span>What does idempotent mean?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Running it several times has the same result as running it once.</p></div></details><details class="iq"><summary><span>Mutable vs immutable infrastructure?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Mutable servers are changed in place, and over time each is different. Immutable ones are replaced by a new image, so all are the same and going back is easy.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Terraform mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="terraform">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Review the plan, not only the code.</li><li>Apply only through CI.</li><li>Look for drift every night.</li><li>Terraform creates, Ansible configures.</li></ol></div></div></section><nav class="pnav"><a href="../tf-build/"><span>Previous lesson</span><b>Build a small network step by step</b></a><a href="../tf-trouble/"><span>Next lesson</span><b>Terraform problems: what would you do?</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Terraform</h2><ul><li><a href="../tf-core/">Infrastructure as code with Terraform</a></li><li><a href="../tf-state/">State: the part that goes wrong</a></li><li><a href="../tf-lang/">Loops, conditions and lifecycle</a></li><li><a href="../tf-modules/">Modules and environments</a></li><li><a href="../tf-build/">Build a small network step by step</a></li><li><a href="../tf-trouble/">Terraform problems: what would you do?</a></li><li><a href="../questions-terraform/">Terraform interview questions</a></li><li><a href="../quiz-terraform/">Terraform quiz</a></li><li><a href="../cards-terraform/">Terraform flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

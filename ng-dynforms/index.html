@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular FormArray and ControlValueAccessor Examples</title>
+<meta name="description" content="Build dynamic Angular forms: add and remove rows with FormArray, conditional fields, and a custom star rating with ControlValueAccessor.">
+<link rel="canonical" href="__SITE_URL__ng-dynforms/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-dynforms">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular FormArray and ControlValueAccessor Examples">
+<meta property="og:description" content="Build dynamic Angular forms: add and remove rows with FormArray, conditional fields, and a custom star rating with ControlValueAccessor.">
+<meta property="og:url" content="__SITE_URL__ng-dynforms/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular FormArray and ControlValueAccessor Examples">
+<meta name="twitter:description" content="Build dynamic Angular forms: add and remove rows with FormArray, conditional fields, and a custom star rating with ControlValueAccessor.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"__SITE_URL__angular/"},{"@type":"ListItem","position":4,"name":"Dynamic forms and custom controls","item":"__SITE_URL__ng-dynforms/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Dynamic forms and custom controls","description":"Build dynamic Angular forms: add and remove rows with FormArray, conditional fields, and a custom star rating with ControlValueAccessor.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ng-dynforms/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Building apps</span></nav><h1>Dynamic forms and custom controls</h1><p class="lmeta"><span>Lesson 16 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Machine coding rounds love forms: "add and remove rows", "show this field only if…", "build our own rating input". All of them test whether you know the forms API beyond <code>formControlName</code>.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A form is a <b>tree with the same shape as your data</b>: groups are branches, controls are leaves, and an array is a branch that can grow. Keep the shapes the same and dynamic forms stay simple.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Rows that can be added and removed</h3>
+<pre><code>import { Component, inject } from '@angular/core';
+import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+type Line = FormGroup&lt;{ name: FormControl&lt;string&gt;; qty: FormControl&lt;number&gt; }&gt;;
+
+@Component({
+  selector: 'app-invoice',
+  imports: [ReactiveFormsModule],
+  template: `
+    &lt;form [formGroup]="form" (ngSubmit)="save()"&gt;
+      &lt;div formArrayName="lines"&gt;
+        @for (line of lines.controls; track line; let i = $index) {
+          &lt;fieldset [formGroupName]="i"&gt;
+            &lt;legend&gt;Item {{ i + 1 }}&lt;/legend&gt;
+            &lt;input formControlName="name" aria-label="Name" /&gt;
+            &lt;input formControlName="qty" type="number" aria-label="Quantity" /&gt;
+            &lt;button type="button" (click)="lines.removeAt(i)"&gt;Remove&lt;/button&gt;
+          &lt;/fieldset&gt;
+        }
+      &lt;/div&gt;
+      &lt;button type="button" (click)="lines.push(newLine())"&gt;Add item&lt;/button&gt;
+      &lt;button&gt;Save&lt;/button&gt;
+    &lt;/form&gt;
+  `,
+})
+export class Invoice {
+  private fb = inject(NonNullableFormBuilder);
+  form = this.fb.group({ lines: this.fb.array&lt;Line&gt;([], Validators.minLength(1)) });
+
+  get lines(): FormArray&lt;Line&gt; {
+    return this.form.controls.lines;
+  }
+  newLine(): Line {
+    return this.fb.group({ name: ['', Validators.required], qty: [1, Validators.min(1)] });
+  }
+  save() {
+    if (this.form.invalid) return this.form.markAllAsTouched();
+    console.log(this.form.getRawValue());
+  }
+}</code></pre>
+<p><code>track line</code> uses the control itself as the identity. Tracking by index would move focus and text to the wrong row after a removal.</p>
+<h3>Conditional fields</h3>
+<p>In Reactive Forms, <b>disable</b> a control that doesn't apply. A disabled control is left out of validation and out of <code>value</code>. In Signal Forms, the schema says it directly:</p>
+<pre><code>import { Component, signal } from '@angular/core';
+import { applyEach, applyWhen, form, FormField, hidden, min, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-checkout',
+  imports: [FormField],
+  template: `
+    &lt;label&gt;&lt;input type="checkbox" [formField]="f.gift" /&gt; This is a gift&lt;/label&gt;
+    @if (!f.message().hidden()) {
+      &lt;label&gt;Message &lt;textarea [formField]="f.message"&gt;&lt;/textarea&gt;&lt;/label&gt;
+    }
+    @for (item of f.items; track item) {
+      &lt;input type="number" aria-label="Quantity" [formField]="item.qty" /&gt;
+    }
+  `,
+})
+export class Checkout {
+  model = signal({ gift: false, message: '', items: [{ qty: 1 }] });
+  f = form(this.model, p =&gt; {
+    hidden(p.message, ctx =&gt; !ctx.valueOf(p.gift));
+    applyWhen(p, ctx =&gt; ctx.value().gift, gift =&gt; required(gift.message, { message: 'Write a message' }));
+    applyEach(p.items, item =&gt; min(item.qty, 1));
+  });
+}</code></pre>
+<h3>Your own control</h3>
+<p>For Reactive Forms, implement <code>ControlValueAccessor</code>:</p>
+<pre><code>import { Component, forwardRef, signal } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+@Component({
+  selector: 'app-stars',
+  template: `
+    @for (n of [1, 2, 3, 4, 5]; track n) {
+      &lt;button type="button" [disabled]="off()" [attr.aria-pressed]="n &lt;= value()" (click)="pick(n)" (blur)="touched()"&gt;
+        {{ n }}
+      &lt;/button&gt;
+    }
+  `,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() =&gt; Stars), multi: true }],
+})
+export class Stars implements ControlValueAccessor {
+  value = signal(0);
+  off = signal(false);
+  changed: (n: number) =&gt; void = () =&gt; {};
+  touched: () =&gt; void = () =&gt; {};
+
+  writeValue(n: number | null) { this.value.set(n ?? 0); }
+  registerOnChange(fn: (n: number) =&gt; void) { this.changed = fn; }
+  registerOnTouched(fn: () =&gt; void) { this.touched = fn; }
+  setDisabledState(off: boolean) { this.off.set(off); }
+
+  pick(n: number) {
+    this.value.set(n);
+    this.changed(n);
+  }
+}</code></pre>
+<p>With Signal Forms, <code>value = model(0)</code> in a component that implements <code>FormValueControl&lt;number&gt;</code> replaces all of that.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>track $index</code> in a form array</b><p>Removing a row mixes up focus and values. Track the control.</p></div><div class="pit"><b>Hiding a field with <code>@if</code> only</b><p>The control still exists and can keep the form invalid. Disable it too.</p></div><div class="pit"><b>Calling <code>onChange</code> in <code>writeValue</code></b><p><code>writeValue</code> comes from the form, so reporting it back can loop.</p></div><div class="pit"><b>Building controls in the template</b><p>Build them in the class, where they're typed and testable.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you build a form with rows that can be added?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A <code>FormArray</code> of <code>FormGroup</code>s. <code>push</code> and <code>removeAt</code> change it, the template loops over <code>controls</code>, and each row is tracked by its control.</p></div></details><details class="iq"><summary><span>How do you validate a field only in some cases?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Disable the control when it doesn't apply, since disabled controls aren't validated. Otherwise add or remove validators and call <code>updateValueAndValidity()</code>. Signal Forms have <code>applyWhen</code>.</p></div></details><details class="iq"><summary><span>How does ControlValueAccessor work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Angular calls <code>writeValue</code> when the form's value changes. It gives the component two callbacks, one for new values and one for touched. <code>setDisabledState</code> is called when the control is enabled or disabled.</p></div></details><details class="iq"><summary><span>How would you build a form from a JSON description?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Turn each field description into a control with its validators, keyed by name, then loop over the descriptions and choose an input by type. Keep the list of allowed types fixed, and validate again on the server.</p></div></details><details class="iq"><summary><span>Why use <code>useExisting</code> with <code>forwardRef</code> for a custom control?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>useExisting</code> gives the form the same component instance instead of creating a second one. <code>forwardRef</code> is needed because the class isn't defined yet when the decorator runs.</p></div></details><details class="iq"><summary><span>How do you warn about leaving a half-filled form?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Check <code>form.dirty</code> in a <code>canDeactivate</code> guard and show a dialog. Mark the form as pristine after saving.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Give the form the same shape as the data.</li><li>Use <code>FormArray</code> for rows and track the control.</li><li>Disable controls that don't apply.</li><li>ControlValueAccessor has four methods and one provider.</li><li>Signal Forms describe conditions in the schema.</li></ol></div></div></section><nav class="pnav"><a href="../ng-forms/"><span>Previous lesson</span><b>Template-driven, reactive and signal forms</b></a><a href="../ng-state/"><span>Next lesson</span><b>State management: services, NgRx and SignalStore</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

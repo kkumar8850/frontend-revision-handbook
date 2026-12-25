@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Design Interview: Movie Booking Schema, Worked</title>
+<meta name="description" content="A database design interview worked end to end: a movie booking schema, preventing double booking with atomic updates, indexes, seat holds and scale.">
+<link rel="canonical" href="__SITE_URL__dd-case/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dd-case">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Database Design Interview: Movie Booking Schema, Worked">
+<meta property="og:description" content="A database design interview worked end to end: a movie booking schema, preventing double booking with atomic updates, indexes, seat holds and scale.">
+<meta property="og:url" content="__SITE_URL__dd-case/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Database Design Interview: Movie Booking Schema, Worked">
+<meta name="twitter:description" content="A database design interview worked end to end: a movie booking schema, preventing double booking with atomic updates, indexes, seat holds and scale.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Databases","item":"__SITE_URL__databases/"},{"@type":"ListItem","position":3,"name":"Scaling and Database Design","item":"__SITE_URL__db-design/"},{"@type":"ListItem","position":4,"name":"The database design interview: schema for a booking system","item":"__SITE_URL__dd-case/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"The database design interview: schema for a booking system","description":"A database design interview worked end to end: a movie booking schema, preventing double booking with atomic updates, indexes, seat holds and scale.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dd-case/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/" aria-current="true">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a8326e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../databases/">Databases</a><span>/</span><a href="../db-design/">Scaling and Database Design</a><span>/</span><span>Design</span></nav><h1>The database design interview: schema for a booking system</h1><p class="lmeta"><span>Lesson 4 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Design the database for X" (a ride app, a movie booking site, Instagram) is a standard round for backend and senior roles. Interviewers watch your process: requirements, entities, keys, constraints, indexes, concurrency and scale. This lesson works one example end to end.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Design the database the way an <b>architect draws a house</b>: first ask who lives there and what they do every day, then sketch the rooms (entities) and doors (relationships), then check the busiest corridors (hot queries) are wide enough, and only then worry about building an extension (scaling).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The method</h3>
+<ol><li><b>Requirements</b>: main actions, numbers (users, writes per second, data size), consistency needs.</li><li><b>Entities and relationships</b>: draw the ER diagram.</li><li><b>Tables, keys and constraints</b>.</li><li><b>Access patterns → indexes</b>.</li><li><b>Concurrency</b>: where can two users collide?</li><li><b>Scale and growth</b>: caching, partitioning, sharding, archiving.</li><li><b>Trade-offs</b> you accepted.</li></ol>
+<h3>Example: movie ticket booking</h3>
+<p><b>Requirements</b>: browse shows by city and date, see the seat map, book seats without double booking, pay within 10 minutes, cancel. Peak: a popular release with thousands trying to book the same show.</p>
+<p><b>Tables</b></p>
+<pre><code>cities(id, name)
+theatres(id, city_id → cities, name, address)
+screens(id, theatre_id → theatres, name)
+seats(id, screen_id → screens, row_label, seat_number, category,
+      UNIQUE (screen_id, row_label, seat_number))
+movies(id, title, duration_min, language, release_date)
+shows(id, screen_id → screens, movie_id → movies, starts_at, base_price)
+bookings(id, user_id → users, show_id → shows, status, total_amount,
+         created_at, expires_at)           -- PENDING, CONFIRMED, CANCELLED, EXPIRED
+booking_seats(booking_id → bookings, show_id, seat_id → seats, price,
+              PRIMARY KEY (booking_id, seat_id))
+payments(id, booking_id → bookings, provider_ref UNIQUE, amount, status, idempotency_key UNIQUE)</code></pre>
+<h3>Stopping double booking</h3>
+<p>The rule is "one active booking per show and seat". Enforce it <b>in the database</b>:</p>
+<pre><code>CREATE TABLE show_seats (
+  show_id bigint, seat_id bigint,
+  status text NOT NULL DEFAULT 'free',     -- free, held, booked
+  booking_id bigint, held_until timestamptz,
+  PRIMARY KEY (show_id, seat_id)
+);
+
+-- Hold seats atomically; succeeds only if every seat is free or its hold expired
+UPDATE show_seats
+SET status = 'held', booking_id = $1, held_until = now() + interval '10 minutes'
+WHERE show_id = $2 AND seat_id = ANY($3)
+  AND (status = 'free' OR (status = 'held' AND held_until &lt; now()))
+RETURNING seat_id;     -- fewer rows than requested → roll back and tell the user</code></pre>
+<ul><li>The conditional <code>UPDATE</code> is atomic per row and runs in one transaction, so two users can't both hold seat C7.</li><li>Payment success flips <code>held</code> to <code>booked</code>; a job (or the condition above) releases expired holds.</li><li>The payment webhook uses the <b>idempotency key</b> so retries don't double charge.</li></ul>
+<h3>Indexes from access patterns</h3>
+<div class="tbl"><table><thead><tr><th>Query</th><th>Index</th></tr></thead><tbody><tr><td>Shows in a city on a date</td><td><code>shows(starts_at)</code> plus join via screens and theatres; or a denormalised <code>city_id</code> on shows with <code>(city_id, starts_at)</code></td></tr><tr><td>Seat map for a show</td><td>Primary key <code>(show_id, seat_id)</code> on show_seats</td></tr><tr><td>A user's bookings</td><td><code>bookings(user_id, created_at DESC)</code></td></tr><tr><td>Expired holds</td><td>Partial index <code>ON show_seats(held_until) WHERE status = 'held'</code></td></tr></tbody></table></div>
+<h3>Scale</h3>
+<ul><li>Read traffic (browsing) is far larger than bookings: cache show listings and seat maps briefly (seconds), and serve from replicas.</li><li>The hot spot is one show's seats during a big release: the row-level conditional update handles contention; a <b>virtual queue</b> in front limits concurrent bookers.</li><li>Partition <code>bookings</code> by month; archive old shows.</li><li>Shard by <code>city_id</code> or <code>theatre_id</code> if one primary can't take the writes; a show's seats then stay on one shard.</li></ul>
+<h3>Trade-offs to state</h3>
+<p>Seat holds add a little complexity but stop people losing seats at payment. Cached seat maps may be a few seconds old, but booking always checks the database. Strong consistency is kept for seats and payments; listings can be eventually consistent.</p>
+<h3>Practise the same method on</h3>
+<p>URL shortener (key-value, base62 IDs, read-heavy cache), chat (messages partitioned by conversation and time), Instagram feed (fan-out on write versus read), ride hailing (geospatial index on driver locations in Redis or PostGIS), banking ledger (double-entry rows, immutable, sums per account).</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Jumping to tables before requirements</b><p>The schema follows the actions and numbers. Ask first.</p></div><div class="pit"><b>Enforcing uniqueness only in application code</b><p>Two servers check at the same time and both insert. Use a unique key or an atomic conditional update.</p></div><div class="pit"><b>Designing without the hot queries</b><p>List the top queries and design keys and indexes for them.</p></div><div class="pit"><b>Forgetting the lifecycle</b><p>Holds expire, bookings are cancelled, payments are retried. Model statuses and timestamps explicitly.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you approach a database design interview?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Clarify requirements and scale, identify entities and relationships, define tables with keys and constraints, derive indexes from the main queries, handle concurrency on contended data, then discuss caching, partitioning, sharding and trade-offs.</p></div></details><details class="iq"><summary><span>How would you prevent double booking of a seat?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Make (show_id, seat_id) a primary or unique key and claim seats with an atomic conditional update or insert inside a transaction, so only one request can change a free seat to held. Expire holds that aren't paid in time.</p></div></details><details class="iq"><summary><span>Why use a seat hold with an expiry?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It reserves seats while the user pays, so they don't lose them at the last step, and releases them automatically if payment isn't completed, keeping seats available for others.</p></div></details><details class="iq"><summary><span>How would you model a payment so retries don't charge twice?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Store an idempotency key with a unique constraint, and record the provider's reference uniquely too. A retried request or webhook with the same key returns the existing result instead of charging again.</p></div></details><details class="iq"><summary><span>How would you handle a huge spike for a popular show?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Cache listings and seat maps briefly, put a virtual waiting queue in front of booking, keep seat claims as short atomic row updates, scale reads with replicas, and protect the database with rate limits.</p></div></details><details class="iq"><summary><span>How would you design the database for a URL shortener?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A table mapping a short code, generated with base62 from a unique ID or random with a collision check, to the long URL, owner and expiry, with the code as primary key, heavy caching for reads and a separate store for click analytics.</p></div></details><details class="iq"><summary><span>How would you design a banking ledger?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Double-entry bookkeeping: an immutable entries table where every transfer writes a debit and a matching credit in one transaction, balances computed or maintained from entries, strong consistency, idempotency keys and audit trails.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Scaling and Database Design mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="db-design">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Requirements, entities, tables, indexes, concurrency, scale, trade-offs.</li><li>Enforce business rules with keys and atomic updates.</li><li>Model lifecycles with statuses and expiries.</li><li>Indexes follow the hot queries.</li><li>Strong consistency where money and seats are; caching elsewhere.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-sql-double-booked-seats/">Find seats booked twice for the same show</a><span>SQL · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dd-choose/"><span>Previous lesson</span><b>Choosing a database: a decision guide</b></a><a href="../quiz-db-design/"><span>Last lesson done</span><b>Take the Scaling and Database Design quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Scaling and Database Design</h2><ul><li><a href="../dd-shard/">Sharding and consistent hashing</a></li><li><a href="../dd-consist/">Distributed transactions, sagas and the outbox pattern</a></li><li><a href="../dd-choose/">Choosing a database: a decision guide</a></li><li><a href="../questions-db-design/">Scaling and Database Design interview questions</a></li><li><a href="../quiz-db-design/">Scaling and Database Design quiz</a></li><li><a href="../cards-db-design/">Scaling and Database Design flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

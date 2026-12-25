@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js Revision Notes: Event Loop, APIs and Scaling</title>
+<meta name="description" content="Node.js revision notes in 16 lessons: event loop, streams, worker threads, Express, REST, JWT, databases, caching, security, testing and production.">
+<link rel="canonical" href="__SITE_URL__nodejs/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nodejs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Node.js Revision Notes: Event Loop, APIs and Scaling">
+<meta property="og:description" content="Node.js revision notes in 16 lessons: event loop, streams, worker threads, Express, REST, JWT, databases, caching, security, testing and production.">
+<meta property="og:url" content="__SITE_URL__nodejs/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Node.js Revision Notes: Event Loop, APIs and Scaling">
+<meta name="twitter:description" content="Node.js revision notes in 16 lessons: event loop, streams, worker threads, Express, REST, JWT, databases, caching, security, testing and production.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Node.js","item":"__SITE_URL__nodejs/"}]}</script>
+</head>
+<body data-page="topic">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#208304">
+<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><span>Node.js</span></nav><h1 style="--w:7">Node.js</h1><p class="lead">Node.js for backend interviews: how the event loop and thread pool really work, streams, Express, REST design, authentication, databases, caching, security, testing, output questions and coding rounds.</p>
+  <div class="mh-f"><a class="cta" href="../nd-arch/">Start: How Node.js works</a>
+  <a class="cta ghost" href="../nodejs-mock-interview/" data-mock="nodejs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a>
+  <ul class="mtools"><li><a href="../questions-nodejs/">96 interview questions</a></li><li><a href="../quiz-nodejs/">Quiz</a></li><li><a href="../cards-nodejs/">48 flashcards</a></li></ul></div></header>
+  <div class="mparts"><div class="mp-h"><span class="lcells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>16 lessons in 5 parts</p></div>
+  <section class="mp"><h2>How Node works</h2><ol start="1"><li><a href="../nd-arch/"><i aria-hidden="true">1</i><b>How Node.js works</b><span>&quot;Node is single-threaded, so how does it handle thousands of requests?&quot; opens most Node interviews.</span></a></li><li><a href="../nd-loop/"><i aria-hidden="true">2</i><b>The event loop, nextTick and setImmediate</b><span>The most common Node question of all, usually as &quot;what does this print?&quot;.</span></a></li><li><a href="../nd-modules/"><i aria-hidden="true">3</i><b>Modules, npm and TypeScript</b><span>&quot;CommonJS or ES modules?&quot; and &quot;what's the lockfile for?&quot; are quick checks of daily knowledge.</span></a></li></ol></section><section class="mp"><h2>Async and scale</h2><ol start="4"><li><a href="../nd-async/"><i aria-hidden="true">4</i><b>Async patterns, errors and EventEmitter</b><span>Interviewers want to see that errors in async code don't disappear and that you can run many tasks without overloading anything.</span></a></li><li><a href="../nd-streams/"><i aria-hidden="true">5</i><b>Streams, buffers and backpressure</b><span>&quot;How would you send a 5 GB file?&quot; separates people who've run Node in production from those who haven't.</span></a></li><li><a href="../nd-scale/"><i aria-hidden="true">6</i><b>Worker threads, cluster and child processes</b><span>After &quot;Node is single-threaded&quot; comes &quot;so how do you use all eight cores?&quot;.</span></a></li></ol></section><section class="mp"><h2>Building APIs</h2><ol start="7"><li><a href="../nd-express/"><i aria-hidden="true">7</i><b>HTTP servers: Express, Fastify and NestJS</b><span>Nearly every Node job has an Express or NestJS codebase.</span></a></li><li><a href="../nd-rest/"><i aria-hidden="true">8</i><b>REST API design and validation</b><span>&quot;Design the API for an online shop&quot; is a standard task.</span></a></li><li><a href="../nd-auth/"><i aria-hidden="true">9</i><b>Authentication: passwords, sessions and JWT</b><span>Auth is asked in every backend round because mistakes are expensive.</span></a></li><li><a href="../nd-db/"><i aria-hidden="true">10</i><b>Databases: pools, transactions and N+1</b><span>Most slow APIs have a slow query behind them.</span></a></li><li><a href="../nd-cache/"><i aria-hidden="true">11</i><b>Caching, queues and rate limiting</b><span>&quot;What do you do when the database can't keep up?&quot; is a typical senior question.</span></a></li></ol></section><section class="mp"><h2>Production</h2><ol start="12"><li><a href="../nd-security/"><i aria-hidden="true">12</i><b>Securing a Node.js API</b><span>Security questions here are concrete: what do you check before an API goes live, and what can go wrong with npm packages?</span></a></li><li><a href="../nd-testing/"><i aria-hidden="true">13</i><b>Testing Node.js APIs</b><span>Teams want proof that you test behaviour and not just functions.</span></a></li><li><a href="../nd-prod/"><i aria-hidden="true">14</i><b>Running Node.js in production</b><span>&quot;Why does the service restart every few hours?&quot; is a question that tests real experience.</span></a></li></ol></section><section class="mp"><h2>Interview practice</h2><ol start="15"><li><a href="../nd-output/"><i aria-hidden="true">15</i><b>Predict the output: Node.js</b><span>Online tests for Node jobs almost always have two or three of these.</span></a></li><li><a href="../nd-machine/"><i aria-hidden="true">16</i><b>Coding round: LRU cache and other classics</b><span>Backend coding rounds in JavaScript come back to the same few tasks: an LRU cache, a rate limiter, retry with backoff, a promise pool and a small event emitter.</span></a></li></ol></section></div>
+  <section class="mg" aria-label="Interview guide"><h2>What to expect in Node.js interviews</h2><p class="mg-a">A Node.js round checks whether you know what blocks the event loop and what doesn’t. After that it becomes a backend interview: API design, authentication, database access and what you do when a process crashes at night. An output question about timers and promises is common.</p>
+  <h3>What’s expected at each level</h3><dl><div><dt>Junior</dt><dd>Build a small REST API with validation and proper status codes, and handle errors in async code.</dd></div><div><dt>Mid-level</dt><dd>Explain the phases of the event loop, use streams for a large file, and avoid N+1 queries.</dd></div><div><dt>Senior</dt><dd>Choose between worker threads, cluster and more containers, and describe a clean shutdown under load.</dd></div></dl>
+  <h3>Short on time? Start with these</h3><ol><li><a href="../nd-loop/">The event loop, nextTick and setImmediate</a>: the most asked Node.js topic.</li><li><a href="../nd-async/">Async patterns, errors and EventEmitter</a>: errors in async code catch many people out.</li><li><a href="../nd-rest/">REST API design and validation</a>: you’ll design or review an API.</li><li><a href="../nd-scale/">Worker threads, cluster and child processes</a>: the usual senior follow-up.</li></ol>
+  <h3>A common mistake</h3><p>Saying “Node.js is single-threaded” and stopping there. Your JavaScript runs on one thread, while libuv’s thread pool and the operating system do other work.</p></section>
+  <nav class="pnav" aria-label="Module navigation"><a href="../backend/"><span>Back to</span><b>Backend</b></a><a href="../express/"><span>Next topic</span><b>Express and Fastify</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

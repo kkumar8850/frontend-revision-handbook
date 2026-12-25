@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure an Express App: Helmet, CORS, Cookies, Limits</title>
+<meta name="description" content="Make an Express app safe: security headers, body and rate limits, trust proxy, exact CORS origins, preflight requests and session cookie options.">
+<link rel="canonical" href="__SITE_URL__ex-security/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ex-security">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Secure an Express App: Helmet, CORS, Cookies, Limits">
+<meta property="og:description" content="Make an Express app safe: security headers, body and rate limits, trust proxy, exact CORS origins, preflight requests and session cookie options.">
+<meta property="og:url" content="__SITE_URL__ex-security/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Secure an Express App: Helmet, CORS, Cookies, Limits">
+<meta name="twitter:description" content="Make an Express app safe: security headers, body and rate limits, trust proxy, exact CORS origins, preflight requests and session cookie options.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Express and Fastify","item":"__SITE_URL__express/"},{"@type":"ListItem","position":4,"name":"Cookies, CORS and secure defaults","item":"__SITE_URL__ex-security/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Cookies, CORS and secure defaults","description":"Make an Express app safe: security headers, body and rate limits, trust proxy, exact CORS origins, preflight requests and session cookie options.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ex-security/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#047b93">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Express</span></nav><h1>Cookies, CORS and secure defaults</h1><p class="lmeta"><span>Lesson 4 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How would you make this Express app safe?" is a common end to a live coding round. The list is short, and the reasons matter more than the packages.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A new Express app is a <b>house without locks</b>. Nothing is broken, but every lock is your job.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>import express from 'express';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+
+const ALLOWED = new Set(['https://app.example.com']);
+
+export function secure(app) {
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(express.json({ limit: '100kb' }));
+  app.use('/login', rateLimit({ windowMs: 15 * 60_000, limit: 10 }));
+
+  app.use((req, res, next) =&gt; {
+    const origin = req.get('origin');
+    res.vary('Origin');
+    if (ALLOWED.has(origin)) {
+      res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' });
+      if (req.method === 'OPTIONS') {
+        res.set({ 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE', 'Access-Control-Allow-Headers': 'content-type' });
+        return res.sendStatus(204);
+      }
+    }
+    next();
+  });
+}</code></pre>
+<ul><li><b>helmet</b> sets security headers, such as a Content Security Policy and <code>X-Content-Type-Options</code>.</li><li>The <b>body limit</b> stops someone from filling your memory.</li><li>The <b>rate limit</b> on the login slows down password guessing.</li><li><b>trust proxy</b> tells Express how many proxies stand in front. Without it, <code>req.ip</code> is the proxy's address, and everyone shares one limit.</li></ul>
+<p>In real projects the <code>cors</code> package does the CORS part. Writing it once shows that you know what it sends.</p>
+<h3>Session cookies</h3>
+<pre><code>res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 7 * 24 * 3600_000 });</code></pre>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Protects against</th></tr></thead><tbody><tr><td><code>httpOnly</code></td><td>Scripts reading the cookie after XSS</td></tr><tr><td><code>secure</code></td><td>Sending it over plain HTTP</td></tr><tr><td><code>sameSite: 'lax'</code></td><td>Most cross-site form posts (CSRF)</td></tr></tbody></table></div></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>Access-Control-Allow-Origin: *</code> with cookies</b><p>Browsers refuse the combination. Send the exact origin.</p></div><div class="pit"><b>Returning any origin that asks</b><p>That's the same as allowing everyone, but with cookies.</p></div><div class="pit"><b><code>trust proxy</code> set to <code>true</code> without a proxy</b><p>A client can then invent its IP with <code>X-Forwarded-For</code>.</p></div><div class="pit"><b>Thinking CORS protects the API</b><p>It only limits browsers. curl ignores it. You still need authentication.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you secure an Express app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Security headers with helmet, body limits, validation, rate limits on sensitive routes, strict CORS, safe cookies, parameterised queries, and updated packages.</p></div></details><details class="iq"><summary><span>What is a CORS preflight?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Before some requests, the browser sends OPTIONS and asks whether the method and headers are allowed. The server answers with the <code>Access-Control-Allow</code> headers, without running the route.</p></div></details><details class="iq"><summary><span>Why <code>Vary: Origin</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The response depends on the origin. Without it, a cache could give one site's answer to another.</p></div></details><details class="iq"><summary><span>What does <code>trust proxy</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It makes Express read the client's address and protocol from the proxy's headers. The number says how many proxies to trust.</p></div></details><details class="iq"><summary><span>Sessions in Express: where are they stored?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The cookie holds only an id. The default store of <code>express-session</code> is memory, which leaks and isn't shared, so production uses Redis or a database.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Headers, limits, validation and rate limits come first.</li><li><code>httpOnly</code>, <code>secure</code> and <code>sameSite</code> on every session cookie.</li><li>CORS names exact origins.</li><li>CORS is a browser rule, not authentication.</li></ol></div></div></section><nav class="pnav"><a href="../ex-errors/"><span>Previous lesson</span><b>Errors and validation in Express</b></a><a href="../ex-structure/"><span>Next lesson</span><b>Structure and testing of an Express app</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-app/">Express basics: routing, requests and responses</a></li><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-structure/">Structure and testing of an Express app</a></li><li><a href="../fs-core/">Fastify: schemas, hooks and plugins</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

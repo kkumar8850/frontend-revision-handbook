@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Proxy, Nginx and TLS: 502 vs 504 Explained</title>
+<meta name="description" content="What a reverse proxy does, a complete Nginx example, how TLS works in four steps, and what 502, 503 and 504 tell you about the app.">
+<link rel="canonical" href="__SITE_URL__lx-web/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-web">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Reverse Proxy, Nginx and TLS: 502 vs 504 Explained">
+<meta property="og:description" content="What a reverse proxy does, a complete Nginx example, how TLS works in four steps, and what 502, 503 and 504 tell you about the app.">
+<meta property="og:url" content="__SITE_URL__lx-web/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reverse Proxy, Nginx and TLS: 502 vs 504 Explained">
+<meta name="twitter:description" content="What a reverse proxy does, a complete Nginx example, how TLS works in four steps, and what 502, 503 and 504 tell you about the app.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"__SITE_URL__linux/"},{"@type":"ListItem","position":4,"name":"TLS, reverse proxies and Nginx","item":"__SITE_URL__lx-web/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"TLS, reverse proxies and Nginx","description":"What a reverse proxy does, a complete Nginx example, how TLS works in four steps, and what 502, 503 and 504 tell you about the app.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__lx-web/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>Networking</span></nav><h1>TLS, reverse proxies and Nginx</h1><p class="lmeta"><span>Lesson 7 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Most production systems have a proxy in front. Interviewers ask what it does, how TLS works and what a 502 means.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A reverse proxy is the <b>reception of a company</b>. Visitors only talk to reception. It checks them, sends them to the right office and hides how many offices there are.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A typical Nginx setup</h3>
+<pre><code>upstream orders {
+  server 10.0.1.10:3000;
+  server 10.0.1.11:3000;
+  keepalive 32;
+}
+
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name shop.example.com;
+  ssl_certificate     /etc/ssl/shop.pem;
+  ssl_certificate_key /etc/ssl/shop.key;
+
+  location /api/ {
+    proxy_pass http://orders;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 30s;
+  }
+
+  location / {
+    root /srv/shop;
+    try_files $uri /index.html;
+  }
+}</code></pre>
+<p><code>nginx -t</code> checks the file, and <code>nginx -s reload</code> loads it without closing connections.</p>
+<h3>What the proxy does</h3>
+<p>It ends TLS, serves static files, spreads the load, compresses, limits requests and gives every app one address.</p>
+<h3>TLS in four steps</h3>
+<ol><li>The client says which versions and ciphers it knows.</li><li>The server sends its <b>certificate</b>.</li><li>The client checks it: right name, not expired, signed by a trusted authority.</li><li>Both agree on a key. From then on everything is encrypted.</li></ol>
+<p>TLS 1.3 needs one round trip for this. Certificates are renewed <b>automatically</b> with ACME (certbot, cert-manager), and their lifetime keeps getting shorter.</p>
+<h3>Error codes at the proxy</h3>
+<div class="tbl"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><b>502</b></td><td>The app isn't running, or sent an invalid answer</td></tr><tr><td><b>503</b></td><td>No healthy server, or too busy</td></tr><tr><td><b>504</b></td><td>The app didn't answer in time</td></tr></tbody></table></div></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A slash at the end of <code>proxy_pass</code></b><p><code>proxy_pass http://orders/;</code> removes <code>/api/</code> from the path, and without the slash it stays. Test it.</p></div><div class="pit"><b>The app sees only the proxy's address</b><p>Send <code>X-Forwarded-For</code>, and let the app trust it only from the proxy.</p></div><div class="pit"><b>A missing intermediate certificate</b><p>Browsers may still work, while <code>curl</code> and phones fail. Send the full chain.</p></div><div class="pit"><b>A forgotten certificate</b><p>Renew automatically <b>and</b> alert 14 days before it expires.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Forward proxy vs reverse proxy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A forward proxy stands in front of clients and goes out for them, for example in a company network. A reverse proxy stands in front of servers and receives requests for them.</p></div></details><details class="iq"><summary><span>How does HTTPS work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The server proves its identity with a certificate. Both sides agree on a key, and the rest is encrypted and protected against changes.</p></div></details><details class="iq"><summary><span>What does 502 mean and how do you look into it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The proxy got no valid answer from the app. I check whether the app runs and listens on the right address and port, and then the logs of both.</p></div></details><details class="iq"><summary><span>What is SNI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The client sends the host name at the start of the TLS handshake, so one address can serve certificates for many domains.</p></div></details><details class="iq"><summary><span>What is TLS termination?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Encryption ends at the load balancer or proxy. Behind it, traffic is plain or encrypted again, depending on your security needs.</p></div></details><details class="iq"><summary><span>What is mutual TLS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The client also shows a certificate. It's used between services.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The proxy handles TLS, routing and static files.</li><li>502 the app is broken, 504 the app is slow.</li><li><code>nginx -t</code> before every reload.</li><li>Certificates renew automatically, with an alert.</li></ol></div></div></section><nav class="pnav"><a href="../lx-net/"><span>Previous lesson</span><b>Networking: IP, ports, DNS and load balancers</b></a><a href="../lx-cmds/"><span>Next lesson</span><b>Read the output: what's going on here?</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-proc/">Processes, signals and systemd</a></li><li><a href="../lx-disk/">Disks, file systems and boot</a></li><li><a href="../lx-bash/">Shell scripts that don't break</a></li><li><a href="../lx-ssh/">SSH and server access</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-cmds/">Read the output: what's going on here?</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

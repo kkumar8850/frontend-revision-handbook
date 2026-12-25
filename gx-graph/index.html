@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Databases Explained: Neo4j, Cypher and Use Cases</title>
+<meta name="description" content="Graph databases for interviews: the property graph, index-free adjacency, Cypher queries, SQL comparison, fraud and recommendation use cases.">
+<link rel="canonical" href="__SITE_URL__gx-graph/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gx-graph">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Graph Databases Explained: Neo4j, Cypher and Use Cases">
+<meta property="og:description" content="Graph databases for interviews: the property graph, index-free adjacency, Cypher queries, SQL comparison, fraud and recommendation use cases.">
+<meta property="og:url" content="__SITE_URL__gx-graph/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Graph Databases Explained: Neo4j, Cypher and Use Cases">
+<meta name="twitter:description" content="Graph databases for interviews: the property graph, index-free adjacency, Cypher queries, SQL comparison, fraud and recommendation use cases.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Databases","item":"__SITE_URL__databases/"},{"@type":"ListItem","position":3,"name":"Graph and Specialised Databases","item":"__SITE_URL__graph-db/"},{"@type":"ListItem","position":4,"name":"Graph databases: Neo4j, Cypher and when to use them","item":"__SITE_URL__gx-graph/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Graph databases: Neo4j, Cypher and when to use them","description":"Graph databases for interviews: the property graph, index-free adjacency, Cypher queries, SQL comparison, fraud and recommendation use cases.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__gx-graph/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/" aria-current="true">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8e3fbf">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../databases/">Databases</a><span>/</span><a href="../graph-db/">Graph and Specialised Databases</a><span>/</span><span>Relationships</span></nav><h1>Graph databases: Neo4j, Cypher and when to use them</h1><p class="lmeta"><span>Lesson 1 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Graph databases come up in interviews for social networks, recommendations, fraud detection and knowledge graphs, and in AI roles through graph RAG. Interviewers ask when a graph beats a relational database and expect you to read or write a simple Cypher query.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A relational database finds friends of friends by <b>looking up name tags in a huge register</b>, once per hop. A graph database stores each person with <b>pointers straight to their friends</b>, so walking three hops is just following strings. That's why deep relationship questions stay fast as the data grows.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The property graph model</h3>
+<ul><li><b>Nodes</b> (vertices) with <b>labels</b>: <code>(:Person {name: 'Asha'})</code>.</li><li><b>Relationships</b> (edges) with a <b>type</b> and direction: <code>-[:FOLLOWS {since: 2024}]-&gt;</code>.</li><li>Both can hold properties.</li></ul>
+<p>Neo4j uses <b>index-free adjacency</b>: each node points directly at its relationships, so a hop costs the same whatever the total graph size. In SQL, each hop is a join through an index, and many-hop queries multiply the work.</p>
+<h3>Cypher basics</h3>
+<pre><code>// Create
+CREATE (a:Person {name: 'Asha'})-[:FOLLOWS]-&gt;(r:Person {name: 'Ravi'});
+
+// Friends of friends Asha doesn't follow yet: recommendations
+MATCH (me:Person {name: 'Asha'})-[:FOLLOWS]-&gt;()-[:FOLLOWS]-&gt;(fof)
+WHERE fof &lt;&gt; me AND NOT (me)-[:FOLLOWS]-&gt;(fof)
+RETURN fof.name, count(*) AS mutual
+ORDER BY mutual DESC LIMIT 10;
+
+// Shortest path
+MATCH p = shortestPath((a:Person {name: 'Asha'})-[:KNOWS*..6]-(b:Person {name: 'Meera'}))
+RETURN p;</code></pre>
+<p><code>MATCH</code> describes a pattern as ASCII art; <code>*..6</code> means up to six hops. Create indexes or constraints on the properties you start from (<code>CREATE INDEX FOR (p:Person) ON (p.name)</code>).</p>
+<h3>SQL for comparison</h3>
+<pre><code>-- Friends of friends with two self joins; each extra hop is another join
+SELECT DISTINCT f2.followee_id
+FROM follows f1 JOIN follows f2 ON f2.follower_id = f1.followee_id
+WHERE f1.follower_id = 1;</code></pre>
+<p>Recursive CTEs handle variable depth in SQL, but deep traversals over big tables get slow.</p>
+<h3>When a graph database fits</h3>
+<ul><li>Relationships are the point and queries go <b>many hops</b> or <b>variable depth</b>: social graphs, recommendations, org charts.</li><li><b>Fraud detection</b>: rings of accounts sharing devices, cards and addresses.</li><li><b>Network and IT topology</b>, dependency analysis, impact of an outage.</li><li><b>Knowledge graphs</b>, master data, and <b>graph RAG</b> for AI assistants.</li><li>Access control with nested groups and inherited permissions.</li></ul>
+<h3>When it doesn't</h3>
+<p>Simple CRUD, aggregates over whole tables, heavy reporting, or high-volume writes of independent records. A graph database is usually added <b>beside</b> the main database.</p>
+<h3>Other options</h3>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Notes</th></tr></thead><tbody><tr><td>Neo4j</td><td>Most popular, Cypher (and the GQL standard)</td></tr><tr><td>Amazon Neptune</td><td>Managed, Gremlin, openCypher and SPARQL</td></tr><tr><td>ArangoDB, Azure Cosmos DB (Gremlin)</td><td>Multi-model</td></tr><tr><td>PostgreSQL + Apache AGE, or recursive CTEs</td><td>Good enough for modest graphs</td></tr><tr><td>RDF triple stores (SPARQL)</td><td>Semantic web and linked data</td></tr></tbody></table></div>
+<p>GQL became an ISO standard query language for property graphs in 2024, largely based on Cypher.</p>
+<h3>Algorithms</h3>
+<p>Graph data science libraries run PageRank (influence), community detection (Louvain), centrality, similarity and shortest paths, used for recommendations and fraud scoring.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using a graph database for tabular data</b><p>Simple lookups and aggregates are often slower and harder than in SQL. Use a graph where relationships drive the queries.</p></div><div class="pit"><b>Unbounded variable-length paths</b><p>MATCH (a)-[*]-(b) can explore the whole graph. Always cap the depth.</p></div><div class="pit"><b>Supernodes</b><p>A node with millions of relationships, like a celebrity, slows every traversal through it. Filter by relationship type or direction, or model it differently.</p></div><div class="pit"><b>No index on the starting properties</b><p>The query scans every node to find where to start. Index the lookup properties.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a graph database?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A database that stores data as nodes and relationships, both with properties, and is optimised for traversing connections, such as Neo4j with the Cypher query language.</p></div></details><details class="iq"><summary><span>When would you use a graph database instead of a relational one?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the questions are about relationships many hops deep or of variable depth, such as friend-of-friend recommendations, fraud rings, network dependencies or knowledge graphs, where SQL would need many joins or slow recursive queries.</p></div></details><details class="iq"><summary><span>What is index-free adjacency?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Each node stores direct references to its relationships, so following a relationship takes constant time regardless of the size of the graph, instead of an index lookup per hop.</p></div></details><details class="iq"><summary><span>Write a Cypher query for friends of friends.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>MATCH (me:Person {name: 'Asha'})-[:FOLLOWS]-&gt;()-[:FOLLOWS]-&gt;(fof) WHERE fof &lt;&gt; me AND NOT (me)-[:FOLLOWS]-&gt;(fof) RETURN fof.name, count(*) AS mutual ORDER BY mutual DESC.</p></div></details><details class="iq"><summary><span>How would you model friend-of-friend in SQL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A follows table with follower and followee, then self joins for each hop, or a recursive CTE for variable depth. It works for small depths but grows expensive for deep traversals.</p></div></details><details class="iq"><summary><span>What is a supernode and why is it a problem?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A node with a huge number of relationships, like a celebrity account. Traversals that pass through it explode in size, so queries filter by relationship type and direction or the model treats it specially.</p></div></details><details class="iq"><summary><span>How are graph databases used in fraud detection?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Accounts, cards, devices, addresses and phone numbers become nodes linked by use, so rings of accounts sharing the same devices or cards show up as connected clusters that tabular queries miss.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Graph and Specialised Databases mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="graph-db">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Nodes, relationships and properties.</li><li>Index-free adjacency makes hops cheap.</li><li>Cypher patterns: (a)-[:TYPE]-&gt;(b), cap path lengths.</li><li>Fit: social, recommendations, fraud, topology, knowledge graphs.</li><li>Usually beside the main database, not instead of it.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-sql-friend-suggestions/">Friends of friends to suggest</a><span>SQL · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../graph-db/"><span>Back to</span><b>Graph and Specialised Databases</b></a><a href="../gx-timeseries/"><span>Next lesson</span><b>Time-series and analytical (columnar) databases</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Graph and Specialised Databases</h2><ul><li><a href="../gx-timeseries/">Time-series and analytical (columnar) databases</a></li><li><a href="../gx-vector/">Vector databases and similarity search</a></li><li><a href="../questions-graph-db/">Graph and Specialised Databases interview questions</a></li><li><a href="../quiz-graph-db/">Graph and Specialised Databases quiz</a></li><li><a href="../cards-graph-db/">Graph and Specialised Databases flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

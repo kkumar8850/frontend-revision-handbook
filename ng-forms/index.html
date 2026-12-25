@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular Reactive Forms vs Signal Forms vs ngModel</title>
+<meta name="description" content="Compare template-driven, reactive and Signal Forms in Angular: custom and async validators, FormArray, ControlValueAccessor and error messages.">
+<link rel="canonical" href="__SITE_URL__ng-forms/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-forms">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Angular Reactive Forms vs Signal Forms vs ngModel">
+<meta property="og:description" content="Compare template-driven, reactive and Signal Forms in Angular: custom and async validators, FormArray, ControlValueAccessor and error messages.">
+<meta property="og:url" content="__SITE_URL__ng-forms/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Reactive Forms vs Signal Forms vs ngModel">
+<meta name="twitter:description" content="Compare template-driven, reactive and Signal Forms in Angular: custom and async validators, FormArray, ControlValueAccessor and error messages.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"__SITE_URL__angular/"},{"@type":"ListItem","position":4,"name":"Template-driven, reactive and signal forms","item":"__SITE_URL__ng-forms/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Template-driven, reactive and signal forms","description":"Compare template-driven, reactive and Signal Forms in Angular: custom and async validators, FormArray, ControlValueAccessor and error messages.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ng-forms/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Building apps</span></nav><h1>Template-driven, reactive and signal forms</h1><p class="lmeta"><span>Lesson 15 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Forms are where enterprise Angular apps spend most of their code. You should be able to compare the three approaches, write a custom validator, and explain when errors should appear.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Template-driven is a <b>paper form</b>: you write straight on it. Reactive is a <b>spreadsheet behind the form</b> that you control in code. Signal Forms make your <b>data itself the form</b>: the model is a signal, and the form is a view of it.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Template-driven</th><th>Reactive</th><th>Signal Forms</th></tr></thead><tbody><tr><td>Source of truth</td><td>The template</td><td><code>FormGroup</code> objects</td><td>Your own signal</td></tr><tr><td>Validation</td><td>Directives in HTML</td><td>Functions in the class</td><td>A schema in the class</td></tr><tr><td>Types</td><td>Weak</td><td>Typed</td><td>Inferred from the model</td></tr><tr><td>Status</td><td>Supported</td><td>Supported, most common today</td><td>Stable since Angular 22</td></tr></tbody></table></div>
+<h3>Signal Forms</h3>
+<pre><code>import { Component, signal } from '@angular/core';
+import { email, form, FormField, minLength, required, submit, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-signup',
+  imports: [FormField],
+  template: `
+    &lt;form (submit)="save($event)" novalidate&gt;
+      &lt;label&gt;Email &lt;input type="email" [formField]="f.email" /&gt;&lt;/label&gt;
+      @if (f.email().touched()) {
+        @for (e of f.email().errors(); track e.kind) { &lt;p role="alert"&gt;{{ e.message }}&lt;/p&gt; }
+      }
+      &lt;label&gt;Password &lt;input type="password" [formField]="f.password" /&gt;&lt;/label&gt;
+      &lt;label&gt;Repeat password &lt;input type="password" [formField]="f.repeat" /&gt;&lt;/label&gt;
+      &lt;button [disabled]="f().submitting()"&gt;Create account&lt;/button&gt;
+    &lt;/form&gt;
+  `,
+})
+export class Signup {
+  model = signal({ email: '', password: '', repeat: '' });
+
+  f = form(this.model, p =&gt; {
+    required(p.email, { message: 'Enter your email' });
+    email(p.email, { message: 'Enter a valid email' });
+    minLength(p.password, 12, { message: 'Use at least 12 characters' });
+    validate(p.repeat, ctx =&gt;
+      ctx.value() === ctx.valueOf(p.password) ? undefined : { kind: 'mismatch', message: 'The passwords don’t match' },
+    );
+  });
+
+  save(event: Event) {
+    event.preventDefault();
+    submit(this.f, async () =&gt; {
+      await fetch('/api/signup', { method: 'POST', body: JSON.stringify(this.model()) });
+    });
+  }
+}</code></pre>
+<p><code>submit</code> marks every field as touched and runs your function only if the form is valid. <code>submitting()</code> is true meanwhile.</p>
+<h3>Reactive Forms</h3>
+<pre><code>import { Component, inject } from '@angular/core';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+
+const matches = (group: AbstractControl): ValidationErrors | null =&gt;
+  group.get('password')?.value === group.get('repeat')?.value ? null : { mismatch: true };
+
+@Component({
+  selector: 'app-signup-reactive',
+  imports: [ReactiveFormsModule],
+  template: `
+    &lt;form [formGroup]="form" (ngSubmit)="save()"&gt;
+      &lt;input formControlName="email" /&gt;
+      &lt;input type="password" formControlName="password" /&gt;
+      &lt;input type="password" formControlName="repeat" /&gt;
+      &lt;button&gt;Create account&lt;/button&gt;
+    &lt;/form&gt;
+  `,
+})
+export class SignupReactive {
+  private fb = inject(NonNullableFormBuilder);
+  form = this.fb.group(
+    { email: ['', [Validators.required, Validators.email]], password: ['', Validators.minLength(12)], repeat: [''] },
+    { validators: matches },
+  );
+  save() {
+    if (this.form.invalid) return this.form.markAllAsTouched();
+    console.log(this.form.getRawValue());
+  }
+}</code></pre>
+<p>A validator returns <b>null when valid</b> and an error object when not. Rules that compare fields go on the group. <code>FormArray</code> holds a list whose length changes.</p>
+<h3>Custom controls</h3>
+<p>For Reactive Forms, a custom input implements <code>ControlValueAccessor</code>: <code>writeValue</code>, <code>registerOnChange</code>, <code>registerOnTouched</code> and <code>setDisabledState</code>. For Signal Forms, a component with <code>value = model('')</code> is enough.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using <code>form.value</code> when a control is disabled</b><p>Disabled controls are left out. <code>getRawValue()</code> includes them.</p></div><div class="pit"><b>Showing errors at once</b><p>Wait until a field is touched or the user submits.</p></div><div class="pit"><b>Disabling submit until valid</b><p>People can't find out what's wrong. Keep it enabled and show the errors on submit.</p></div><div class="pit"><b>Mixing <code>ngModel</code> and <code>formControlName</code> on one input</b><p>Two sources of truth. It's deprecated, so pick one.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Template-driven vs reactive forms?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Template-driven forms live in HTML with <code>ngModel</code> and suit small forms. Reactive forms are built in code, so they're typed, easy to test and better for dynamic fields and complex validation.</p></div></details><details class="iq"><summary><span>What are Signal Forms?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Forms built on signals, stable since Angular 22. You own the model as a signal, <code>form()</code> creates a typed field tree over it, and validation is a schema. Values, errors and status are all signals.</p></div></details><details class="iq"><summary><span>How do you write a custom validator?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>In Reactive Forms, a function that takes a control and returns null or an error object. Put it on the control for one field, or on the group to compare fields.</p></div></details><details class="iq"><summary><span>How do async validators work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They return a promise or observable and run only after the synchronous ones pass. The control is <code>PENDING</code> meanwhile. For a username check, wait for a pause in typing or use <code>updateOn: 'blur'</code>, and check again on the server.</p></div></details><details class="iq"><summary><span>What is ControlValueAccessor?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The bridge between Angular's form API and a custom input. It writes values into the component and reports changes and touches back, so your date picker works with <code>formControlName</code>.</p></div></details><details class="iq"><summary><span><code>setValue</code> vs <code>patchValue</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>setValue</code> needs every field and throws if one is missing. <code>patchValue</code> updates only the fields you pass.</p></div></details><details class="iq"><summary><span>How do you build a form with a variable number of rows?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use a <code>FormArray</code> of groups in Reactive Forms, or an array in the model with <code>applyEach</code> in Signal Forms. Track rows by a stable id so inputs keep their focus.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Signal Forms are stable since 22. Most existing code uses Reactive Forms.</li><li>A validator returns null when valid.</li><li>Compare fields on the group or with <code>valueOf</code>.</li><li><code>getRawValue()</code> includes disabled fields.</li><li>Show errors after touch or submit.</li></ol></div></div></section><nav class="pnav"><a href="../ng-routing/"><span>Previous lesson</span><b>Routing, guards and lazy loading</b></a><a href="../ng-dynforms/"><span>Next lesson</span><b>Dynamic forms and custom controls</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-templates/">ng-template, ng-container and dynamic components</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Pick yourself in TypeScript: Coding Interview Practice</title>
+<meta name="description" content="Write your own Pick utility type in TypeScript with keyof and mapped types. The real TypeScript compiler checks your answer in the browser.">
+<link rel="canonical" href="__SITE_URL__practice-ts-pick/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="practice-ts-pick">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Build Pick yourself in TypeScript: Coding Interview Practice">
+<meta property="og:description" content="Write your own Pick utility type in TypeScript with keyof and mapped types. The real TypeScript compiler checks your answer in the browser.">
+<meta property="og:url" content="__SITE_URL__practice-ts-pick/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build Pick yourself in TypeScript: Coding Interview Practice">
+<meta name="twitter:description" content="Write your own Pick utility type in TypeScript with keyof and mapped types. The real TypeScript compiler checks your answer in the browser.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA and coding problems","item":"__SITE_URL__practice-problems/"},{"@type":"ListItem","position":3,"name":"Build Pick yourself","item":"__SITE_URL__practice-ts-pick/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Build Pick yourself (TypeScript)","description":"Write your own Pick utility type in TypeScript with keyof and mapped types. The real TypeScript compiler checks your answer in the browser.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__practice-ts-pick/"}]</script>
+</head>
+<body data-page="code">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>TypeScript</span></nav><h1>Build Pick yourself</h1><p class="cx-meta"><span class="cx-lang cx-ts">TypeScript</span><span class="cx-lv cx-lv-e">Easy</span></p></header>
+  <div class="cx" data-pr="ts-pick"><div class="cx-q"><div class="prose"><p>Write <code>MyPick&lt;T, K&gt;</code> without using <code>Pick</code>. It keeps only the keys <code>K</code> of <code>T</code>, and <code>K</code> must be keys of <code>T</code>.</p>
+<pre>interface Todo { title: string; done: boolean; tags: string[] }
+type T = MyPick&lt;Todo, 'title' | 'done'&gt;; // { title: string; done: boolean }</pre></div>
+  <div class="viz pv" data-viz="pv-ts-pick"><p class="viz-t">Watch Pip build Pick by hand</p><p class="viz-s">type MyPick&lt;T, K extends keyof T&gt; = { [P in K]: T[P] }.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>K is &quot;title&quot; | &quot;done&quot;. The mapped type [P in K] loops over those keys only.</li><li>P = &quot;title&quot;: copy title with its type, T[&quot;title&quot;].</li><li>P = &quot;done&quot;: copy done: boolean.</li><li>tags is not in K, so it is left out.</li><li>K extends keyof T: only real keys of Todo are allowed in K.</li><li>&quot;nope&quot; is not a key of Todo, so the checker reports an error.</li><li>Result: { title: string; done: boolean }.</li></ol></details></div>
+  
+  <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Picks one key</li></ul></div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Constrain K with K extends keyof T.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>A mapped type walks keys: { [P in K]: T[P] }.</p></details></div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>type MyPick&lt;T, K extends keyof T&gt; = { [P in K]: T[P] };
+</code></pre><div class="prose"><p>The constraint makes the compiler reject unknown keys, and the mapped type copies each picked key with its type, <code>T[P]</code>.</p></div></div></details>
+  <p class="cx-les">Revise the idea: <a href="../ts-mapped/">keyof, typeof, indexed access and mapped types</a>, <a href="../ts-utility/">Utility types and typical type challenges</a></p></div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">solution.ts</span></div><pre class="cx-start"><code>type MyPick&lt;T, K&gt; = any;
+</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation"><a href="../practice-js-bind/"><span>Previous problem</span><b>Polyfill for bind</b></a><a href="../practice-ts-deep-readonly/"><span>Next problem</span><b>DeepReadonly</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Stores, Data Leakage, Training-Serving Skew</title>
+<meta name="description" content="Data for ML in production: quality checks, data versioning, data leakage, training-serving skew, feature stores and point-in-time correct joins.">
+<link rel="canonical" href="__SITE_URL__ml-data/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ml-data">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Feature Stores, Data Leakage, Training-Serving Skew">
+<meta property="og:description" content="Data for ML in production: quality checks, data versioning, data leakage, training-serving skew, feature stores and point-in-time correct joins.">
+<meta property="og:url" content="__SITE_URL__ml-data/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Feature Stores, Data Leakage, Training-Serving Skew">
+<meta name="twitter:description" content="Data for ML in production: quality checks, data versioning, data leakage, training-serving skew, feature stores and point-in-time correct joins.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"MLOps","item":"__SITE_URL__mlops/"},{"@type":"ListItem","position":4,"name":"Data, features and feature stores","item":"__SITE_URL__ml-data/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Data, features and feature stores","description":"Data for ML in production: quality checks, data versioning, data leakage, training-serving skew, feature stores and point-in-time correct joins.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ml-data/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08788c">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../mlops/">MLOps</a><span>/</span><span>Foundations</span></nav><h1>Data, features and feature stores</h1><p class="lmeta"><span>Lesson 2 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Most ML failures are data failures. Interviewers ask about training-serving skew, data leakage, versioning and feature stores because those are what break real systems.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A feature store is a <b>shared kitchen</b>. Ingredients are prepared once with one recipe, and both the training kitchen and the serving counter take from the same shelf. Nobody makes their own version of "average order value" that's slightly different.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Data quality checks</h3>
+<p>Check data <b>before</b> it trains a model, like tests before a merge:</p>
+<ul><li>Schema: columns, types, allowed values.</li><li>Completeness: share of missing values.</li><li>Ranges and distributions: ages between 0 and 120, prices above 0.</li><li>Freshness: did today's data arrive?</li><li>Volume: sudden drops or spikes in row count.</li></ul>
+<p>Tools such as Great Expectations, Pandera or dbt tests can stop a pipeline when a check fails.</p>
+<h3>Versioning data</h3>
+<p>To reproduce a model you need the exact data it was trained on. Options: <b>DVC</b> (data files tracked next to Git), <b>lakeFS</b> (Git-like branches for a data lake), or table formats with <b>time travel</b> such as Delta Lake or Apache Iceberg. Save the data version with every training run.</p>
+<h3>Data leakage</h3>
+<p><b>Leakage</b> means the model sees information during training that it won't have at prediction time. Scores look great offline and collapse in production.</p>
+<div class="tbl"><table><thead><tr><th>Kind</th><th>Example</th></tr></thead><tbody><tr><td>Target leakage</td><td>Predicting loan default with a feature "number of collection calls", which only exists after a default</td></tr><tr><td>Time leakage</td><td>Random train and test split on time series, so the model trains on the future</td></tr><tr><td>Train-test contamination</td><td>Scaling or filling missing values using statistics from the whole dataset, test set included</td></tr></tbody></table></div>
+<p>Fixes: split by time for anything time-based, fit preprocessing on the training set only, and ask of every feature "would I know this at the moment of prediction?".</p>
+<h3>Training-serving skew</h3>
+<p>The model gets different inputs in production than in training. Causes:</p>
+<ul><li>Features computed in Python for training and rewritten in Java for serving, with small differences.</li><li>Different time windows, or a missing value filled differently.</li><li>Data in production that has changed since training.</li></ul>
+<p>Fixes: one definition of each feature used by both paths, logging the features actually used at serving time, and comparing them with training data.</p>
+<h3>Feature stores</h3>
+<p>A <b>feature store</b> keeps feature definitions and serves them in two ways:</p>
+<div class="tbl"><table><thead><tr><th>Offline store</th><th>Online store</th></tr></thead><tbody><tr><td>History in a warehouse or lake</td><td>Latest values in a fast key-value store</td></tr><tr><td>Used to build training sets</td><td>Used at prediction time, in milliseconds</td></tr><tr><td>Batch reads</td><td>Single lookups by entity id</td></tr></tbody></table></div>
+<p>Its key job is <b>point-in-time correct</b> joins: when building a training row for 3 March, use feature values as they were on 3 March, not today's values. That prevents time leakage.</p>
+<p>A feature store is worth it when many models share features or real-time features are needed. For one batch model, a well-tested SQL table can be enough.</p>
+<h3>Labels</h3>
+<p>Labels are often the bottleneck. Know the options: human labelling with clear guidelines and agreement checks, labels from user behaviour (clicks, returns), and weak labelling with rules or a model, checked by sampling.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Random splits on time-based data</b><p>The model learns from the future. Split by time.</p></div><div class="pit"><b>Fitting the scaler on all data</b><p>Test-set statistics leak into training. Fit on the training set only.</p></div><div class="pit"><b>Two code paths for the same feature</b><p>Small differences cause training-serving skew. Define it once.</p></div><div class="pit"><b>Not saving the data version</b><p>You can't reproduce or explain the model later.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is training-serving skew?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A difference between the data a model was trained on and what it receives in production, often from features computed by different code or at different times. It lowers accuracy without any error.</p></div></details><details class="iq"><summary><span>What is data leakage in machine learning?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When training uses information that won't be available at prediction time, such as future data or a feature caused by the target. It makes offline scores look better than real performance.</p></div></details><details class="iq"><summary><span>What is a feature store?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A system that defines features once and serves them from an offline store for training sets and an online store for low-latency predictions, keeping both consistent.</p></div></details><details class="iq"><summary><span>What does point-in-time correctness mean for features?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>When building a training example for a past moment, only feature values known at that moment are used, which prevents leaking future information.</p></div></details><details class="iq"><summary><span>How do you version data for machine learning?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With tools such as DVC or lakeFS, or table formats with time travel like Delta Lake or Iceberg, and by saving the data version with every training run.</p></div></details><details class="iq"><summary><span>Which data checks would you run before training a model?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Schema and types, missing values, value ranges and distributions, freshness, row counts and duplicates, failing the pipeline when a check breaks.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take an MLOps mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="mlops">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Check data like code.</li><li>Would I know this feature at prediction time?</li><li>One feature definition for training and serving.</li><li>Point-in-time joins prevent time leakage.</li></ol></div></div></section><nav class="pnav"><a href="../ml-lifecycle/"><span>Previous lesson</span><b>The ML lifecycle and MLOps maturity</b></a><a href="../ml-track/"><span>Next lesson</span><b>Experiment tracking and the model registry</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in MLOps</h2><ul><li><a href="../ml-lifecycle/">The ML lifecycle and MLOps maturity</a></li><li><a href="../ml-track/">Experiment tracking and the model registry</a></li><li><a href="../ml-cicd/">CI/CD and pipelines for ML</a></li><li><a href="../ml-serve/">Serving models: batch, online and rollout patterns</a></li><li><a href="../ml-monitor/">Monitoring, drift and retraining</a></li><li><a href="../ml-llmops/">LLMOps: running LLMs in production</a></li><li><a href="../questions-mlops/">MLOps interview questions</a></li><li><a href="../quiz-mlops/">MLOps quiz</a></li><li><a href="../cards-mlops/">MLOps flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

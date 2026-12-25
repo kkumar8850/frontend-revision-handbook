@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse a Linked List: Dummy Nodes and Pointer Basics</title>
+<meta name="description" content="Linked list basics for interviews: array or list costs, traversal, the dummy node, reversing a list with a loop or recursion, and reversing a sub-range.">
+<link rel="canonical" href="__SITE_URL__ll-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ll-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Reverse a Linked List: Dummy Nodes and Pointer Basics">
+<meta property="og:description" content="Linked list basics for interviews: array or list costs, traversal, the dummy node, reversing a list with a loop or recursion, and reversing a sub-range.">
+<meta property="og:url" content="__SITE_URL__ll-basics/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reverse a Linked List: Dummy Nodes and Pointer Basics">
+<meta name="twitter:description" content="Linked list basics for interviews: array or list costs, traversal, the dummy node, reversing a list with a loop or recursion, and reversing a sub-range.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Linked Lists","item":"__SITE_URL__linked-lists/"},{"@type":"ListItem","position":4,"name":"Linked lists: traversal, dummy nodes and reversal","item":"__SITE_URL__ll-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Linked lists: traversal, dummy nodes and reversal","description":"Linked list basics for interviews: array or list costs, traversal, the dummy node, reversing a list with a loop or recursion, and reversing a sub-range.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ll-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b3411f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../linked-lists/">Linked Lists</a><span>/</span><span>Pointers</span></nav><h1>Linked lists: traversal, dummy nodes and reversal</h1><p class="lmeta"><span>Lesson 1 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Linked list questions test one skill: changing pointers without losing part of the list. Reversing a list is one of the most asked easy questions, and the same moves come back in merging, reordering and the LRU cache.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A linked list is a <b>treasure hunt</b>. Each clue tells you where the next one is hidden. You can't jump to the fifth clue: you have to follow the first four. But adding a clue in the middle only means rewriting one note.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A node and a list</h3>
+<pre><code>class ListNode {
+  constructor(val, next = null) {
+    this.val = val;
+    this.next = next;
+  }
+}
+const head = new ListNode(1, new ListNode(2, new ListNode(3)));   // 1 → 2 → 3 → null</code></pre>
+<p>The list is just a reference to the first node, the <b>head</b>. The last node points to <code>null</code>. A <b>doubly linked</b> list also keeps <code>prev</code> in each node, so you can walk backwards and remove a node you already hold in O(1).</p>
+<h3>Array or list?</h3>
+<div class="tbl"><table><thead><tr><th>Operation</th><th>Array</th><th>Singly linked list</th></tr></thead><tbody><tr><td>Read the item at index i</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Insert or delete at the front</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Insert or delete after a node you hold</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Search for a value</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Extra memory per item</td><td>None</td><td>One pointer (two if doubly linked)</td></tr></tbody></table></div>
+<p>Arrays also keep their items next to each other in memory, which makes them faster to scan in practice. A list wins when you often add and remove in the middle and already hold the node, as in an LRU cache.</p>
+<h3>Traversal</h3>
+<pre><code>function toArray(head) {
+  const out = [];
+  for (let node = head; node !== null; node = node.next) out.push(node.val);
+  return out;
+}</code></pre>
+<p>Before you write <code>node.next.next</code>, ask two questions: can <code>node</code> be null, and what happens at the last node?</p>
+<h3>The dummy node</h3>
+<p>Deleting the head is a special case, because no node comes before it whose <code>next</code> you could change. A <b>dummy</b> (or sentinel) node in front of the head removes that case:</p>
+<pre><code>function removeValue(head, x) {
+  const dummy = new ListNode(0, head);
+  let prev = dummy;
+  while (prev.next) {
+    if (prev.next.val === x) prev.next = prev.next.next;   // unlink, and don't move on
+    else prev = prev.next;
+  }
+  return dummy.next;                                      // the head may have changed
+}</code></pre>
+<p>Use a dummy whenever the head can change: deleting, inserting at the front, merging, splitting into parts. Return <code>dummy.next</code>, never the old <code>head</code>.</p>
+<p>Inserting after a node you hold takes two lines, in this order:</p>
+<pre><code>newNode.next = node.next;   // first hold on to the rest
+node.next = newNode;        // then link the new node in</code></pre>
+<p>Swap the two lines and the rest of the list is lost.</p>
+<h3>Reverse a list: prev, cur and next</h3>
+<p>Walk along the list and turn every arrow round. Three pointers are enough:</p>
+<pre><code>function reverseList(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;    // 1. save the rest
+    cur.next = prev;          // 2. flip the arrow
+    prev = cur;               // 3. move both on
+    cur = next;
+  }
+  return prev;                // the old tail is the new head
+}                             // O(n) time, O(1) space</code></pre>
+<p>The same in Python, where one assignment does the saving for you:</p>
+<pre><code>def reverse_list(head):
+    prev, cur = None, head
+    while cur:
+        cur.next, prev, cur = prev, cur, cur.next
+    return prev</code></pre>
+<p>Python works out the whole right side first, so the old values are safe. The targets on the left are then assigned from left to right, so <code>cur.next</code> has to come before <code>cur</code> changes. Writing <code>prev, cur, cur.next = cur, cur.next, prev</code> would set <code>next</code> on the wrong node.</p>
+<h3>Recursive reversal</h3>
+<pre><code>function reverseRec(head) {
+  if (!head || !head.next) return head;   // empty, or one node
+  const newHead = reverseRec(head.next);  // reverse the rest first
+  head.next.next = head;                  // the node after me points back to me
+  head.next = null;
+  return newHead;
+}</code></pre>
+<p>It's short, but every node waits on the call stack, so it uses O(n) space. With 100,000 nodes it can overflow the stack in JavaScript, and Python stops at about 1,000 calls by default. Write the loop, and mention the recursive version as an alternative.</p>
+<h3>Reverse part of a list</h3>
+<p>Reverse the nodes from position <code>left</code> to <code>right</code> (counting from 1) in one pass. Walk to the node before the range, then move each following node to the front of the range:</p>
+<pre><code>function reverseBetween(head, left, right) {
+  const dummy = new ListNode(0, head);
+  let before = dummy;
+  for (let i = 1; i &lt; left; i++) before = before.next;
+  const first = before.next;               // ends up last in the range
+  for (let i = 0; i &lt; right - left; i++) {
+    const moved = first.next;
+    first.next = moved.next;
+    moved.next = before.next;
+    before.next = moved;
+  }
+  return dummy.next;
+}</code></pre>
+<p>With <code>1 → 2 → 3 → 4 → 5</code>, left 2 and right 4, the 3 moves to the front of the range, then the 4: <code>1 → 4 → 3 → 2 → 5</code>. The dummy covers <code>left = 1</code>, where the head itself changes. Reversing in groups of k repeats the same move for each group.</p>
+<h3>Draw before you code</h3>
+<p>Most linked list bugs are a lost node or a cycle made by accident. Draw three or four boxes. For every line of code, rub out one arrow and draw the new one. Then try the empty list, one node and two nodes. Interviewers like to see this, and it's faster than debugging.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Changing cur.next before saving it</b><p>The rest of the list can't be reached any more. Save <code>next = cur.next</code> first, then flip.</p></div><div class="pit"><b>Returning head after a change at the front</b><p>The old head may be deleted or now at the end. Use a dummy and return <code>dummy.next</code>, or return <code>prev</code> after a reversal.</p></div><div class="pit"><b>Reading node.next.next without a check</b><p>It throws on the last node or on null. Check <code>node &amp;&amp; node.next</code> first.</p></div><div class="pit"><b>Recursing over a long list</b><p>Each node takes a stack frame, so 100,000 nodes can overflow the stack. A loop needs O(1) space.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you reverse a singly linked list?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I walk the list with three pointers. For each node I save <code>next</code>, point the node back at <code>prev</code>, then move <code>prev</code> and <code>cur</code> one step on. When <code>cur</code> is null, <code>prev</code> is the new head. It's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>What does a dummy node do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's an extra node in front of the head, so the head has a node before it like every other node. Deleting or inserting at the front then needs no special case, and I return <code>dummy.next</code> at the end. It costs one node, so O(1) space.</p></div></details><details class="iq"><summary><span>When would you choose a linked list over an array?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>When I often insert or remove in the middle and already hold the node, because that's O(1) instead of shifting everything in O(n). If I need to read by index or scan quickly, I'd choose an array: O(1) by index, and its items sit together in memory.</p></div></details><details class="iq"><summary><span>Is the recursive reversal as good as the loop?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It's O(n) time like the loop, but it keeps one stack frame per node, so it uses O(n) space and can overflow on a long list. I'd write the loop in an interview and mention the recursive version as an alternative.</p></div></details><details class="iq"><summary><span>How do you reverse only the nodes from position left to right?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I use a dummy, walk to the node before the range, and then move each following node to the front of the range, <code>right - left</code> times. That's one pass, O(n) time and O(1) space, and the dummy covers a range that starts at the head.</p></div></details><details class="iq"><summary><span>Why does removing a node in O(1) need a doubly linked list?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>To unlink a node I have to change the node before it. In a singly linked list I'd walk from the head to find it, which is O(n). With a <code>prev</code> pointer I already have it, so removing a node I hold is O(1).</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linked Lists mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linked-lists">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Save the next node before you change any pointer.</li><li>Use a dummy whenever the head can change, and return <code>dummy.next</code>.</li><li>Reversal is prev, cur and next: O(n) time, O(1) space.</li><li>Draw the arrows and test the empty list, one node and two nodes.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-reverse-list/">Reverse a linked list</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-merge-two-lists/">Merge two sorted linked lists</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-remove-nth-from-end/">Remove the nth node from the end</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../linked-lists/"><span>Back to</span><b>Linked Lists</b></a><a href="../ll-fastslow/"><span>Next lesson</span><b>Fast and slow pointers: middle, cycles and nth from end</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linked Lists</h2><ul><li><a href="../ll-fastslow/">Fast and slow pointers: middle, cycles and nth from end</a></li><li><a href="../ll-merge/">Merging and reordering lists, and an LRU cache</a></li><li><a href="../questions-linked-lists/">Linked Lists interview questions</a></li><li><a href="../quiz-linked-lists/">Linked Lists quiz</a></li><li><a href="../cards-linked-lists/">Linked Lists flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

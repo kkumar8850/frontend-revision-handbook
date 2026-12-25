@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cucumber BDD Interview Questions: Gherkin and Hooks</title>
+<meta name="description" content="Cucumber for interviews: features, outlines, hooks, tags and dependency injection, good and bad steps, and when BDD isn't worth it.">
+<link rel="canonical" href="__SITE_URL__fw-bdd/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fw-bdd">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Cucumber BDD Interview Questions: Gherkin and Hooks">
+<meta property="og:description" content="Cucumber for interviews: features, outlines, hooks, tags and dependency injection, good and bad steps, and when BDD isn't worth it.">
+<meta property="og:url" content="__SITE_URL__fw-bdd/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cucumber BDD Interview Questions: Gherkin and Hooks">
+<meta name="twitter:description" content="Cucumber for interviews: features, outlines, hooks, tags and dependency injection, good and bad steps, and when BDD isn't worth it.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Test Automation Frameworks","item":"__SITE_URL__test-frameworks/"},{"@type":"ListItem","position":4,"name":"BDD with Cucumber","item":"__SITE_URL__fw-bdd/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"BDD with Cucumber","description":"Cucumber for interviews: features, outlines, hooks, tags and dependency injection, good and bad steps, and when BDD isn't worth it.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__fw-bdd/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7858e2">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../test-frameworks/">Test Automation Frameworks</a><span>/</span><span>Design</span></nav><h1>BDD with Cucumber</h1><p class="lmeta"><span>Lesson 2 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Cucumber is in many job descriptions, above all in India and with consulting firms. Good candidates also know when it doesn't help.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>BDD is a <b>conversation in writing</b>. If business never reads the file, you've only built a second programming language on top of the first.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A feature</h3>
+<pre><code>Feature: Delivery costs
+
+  Background:
+    Given a product that costs 100
+
+  @smoke
+  Scenario: Members don't pay for delivery
+    Given I am signed in as a member
+    When I put 1 piece into the cart
+    Then delivery costs 0
+
+  Scenario Outline: Free delivery from 500
+    Given I am a guest
+    When I put &lt;count&gt; pieces into the cart
+    Then delivery costs &lt;cost&gt;
+
+    Examples:
+      | count | cost |
+      | 4     | 49   |
+      | 5     | 0    |</code></pre>
+<h3>The steps</h3>
+<pre><code>import static org.testng.Assert.assertEquals;
+
+import io.cucumber.java.en.*;
+
+public class CartSteps {
+    private final Cart cart;
+
+    public CartSteps(Cart cart) { this.cart = cart; }
+
+    @Given("a product that costs {int}")
+    public void product(int price) { cart.price = price; }
+
+    @Given("I am signed in as a member")
+    public void member() { cart.member = true; }
+
+    @Given("I am a guest")
+    public void guest() { cart.member = false; }
+
+    @When("I put {int} piece(s) into the cart")
+    public void add(int count) { cart.count = count; }
+
+    @Then("delivery costs {int}")
+    public void delivery(int expected) { assertEquals(cart.delivery(), expected); }
+}</code></pre>
+<p><code>Cart</code> is created new for each scenario by <b>dependency injection</b> (PicoContainer) and shared between step classes. Don't use <code>static</code> fields.</p>
+<h3>The terms</h3>
+<div class="tbl"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Feature, Scenario</b></td><td>Group and example</td></tr><tr><td><b>Background</b></td><td>Steps before each scenario</td></tr><tr><td><b>Scenario Outline</b></td><td>The same with several data sets</td></tr><tr><td><b>Data table</b></td><td>A table for one single step</td></tr><tr><td><b>Tags</b></td><td>Choose: <code>@smoke and not @slow</code></td></tr><tr><td><b>Hooks</b></td><td><code>@Before</code>, <code>@After</code> in the code</td></tr><tr><td><b>Runner</b></td><td>Starts it and creates reports</td></tr></tbody></table></div>
+<h3>Good and bad steps</h3>
+<div class="tbl"><table><thead><tr><th>Bad</th><th>Good</th></tr></thead><tbody><tr><td>When I enter "asha" in the field "user" and click the button "login"</td><td>When I sign in as a member</td></tr></tbody></table></div>
+<p>Describe <b>what</b>, not how. Then the text survives a new design.</p>
+<h3>Is it worth it?</h3>
+<p><b>Yes</b>, if product owner, developers and testers write the examples <b>together</b>, and business reads them. <b>No</b>, if only testers write and read them. Then normal tests with good names are cheaper.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Cucumber means BDD</b><p>BDD is the conversation. Cucumber is only a tool for it.</p></div><div class="pit"><b>Scenarios with 25 steps</b><p>Nobody reads them. One behaviour, few steps.</p></div><div class="pit"><b>Two step definitions fit the same sentence</b><p>Error "ambiguous step". Write them more exactly.</p></div><div class="pit"><b>Scenarios that depend on one another</b><p>Each must run alone. Prepare everything with Given.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is BDD?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The team describes behaviour with examples before it's built, in a language everyone understands. The examples can be automated.</p></div></details><details class="iq"><summary><span>TDD vs BDD?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>TDD: developers write a failing unit test first, then the code. BDD: the team agrees on behaviour from the user's view.</p></div></details><details class="iq"><summary><span>Scenario Outline vs data table?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The outline runs the whole scenario for each line. A data table gives one step several values.</p></div></details><details class="iq"><summary><span>Background vs hooks?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Background is visible in the feature and belongs to the business description. Hooks are technical and in the code, such as starting the browser.</p></div></details><details class="iq"><summary><span>How do you share data between step classes?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With dependency injection, for example PicoContainer. Not with static fields, because of parallel runs.</p></div></details><details class="iq"><summary><span>How do you run only certain scenarios?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>With tags, for example <code>@smoke and not @slow</code>.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Test Automation Frameworks mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="test-frameworks">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The conversation counts, not the tool.</li><li>Steps say what, not how.</li><li>One scenario, one behaviour.</li><li>No readers, no Cucumber.</li></ol></div></div></section><nav class="pnav"><a href="../fw-design/"><span>Previous lesson</span><b>Page objects and framework design</b></a><a href="../fw-data/"><span>Next lesson</span><b>Test data and environments</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Test Automation Frameworks</h2><ul><li><a href="../fw-design/">Page objects and framework design</a></li><li><a href="../fw-data/">Test data and environments</a></li><li><a href="../fw-java/">Java and Python for automation engineers</a></li><li><a href="../fw-strategy/">What to automate, and proving its value</a></li><li><a href="../questions-test-frameworks/">Test Automation Frameworks interview questions</a></li><li><a href="../quiz-test-frameworks/">Test Automation Frameworks quiz</a></li><li><a href="../cards-test-frameworks/">Test Automation Frameworks flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

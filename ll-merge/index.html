@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge K Sorted Lists, Sort a List and LRU Cache</title>
+<meta name="description" content="Merge two or k sorted linked lists, sort a list with merge sort, reorder a list, add two numbers, and build an LRU cache with a hash map and a linked list.">
+<link rel="canonical" href="__SITE_URL__ll-merge/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ll-merge">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Merge K Sorted Lists, Sort a List and LRU Cache">
+<meta property="og:description" content="Merge two or k sorted linked lists, sort a list with merge sort, reorder a list, add two numbers, and build an LRU cache with a hash map and a linked list.">
+<meta property="og:url" content="__SITE_URL__ll-merge/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Merge K Sorted Lists, Sort a List and LRU Cache">
+<meta name="twitter:description" content="Merge two or k sorted linked lists, sort a list with merge sort, reorder a list, add two numbers, and build an LRU cache with a hash map and a linked list.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Linked Lists","item":"__SITE_URL__linked-lists/"},{"@type":"ListItem","position":4,"name":"Merging and reordering lists, and an LRU cache","item":"__SITE_URL__ll-merge/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Merging and reordering lists, and an LRU cache","description":"Merge two or k sorted linked lists, sort a list with merge sort, reorder a list, add two numbers, and build an LRU cache with a hash map and a linked list.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ll-merge/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b3411f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../linked-lists/">Linked Lists</a><span>/</span><span>Merging and design</span></nav><h1>Merging and reordering lists, and an LRU cache</h1><p class="lmeta"><span>Lesson 3 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Merging is the linked list question that leads somewhere bigger: merge two lists, then k lists with a heap, then sort a whole list. The LRU cache, built from a hash map and a doubly linked list, is one of the most asked "design it in code" questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Merging is <b>two queues at a ticket desk joining into one</b>. Only the two people at the front compare tickets, and the smaller number goes first. Nobody further back has to move until they reach the front.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Merge two sorted lists</h3>
+<pre><code>function mergeTwoLists(a, b) {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (a &amp;&amp; b) {
+    if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+    else { tail.next = b; b = b.next; }
+    tail = tail.next;
+  }
+  tail.next = a ?? b;           // one list is used up: attach the rest of the other
+  return dummy.next;
+}                               // O(n + m) time, O(1) space</code></pre>
+<p>No new nodes are made: the existing nodes are linked in a new order. The dummy means the first node needs no special case. Using <code>&lt;=</code> takes from the first list on a tie, which keeps the merge <b>stable</b>.</p>
+<h3>Merge k sorted lists</h3>
+<p>With k lists and N nodes in total, there are three common answers:</p>
+<div class="tbl"><table><thead><tr><th>Approach</th><th>Time</th><th>Extra space</th></tr></thead><tbody><tr><td>Merge them one by one into a growing result</td><td>O(N·k)</td><td>O(1)</td></tr><tr><td>A min-heap of the k front nodes</td><td>O(N log k)</td><td>O(k)</td></tr><tr><td>Merge in pairs, like merge sort</td><td>O(N log k)</td><td>O(1) with a loop</td></tr></tbody></table></div>
+<p>The heap version, in Python:</p>
+<pre><code>import heapq
+
+def merge_k_lists(lists):
+    heap = [(node.val, i, node) for i, node in enumerate(lists) if node]
+    heapq.heapify(heap)
+    dummy = tail = ListNode(0)
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = node
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next</code></pre>
+<p>The index <code>i</code> breaks ties. Python can't compare two <code>ListNode</code> objects, so without it two equal values would raise a TypeError. JavaScript has no built-in heap, so merging in pairs is often the easier choice there:</p>
+<pre><code>function mergeKLists(lists) {
+  if (!lists.length) return null;
+  for (let step = 1; step &lt; lists.length; step *= 2) {
+    for (let i = 0; i + step &lt; lists.length; i += step * 2) {
+      lists[i] = mergeTwoLists(lists[i], lists[i + step]);
+    }
+  }
+  return lists[0];
+}</code></pre>
+<p>Each round halves the number of lists and touches every node once, so there are log k rounds of O(N) work.</p>
+<h3>Sort a linked list</h3>
+<p>Merge sort suits lists: finding the middle is the slow and fast walk, and merging needs no extra array.</p>
+<pre><code>function sortList(head) {
+  if (!head || !head.next) return head;
+  let slow = head, fast = head.next;      // slow stops on the first middle
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  const right = slow.next;
+  slow.next = null;                       // cut into two lists
+  return mergeTwoLists(sortList(head), sortList(right));
+}</code></pre>
+<p>It's O(n log n) time, and the recursion is only log n deep, so the space is O(log n). Starting <code>fast</code> at <code>head.next</code> matters: if both start at the head, a two-node list never splits and the recursion never ends. Quick sort is a poor fit for lists, because a list can't jump to a pivot by index.</p>
+<h3>Reorder a list</h3>
+<p>Turn <code>1 → 2 → 3 → 4 → 5</code> into <code>1 → 5 → 2 → 4 → 3</code>. It's three moves you already know:</p>
+<ol><li>Find the middle and cut the list in two: <code>1 → 2 → 3</code> and <code>4 → 5</code>.</li><li>Reverse the second half: <code>5 → 4</code>.</li><li>Weave the halves together, one node from each in turn.</li></ol>
+<pre><code>function reorderList(head) {
+  if (!head) return;
+  let slow = head, fast = head;
+  while (fast.next &amp;&amp; fast.next.next) { slow = slow.next; fast = fast.next.next; }
+  let second = reverseList(slow.next);
+  slow.next = null;
+  let first = head;
+  while (second) {
+    const n1 = first.next, n2 = second.next;
+    first.next = second;
+    second.next = n1;
+    first = n1;
+    second = n2;
+  }
+}</code></pre>
+<p>It's O(n) time and O(1) space. Putting the nodes in an array and linking them from both ends is simpler, with O(n) space.</p>
+<h3>Add two numbers</h3>
+<p>The digits of two numbers are stored in reverse order, so <code>2 → 4 → 3</code> is 342. Add them as on paper, carrying as you go:</p>
+<pre><code>function addTwoNumbers(a, b) {
+  const dummy = new ListNode(0);
+  let tail = dummy, carry = 0;
+  while (a || b || carry) {
+    const sum = (a ? a.val : 0) + (b ? b.val : 0) + carry;
+    carry = Math.floor(sum / 10);
+    tail.next = new ListNode(sum % 10);
+    tail = tail.next;
+    a = a &amp;&amp; a.next;
+    b = b &amp;&amp; b.next;
+  }
+  return dummy.next;
+}</code></pre>
+<p><code>carry</code> in the loop condition handles 5 + 5 = 10, which needs one more node at the end. Turning the lists into numbers first fails for long lists, because the numbers outgrow a JavaScript Number.</p>
+<h3>LRU cache</h3>
+<p>An LRU (least recently used) cache holds up to <code>capacity</code> items. <code>get</code> and <code>put</code> must both be O(1), and when the cache is full, <code>put</code> removes the item that was used longest ago. Two structures share the work:</p>
+<ul><li>A <b>hash map</b> from key to node finds an entry in O(1).</li><li>A <b>doubly linked list</b> keeps the order of use: the most recent at one end, the least recent at the other. With <code>prev</code> pointers, any node can be unlinked in O(1).</li></ul>
+<pre><code>class LRUCache {
+  constructor(capacity) {
+    this.cap = capacity;
+    this.map = new Map();                         // key -&gt; node
+    this.oldEnd = { prev: null, next: null };     // dummy at the least recent end
+    this.newEnd = { prev: this.oldEnd, next: null };  // dummy at the most recent end
+    this.oldEnd.next = this.newEnd;
+  }
+  unlink(n) { n.prev.next = n.next; n.next.prev = n.prev; }
+  addNewest(n) {
+    n.prev = this.newEnd.prev; n.next = this.newEnd;
+    this.newEnd.prev.next = n; this.newEnd.prev = n;
+  }
+  get(key) {
+    const n = this.map.get(key);
+    if (!n) return -1;
+    this.unlink(n); this.addNewest(n);            // now the most recently used
+    return n.val;
+  }
+  put(key, val) {
+    if (this.map.has(key)) this.unlink(this.map.get(key));
+    const n = { key, val };
+    this.map.set(key, n);
+    this.addNewest(n);
+    if (this.map.size &gt; this.cap) {
+      const lru = this.oldEnd.next;                // the least recently used
+      this.unlink(lru);
+      this.map.delete(lru.key);
+    }
+  }
+}</code></pre>
+<p>The two dummy nodes mean no null checks at either end. Each node keeps its key, so eviction can delete it from the map too.</p>
+<h3>Why a Map or an OrderedDict also works</h3>
+<p>A JavaScript <code>Map</code> remembers the order in which keys were inserted. In <code>get</code>, delete the key and set it again, which moves it to the newest end. In <code>put</code>, when the cache is too big, delete the first key, <code>map.keys().next().value</code>, which is always the least recently used. The playground below does exactly this.</p>
+<p>Python's <code>OrderedDict</code> has <code>move_to_end(key)</code> and <code>popitem(last=False)</code> for the same job. Both keep their order next to a hash table, so these steps are O(1) on average. Many interviewers accept them and then ask you to build the list yourself, so know both versions.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Forgetting the rest after a merge</b><p>When one list runs out, the other may still have nodes. End with <code>tail.next = a ?? b</code>.</p></div><div class="pit"><b>Pushing nodes into a Python heap without a tie-breaker</b><p>Equal values make Python compare two <code>ListNode</code> objects, which raises a TypeError. Push <code>(val, i, node)</code>.</p></div><div class="pit"><b>Starting fast at head when splitting for merge sort</b><p>A two-node list never splits, and the recursion never ends. Start <code>fast</code> at <code>head.next</code>.</p></div><div class="pit"><b>Not storing the key in an LRU node</b><p>On eviction you need the key to delete the entry from the map. Keep <code>key</code> in every node.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you merge two sorted linked lists?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I use a dummy node and a tail pointer. While both lists have nodes, I attach the smaller front node and move on in that list. When one runs out, I attach the rest of the other. It relinks the existing nodes, so it's O(n + m) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you merge k sorted lists efficiently?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I keep a min-heap of the k front nodes, pop the smallest, attach it and push its next node. Each of the N nodes costs O(log k), so it's O(N log k) time and O(k) space. Merging the lists in pairs, as merge sort does, gives the same time without a heap.</p></div></details><details class="iq"><summary><span>How would you sort a linked list?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With merge sort. I find the middle with slow and fast pointers, cut the list, sort both halves and merge them. It's O(n log n) time with O(log n) stack space, and the merge needs no extra array. Quick sort is a poor fit, because a list can't reach a pivot by index.</p></div></details><details class="iq"><summary><span>How do you design an LRU cache with O(1) get and put?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I combine a hash map from key to node with a doubly linked list ordered by use. <code>get</code> finds the node in the map and moves it to the most recent end. <code>put</code> adds or moves the node there, and if the cache is over capacity it removes the node at the least recent end and its key from the map. Every step is O(1).</p></div></details><details class="iq"><summary><span>Why is the list in an LRU cache doubly linked?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Because I have to unlink a node from the middle whenever it's used again. With a <code>prev</code> pointer that's O(1). In a singly linked list I'd first have to find the node before it, which is O(n).</p></div></details><details class="iq"><summary><span>Can you use a JavaScript Map or a Python OrderedDict for an LRU cache?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Yes. A Map keeps insertion order, so deleting and setting a key moves it to the newest end, and the first key is the oldest. OrderedDict has <code>move_to_end</code> and <code>popitem(last=False)</code>. Both give O(1) average time, but I'd be ready to build the hash map and doubly linked list myself.</p></div></details><details class="iq"><summary><span>How do you reorder a list as first, last, second, second last and so on?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I find the middle, reverse the second half, and weave the two halves together one node at a time. Each step is O(n) and nothing is copied, so it's O(n) time and O(1) space.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linked Lists mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linked-lists">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A dummy and a tail pointer make every merge short.</li><li>For k lists, use a heap or merge in pairs: O(N log k).</li><li>Merge sort is the natural sort for a list: O(n log n).</li><li>LRU cache: a hash map to find, a doubly linked list to keep the order.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-merge-two-lists/">Merge two sorted linked lists</a><span>JavaScript or Python · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../ll-fastslow/"><span>Previous lesson</span><b>Fast and slow pointers: middle, cycles and nth from end</b></a><a href="../quiz-linked-lists/"><span>Last lesson done</span><b>Take the Linked Lists quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linked Lists</h2><ul><li><a href="../ll-basics/">Linked lists: traversal, dummy nodes and reversal</a></li><li><a href="../ll-fastslow/">Fast and slow pointers: middle, cycles and nth from end</a></li><li><a href="../questions-linked-lists/">Linked Lists interview questions</a></li><li><a href="../quiz-linked-lists/">Linked Lists quiz</a></li><li><a href="../cards-linked-lists/">Linked Lists flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>

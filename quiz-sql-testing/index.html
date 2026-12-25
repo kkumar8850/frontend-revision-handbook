@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL for Testers Quiz: 15 Interview MCQs with Answers</title>
+<meta name="description" content="Take a 15-question SQL quiz with explanations: grouping, NULL, joins, duplicates, EXCEPT and transactions.">
+<link rel="canonical" href="__SITE_URL__quiz-sql-testing/">
+<meta name="robots" content="noindex, follow">
+<meta name="route" content="quiz-sql-testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SQL for Testers Quiz: 15 Interview MCQs with Answers">
+<meta property="og:description" content="Take a 15-question SQL quiz with explanations: grouping, NULL, joins, duplicates, EXCEPT and transactions.">
+<meta property="og:url" content="__SITE_URL__quiz-sql-testing/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL for Testers Quiz: 15 Interview MCQs with Answers">
+<meta name="twitter:description" content="Take a 15-question SQL quiz with explanations: grouping, NULL, joins, duplicates, EXCEPT and transactions.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=f4c9c6bd98">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"SQL for Testers","item":"__SITE_URL__sql-testing/"},{"@type":"ListItem","position":4,"name":"Quiz","item":"__SITE_URL__quiz-sql-testing/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Networking</a><a href="../databases/">Databases</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0878ad">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../sql-testing/">SQL for Testers</a><span>/</span><span>Quiz</span></nav><h1>SQL for Testers quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap"><div class="qcard"><p class="qn">Question 1 of 15</p><p class="qp">Which clause filters groups?</p><ol><li>WHERE</li><li>HAVING</li><li>ORDER BY</li><li>ON</li></ol></div><div class="qcard"><p class="qn">Question 2 of 15</p><p class="qp">How do you find rows without a city?</p><ol><li>city = NULL</li><li>city IS NULL</li><li>city = '' only</li><li>NOT city</li></ol></div><div class="qcard"><p class="qn">Question 3 of 15</p><p class="qp">What does COUNT(city) leave out?</p><ol><li>Duplicates</li><li>Rows where city is NULL</li><li>Empty tables</li><li>Nothing</li></ol></div><div class="qcard"><p class="qn">Question 4 of 15</p><p class="qp">How do you find duplicates?</p><ol><li>ORDER BY</li><li>GROUP BY with HAVING COUNT(*) &gt; 1</li><li>DISTINCT</li><li>LIMIT 2</li></ol></div><div class="qcard"><p class="qn">Question 5 of 15</p><p class="qp">Which join finds customers without orders?</p><ol><li>INNER JOIN</li><li>CROSS JOIN</li><li>LEFT JOIN with IS NULL</li><li>UNION</li></ol></div><div class="qcard"><p class="qn">Question 6 of 15</p><p class="qp">A condition for the right table in a LEFT JOIN belongs…</p><ol><li>in WHERE</li><li>in ON</li><li>in HAVING</li><li>in SELECT</li></ol></div><div class="qcard"><p class="qn">Question 7 of 15</p><p class="qp">After joining order items, the revenue is too high. Why?</p><ol><li>NULL</li><li>Each order appears once per item</li><li>A missing index</li><li>Wrong date</li></ol></div><div class="qcard"><p class="qn">Question 8 of 15</p><p class="qp">Which one removes a table completely?</p><ol><li>DELETE</li><li>TRUNCATE</li><li>DROP</li><li>UPDATE</li></ol></div><div class="qcard"><p class="qn">Question 9 of 15</p><p class="qp">Which query shows rows that are in the source but not in the target?</p><ol><li>UNION</li><li>EXCEPT</li><li>JOIN</li><li>COUNT</li></ol></div><div class="qcard"><p class="qn">Question 10 of 15</p><p class="qp">Source and target have the same number of rows. What's proven?</p><ol><li>Everything</li><li>Only the number</li><li>The content</li><li>The sums</li></ol></div><div class="qcard"><p class="qn">Question 11 of 15</p><p class="qp">&quot;All or nothing&quot; is which letter of ACID?</p><ol><li>A</li><li>C</li><li>I</li><li>D</li></ol></div><div class="qcard"><p class="qn">Question 12 of 15</p><p class="qp">Which type fits money?</p><ol><li>FLOAT</li><li>DECIMAL</li><li>TEXT</li><li>BOOLEAN</li></ol></div><div class="qcard"><p class="qn">Question 13 of 15</p><p class="qp">Totals 900, 900, 800. RANK of 800 is…</p><ol><li>2</li><li>3</li><li>1</li><li>4</li></ol></div><div class="qcard"><p class="qn">Question 14 of 15</p><p class="qp">Which gives a running total?</p><ol><li>GROUP BY date</li><li>SUM(total) OVER (ORDER BY date)</li><li>COUNT(*)</li><li>HAVING</li></ol></div><div class="qcard"><p class="qn">Question 15 of 15</p><p class="qp">Before an UPDATE, you should…</p><ol><li>drop indexes</li><li>run a SELECT with the same WHERE</li><li>commit</li><li>truncate</li></ol></div></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in SQL for Testers</h2><ul><li><a href="../sq-select/">SQL for testers: select, filter, group</a></li><li><a href="../sq-joins/">Joins and subqueries</a></li><li><a href="../sq-window/">Window functions: rank, running totals and the previous row</a></li><li><a href="../sq-checks/">Testing data: what to check in the database</a></li><li><a href="../sq-change/">Changing data safely: inserts, updates, transactions and CTEs</a></li><li><a href="../sq-practice/">Practice queries that interviews ask</a></li><li><a href="../questions-sql-testing/">SQL for Testers interview questions</a></li><li><a href="../cards-sql-testing/">SQL for Testers flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=a20f072b71"></script>
+</body>
+</html>
