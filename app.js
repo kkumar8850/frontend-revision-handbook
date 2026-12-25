@@ -10,7 +10,7 @@ function __loadAll(){return Promise.all(M.map(m=>__load(m.id)));}
 function __need(h){const m=M.find(x=>x.id===h||'quiz-'+x.id===h||'cards-'+x.id===h||'questions-'+x.id===h||x.secs.some(y=>y.id===h));return m?[m.id]:[];}
 let __failed=false;
 function __fail(e){console.error(e);if(__failed)return;__failed=true;const n=document.createElement('p');n.className='viz-s';n.setAttribute('role','alert');n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:var(--bg,#fff);padding:10px 14px;border:1px solid currentColor;border-radius:8px;margin:0';n.textContent='Some lesson content could not load. Check your connection and reload the page.';document.body.appendChild(n);}
-const PV='752e417829';let __gotP=false,__waitP=null;
+const PV='3d4d1f8051';let __gotP=false,__waitP=null;
 function __loadP(){if(__gotP)return Promise.resolve();return __waitP||(__waitP=fetch((PATHMODE?BASE:'')+'data/practice.json?v='+PV).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{PROBS.forEach(p=>Object.assign(p,d[p.id]||{}));__gotP=true;}).catch(e=>{__waitP=null;throw e;}));}
 function __ready(h){if(/^practice-/.test(h)&&!__gotP){__loadP().then(()=>route(),__fail);return false;}const need=__need(h).filter(id=>!__got[id]);if(!need.length)return true;Promise.all(need.map(__load)).then(()=>route(),__fail);return false;}
 let __d3p=null;
@@ -771,7 +771,7 @@ const TRACKS=[
 ['Linear structures','Pointers, stacks and queues',['linked-lists','stacks-queues']],
 ['Trees and graphs','Recursion, BFS and DFS on connected data',['trees','graphs']],
 ['Dynamic programming','Turn a recursion into a table',['dp']]]},
-{id:'ai',title:'AI Engineering',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
+{id:'ai',title:'AI Engineering',nav:'AI',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
 ['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
