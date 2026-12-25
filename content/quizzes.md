@@ -867,3 +867,63 @@ Which port do SNMP traps use? || UDP 161 || *UDP 162 || UDP 514 || TCP 22 :: Pol
 Which tool stores devices, IPs, VLANs and cables as the network's source of truth? || Wireshark || *NetBox || Syslog || Netmiko :: Automation reads intended state from it.
 What does NetFlow tell you? || The temperature of a switch || *Who talks to whom, how much, and on which ports || The STP root || The DHCP lease time :: Flows show top talkers and applications.
 A stateful firewall drops SYN-ACKs as "no session". Most likely? || A bad cable || *Asymmetric routing || A duplex mismatch || DHCP failure :: The firewall never saw the SYN that went another way.
+
+@@ db-basics
+Which key uniquely identifies a row and can never be NULL? || Foreign key || *Primary key || Unique key || Candidate key :: A table can have several unique keys but only one primary key.
+employees(id, dept_id, dept_name) breaks which normal form? || 1NF || 2NF || *3NF || BCNF only :: dept_name depends on dept_id, a non-key column.
+Which anomaly happens when you read a row that another transaction later rolls back? || Phantom read || *Dirty read || Lost update || Write skew :: Read committed and above prevent it.
+What is PostgreSQL's default isolation level? || Read uncommitted || *Read committed || Repeatable read || Serializable :: MySQL InnoDB defaults to repeatable read.
+Which statement avoids a lost update when two buyers take the last item? || SELECT stock, then UPDATE in code || *UPDATE ... SET stock = stock - 1 WHERE id = 7 AND stock > 0 || SELECT ... FOR SHARE || A bigger connection pool :: The database does the check and the change atomically.
+An index on (country, city). Which filter can't use it well? || country = 'IN' || country = 'IN' AND city = 'Pune' || *city = 'Pune' || country = 'IN' ORDER BY city :: It skips the leftmost column.
+WHERE YEAR(created_at) = 2026 is slow despite an index on created_at. Why? || YEAR is deprecated || *The function stops the index being used || The index is too big || Dates can't be indexed :: Rewrite it as a half-open range.
+In EXPLAIN ANALYZE, estimated rows 50 and actual rows 500,000 suggest? || A missing table || *Stale statistics: run ANALYZE || Too much RAM || A deadlock :: The planner chose its plan on a wrong estimate.
+
+@@ sql
+A LEFT JOIN with WHERE right_table.col = 'x' behaves like? || A FULL JOIN || *An INNER JOIN || A CROSS JOIN || It's unchanged :: Rows with no match have NULL there and are removed.
+Which is the safest way to find customers with no orders? || WHERE id NOT IN (SELECT customer_id FROM orders) || *WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id) || INNER JOIN orders || WHERE orders IS NULL :: NOT IN returns nothing if the subquery has a NULL.
+Which clause can filter on SUM(total)? || WHERE || *HAVING || GROUP BY || ON :: Aggregates exist only after grouping.
+COUNT(email) on 5 rows where 2 emails are NULL returns? || 5 || *3 || 2 || NULL :: COUNT(column) skips NULLs.
+Salaries 50, 50, 40. DENSE_RANK() for 40 is? || 3 || *2 || 1 || NULL :: DENSE_RANK leaves no gaps after ties.
+What does LAG(revenue) OVER (ORDER BY day) return on the first row? || 0 || *NULL || The same row's revenue || An error :: There's no previous row, unless you pass a default.
+Which recursive CTE part runs only once? || The recursive step || *The anchor query || The final SELECT || UNION ALL :: Each later round runs on the rows added in the round before.
+Which filter includes every order on 31 December? || created_at BETWEEN '2026-12-01' AND '2026-12-31' || *created_at >= '2026-12-01' AND created_at < '2027-01-01' || DATE(created_at) = '2026-12' || created_at LIKE '2026-12' :: The half-open range covers the whole last day.
+
+@@ relational-db
+In PostgreSQL, what does VACUUM reclaim? || Unused indexes || *Dead row versions left by updates and deletes || Old WAL files only || Idle connections :: MVCC leaves old versions behind.
+What does SELECT ... FOR UPDATE SKIP LOCKED help build? || A read replica || *A job queue where workers take different rows || A materialised view || A partitioned table :: Locked rows are skipped instead of waited on.
+Two transactions lock rows 1 and 2 in opposite orders. What can happen? || A phantom read || *A deadlock || A dirty read || Replication lag :: Lock rows in a consistent order.
+Which replication mode can lose the last committed transactions if the primary dies? || Synchronous || *Asynchronous || Semi-synchronous with ack || None of them :: Commit returns before any replica has the change.
+A user saves a setting and the next page shows the old value. Most likely? || A deadlock || *A read from a lagging replica || A missing foreign key || VACUUM is running :: Route reads after a write to the primary.
+Which restores the database to one second before a bad DELETE? || A replica || *A base backup plus WAL or binlog replay (PITR) || A logical dump from last week only || Restarting the server :: Point-in-time recovery replays the log up to a chosen moment.
+Fastest way to remove a year of data from a table partitioned by month? || DELETE with a WHERE clause || *Detach and drop the old partitions || VACUUM FULL || TRUNCATE the parent :: Dropping a partition is a metadata change.
+Hundreds of serverless functions exhaust PostgreSQL connections. Best fix? || Raise max_connections to 10,000 || *A server-side pooler such as PgBouncer or RDS Proxy || Bigger shared_buffers || Disable autovacuum :: Many short-lived clients share a few server connections.
+
+@@ nosql
+With N = 5 replicas, which pair guarantees reads see the latest write? || W=2, R=2 || W=1, R=3 || *W=3, R=3 || W=1, R=1 :: R + W must be greater than N.
+During a network partition, a system that keeps serving writes on both sides is? || CP || *AP || CA || ACID :: It chooses availability and reconciles later.
+In MongoDB, a post's comments grow without limit. How do you store them? || Embedded array in the post || *A separate collection referencing the post || One document per site || A text field :: Unbounded arrays hit the 16 MB document limit.
+MongoDB compound index order for equality on status, sort by date, range on price? || price, date, status || *status, date, price || date, status, price || Any order :: The ESR rule: equality, sort, range.
+Best Redis structure for a real-time leaderboard? || List || Set || *Sorted set || String :: ZINCRBY and ZREVRANGE keep it ordered by score.
+A hot cache key expires and the database is flooded. Name and fix? || Penetration; Bloom filter || *Stampede; one rebuild per key and jittered TTLs || Eviction; more memory || Split brain; fencing :: Let one request rebuild while others wait or serve stale data.
+Which Cassandra partition key avoids hot spots for sensor data? || reading_date || country || *(sensor_id, day) || status :: High cardinality and bounded partitions.
+Which field type sorts and aggregates exact values in Elasticsearch? || text || *keyword || analysed || completion :: text fields are analysed into terms.
+
+@@ graph-db
+Which question suits a graph database best? || Monthly revenue || *Accounts linked through shared devices within three hops || Insert a million events a second || Look up an order by id :: Deep relationship traversal.
+What keeps many-hop traversals fast in Neo4j? || Columnar storage || *Index-free adjacency || Hash sharding || Write-ahead logging :: Each node points directly at its relationships.
+In Cypher, what does -[:FOLLOWS*1..3]-> match? || Exactly three nodes || *Paths of one to three FOLLOWS relationships || A property named 3 || Three separate queries :: A variable-length path with a cap.
+Why are column stores fast for analytics? || They keep rows together || *They read only the needed columns and compress them well || They use B-trees || They forbid joins :: Scans touch a fraction of the data.
+A metrics label holds the request id. What goes wrong? || Lost samples || *A new series per request: cardinality explosion || Slower disks only || Wrong timestamps :: Keep labels low-cardinality.
+What does HNSW trade for speed? || Disk space only || *A little recall: some true nearest neighbours can be missed || Consistency || Write durability :: It's an approximate index.
+You switch embedding models. What must you do? || Nothing || *Re-embed every item and rebuild the index || Change the distance metric only || Add a column :: Vectors from different models aren't comparable.
+Which option keeps vectors beside relational data with SQL filters? || Pinecone || *pgvector || Prometheus || Neo4j :: A PostgreSQL extension.
+
+@@ db-design
+What should normally come before sharding? || Microservices || *Indexes, caching, a bigger machine, replicas and partitioning || A NoSQL rewrite || Multi-region writes :: Sharding adds permanent complexity.
+Going from 4 to 5 servers with hash(key) % N moves about how many keys? || 20% || 25% || *80% || 0% :: Consistent hashing would move about 20%.
+Best shard key for a SaaS app where every query is for one company? || created_at || *tenant_id || country || status :: Each request stays on one shard.
+Which ID works across shards without coordination? || An auto-increment per shard || *UUIDv7, ULID or a Snowflake ID || The row count || The shard number :: Globally unique and roughly time-ordered.
+An order is saved but its event never reaches the broker. Which pattern prevents this? || Two caches || *Transactional outbox || Read replicas || A bigger broker :: The event row commits with the order.
+In a saga, what undoes a completed step when a later step fails? || A rollback of all databases || *A compensating action || A deadlock || Two-phase commit :: Each step has its own undo.
+Why must message consumers be idempotent? || Brokers reorder messages only || *Delivery is usually at least once, so duplicates arrive || To use less memory || Consumers can't use databases :: Store processed IDs or make updates safe to repeat.
+Two users book seat C7 at the same moment. What prevents both succeeding? || An availability check in the app || *A unique key or atomic conditional update on (show, seat) || A cache || A longer timeout :: The database enforces it for each row.

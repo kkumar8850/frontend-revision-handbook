@@ -30,7 +30,7 @@ const TRACKS=[
 ['Linear structures','Pointers, stacks and queues',['linked-lists','stacks-queues']],
 ['Trees and graphs','Recursion, BFS and DFS on connected data',['trees','graphs']],
 ['Dynamic programming','Turn a recursion into a table',['dp']]]},
-{id:'ai',title:'AI Engineering',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
+{id:'ai',title:'AI Engineering',nav:'AI',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
 ['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
@@ -39,7 +39,13 @@ const TRACKS=[
 ['Foundations','Models, addressing and core services',['net-basics']],
 ['Switching and routing','How traffic moves through the network',['switching','routing']],
 ['Security, WAN and wireless','Protecting and connecting sites',['net-security']],
-['Design and operations','Whole networks, and keeping them running',['net-design','net-ops']]]}];
+['Design and operations','Whole networks, and keeping them running',['net-design','net-ops']]]},
+{id:'databases',title:'Databases',nav:'Databases',seo:'Database Interview Preparation: SQL, NoSQL and Design',desc:'Prepare for database interview rounds with {n} lessons and {q} questions on SQL, indexes, transactions, PostgreSQL, MongoDB, Redis, Cassandra and design.',lead:'For anyone whose interview has a database round: SQL written live, how indexes and transactions work, PostgreSQL and MySQL in production, NoSQL, graph and vector stores, and designing schemas that scale.',groups:[
+['Foundations','Data modelling, transactions and indexes',['db-basics']],
+['SQL','The queries interviewers ask you to write',['sql']],
+['Relational databases in production','PostgreSQL and MySQL internals and operations',['relational-db']],
+['NoSQL and specialised databases','Document, key-value, wide-column, search, graph and vector',['nosql','graph-db']],
+['Scale and design','Sharding, distributed data and the design round',['db-design']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -154,6 +160,14 @@ PLANS.push({id:'ne1w',track:'network-engineering',tab:'1 week',link:'1-week plan
  ['Routing, OSPF and BGP',['rt-basics','rt-ospf','rt-bgp']],
  ['Security, WAN and Wi-Fi',['wn-acl','wn-vpn','wn-wan','wn-wifi']],
  ['Design and troubleshooting',['dn-campus','dn-dc','dn-case','op-trouble','op-drills']]]});
+PLANS.push({id:'db1w',track:'databases',tab:'1 week',link:'1-week plan',note:'One theme a day. Write the SQL in the practice problems yourself before reading the answers.',days:[
+ ['Modelling and transactions',['dbf-model','dbf-acid']],
+ ['Indexes and query plans',['dbf-index','dbf-plan']],
+ ['Joins, grouping and NULLs',['sx-joins','sx-group','sx-nulls']],
+ ['Window functions, CTEs and drills',['sx-window','sx-cte','sx-drills']],
+ ['PostgreSQL and MySQL in production',['rd-mvcc','rd-repl','rd-partition','rd-ops']],
+ ['NoSQL',['nq-cap','nq-mongo','nq-redis','nq-wide','nq-search']],
+ ['Specialised databases, scaling and design',['gx-graph','gx-timeseries','gx-vector','dd-shard','dd-consist','dd-choose','dd-case']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},
