@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pandas and NumPy Interview Revision Notes</title>
+<meta name="description" content="pandas and NumPy revision notes in 6 lessons: arrays and broadcasting, loc and iloc, cleaning, groupby, merge, speed and common tasks. pandas 3 ready.">
+<link rel="canonical" href="./pandas/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pandas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="pandas and NumPy Interview Revision Notes">
+<meta property="og:description" content="pandas and NumPy revision notes in 6 lessons: arrays and broadcasting, loc and iloc, cleaning, groupby, merge, speed and common tasks. pandas 3 ready.">
+<meta property="og:url" content="./pandas/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pandas and NumPy Interview Revision Notes">
+<meta name="twitter:description" content="pandas and NumPy revision notes in 6 lessons: arrays and broadcasting, loc and iloc, cleaning, groupby, merge, speed and common tasks. pandas 3 ready.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"pandas and NumPy","item":"./pandas/"}]}</script>
+</head>
+<body data-page="topic">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#4e39c6">
+<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><span>pandas and NumPy</span></nav><h1 style="--w:7" class="two">pandas and NumPy</h1><p class="lead">NumPy and pandas for Python and data-heavy interviews: arrays and broadcasting, loc and iloc, cleaning data, groupby and windows, joins and reshaping, speed and memory, and the tasks that come up most. Updated for pandas 3.</p>
+  <div class="mh-f"><a class="cta" href="../pd-numpy/">Start: NumPy: arrays, broadcasting and views</a>
+  <a class="cta ghost" href="../mock-interview/" data-mock="pandas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a>
+  <ul class="mtools"><li><a href="../questions-pandas/">38 interview questions</a></li><li><a href="../quiz-pandas/">Quiz</a></li><li><a href="../cards-pandas/">18 flashcards</a></li></ul></div></header>
+  <div class="mparts"><div class="mp-h"><span class="lcells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><p>6 lessons in 3 parts</p></div>
+  <section class="mp"><h2>Foundations</h2><ol start="1"><li><a href="../pd-numpy/"><i aria-hidden="true">1</i><b>NumPy: arrays, broadcasting and views</b><span>pandas is built on NumPy, and data-heavy Python roles ask about it directly: why arrays are faster than lists, what broadcasting does, what axis means, and why changing a slice can change the original array.</span></a></li><li><a href="../pd-basics/"><i aria-hidden="true">2</i><b>pandas basics: Series, DataFrames, loc and iloc</b><span>Most pandas questions start with selecting data: loc or iloc, what the index is for, and how to filter rows. pandas 3 changed some defaults, such as the string type, so up-to-date answers stand out.</span></a></li><li><a href="../pd-clean/"><i aria-hidden="true">3</i><b>Cleaning data: missing values, duplicates, types and dates</b><span>Real data is messy, and interviews often give you a messy table and ask what you'd do.</span></a></li></ol></section><section class="mp"><h2>Analysis</h2><ol start="4"><li><a href="../pd-group/"><i aria-hidden="true">4</i><b>groupby, aggregation, pivot tables and windows</b><span>&quot;Total sales per city&quot;, &quot;the top product in each category&quot;, &quot;a 7-day moving average&quot;: these are the most common pandas interview tasks. groupby with agg and transform answers most of them.</span></a></li><li><a href="../pd-merge/"><i aria-hidden="true">5</i><b>merge, join, concat and reshaping</b><span>Combining tables is where silent bugs happen: a join that multiplies rows, keys of different types, or customers that disappear.</span></a></li></ol></section><section class="mp"><h2>Interview practice</h2><ol start="6"><li><a href="../pd-perf/"><i aria-hidden="true">6</i><b>Speed, memory and common pandas tasks</b><span>&quot;This script takes two hours, how would you speed it up?&quot; and &quot;the file doesn't fit in memory&quot; are common senior questions.</span></a></li></ol></section></div>
+  <section class="mg" aria-label="Interview guide"><h2>What to expect in pandas and NumPy interviews</h2><p class="mg-a">Python developer, data engineering and analytics rounds ask you to select, clean, group and join data, often with a small table and a live task. They also check that you know why vectorised code is fast and what changed in pandas 3.</p>
+  <h3>What’s expected at each level</h3><dl><div><dt>Junior</dt><dd>Select rows and columns with loc and iloc, filter on conditions, and group with a sum.</dd></div><div><dt>Mid-level</dt><dd>Choose between agg and transform, join without multiplying rows, and clean missing values per column.</dd></div><div><dt>Senior</dt><dd>Speed up slow code, handle files larger than memory, and pick pandas, Polars or DuckDB for a job.</dd></div></dl>
+  <h3>Short on time? Start with these</h3><ol><li><a href="../pd-basics/">pandas basics: Series, DataFrames, loc and iloc</a>: loc, iloc and pandas 3.</li><li><a href="../pd-group/">groupby, aggregation, pivot tables and windows</a>: the most common live task.</li><li><a href="../pd-perf/">Speed, memory and common pandas tasks</a>: speed, memory and classic tasks.</li></ol>
+  <h3>A common mistake</h3><p>Updating with chained assignment like df[mask]["col"] = 0. In pandas 3 it never changes the DataFrame. Use one loc call.</p></section>
+  <nav class="pnav" aria-label="Module navigation"><a href="../celery/"><span>Previous topic</span><b>Celery and Background Jobs</b></a><a href="../python-rounds/"><span>Next topic</span><b>Python Coding Round</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

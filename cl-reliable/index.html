@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celery Retries, acks_late and Idempotent Tasks</title>
+<meta name="description" content="Reliable Celery tasks: retries with backoff, acks_late and at-least-once delivery, idempotency, on_commit and the outbox, time limits and prefetch.">
+<link rel="canonical" href="./cl-reliable/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cl-reliable">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Celery Retries, acks_late and Idempotent Tasks">
+<meta property="og:description" content="Reliable Celery tasks: retries with backoff, acks_late and at-least-once delivery, idempotency, on_commit and the outbox, time limits and prefetch.">
+<meta property="og:url" content="./cl-reliable/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Celery Retries, acks_late and Idempotent Tasks">
+<meta name="twitter:description" content="Reliable Celery tasks: retries with backoff, acks_late and at-least-once delivery, idempotency, on_commit and the outbox, time limits and prefetch.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Celery and Background Jobs","item":"./celery/"},{"@type":"ListItem","position":4,"name":"Reliable tasks: retries, idempotency and acknowledgements","item":"./cl-reliable/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Reliable tasks: retries, idempotency and acknowledgements","description":"Reliable Celery tasks: retries with backoff, acks_late and at-least-once delivery, idempotency, on_commit and the outbox, time limits and prefetch.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./cl-reliable/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#377e0a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../celery/">Celery and Background Jobs</a><span>/</span><span>Core</span></nav><h1>Reliable tasks: retries, idempotency and acknowledgements</h1><p class="lmeta"><span>Lesson 2 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>The questions that separate mid-level from senior are about failure: what happens when a worker dies halfway, when a task runs twice, or when it's sent before the database commit. "At-least-once delivery" and "idempotent" should be part of your answer.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A task is a <b>parcel with a signature on delivery</b>. If the courier crashes before the signature, the depot sends the parcel again. So the customer may get it twice, and the shop must make sure two deliveries don't mean two charges.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Retries</h3>
+<pre><code>@app.task(
+    bind=True,
+    autoretry_for=(ConnectionError, TimeoutError),
+    retry_backoff=True,          # 1 s, 2 s, 4 s, ...
+    retry_backoff_max=600,
+    retry_jitter=True,           # spread retries so they don't all hit at once
+    max_retries=5,
+)
+def charge_order(self, order_id: int) -&gt; None:
+    ...</code></pre>
+<p>Or by hand: <code>raise self.retry(exc=exc, countdown=30)</code>. Retry only errors that can heal, such as timeouts. A validation error will fail again, so retrying it wastes time.</p>
+<h3>When is a message acknowledged?</h3>
+<div class="tbl"><table><thead><tr><th>Setting</th><th>The broker forgets the message…</th><th>If the worker dies mid-task</th></tr></thead><tbody><tr><td>Default (<code>acks_late=False</code>)</td><td>when the worker <b>takes</b> it</td><td>The task is lost</td></tr><tr><td><code>acks_late=True</code></td><td>when the task <b>finishes</b></td><td>It's delivered again</td></tr></tbody></table></div>
+<p>With <code>acks_late=True</code>, also set <code>task_reject_on_worker_lost=True</code>, so a killed worker returns the message. The cost: a task can run <b>more than once</b>. That's called at-least-once delivery.</p>
+<h3>Idempotent tasks</h3>
+<p>Running a task twice must give the same result as running it once.</p>
+<pre><code>@app.task(bind=True, acks_late=True)
+def send_invoice(self, order_id: int) -&gt; None:
+    with db.transaction():
+        order = Order.select_for_update(order_id)
+        if order.invoice_sent_at:
+            return
+        mailer.send_invoice(order)
+        order.invoice_sent_at = now()</code></pre>
+<p>Other ways: a unique key in the database, an idempotency key sent to the payment provider, or <code>INSERT ... ON CONFLICT DO NOTHING</code>.</p>
+<h3>Sent before the commit</h3>
+<pre><code>with transaction.atomic():
+    order = Order.objects.create(...)
+    send_invoice.delay(order.id)        # the worker may run before the commit</code></pre>
+<p>The worker looks for the order and doesn't find it. In Django use <code>transaction.on_commit(lambda: send_invoice.delay(order.id))</code>, or <code>send_invoice.delay_on_commit(order.id)</code> in Celery 5.4 and later. If the message must never be lost, use the <b>outbox pattern</b>: write the message into a table in the same transaction, and a separate process sends it.</p>
+<h3>Time limits</h3>
+<pre><code>@app.task(soft_time_limit=50, time_limit=60)
+def build_report(report_id): ...</code></pre>
+<p>The soft limit raises <code>SoftTimeLimitExceeded</code> inside the task, so it can clean up. The hard limit kills the process.</p>
+<h3>The Redis visibility timeout</h3>
+<p>With Redis, an unacknowledged message is given to another worker after the <b>visibility timeout</b>, one hour by default. A task scheduled with <code>eta</code> further in the future than that, or a task that runs longer, can be delivered twice. Keep long delays in a database and let Beat pick them up, or raise the timeout.</p>
+<h3>Prefetching</h3>
+<p>Each worker process reserves a few messages in advance (<code>worker_prefetch_multiplier</code>, default 4). With long tasks, one process can hold short tasks that others could run. For long tasks use <code>worker_prefetch_multiplier=1</code> together with <code>acks_late=True</code>.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Retrying every exception</b><p>Bugs and bad data fail five times instead of once, and hide in the logs.</p></div><div class="pit"><b><code>acks_late</code> on a task that isn't idempotent</b><p>A restart during a deploy charges a customer twice.</p></div><div class="pit"><b>Calling <code>delay</code> inside a transaction</b><p>The worker can't find the new row. Send after the commit.</p></div><div class="pit"><b>No time limits</b><p>One stuck call to another service blocks a worker forever.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you retry a failing Celery task?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>autoretry_for</code> and <code>retry_backoff</code>, or <code>self.retry(exc=..., countdown=...)</code>, only for errors that can heal, with a maximum number of retries and jitter.</p></div></details><details class="iq"><summary><span>What does <code>acks_late</code> change?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The message is acknowledged after the task finishes instead of when it's received, so a crashed worker's task is delivered again. Tasks must then be idempotent.</p></div></details><details class="iq"><summary><span>What does at-least-once delivery mean for your code?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A task can run more than once, so it must be idempotent, for example by checking a flag, using a unique key or an idempotency key with outside services.</p></div></details><details class="iq"><summary><span>A Celery task says "object does not exist" for a row that's definitely there. Why?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It was queued inside a transaction and ran before the commit. Send it with <code>transaction.on_commit</code>, <code>delay_on_commit</code>, or an outbox table.</p></div></details><details class="iq"><summary><span>What is the outbox pattern?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>The app writes the message into an outbox table in the same transaction as the data. A separate process sends rows from that table to the broker, so a message is never lost or sent for data that was rolled back.</p></div></details><details class="iq"><summary><span>Soft vs hard time limit?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The soft limit raises an exception inside the task, so it can clean up. The hard limit kills the worker process.</p></div></details><details class="iq"><summary><span>Why can a delayed task run twice with Redis as the broker?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Redis gives an unacknowledged message to another worker after the visibility timeout. An <code>eta</code> or a run time longer than that timeout leads to a second delivery.</p></div></details><details class="iq"><summary><span>How do you configure workers for long tasks?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>worker_prefetch_multiplier=1</code> and <code>acks_late=True</code>, so a process doesn't reserve tasks it can't start soon.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Celery and Background Jobs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="celery">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Retry only errors that can heal, with backoff and jitter.</li><li><code>acks_late</code> means at-least-once, so be idempotent.</li><li>Send tasks after the commit.</li><li>Always set time limits.</li><li>Mind the Redis visibility timeout.</li></ol></div></div></section><nav class="pnav"><a href="../cl-basics/"><span>Previous lesson</span><b>Celery basics: broker, workers and tasks</b></a><a href="../cl-canvas/"><span>Next lesson</span><b>Workflows, queues and rate limits</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Celery and Background Jobs</h2><ul><li><a href="../cl-basics/">Celery basics: broker, workers and tasks</a></li><li><a href="../cl-canvas/">Workflows, queues and rate limits</a></li><li><a href="../cl-beat/">Scheduled jobs with Celery Beat</a></li><li><a href="../cl-prod/">Running Celery in production: pools, monitoring and testing</a></li><li><a href="../questions-celery/">Celery and Background Jobs interview questions</a></li><li><a href="../quiz-celery/">Celery and Background Jobs quiz</a></li><li><a href="../cards-celery/">Celery and Background Jobs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Order Traversal (BFS): Right Side View, Zigzag</title>
+<meta name="description" content="Level order traversal with a queue and the level-size trick, plus right side view, zigzag order and minimum depth, and when BFS beats DFS on a tree.">
+<link rel="canonical" href="./bt-bfs/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="bt-bfs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Level Order Traversal (BFS): Right Side View, Zigzag">
+<meta property="og:description" content="Level order traversal with a queue and the level-size trick, plus right side view, zigzag order and minimum depth, and when BFS beats DFS on a tree.">
+<meta property="og:url" content="./bt-bfs/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Level Order Traversal (BFS): Right Side View, Zigzag">
+<meta name="twitter:description" content="Level order traversal with a queue and the level-size trick, plus right side view, zigzag order and minimum depth, and when BFS beats DFS on a tree.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Trees and BSTs","item":"./trees/"},{"@type":"ListItem","position":4,"name":"BFS and level order traversal","item":"./bt-bfs/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"BFS and level order traversal","description":"Level order traversal with a queue and the level-size trick, plus right side view, zigzag order and minimum depth, and when BFS beats DFS on a tree.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./bt-bfs/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1f7a2e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../trees/">Trees and BSTs</a><span>/</span><span>Traversals</span></nav><h1>BFS and level order traversal</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Questions about levels, rows, the view from one side or the nearest leaf are breadth-first questions. One small trick, reading the queue size before each level, turns a plain BFS into a level order traversal, and that solves a whole family of medium problems.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>BFS is a <b>queue at a counter</b>. When a person reaches the front, they're served and send their children to the back of the queue. So the grandparents are served first, then all their children, then all the grandchildren. Nobody from a younger generation is served before an older one.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A queue instead of a stack</h3>
+<p>Swap the stack of an iterative DFS for a queue, and the order changes from deep first to wide first:</p>
+<pre><code>function bfs(root) {
+  const out = [], queue = root ? [root] : [];
+  let head = 0;
+  while (head &lt; queue.length) {
+    const node = queue[head++];             // take from the front
+    out.push(node.val);
+    if (node.left) queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  return out;
+}</code></pre>
+<p>Why <code>head</code> and not <code>queue.shift()</code>? <code>shift</code> removes the first item by moving all the others, so a long queue can make the loop O(n²). A moving index keeps each step O(1). In Python, use <code>collections.deque</code> with <code>popleft()</code>, because <code>list.pop(0)</code> has the same problem.</p>
+<h3>Level by level: the size trick</h3>
+<p>Before handling a level, read how many nodes the queue holds. Exactly those nodes belong to this level, and the children they add belong to the next one:</p>
+<pre><code>from collections import deque
+
+def level_order(root):
+    levels, queue = [], deque([root] if root else [])
+    while queue:
+        level = []
+        for _ in range(len(queue)):         # only the nodes of this level
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        levels.append(level)
+    return levels</code></pre>
+<p><code>range(len(queue))</code> is worked out once, before the loop starts, so the children added during the loop wait for the next round.</p>
+<p>In JavaScript, the same idea is easy without a queue class: keep the current level in one array and build the next level in another.</p>
+<pre><code>function levelOrder(root) {
+  const levels = [];
+  let level = root ? [root] : [];
+  while (level.length) {
+    levels.push(level.map(node =&gt; node.val));
+    const next = [];
+    for (const node of level) {
+      if (node.left) next.push(node.left);
+      if (node.right) next.push(node.right);
+    }
+    level = next;
+  }
+  return levels;
+}</code></pre>
+<p>Both are O(n) time. They hold about one level at a time, up to roughly n / 2 nodes in a complete tree, so the space is O(w), where w is the largest width.</p>
+<h3>Problems that are level order in disguise</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>The one change</th></tr></thead><tbody><tr><td>Right side view</td><td>Keep the last node of each level</td></tr><tr><td>Left side view</td><td>Keep the first node of each level</td></tr><tr><td>Zigzag order</td><td>Reverse the values of every second level</td></tr><tr><td>Largest value in each row</td><td>Keep the maximum of each level</td></tr><tr><td>Average of each level</td><td>Sum the level and divide by its size</td></tr><tr><td>Level order from the bottom up</td><td>Reverse the list of levels at the end</td></tr></tbody></table></div>
+<p>Right side view, straight from the template:</p>
+<pre><code>function rightSideView(root) {
+  const out = [];
+  let level = root ? [root] : [];
+  while (level.length) {
+    out.push(level[level.length - 1].val);  // the last node is the one you see
+    level = level.flatMap(n =&gt; [n.left, n.right]).filter(Boolean);
+  }
+  return out;
+}</code></pre>
+<p>The node you see from the right isn't always a right child. In <code>[1, 2, 3, 4]</code>, the bottom level holds only 4, a left child, and it's still visible.</p>
+<p>Zigzag changes only how a level is recorded: reverse the values of every second level before storing them. Don't change the order in which children are added, or the next level comes out wrong.</p>
+<h3>Minimum depth: where BFS wins</h3>
+<p>The minimum depth is the number of nodes on the shortest path from the root to a <b>leaf</b>. BFS meets the nearest leaf first, so it can stop there:</p>
+<pre><code>function minDepth(root) {
+  if (!root) return 0;
+  let level = [root], depth = 1;
+  while (true) {
+    const next = [];
+    for (const n of level) {
+      if (!n.left &amp;&amp; !n.right) return depth;  // the first leaf is the nearest
+      if (n.left) next.push(n.left);
+      if (n.right) next.push(n.right);
+    }
+    level = next;
+    depth++;
+  }
+}</code></pre>
+<p>A recursive DFS works too, but it has a trap: a node with one child isn't a leaf, so <code>1 + Math.min(left, right)</code> would wrongly pick the empty side with depth 0. DFS also explores the whole tree even when a leaf sits right under the root.</p>
+<h3>BFS or DFS?</h3>
+<div class="tbl"><table><thead><tr><th>Prefer BFS when</th><th>Prefer DFS when</th></tr></thead><tbody><tr><td>The question is about levels or rows</td><td>The answer combines the children's results</td></tr><tr><td>You need the nearest node</td><td>You need every root-to-leaf path</td></tr><tr><td>The tree is very deep and thin</td><td>The tree is very wide and shallow</td></tr></tbody></table></div>
+<p>Both are O(n) time. BFS uses O(w) memory for the widest level and DFS uses O(h) for the deepest path. A complete tree has a width of about n / 2 and a height of about log n, so DFS uses far less memory there.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using shift() or pop(0) as the queue</b><p>Each call moves every item that's left, so BFS can become O(n²). Use a head index, two arrays, or <code>deque.popleft()</code>.</p></div><div class="pit"><b>Reading the queue length in the loop condition</b><p>In JavaScript, <code>for (let i = 0; i &lt; queue.length; i++)</code> also sees the children you just added and mixes two levels. Save the size first.</p></div><div class="pit"><b>Changing the order of the children for zigzag</b><p>The next level then comes out in the wrong order. Add children left to right as usual, and reverse only the recorded values.</p></div><div class="pit"><b>Treating a node with one child as a leaf in minimum depth</b><p>The empty side has depth 0 and wins the minimum. A leaf has no children at all.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you return the level order traversal of a binary tree as a list of levels?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I use a queue. At the start of each round I read its size, take exactly that many nodes, record their values as one level, and add their children to the queue. It's O(n) time and O(w) space, where w is the widest level.</p></div></details><details class="iq"><summary><span>How do you find the right side view of a binary tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I do a level order traversal and keep the last node of each level, because that's the one you see from the right, even when it's a left child. A DFS that visits the right child first and records the first node it reaches at each new depth works too. Both are O(n).</p></div></details><details class="iq"><summary><span>How would you print a binary tree in zigzag order?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I do a normal level order traversal, adding children left to right, and I reverse the values of every second level before storing them. I don't change the order of the children, or the next level would be wrong. It's O(n) time.</p></div></details><details class="iq"><summary><span>Why is BFS a good fit for the minimum depth of a tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>BFS goes level by level, so the first leaf it meets is the nearest one and it can stop at once. A DFS has to explore every path to be sure. Both are O(n) in the worst case, but BFS often finishes much sooner.</p></div></details><details class="iq"><summary><span>Why shouldn't you use array.shift() as a queue in JavaScript?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It removes the first item by moving all the others, so each call can cost O(n) and BFS can become O(n²). I keep a head index into the array, use two arrays for the levels, or write a small queue. In Python I use <code>collections.deque</code>.</p></div></details><details class="iq"><summary><span>How do the memory costs of BFS and DFS differ on a tree?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>BFS holds up to a whole level, so it uses O(w), about n / 2 for a complete tree. DFS holds one path, so it uses O(h), about log n when the tree is balanced but n for a chain. So DFS is lighter on bushy trees, and BFS is safer on very deep, thin ones.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Trees and BSTs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="trees">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Levels, rows or the nearest leaf: BFS with a queue.</li><li>Read the size before each level, and take exactly that many nodes.</li><li>Many problems are level order plus one small change.</li><li>BFS costs O(w) memory, DFS costs O(h).</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-level-order/">Level order traversal</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../bt-dfs/"><span>Previous lesson</span><b>DFS traversals: preorder, inorder and postorder</b></a><a href="../bt-bst/"><span>Next lesson</span><b>Binary search trees: search, insert, delete and validate</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Trees and BSTs</h2><ul><li><a href="../bt-basics/">Binary trees: terms, shapes and recursion on a tree</a></li><li><a href="../bt-dfs/">DFS traversals: preorder, inorder and postorder</a></li><li><a href="../bt-bst/">Binary search trees: search, insert, delete and validate</a></li><li><a href="../bt-paths/">Depth, diameter and path sums</a></li><li><a href="../bt-build/">Lowest common ancestor, building and serializing trees</a></li><li><a href="../questions-trees/">Trees and BSTs interview questions</a></li><li><a href="../quiz-trees/">Trees and BSTs quiz</a></li><li><a href="../cards-trees/">Trees and BSTs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

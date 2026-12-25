@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playwright Basics: Context, Page and Auto-Waiting</title>
+<meta name="description" content="Why Playwright is less flaky: one context for each test, auto-waiting, assertions that try again, and two users in one test.">
+<link rel="canonical" href="./pw-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pw-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Playwright Basics: Context, Page and Auto-Waiting">
+<meta property="og:description" content="Why Playwright is less flaky: one context for each test, auto-waiting, assertions that try again, and two users in one test.">
+<meta property="og:url" content="./pw-core/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playwright Basics: Context, Page and Auto-Waiting">
+<meta name="twitter:description" content="Why Playwright is less flaky: one context for each test, auto-waiting, assertions that try again, and two users in one test.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Testing","item":"./software-testing/"},{"@type":"ListItem","position":3,"name":"Playwright","item":"./playwright/"},{"@type":"ListItem","position":4,"name":"Playwright basics: browser, context, page","item":"./pw-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Playwright basics: browser, context, page","description":"Why Playwright is less flaky: one context for each test, auto-waiting, assertions that try again, and two users in one test.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./pw-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#057c8b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../playwright/">Playwright</a><span>/</span><span>Core</span></nav><h1>Playwright basics: browser, context, page</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Playwright is the most common choice for new projects. Interviewers want to know why it's less flaky than older tools, and what a browser context is.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A <b>context</b> is a fresh private window. It opens in milliseconds, knows nothing about the others, and is thrown away afterwards.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A first test</h3>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('adds a product to the cart', async ({ page }) =&gt; {
+  await page.goto('/products/17');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.getByRole('status')).toHaveText('1 item in your cart');
+});</code></pre>
+<p><code>npm init playwright@latest</code> sets up a project, and <code>npx playwright test --ui</code> opens a window where you can watch each step.</p>
+<h3>Three levels</h3>
+<div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Browser</b></td><td>One running Chromium, Firefox or WebKit. Expensive to start</td></tr><tr><td><b>Context</b></td><td>An isolated session with its own cookies and storage. Cheap</td></tr><tr><td><b>Page</b></td><td>A tab</td></tr></tbody></table></div>
+<p>Every test gets its <b>own context</b>. So no test sees the login or cart of another. Two users in one test are two contexts:</p>
+<pre><code>test('support answers a customer', async ({ browser }) =&gt; {
+  const customer = await (await browser.newContext()).newPage();
+  const support = await (await browser.newContext()).newPage();
+  await customer.goto('/chat');
+  await support.goto('/support');
+  await customer.getByLabel('Message').fill('Hello');
+  await customer.keyboard.press('Enter');
+  await expect(support.getByText('Hello')).toBeVisible();
+});</code></pre>
+<h3>Auto-waiting</h3>
+<p>Before a click, Playwright checks that the element is there exactly once, <b>visible</b>, <b>stable</b> (not moving), <b>not covered</b> and <b>enabled</b>. Only then does it click. That's why you need almost no waits.</p>
+<h3>Why it's fast</h3>
+<p>Selenium's classic commands are single HTTP requests to a driver. Playwright keeps <b>one open connection</b> to the browser, gets events from it at once and can control more: network, time, permissions.</p>
+<h3>Assertions that wait</h3>
+<p><code>await expect(locator).toBeVisible()</code> tries again for up to 5 seconds. <code>expect(await locator.isVisible()).toBe(true)</code> looks <b>once</b>, at this moment. The second is the most common beginner's mistake.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A missing <code>await</code></b><p>The test goes on without waiting, and ends green or fails at random. Turn on the lint rule <code>no-floating-promises</code>.</p></div><div class="pit"><b><code>page.waitForTimeout(3000)</code></b><p>It's a sleep. Wait for something visible.</p></div><div class="pit"><b><code>expect(await locator.textContent()).toBe(…)</code></b><p>It doesn't try again. Use <code>toHaveText</code>.</p></div><div class="pit"><b>Reusing one page for many tests</b><p>You lose the isolation, and one failure pulls the others with it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a browser context?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>An isolated session within a browser, like a private window, with its own cookies and storage. Each test gets a new one.</p></div></details><details class="iq"><summary><span>What is auto-waiting?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Before each action, Playwright checks whether the element is visible, stable, not covered and enabled, and waits until then.</p></div></details><details class="iq"><summary><span>Why is Playwright usually less flaky than Selenium?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Automatic waiting, assertions that try again, and isolated contexts.</p></div></details><details class="iq"><summary><span><code>isVisible()</code> vs <code>toBeVisible()</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>isVisible</code> answers immediately. <code>expect(…).toBeVisible()</code> tries again until the time limit.</p></div></details><details class="iq"><summary><span>Which browsers does it support?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Chromium, Firefox and WebKit, plus installed Chrome and Edge. WebKit is close to Safari but not the same.</p></div></details><details class="iq"><summary><span>How do you test two users at once?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With two contexts in one test.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Playwright mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="playwright">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Each test has a new context.</li><li>Assertions on the locator, not on a value.</li><li>Never forget <code>await</code>.</li><li>No fixed waiting times.</li></ol></div></div></section><nav class="pnav"><a href="../playwright/"><span>Back to</span><b>Playwright</b></a><a href="../pw-locators/"><span>Next lesson</span><b>Locators like a user would describe them</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Playwright</h2><ul><li><a href="../pw-locators/">Locators like a user would describe them</a></li><li><a href="../pw-fixtures/">Fixtures, sign-in and configuration</a></li><li><a href="../pw-network/">Network, API and time under control</a></li><li><a href="../pw-ci/">Debugging, parallel runs and CI</a></li><li><a href="../pw-move/">Scenarios, and moving from Selenium</a></li><li><a href="../questions-playwright/">Playwright interview questions</a></li><li><a href="../quiz-playwright/">Playwright quiz</a></li><li><a href="../cards-playwright/">Playwright flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

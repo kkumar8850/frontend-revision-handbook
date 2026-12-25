@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaning Data in pandas: Missing Values, Types, Dates</title>
+<meta name="description" content="Clean data with pandas: missing values per column, duplicates, to_numeric with coerce, text, dates and time zones, and Copy-on-Write updates.">
+<link rel="canonical" href="./pd-clean/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pd-clean">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Cleaning Data in pandas: Missing Values, Types, Dates">
+<meta property="og:description" content="Clean data with pandas: missing values per column, duplicates, to_numeric with coerce, text, dates and time zones, and Copy-on-Write updates.">
+<meta property="og:url" content="./pd-clean/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cleaning Data in pandas: Missing Values, Types, Dates">
+<meta name="twitter:description" content="Clean data with pandas: missing values per column, duplicates, to_numeric with coerce, text, dates and time zones, and Copy-on-Write updates.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"pandas and NumPy","item":"./pandas/"},{"@type":"ListItem","position":4,"name":"Cleaning data: missing values, duplicates, types and dates","item":"./pd-clean/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Cleaning data: missing values, duplicates, types and dates","description":"Clean data with pandas: missing values per column, duplicates, to_numeric with coerce, text, dates and time zones, and Copy-on-Write updates.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./pd-clean/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#4e39c6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pandas/">pandas and NumPy</a><span>/</span><span>Foundations</span></nav><h1>Cleaning data: missing values, duplicates, types and dates</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Real data is messy, and interviews often give you a messy table and ask what you'd do. You should know how to find and fill missing values, remove duplicates, fix types and dates, and why Copy-on-Write changed how you update data.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Cleaning data is <b>washing vegetables before cooking</b>. Nobody praises it, but if you skip it, every dish tastes of mud and nobody knows why.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>First look</h3>
+<pre><code>df.info()                     # types and non-missing counts
+df.isna().sum()               # missing values per column
+df.describe(include="all")
+df["city"].value_counts(dropna=False)</code></pre>
+<h3>Missing values</h3>
+<pre><code>df.dropna(subset=["customer_id"])                     # rows without a customer are useless
+df["discount"] = df["discount"].fillna(0)              # no discount means 0
+df["city"] = df["city"].fillna("Unknown")
+df["temp"] = df["temp"].interpolate()                  # sensor readings in time order</code></pre>
+<p>Decide <b>per column</b>. A missing discount means 0, a missing price may mean a broken export that you should report, not fill.</p>
+<p>pandas has nullable types such as <code>Int64</code> (capital I), <code>boolean</code> and <code>str</code>. They hold missing values without turning integers into floats.</p>
+<h3>Duplicates</h3>
+<pre><code>df.duplicated(subset=["order_id"]).sum()
+df = df.drop_duplicates(subset=["order_id"], keep="last")   # the newest version wins</code></pre>
+<p>Ask first which columns make a row unique. Two rows with the same order id but different amounts are a data problem to report, not just to drop.</p>
+<h3>Types</h3>
+<pre><code>df["amount"] = pd.to_numeric(df["amount"].str.replace(",", ""), errors="coerce")
+df["created_at"] = pd.to_datetime(df["created_at"], format="%d/%m/%Y %H:%M", errors="coerce")
+df["status"] = df["status"].astype("category")</code></pre>
+<p><code>errors="coerce"</code> turns bad values into missing values, so count them afterwards instead of losing them silently.</p>
+<h3>Text</h3>
+<pre><code>df["email"] = df["email"].str.strip().str.lower()
+df["phone"] = df["phone"].str.replace(r"\D", "", regex=True).str[-10:]
+df[df["name"].str.contains("test", case=False, na=False)]</code></pre>
+<h3>Dates and time zones</h3>
+<pre><code>df["created_at"] = df["created_at"].dt.tz_localize("UTC").dt.tz_convert("Asia/Kolkata")
+df["day"] = df["created_at"].dt.date
+df["month"] = df["created_at"].dt.to_period("M")</code></pre>
+<p>A date without a time zone is a guess. Store UTC and convert to local time for reports.</p>
+<h3>Updating values with Copy-on-Write</h3>
+<pre><code># Works in every version: one step with loc
+df.loc[df["status"] == "refunded", "amount"] = 0
+
+# Does nothing in pandas 3: chained assignment
+df[df["status"] == "refunded"]["amount"] = 0</code></pre>
+<p>In pandas 3 the first selection always behaves like a copy, so the second step changes that copy, not <code>df</code>. Always use one <code>loc</code> call, or assign a whole new column.</p>
+<h3>Outliers</h3>
+<p>Before removing them, ask whether they are wrong or just rare. An order of ₹9,99,999 may be a typo, or your biggest customer. Flag them, look at them, then decide.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Filling every missing value with 0 or the mean</b><p>You invent data. Decide per column, and report what you couldn't fix.</p></div><div class="pit"><b><code>errors="coerce"</code> without counting the results</b><p>Thousands of rows can turn into missing values unnoticed.</p></div><div class="pit"><b>Chained assignment</b><p>In pandas 3 it never changes the original. Use one <code>loc</code>.</p></div><div class="pit"><b>Dropping duplicates on all columns</b><p>Rows that differ only in a timestamp stay. Choose the key columns.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you handle missing values?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>First count them per column with <code>isna().sum()</code>, then decide per column: drop rows where the value is essential, fill where there's a sensible default, interpolate ordered measurements, and report the rest.</p></div></details><details class="iq"><summary><span>How do you remove duplicates?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Decide which columns identify a row, check <code>duplicated(subset=...)</code>, look at conflicting duplicates, then <code>drop_duplicates(subset=..., keep=...)</code>.</p></div></details><details class="iq"><summary><span>What does <code>errors="coerce"</code> do in <code>to_numeric</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Values that can't be converted become missing instead of raising an error. Count them afterwards so problems aren't hidden.</p></div></details><details class="iq"><summary><span>Why doesn't <code>df[mask]["col"] = value</code> work in pandas 3?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With Copy-on-Write, the first selection behaves like a copy, so the assignment changes that temporary copy. Use <code>df.loc[mask, "col"] = value</code>.</p></div></details><details class="iq"><summary><span>How would you clean a column of phone numbers?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Convert to string, remove everything but digits with a regex, keep the last ten digits for Indian numbers, and flag values that are too short.</p></div></details><details class="iq"><summary><span>What are nullable types?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Types such as <code>Int64</code>, <code>boolean</code> and <code>str</code> that can hold missing values, so an integer column with gaps stays integer.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pandas and NumPy mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pandas">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Look first: <code>info</code>, <code>isna().sum()</code>, <code>value_counts</code>.</li><li>Decide per column what missing means.</li><li>Choose the key before dropping duplicates.</li><li>Count what <code>coerce</code> turned into missing.</li><li>One <code>loc</code> call to update values.</li></ol></div></div></section><nav class="pnav"><a href="../pd-basics/"><span>Previous lesson</span><b>pandas basics: Series, DataFrames, loc and iloc</b></a><a href="../pd-group/"><span>Next lesson</span><b>groupby, aggregation, pivot tables and windows</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pandas and NumPy</h2><ul><li><a href="../pd-numpy/">NumPy: arrays, broadcasting and views</a></li><li><a href="../pd-basics/">pandas basics: Series, DataFrames, loc and iloc</a></li><li><a href="../pd-group/">groupby, aggregation, pivot tables and windows</a></li><li><a href="../pd-merge/">merge, join, concat and reshaping</a></li><li><a href="../pd-perf/">Speed, memory and common pandas tasks</a></li><li><a href="../questions-pandas/">pandas and NumPy interview questions</a></li><li><a href="../quiz-pandas/">pandas and NumPy quiz</a></li><li><a href="../cards-pandas/">pandas and NumPy flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

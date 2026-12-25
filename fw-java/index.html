@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java and Python Questions for Automation Testers</title>
+<meta name="description" content="Java and Python questions for automation roles: equals vs ==, collections, OOP in a framework, streams, mutable defaults and Maven.">
+<link rel="canonical" href="./fw-java/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fw-java">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Java and Python Questions for Automation Testers">
+<meta property="og:description" content="Java and Python questions for automation roles: equals vs ==, collections, OOP in a framework, streams, mutable defaults and Maven.">
+<meta property="og:url" content="./fw-java/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Java and Python Questions for Automation Testers">
+<meta name="twitter:description" content="Java and Python questions for automation roles: equals vs ==, collections, OOP in a framework, streams, mutable defaults and Maven.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Testing","item":"./software-testing/"},{"@type":"ListItem","position":3,"name":"Test Automation Frameworks","item":"./test-frameworks/"},{"@type":"ListItem","position":4,"name":"Java and Python for automation engineers","item":"./fw-java/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Java and Python for automation engineers","description":"Java and Python questions for automation roles: equals vs ==, collections, OOP in a framework, streams, mutable defaults and Maven.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./fw-java/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7858e2">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../test-frameworks/">Test Automation Frameworks</a><span>/</span><span>Language and strategy</span></nav><h1>Java and Python for automation engineers</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Automation interviews have a coding part on the language itself. It isn't about rare details, but about what's in every framework.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The language is your <b>toolbox</b>. Nobody expects you to have forged the hammer, but you should know where it is.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Java: asked again and again</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Short answer</th></tr></thead><tbody><tr><td><code>==</code> or <code>equals</code></td><td>Same object, or same content. Strings always with <code>equals</code></td></tr><tr><td><code>String</code>, <code>StringBuilder</code></td><td>Unchangeable, or changeable and fast in loops</td></tr><tr><td><code>ArrayList</code>, <code>LinkedList</code></td><td>Fast access by index, or fast changes at the ends</td></tr><tr><td><code>List</code>, <code>Set</code>, <code>Map</code></td><td>Order with duplicates, no duplicates, key and value</td></tr><tr><td><code>final</code>, <code>finally</code>, <code>finalize</code></td><td>Unchangeable, block after try, outdated method</td></tr><tr><td>Checked, unchecked exception</td><td>Must be handled, or not</td></tr><tr><td>Interface, abstract class</td><td>What can it do? Shared basis with state</td></tr><tr><td>Overloading, overriding</td><td>Same name with other parameters, or new in the subclass</td></tr></tbody></table></div>
+<p><b>Where in your framework?</b> <code>WebDriver driver = new ChromeDriver();</code> is polymorphism: <code>WebDriver</code> is an interface. Page objects are encapsulation.</p>
+<h3>Streams in tests</h3>
+<pre><code>import java.util.*;
+import java.util.stream.*;
+
+public class StreamsInTests {
+    public static void main(String[] args) {
+        List&lt;String&gt; prices = List.of("₹1,200", "₹300", "₹4,500");
+        List&lt;Integer&gt; numbers = prices.stream()
+            .map(p -&gt; p.replaceAll("[^0-9]", ""))
+            .map(Integer::parseInt)
+            .toList();
+        List&lt;Integer&gt; sorted = numbers.stream().sorted().toList();
+        System.out.println(numbers + " sorted by price? " + numbers.equals(sorted));
+
+        Map&lt;String, Long&gt; count = Stream.of("pass", "fail", "pass")
+            .collect(Collectors.groupingBy(s -&gt; s, TreeMap::new, Collectors.counting()));
+        System.out.println(count);
+    }
+}</code></pre>
+<p>That's how you check whether a list is really sorted by price.</p>
+<h3>Python: asked again and again</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Short answer</th></tr></thead><tbody><tr><td>List, tuple, set, dict</td><td>Changeable, unchangeable, without duplicates, key and value</td></tr><tr><td><code>is</code>, <code>==</code></td><td>Same object, same value</td></tr><tr><td><code>def f(x=[])</code></td><td>The list is shared between calls. Use <code>None</code></td></tr><tr><td>Decorator</td><td>Function around a function, like <code>@pytest.fixture</code></td></tr><tr><td><code>with</code></td><td>Cleans up safely</td></tr><tr><td><code>*args</code>, <code>**kwargs</code></td><td>Any number of values, or named values</td></tr></tbody></table></div>
+<h3>Maven in one minute</h3>
+<p><code>pom.xml</code> names dependencies and plugins. <b>Surefire</b> runs unit tests, <b>Failsafe</b> integration tests. <code>mvn clean test -Dgroups=smoke -DbaseUrl=https://staging.example.com</code> gives the suite its settings.</p>
+<h3>Git for testers</h3>
+<p>Branch, small commits, pull request, review. Test code gets the same review as product code.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Comparing strings with <code>==</code> in Java</b><p>Sometimes it works because of the string pool, and sometimes it doesn't.</p></div><div class="pit"><b>Catching <code>Exception</code> and printing it</b><p>The test goes on and is green. Let it fail.</p></div><div class="pit"><b>Learning definitions by heart</b><p>The next question is "where did you use it?" Have an example from your framework.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span><code>==</code> vs <code>equals()</code> in Java?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>==</code> compares references, <code>equals</code> the content.</p></div></details><details class="iq"><summary><span>Why is String immutable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It can be shared safely between threads, stored in the pool and used as a key in a map.</p></div></details><details class="iq"><summary><span>Overloading vs overriding?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Overloading: same name, different parameters, chosen while compiling. Overriding: a subclass replaces a method, chosen at runtime.</p></div></details><details class="iq"><summary><span>Interface vs abstract class?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>An interface describes abilities, and a class can have several. An abstract class can have state and constructors, and you can only extend one.</p></div></details><details class="iq"><summary><span>Where do you use polymorphism in your framework?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>WebDriver</code> as the type and ChromeDriver, FirefoxDriver or RemoteWebDriver as the object, chosen by a factory.</p></div></details><details class="iq"><summary><span>How do you check that a table is sorted?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Read the texts, convert them to numbers or dates, make a sorted copy and compare.</p></div></details><details class="iq"><summary><span>What is a mutable default argument in Python?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A default such as <code>[]</code> is created once and shared by all calls. I use <code>None</code> and create the list inside.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Test Automation Frameworks mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="test-frameworks">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Every term with an example from your framework.</li><li>Strings with <code>equals</code>.</li><li>Convert before you compare the order.</li><li>Let errors fail the test.</li></ol></div></div></section><nav class="pnav"><a href="../fw-data/"><span>Previous lesson</span><b>Test data and environments</b></a><a href="../fw-strategy/"><span>Next lesson</span><b>What to automate, and proving its value</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Test Automation Frameworks</h2><ul><li><a href="../fw-design/">Page objects and framework design</a></li><li><a href="../fw-bdd/">BDD with Cucumber</a></li><li><a href="../fw-data/">Test data and environments</a></li><li><a href="../fw-strategy/">What to automate, and proving its value</a></li><li><a href="../questions-test-frameworks/">Test Automation Frameworks interview questions</a></li><li><a href="../quiz-test-frameworks/">Test Automation Frameworks quiz</a></li><li><a href="../cards-test-frameworks/">Test Automation Frameworks flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

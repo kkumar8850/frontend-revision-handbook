@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinia vs Vuex: Vue State Management Explained</title>
+<meta name="description" content="Pinia explained: setup vs option stores, storeToRefs, what belongs in a store, Pinia vs Vuex, and keeping a store after a refresh.">
+<link rel="canonical" href="./vu-pinia/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-pinia">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Pinia vs Vuex: Vue State Management Explained">
+<meta property="og:description" content="Pinia explained: setup vs option stores, storeToRefs, what belongs in a store, Pinia vs Vuex, and keeping a store after a refresh.">
+<meta property="og:url" content="./vu-pinia/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pinia vs Vuex: Vue State Management Explained">
+<meta name="twitter:description" content="Pinia explained: setup vs option stores, storeToRefs, what belongs in a store, Pinia vs Vuex, and keeping a store after a refresh.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"./vue/"},{"@type":"ListItem","position":4,"name":"State management with Pinia","item":"./vu-pinia/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"State management with Pinia","description":"Pinia explained: setup vs option stores, storeToRefs, what belongs in a store, Pinia vs Vuex, and keeping a store after a refresh.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./vu-pinia/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>App architecture</span></nav><h1>State management with Pinia</h1><p class="lmeta"><span>Lesson 12 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Pinia is Vue's official store and replaced Vuex. Interviewers ask what belongs in it, why destructuring a store breaks, and how it differs from Vuex.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A store is the <b>shared fridge in an office</b>. Put in what several people need. Your own lunch stays in your bag, which is component state.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+
+interface Line { id: number; name: string; price: number; qty: number }
+
+export const useCart = defineStore('cart', () =&gt; {
+  const lines = ref&lt;Line[]&gt;([])                                   // state
+  const total = computed(() =&gt;                                    // getter
+    lines.value.reduce((sum, l) =&gt; sum + l.price * l.qty, 0))
+
+  function add(item: Omit&lt;Line, 'qty'&gt;) {                         // action
+    const line = lines.value.find(l =&gt; l.id === item.id)
+    if (line) line.qty++
+    else lines.value.push({ ...item, qty: 1 })
+  }
+  function $reset() {
+    lines.value = []
+  }
+  return { lines, total, add, $reset }
+})</code></pre>
+<p>In a component:</p>
+<pre><code>&lt;script setup lang="ts"&gt;
+import { storeToRefs } from 'pinia'
+import { useCart } from './cart'
+
+const cart = useCart()
+const { lines, total } = storeToRefs(cart)   // state and getters stay reactive
+const { add } = cart                         // actions can be destructured directly
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;{{ lines.length }} products, ₹{{ total }}&lt;/p&gt;
+  &lt;button type="button" @click="add({ id: 1, name: 'Pen', price: 20 })"&gt;Add a pen&lt;/button&gt;
+&lt;/template&gt;</code></pre>
+<p>This is a <b>setup store</b>. The <b>option store</b> form, <code>{ state, getters, actions }</code>, looks like the Options API and includes <code>$reset()</code> automatically.</p>
+<h3>What belongs in a store</h3>
+<div class="tbl"><table><thead><tr><th>Put it in Pinia</th><th>Keep it elsewhere</th></tr></thead><tbody><tr><td>Session, permissions</td><td>Form input: the component</td></tr><tr><td>Cart, wizard across routes</td><td>Filters and page number: the URL</td></tr><tr><td>Preferences, theme</td><td>Server lists: TanStack Query or Nuxt's <code>useFetch</code></td></tr></tbody></table></div>
+<h3>Pinia and Vuex</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Vuex</th><th>Pinia</th></tr></thead><tbody><tr><td>Changing state</td><td>Mutations only</td><td>Directly or in actions</td></tr><tr><td>Modules</td><td>Nested, with namespaces</td><td>Separate stores that import each other</td></tr><tr><td>TypeScript</td><td>Hard</td><td>Inferred</td></tr><tr><td>Status</td><td>Maintenance only</td><td>Recommended</td></tr></tbody></table></div>
+<h3>Extras</h3>
+<p><code>$patch</code> groups several changes, <code>$subscribe</code> reacts to every change, for example to save to localStorage, and plugins add features to all stores.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Destructuring state from the store</b><p>It loses reactivity. Use <code>storeToRefs</code>.</p></div><div class="pit"><b>Not returning a ref from a setup store</b><p>State that isn't returned breaks SSR and the dev tools. Return all of it.</p></div><div class="pit"><b>Using a store before Pinia is installed</b><p>Calling <code>useCart()</code> at the top of a module fails. Call it inside a function, guard or setup.</p></div><div class="pit"><b>One store for everything</b><p>Create a store per area of the app.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is Pinia, and why did it replace Vuex?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The official Vue store. There are no mutations, types are inferred, stores are separate instead of nested modules, and it's smaller. Vuex is in maintenance mode.</p></div></details><details class="iq"><summary><span>How do you destructure a store?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>storeToRefs(store)</code> for state and getters, so they stay reactive. Actions can be taken directly from the store.</p></div></details><details class="iq"><summary><span>Setup store vs option store?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A setup store is a function with refs, computeds and functions, so it can use composables and watchers. An option store is more structured and has <code>$reset()</code> built in.</p></div></details><details class="iq"><summary><span>When don't you need Pinia?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When one component or a parent and child use the state, when it belongs in the URL, or when it's server data that a fetching library can cache.</p></div></details><details class="iq"><summary><span>How do you keep a store after a refresh?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Subscribe with <code>$subscribe</code> and write to localStorage, or use a persistence plugin. Read it when creating the state, validate it, and never store tokens or sensitive data that way.</p></div></details><details class="iq"><summary><span>Can one store use another?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Yes. Call the other store's function inside an action or getter. Avoid two stores that read each other's state while being set up, because that creates a cycle.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Use Pinia for state shared across the app.</li><li><code>storeToRefs</code> for state, plain destructuring for actions.</li><li>Refs are state, computeds are getters, functions are actions.</li><li>Pinia has no mutations.</li><li>Server data usually belongs in a query cache.</li></ol></div></div></section><nav class="pnav"><a href="../vu-router/"><span>Previous lesson</span><b>Vue Router</b></a><a href="../vu-query/"><span>Next lesson</span><b>Server data: caching, races and optimistic updates</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-computed/">computed, watch and watchEffect</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-slots/">Slots, Teleport and KeepAlive</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-directives/">Custom directives and plugins</a></li><li><a href="../vu-transition/">Transitions and animations</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-options/">Options API, Vue 2 and migration</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

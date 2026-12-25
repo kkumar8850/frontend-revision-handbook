@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python *args, **kwargs, LEGB Scope and Closures</title>
+<meta name="description" content="Python functions for interviews: *args and **kwargs, keyword-only parameters, the LEGB rule, closures, and why lambdas in a loop go wrong.">
+<link rel="canonical" href="./py-functions/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-functions">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python *args, **kwargs, LEGB Scope and Closures">
+<meta property="og:description" content="Python functions for interviews: *args and **kwargs, keyword-only parameters, the LEGB rule, closures, and why lambdas in a loop go wrong.">
+<meta property="og:url" content="./py-functions/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python *args, **kwargs, LEGB Scope and Closures">
+<meta name="twitter:description" content="Python functions for interviews: *args and **kwargs, keyword-only parameters, the LEGB rule, closures, and why lambdas in a loop go wrong.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"./python/"},{"@type":"ListItem","position":4,"name":"Functions, scope and closures","item":"./py-functions/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Functions, scope and closures","description":"Python functions for interviews: *args and **kwargs, keyword-only parameters, the LEGB rule, closures, and why lambdas in a loop go wrong.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./py-functions/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Language core</span></nav><h1>Functions, scope and closures</h1><p class="lmeta"><span>Lesson 3 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p><code>*args</code> and <code>**kwargs</code>, scope rules and the late-binding closure are standard questions, and they prepare the ground for decorators.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A closure is a <b>backpack</b>. When an inner function leaves home, it takes the variables it needs with it. It carries the variable itself, not a photo of its value.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Parameters</h3>
+<pre><code>def create(name, /, role="member", *tags, active=True, **extra):
+    return name, role, tags, active, extra
+
+create("Asha", "admin", "x", "y", active=False, city="Pune")
+# ('Asha', 'admin', ('x', 'y'), False, {'city': 'Pune'})</code></pre>
+<ul><li><code>*args</code> collects extra positional arguments in a tuple, <code>**kwargs</code> extra named ones in a dict.</li><li>Parameters before <code>/</code> can only be given by position. Those after <code>*</code> only by name.</li><li>When calling, <code>f(*values, **options)</code> does the opposite and spreads them out.</li></ul>
+<h3>Scope: LEGB</h3>
+<p>Python looks for a name in this order: <b>L</b>ocal, <b>E</b>nclosing functions, <b>G</b>lobal (the module), <b>B</b>uilt-in.</p>
+<p>Assigning to a name makes it local for the <b>whole</b> function. That causes this error:</p>
+<pre><code>count = 0
+
+def increase():
+    count += 1      # UnboundLocalError</code></pre>
+<p><code>global count</code> or, for an enclosing function, <code>nonlocal count</code> fixes it. Usually returning a value or using an object is better.</p>
+<h3>Closures</h3>
+<pre><code>def counter():
+    n = 0
+    def step():
+        nonlocal n
+        n += 1
+        return n
+    return step
+
+tick = counter()
+tick(), tick()      # (1, 2)</code></pre>
+<h3>Late binding</h3>
+<pre><code>fs = [lambda: i for i in range(3)]
+[f() for f in fs]               # [2, 2, 2]
+
+fs = [lambda i=i: i for i in range(3)]
+[f() for f in fs]               # [0, 1, 2]</code></pre>
+<p>All three functions look up <code>i</code> <b>when they're called</b>, and by then the loop has ended. A default argument stores the value at definition time.</p>
+<h3>Functions are objects</h3>
+<p>You can store, pass and return them. <code>functools.partial(send, channel="email")</code> fixes some arguments in advance. <code>lambda</code> is for a single short expression, usually as a sort key.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Functions created in a loop</b><p>They all see the last value. Bind it with a default argument or <code>partial</code>.</p></div><div class="pit"><b>Expecting <code>if</code> or <code>for</code> to create a scope</b><p>They don't. The loop variable still exists afterwards.</p></div><div class="pit"><b>Names such as <code>list</code>, <code>id</code> or <code>type</code> for variables</b><p>You hide the built-in function.</p></div><div class="pit"><b>Global state changed from functions</b><p>It makes code hard to test. Pass values in and return results.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What are <code>*args</code> and <code>**kwargs</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>They collect extra positional arguments in a tuple and extra keyword arguments in a dict. They're used in wrappers that pass everything on.</p></div></details><details class="iq"><summary><span>Explain the LEGB rule.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Names are looked up in the local scope, then enclosing functions, then the module, then built-ins. Assigning makes a name local unless it's declared <code>global</code> or <code>nonlocal</code>.</p></div></details><details class="iq"><summary><span>What is a closure?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A function that remembers variables from the function it was created in, even after that function has returned. It's the basis of decorators.</p></div></details><details class="iq"><summary><span>Why do lambdas in a loop all return the same value?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They look up the variable when they're called, not when they're created. Use <code>lambda i=i: i</code> to store the current value.</p></div></details><details class="iq"><summary><span><code>global</code> vs <code>nonlocal</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>global</code> refers to the module's variable, <code>nonlocal</code> to the nearest enclosing function's.</p></div></details><details class="iq"><summary><span>Are functions first-class objects in Python?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Yes. They can be assigned, passed, returned and have attributes. That's what makes callbacks, decorators and key functions possible.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>/</code> and <code>*</code> control how arguments are passed.</li><li>Lookup goes local, enclosing, global, built-in.</li><li>Assignment makes a name local.</li><li>Closures keep variables, not values.</li><li>Bind loop values with a default argument.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-py-memoize/">Write a caching decorator</a><span>Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../py-collections/"><span>Previous lesson</span><b>Lists, dicts, sets and comprehensions</b></a><a href="../py-errors/"><span>Next lesson</span><b>Exceptions and context managers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-testing/">Testing with pytest</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

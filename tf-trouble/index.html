@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Scenario Questions: State Lock, Drift, Cycle</title>
+<meta name="description" content="Nine Terraform problems with hidden answers: a database to be replaced, state locks, lost state, cycles and endless changes.">
+<link rel="canonical" href="./tf-trouble/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="tf-trouble">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Terraform Scenario Questions: State Lock, Drift, Cycle">
+<meta property="og:description" content="Nine Terraform problems with hidden answers: a database to be replaced, state locks, lost state, cycles and endless changes.">
+<meta property="og:url" content="./tf-trouble/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terraform Scenario Questions: State Lock, Drift, Cycle">
+<meta name="twitter:description" content="Nine Terraform problems with hidden answers: a database to be replaced, state locks, lost state, cycles and endless changes.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DevOps","item":"./devops/"},{"@type":"ListItem","position":3,"name":"Terraform","item":"./terraform/"},{"@type":"ListItem","position":4,"name":"Terraform problems: what would you do?","item":"./tf-trouble/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Terraform problems: what would you do?","description":"Nine Terraform problems with hidden answers: a database to be replaced, state locks, lost state, cycles and endless changes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./tf-trouble/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b240b5">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../terraform/">Terraform</a><span>/</span><span>Interview practice</span></nav><h1>Terraform problems: what would you do?</h1><p class="lmeta"><span>Lesson 7 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Apply wants to delete the database. What now?" Whoever answers this calmly has used Terraform for real.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Before every answer: <b>stop, read the plan, secure the state</b>. Terraform does only what the plan says, so nothing is lost until you type yes.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p><b>1. The plan wants to replace the production database.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Don't apply. Find the line with "forces replacement". Was an attribute changed that can't be changed in place (name, encryption, subnet group)? Undo it, or plan a real move with a snapshot. If a resource was only renamed, a <code>moved</code> block is missing. <code>prevent_destroy</code> should have stopped it.</p></details>
+<p><b>2. "Error acquiring the state lock".</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Another run is active, or one was aborted. The message says who and since when. Ask first. Only when you're sure that nothing is running: <code>terraform force-unlock ID</code>.</p></details>
+<p><b>3. Somebody changed a security group by hand, and Terraform wants to change it back.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Find out why it was changed. If it was right, put it into the code, so the plan shows nothing. If it was wrong, apply. <code>terraform plan -refresh-only</code> shows only the differences in reality.</p></details>
+<p><b>4. "Resource already exists" during apply.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>It was created outside Terraform, or the state was lost. Bring it in with an <code>import</code> block and adjust the code until the plan is empty. Don't delete it without knowing who uses it.</p></details>
+<p><b>5. The state file is damaged or was deleted.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Take an older version from the bucket, because versioning is on. Then <code>plan -refresh-only</code> shows what has happened since. Without a backup, only importing everything again remains.</p></details>
+<p><b>6. The plan takes 15 minutes.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The state is too large: every resource is asked for. Split it by life and team. In the short term, <code>-refresh=false</code> helps if you know that nothing has changed, and more parallelism, as long as the cloud doesn't limit you.</p></details>
+<p><b>7. "Cycle" error between two security groups.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Each refers to the other. Create both groups without rules and the rules as separate resources.</p></details>
+<p><b>8. The plan shows a change each time, although nothing changed.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The provider or the cloud writes the value in another form: order in a list, JSON spacing, upper case. Use <code>jsonencode</code> or the policy data source, sort lists, or, if nothing else helps, <code>ignore_changes</code> for exactly this attribute.</p></details>
+<p><b>9. A provider update breaks the pipeline.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Go back to the old <code>.terraform.lock.hcl</code>. Then do the update in its own pull request, with the upgrade guide, first in staging.</p></details></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>state rm</code> as a quick solution</b><p>Terraform forgets the resource, but it still runs and costs money.</p></div><div class="pit"><b><code>-auto-approve</code> from your own computer</b><p>Nobody reads the plan.</p></div><div class="pit"><b>Working on the state without a copy</b><p><code>terraform state pull &gt; backup.tfstate</code> takes a second.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>The plan wants to delete something important. What do you do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Don't apply. I look for the reason: renamed, forced replacement, or removed from the code. Then <code>moved</code>, a change of the code or a planned migration.</p></div></details><details class="iq"><summary><span>What do you do about a state lock?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>See who holds it and whether the run is still active. Only then <code>force-unlock</code>.</p></div></details><details class="iq"><summary><span>How do you restore a lost state?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>From the versions in the bucket, then check with a refresh-only plan. The last resort is importing.</p></div></details><details class="iq"><summary><span>Why does a plan show changes again and again?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The provider returns the value in another form than the code. I write it the same way or ignore exactly this attribute.</p></div></details><details class="iq"><summary><span>How do you split a large state?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Create a new state, move resources with <code>removed</code> and <code>import</code> blocks, and check that both plans are empty.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Terraform mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="terraform">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Nothing happens without apply.</li><li>Back up the state before you touch it.</li><li>An empty plan is the goal after every repair.</li><li><code>force-unlock</code> only after asking.</li></ol></div></div></section><nav class="pnav"><a href="../tf-team/"><span>Previous lesson</span><b>Terraform in a team, drift and Ansible</b></a><a href="../quiz-terraform/"><span>Last lesson done</span><b>Take the Terraform quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Terraform</h2><ul><li><a href="../tf-core/">Infrastructure as code with Terraform</a></li><li><a href="../tf-state/">State: the part that goes wrong</a></li><li><a href="../tf-lang/">Loops, conditions and lifecycle</a></li><li><a href="../tf-modules/">Modules and environments</a></li><li><a href="../tf-build/">Build a small network step by step</a></li><li><a href="../tf-team/">Terraform in a team, drift and Ansible</a></li><li><a href="../questions-terraform/">Terraform interview questions</a></li><li><a href="../quiz-terraform/">Terraform quiz</a></li><li><a href="../cards-terraform/">Terraform flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

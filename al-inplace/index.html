@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Place Array Problems: Kadane, Dutch Flag, Rotate</title>
+<meta name="description" content="In-place array problems: read and write pointers, the Dutch national flag, rotating by three reversals, and Kadane's maximum subarray.">
+<link rel="canonical" href="./al-inplace/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-inplace">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="In-Place Array Problems: Kadane, Dutch Flag, Rotate">
+<meta property="og:description" content="In-place array problems: read and write pointers, the Dutch national flag, rotating by three reversals, and Kadane's maximum subarray.">
+<meta property="og:url" content="./al-inplace/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="In-Place Array Problems: Kadane, Dutch Flag, Rotate">
+<meta name="twitter:description" content="In-place array problems: read and write pointers, the Dutch national flag, rotating by three reversals, and Kadane's maximum subarray.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Arrays and Strings","item":"./arrays/"},{"@type":"ListItem","position":4,"name":"Changing an array in place","item":"./al-inplace/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Changing an array in place","description":"In-place array problems: read and write pointers, the Dutch national flag, rotating by three reversals, and Kadane's maximum subarray.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./al-inplace/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a3480f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../arrays/">Arrays and Strings</a><span>/</span><span>In place and strings</span></nav><h1>Changing an array in place</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Do it in place, with O(1) extra space" is a common follow-up. It tests whether you can keep track of what's finished, what's waiting and what can be overwritten.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>You're <b>tidying a bookshelf without a table</b>. One hand points at the next free place on the tidy side. The other hand goes along the shelf looking for books worth keeping. The tidy part grows from the left.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Read and write pointers</h3>
+<p>Move all zeros to the end and keep the order of the rest:</p>
+<pre><code>function moveZeroes(a) {
+  let write = 0;
+  for (let read = 0; read &lt; a.length; read++) {
+    if (a[read] !== 0) {
+      [a[write], a[read]] = [a[read], a[write]];
+      write++;
+    }
+  }
+}</code></pre>
+<p>Everything before <code>write</code> is finished. That sentence is the <b>invariant</b>: something that's true before and after each step. If you can say your invariant, you can defend your code.</p>
+<p>The same shape removes duplicates from a sorted array. Keep an item only if it differs from the last one you kept.</p>
+<h3>Three groups: the Dutch national flag</h3>
+<p>Sort an array of 0s, 1s and 2s in one pass. Keep three borders:</p>
+<pre><code>let low = 0, i = 0, high = a.length - 1;
+while (i &lt;= high) {
+  if (a[i] === 0) { [a[low], a[i]] = [a[i], a[low]]; low++; i++; }
+  else if (a[i] === 2) { [a[high], a[i]] = [a[i], a[high]]; high--; }   // i stays
+  else i++;
+}</code></pre>
+<p>After a swap with <code>high</code>, <code>i</code> stays where it is, because the new item hasn't been looked at yet.</p>
+<h3>Rotate by k: reverse three times</h3>
+<p>To rotate <code>[1,2,3,4,5]</code> right by 2, reverse everything, then each part:</p>
+<pre><code>[5,4,3,2,1]   reverse all
+[4,5,3,2,1]   reverse the first k
+[4,5,1,2,3]   reverse the rest</code></pre>
+<p>Use <code>k % n</code> first, because k can be larger than the array.</p>
+<h3>Best run and best trade: keep a running best</h3>
+<p><b>Maximum subarray (Kadane).</b> At each item, either extend the run before it or start again: <code>here = max(x, here + x)</code>. Keep the best <code>here</code>.</p>
+<p><b>Best time to buy and sell once.</b> Remember the lowest price so far. Each day's best profit is today's price minus that. Both take one pass and O(1) space.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Removing items while looping forwards</b><p><code>splice</code> moves the next item into the current index, so it's skipped, and each call is O(n). Use a write pointer.</p></div><div class="pit"><b>Moving i after a swap with high</b><p>The item that arrived hasn't been checked. Only move <code>high</code>.</p></div><div class="pit"><b>Starting Kadane from 0</b><p>An array of negative numbers would return 0. Start from the first item.</p></div><div class="pit"><b>Forgetting k % n</b><p>Rotating an array of 3 by 5 is the same as rotating it by 2.</p></div><div class="pit"><b>Changing the caller's array without asking</b><p>In real code, that surprises people. Say that you're mutating the input.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you move all zeros to the end in place?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I use a write pointer for the next non-zero position. For each non-zero item I swap it to the write position and move the pointer on. Everything before the pointer is finished and in its original order. It's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you sort an array of 0s, 1s and 2s in one pass?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With three pointers. Zeros are swapped to the front, twos to the back, and ones stay in the middle. After a swap with the back I don't move on, because the new item hasn't been checked. This is the Dutch national flag algorithm.</p></div></details><details class="iq"><summary><span>Explain Kadane's algorithm.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It finds the maximum subarray sum in one pass. At each item I either extend the current run or start a new one from this item, whichever is larger, and I keep the best value seen. A negative run is never worth extending. It's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you rotate an array by k with O(1) space?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Take k modulo n, reverse the whole array, then reverse the first k items and the rest separately. Each item is moved a constant number of times, so it's O(n).</p></div></details><details class="iq"><summary><span>What's an invariant, and why mention it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It's a statement that stays true through every step of a loop, such as "everything before write is finished". Saying it shows why the loop is right, and helps me check the start, each step and the end.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Arrays and Strings mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="arrays">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A read pointer looks, a write pointer places.</li><li>Say your invariant aloud.</li><li>After a swap with the unchecked end, look at the same index again.</li><li>Kadane: extend the run or start again.</li><li>Reverse three times to rotate.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-js-max-subarray/">Maximum subarray sum</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-buy-sell-stock/">Best time to buy and sell</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-move-zeroes/">Move zeroes</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-rotate-array/">Rotate an array</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-sort-colors/">Sort colors</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-prefix/"><span>Previous lesson</span><b>Prefix sums</b></a><a href="../al-strings/"><span>Next lesson</span><b>String problems: characters, substrings and building</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Arrays and Strings</h2><ul><li><a href="../al-hash/">Hash maps and sets: count, group and find pairs</a></li><li><a href="../al-twoptr/">Two pointers</a></li><li><a href="../al-window/">Sliding window</a></li><li><a href="../al-prefix/">Prefix sums</a></li><li><a href="../al-strings/">String problems: characters, substrings and building</a></li><li><a href="../questions-arrays/">Arrays and Strings interview questions</a></li><li><a href="../quiz-arrays/">Arrays and Strings quiz</a></li><li><a href="../cards-arrays/">Arrays and Strings flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

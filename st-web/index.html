@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>localStorage vs sessionStorage Interview Questions</title>
+<meta name="description" content="localStorage vs sessionStorage: limits, cross-tab storage events, why not to store tokens there, a full storage quota and errors during server rendering.">
+<link rel="canonical" href="./st-web/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="st-web">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="localStorage vs sessionStorage Interview Questions">
+<meta property="og:description" content="localStorage vs sessionStorage: limits, cross-tab storage events, why not to store tokens there, a full storage quota and errors during server rendering.">
+<meta property="og:url" content="./st-web/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="localStorage vs sessionStorage Interview Questions">
+<meta name="twitter:description" content="localStorage vs sessionStorage: limits, cross-tab storage events, why not to store tokens there, a full storage quota and errors during server rendering.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Storage","item":"./storage/"},{"@type":"ListItem","position":4,"name":"localStorage and sessionStorage","item":"./st-web/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"localStorage and sessionStorage","description":"localStorage vs sessionStorage: limits, cross-tab storage events, why not to store tokens there, a full storage quota and errors during server rendering.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./st-web/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#008249">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../storage/">Storage</a><span>/</span><span>Storage APIs</span></nav><h1>localStorage and sessionStorage</h1><p class="lmeta"><span>Lesson 3 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>localStorage is the most-used and most-misused storage API. Interviewers ask about its limits, synchronous nature, cross-tab events and what should never go in it.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>localStorage is a <b>sticky-note board on the fridge</b>: quick to read and write, visible to anyone in the house (any script on the origin), small, and every note is a string.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<ul>
+<li>A synchronous API that blocks the main thread and only stores strings. You have to <code>JSON.stringify</code> and <code>JSON.parse</code> yourself, and parse can throw on corrupt data.</li>
+<li>Calls can throw: <code>QuotaExceededError</code>, storage disabled by the user, or an iframe with blocked storage. Always wrap them in <code>try/catch</code>.</li>
+<li><code>sessionStorage</code> is per tab. Duplicating a tab copies it; opening a new tab starts empty.</li>
+<li>The <code>storage</code> event fires in <b>other</b> tabs of the same origin when localStorage changes. You can use it to sync logout across tabs, or use <code>BroadcastChannel</code>.</li>
+<li>Reading it during SSR crashes, because <code>window</code> doesn’t exist. Read it in an effect, or use <code>useSyncExternalStore</code> with a server snapshot to avoid hydration mismatches.</li>
+<li>Good for: theme, UI preferences, drafts, feature-flag overrides. Bad for: tokens, large data, anything sensitive.</li>
+</ul>
+<pre><code>function usePersisted(key, initial) {
+  const [v, setV] = useState(initial);
+  useEffect(() =&gt; { try { const s = localStorage.getItem(key);
+    if (s != null) setV(JSON.parse(s)); } catch {} }, [key]);
+  useEffect(() =&gt; { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }, [key, v]);
+  return [v, setV];
+}</code></pre></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Storing objects without JSON</b><p>Values are coerced to "[object Object]".</p></div><div class="pit"><b>Access throwing errors</b><p>Safari private mode, disabled storage or quota limits throw; wrap in try/catch.</p></div><div class="pit"><b>Reading during SSR</b><p>window doesn’t exist on the server.</p></div><div class="pit"><b>Large writes on the main thread</b><p>Synchronous I/O can block interactions.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>localStorage vs sessionStorage?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Same API and limits. localStorage persists until cleared and is shared across all tabs of the origin. sessionStorage is per tab (a duplicated tab copies it), survives reloads but is cleared when the tab closes.</p></div></details><details class="iq"><summary><span>How do tabs react to localStorage changes?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Other same-origin tabs receive a storage event with key, oldValue and newValue (not the tab that made the change). Use it to sync logout or settings, or use BroadcastChannel for general messaging.</p></div></details><details class="iq"><summary><span>Why not store tokens in localStorage?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Any script running on the page, including injected XSS or a compromised third party, can read and exfiltrate them. httpOnly cookies are inaccessible to JavaScript.</p></div></details><details class="iq"><summary><span>What happens when localStorage is full?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>setItem</code> throws a <code>QuotaExceededError</code>, at about 5 MB per origin. Wrap writes in <code>try/catch</code>, and have a fallback. It can also throw if storage is blocked by settings.</p></div></details><details class="iq"><summary><span>How do you store objects and handle format changes?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use <code>JSON.stringify</code> and parse inside <code>try/catch</code>. Include a version number, so that old data can be converted or dropped, and validate the shape after reading it.</p></div></details><details class="iq"><summary><span>Why does reading localStorage during server rendering fail?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>There's no <code>window</code> on the server, and using it in the first client render causes a hydration mismatch. Read it in an effect, or use <code>useSyncExternalStore</code> with a server snapshot.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Storage mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="storage">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Strings only; JSON.stringify objects.</li><li>Synchronous and small: keep it to preferences.</li><li>Wrap access in try/catch.</li><li>storage events sync other tabs.</li><li>Never store secrets.</li></ol></div></div></section><nav class="pnav"><a href="../st-cookies/"><span>Previous lesson</span><b>Cookies in depth</b></a><a href="../st-idb/"><span>Next lesson</span><b>IndexedDB, Cache API, quotas</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Storage</h2><ul><li><a href="../st-overview/">The storage map</a></li><li><a href="../st-cookies/">Cookies in depth</a></li><li><a href="../st-idb/">IndexedDB, Cache API, quotas</a></li><li><a href="../st-privacy/">Partitioning, third-party cookies and privacy</a></li><li><a href="../st-offline/">Offline-first and sync patterns</a></li><li><a href="../st-where/">Where state should live</a></li><li><a href="../st-live/">Try the real storage APIs</a></li><li><a href="../questions-storage/">Storage interview questions</a></li><li><a href="../quiz-storage/">Storage quiz</a></li><li><a href="../cards-storage/">Storage flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

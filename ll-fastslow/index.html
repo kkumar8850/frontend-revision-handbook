@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast and Slow Pointers: Cycle Detection and Middle Node</title>
+<meta name="description" content="Fast and slow pointers on a linked list: the middle node, Floyd's cycle detection and why it works, the cycle start, nth from end and palindrome lists.">
+<link rel="canonical" href="./ll-fastslow/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ll-fastslow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Fast and Slow Pointers: Cycle Detection and Middle Node">
+<meta property="og:description" content="Fast and slow pointers on a linked list: the middle node, Floyd's cycle detection and why it works, the cycle start, nth from end and palindrome lists.">
+<meta property="og:url" content="./ll-fastslow/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fast and Slow Pointers: Cycle Detection and Middle Node">
+<meta name="twitter:description" content="Fast and slow pointers on a linked list: the middle node, Floyd's cycle detection and why it works, the cycle start, nth from end and palindrome lists.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Linked Lists","item":"./linked-lists/"},{"@type":"ListItem","position":4,"name":"Fast and slow pointers: middle, cycles and nth from end","item":"./ll-fastslow/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Fast and slow pointers: middle, cycles and nth from end","description":"Fast and slow pointers on a linked list: the middle node, Floyd's cycle detection and why it works, the cycle start, nth from end and palindrome lists.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./ll-fastslow/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b3411f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../linked-lists/">Linked Lists</a><span>/</span><span>Pointers</span></nav><h1>Fast and slow pointers: middle, cycles and nth from end</h1><p class="lmeta"><span>Lesson 2 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Two pointers that move at different speeds solve a whole family of list questions in one pass with O(1) memory: the middle, a cycle, the nth node from the end. Floyd's cycle detection is a classic, and interviewers often ask why it works.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Two <b>runners on a track</b>, one twice as fast as the other. On a straight road, when the fast one reaches the finish, the slow one is halfway. On a circular track, the fast runner always catches up with the slow one from behind.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The middle of a list</h3>
+<pre><code>function middleNode(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}</code></pre>
+<p>With 5 nodes, slow stops on the 3rd. With 6 nodes, it stops on the 4th, the <b>second</b> of the two middles. To get the first middle of an even list, start <code>fast</code> at <code>head.next</code> instead.</p>
+<h3>Is there a cycle?</h3>
+<p>The last node may point back into the list, so a plain walk never ends. One answer is a Set of the nodes you've visited: O(n) time and O(n) memory. Floyd's algorithm needs only O(1) memory:</p>
+<pre><code>function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;        // compare nodes, not values
+  }
+  return false;                            // fast reached the end
+}</code></pre>
+<p><b>Why must they meet?</b> Once both are inside the loop, the fast pointer gains one node on the slow one at every step. The gap between them shrinks by exactly one each time, so it can't jump past zero: it reaches zero, and they stand on the same node. That happens before the slow pointer finishes one lap, so the whole run is O(n).</p>
+<h3>Where does the cycle start?</h3>
+<p>After they meet, put one pointer back at the head. Move both one node at a time. They meet again at the first node of the cycle:</p>
+<pre><code>function cycleStart(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) {
+      let p = head;
+      while (p !== slow) { p = p.next; slow = slow.next; }
+      return p;
+    }
+  }
+  return null;
+}</code></pre>
+<p>Why it works: let <code>a</code> be the distance from the head to the start of the cycle, <code>b</code> the distance from the start to the meeting point, and <code>c</code> the length of the cycle. Slow walked <code>a + b</code> nodes and fast walked twice as many. The extra distance fast covered is whole laps, so <code>a + b = k·c</code> for some whole number k. That means <code>a = k·c - b</code>: walking <code>a</code> steps on from the meeting point ends exactly at the start of the cycle, which is where a pointer from the head arrives after <code>a</code> steps too.</p>
+<h3>The nth node from the end</h3>
+<p>To remove the 2nd node from the end, give the fast pointer a head start of n nodes. When it stands on the last node, the slow one stands just before the target:</p>
+<pre><code>function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);
+  let fast = dummy, slow = dummy;
+  for (let i = 0; i &lt; n; i++) fast = fast.next;   // a gap of n nodes
+  while (fast.next) { fast = fast.next; slow = slow.next; }
+  slow.next = slow.next.next;                     // unlink the target
+  return dummy.next;
+}</code></pre>
+<p>The dummy matters when n equals the length: the head itself goes, and <code>slow</code> never leaves the dummy. It's one pass, while "count the nodes, then walk to position length − n" takes two. Both are O(n), but interviewers usually ask for the one-pass version.</p>
+<h3>Palindrome linked list</h3>
+<p>Is <code>1 → 2 → 2 → 1</code> the same backwards? With O(1) extra space:</p>
+<ol><li>Find the middle with slow and fast.</li><li>Reverse the second half.</li><li>Compare the first half with the reversed second half, node by node.</li><li>Reverse the second half back, if the caller still needs the list.</li></ol>
+<pre><code>function isPalindrome(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  let prev = null;                                   // reverse from the middle on
+  while (slow) { const next = slow.next; slow.next = prev; prev = slow; slow = next; }
+  for (let a = head, b = prev; b; a = a.next, b = b.next) {
+    if (a.val !== b.val) return false;
+  }
+  return true;
+}</code></pre>
+<p>Copying the values into an array and checking it from both ends is simpler and also O(n) time, but it needs O(n) space. Mention both, and say which one you're writing.</p>
+<h3>Where do two lists meet?</h3>
+<p>Two lists can share their tail: <code>a1 → a2 → c1 → c2</code> and <code>b1 → b2 → b3 → c1 → c2</code>. Find <code>c1</code>. Walk one pointer along each list, and when a pointer reaches the end, send it to the head of the <b>other</b> list:</p>
+<pre><code>function getIntersection(headA, headB) {
+  let a = headA, b = headB;
+  while (a !== b) {
+    a = a ? a.next : headB;
+    b = b ? b.next : headA;
+  }
+  return a;                                  // the shared node, or null
+}</code></pre>
+<p>After switching, both pointers have walked the same total distance, <code>lenA + lenB</code>, so they arrive at the shared node together. If there's none, both reach <code>null</code> at the same moment and the loop stops. It's O(n + m) time and O(1) space. A Set of the nodes of one list also works, with O(n) space.</p>
+<h3>How to recognise it</h3>
+<ul><li>The question says "middle", "cycle", "loop", "kth from the end" or "O(1) extra space" about a list.</li><li>Compare <b>nodes</b> with <code>===</code> (<code>is</code> in Python), never values: two nodes can hold the same value.</li></ul></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Looping while fast.next only</b><p>If <code>fast</code> itself is null, <code>fast.next</code> throws. Check <code>fast &amp;&amp; fast.next</code>.</p></div><div class="pit"><b>Comparing values to detect a cycle</b><p>Different nodes can hold the same value. Compare the nodes themselves with <code>===</code>, or <code>is</code> in Python.</p></div><div class="pit"><b>Being off by one in nth from end</b><p>Start both pointers at a dummy and give fast exactly n steps, so slow stops just before the target.</p></div><div class="pit"><b>Leaving the list changed after a palindrome check</b><p>Reversing the second half changes the caller's list. Reverse it back, or say that you change it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you detect a cycle in a linked list with O(1) memory?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I use Floyd's algorithm: a slow pointer moves one node and a fast pointer moves two. If fast reaches the end, there's no cycle. If there's a loop, fast gains one node per step, so the two meet inside it. It's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>Why must the fast and slow pointers meet if there is a cycle?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Once both are in the cycle, the distance from fast to slow shrinks by exactly one at every step. It can't jump past zero, so it reaches zero, and that happens before slow finishes one lap. So they meet after O(n) steps.</p></div></details><details class="iq"><summary><span>How do you find the node where the cycle starts?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>After slow and fast meet, I move one pointer back to the head and step both one node at a time. They meet at the start of the cycle, because the distance from the head to the start equals the distance from the meeting point on to the start, plus whole laps. It's still O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you remove the nth node from the end in one pass?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I start two pointers at a dummy node and move the fast one n steps ahead. Then I move both until fast is on the last node, so slow is just before the target, and I unlink it. The dummy handles removing the head. It's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you check whether a linked list is a palindrome in O(1) space?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I find the middle with slow and fast pointers, reverse the second half, and compare it with the first half node by node. Then I reverse it back so the caller's list is unchanged. It's O(n) time and O(1) extra space, while copying the values into an array costs O(n) space.</p></div></details><details class="iq"><summary><span>How do you find where two linked lists intersect?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I walk one pointer on each list, and when a pointer reaches the end I send it to the head of the other list. Both then walk the same total distance, so they meet at the shared node, or both reach null together. It's O(n + m) time and O(1) space.</p></div></details><details class="iq"><summary><span>Which middle does the slow and fast loop return for an even length?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>With both pointers starting at the head and the loop running while <code>fast &amp;&amp; fast.next</code>, slow ends on the second of the two middle nodes. If I need the first middle, I start fast at <code>head.next</code>.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linked Lists mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linked-lists">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Slow moves one, fast moves two: the middle and cycles in one pass, with O(1) space.</li><li>After they meet, restart one pointer at the head to find where the cycle starts.</li><li>A head start of n nodes finds the nth node from the end.</li><li>Compare nodes, not values.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-linked-list-cycle/">Linked list cycle</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-remove-nth-from-end/">Remove the nth node from the end</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-middle-of-list/">Middle of a linked list</a><span>JavaScript or Python · Easy</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../ll-basics/"><span>Previous lesson</span><b>Linked lists: traversal, dummy nodes and reversal</b></a><a href="../ll-merge/"><span>Next lesson</span><b>Merging and reordering lists, and an LRU cache</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linked Lists</h2><ul><li><a href="../ll-basics/">Linked lists: traversal, dummy nodes and reversal</a></li><li><a href="../ll-merge/">Merging and reordering lists, and an LRU cache</a></li><li><a href="../questions-linked-lists/">Linked Lists interview questions</a></li><li><a href="../quiz-linked-lists/">Linked Lists quiz</a></li><li><a href="../cards-linked-lists/">Linked Lists flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanilla JavaScript Machine Coding Interview Questions</title>
+<meta name="description" content="Machine coding in plain JavaScript: structure state, rendering and events without a framework, keep focus, build tabs and a carousel. With a playground.">
+<link rel="canonical" href="./ir-vanilla/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ir-vanilla">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vanilla JavaScript Machine Coding Interview Questions">
+<meta property="og:description" content="Machine coding in plain JavaScript: structure state, rendering and events without a framework, keep focus, build tabs and a carousel. With a playground.">
+<meta property="og:url" content="./ir-vanilla/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vanilla JavaScript Machine Coding Interview Questions">
+<meta name="twitter:description" content="Machine coding in plain JavaScript: structure state, rendering and events without a framework, keep focus, build tabs and a carousel. With a playground.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Coding and Behavioural Rounds","item":"./rounds/"},{"@type":"ListItem","position":4,"name":"Machine coding without a framework","item":"./ir-vanilla/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Machine coding without a framework","description":"Machine coding in plain JavaScript: structure state, rendering and events without a framework, keep focus, build tabs and a carousel. With a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./ir-vanilla/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b93ca9">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../rounds/">Coding and Behavioural Rounds</a><span>/</span><span>Machine coding</span></nav><h1>Machine coding without a framework</h1><p class="lmeta"><span>Lesson 4 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Some companies ask for a widget in plain JavaScript to check that you understand the DOM and not just React. You need a small, reliable structure for state, rendering and events, so you don't end up with scattered DOM changes.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Without a framework, you're <b>both the chef and the waiter</b>. Keep the jobs separate: the kitchen (state) decides what the meal is, and the waiter (render) only carries it out. Trouble starts when the waiter cooks at the table.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A structure that always works</h3>
+<pre><code>function createStore(initial) {
+  let state = initial;
+  const subs = new Set();
+  return {
+    get: () =&gt; state,
+    set(change) { state = { ...state, ...change }; subs.forEach(fn =&gt; fn(state)); },
+    subscribe(fn) { subs.add(fn); return () =&gt; subs.delete(fn); },
+  };
+}</code></pre>
+<ol><li>State lives in one place.</li><li><code>render(state)</code> turns it into DOM.</li><li>Events change state and never touch the DOM directly.</li></ol>
+<h3>Event delegation</h3>
+<p>One listener on the container handles items that don't exist yet.</p>
+<pre><code>list.addEventListener('click', e =&gt; {
+  const btn = e.target.closest('[data-action]');
+  if (!btn || !list.contains(btn)) return;
+  const id = btn.closest('li').dataset.id;
+  if (btn.dataset.action === 'delete') store.set({ todos: store.get().todos.filter(t =&gt; t.id !== id) });
+});</code></pre>
+<h3>Never put user text into innerHTML</h3>
+<pre><code>li.innerHTML = '&lt;b&gt;' + todo.text + '&lt;/b&gt;';   // XSS if the text contains HTML
+li.textContent = todo.text;                  // safe</code></pre>
+<h3>Example: toast notifications</h3>
+<pre><code>function createToaster({ max = 3, duration = 4000 } = {}) {
+  const region = document.createElement('div');
+  region.setAttribute('role', 'status');
+  region.setAttribute('aria-live', 'polite');
+  document.body.append(region);
+
+  return function toast(message) {
+    const el = document.createElement('div');
+    const close = document.createElement('button');
+    el.textContent = message;
+    close.textContent = 'Dismiss';
+    el.append(close);
+    region.append(el);
+    while (region.children.length &gt; max) region.firstElementChild.remove();
+
+    let timer;
+    const start = () =&gt; { timer = setTimeout(() =&gt; el.remove(), duration); };
+    const stop = () =&gt; clearTimeout(timer);
+    el.addEventListener('mouseenter', stop);
+    el.addEventListener('mouseleave', start);
+    el.addEventListener('focusin', stop);
+    el.addEventListener('focusout', start);
+    close.addEventListener('click', () =&gt; { stop(); el.remove(); });
+    start();
+  };
+}</code></pre>
+<p>Details worth mentioning: the live region exists <b>before</b> the message is added, or screen readers may miss it. The timer pauses on hover and focus. The number of toasts is limited.</p>
+<h3>What re-rendering costs</h3>
+<p>Replacing all the children loses focus, scroll position and half-typed text. For lists with inputs, update only what changed, or find elements by a <code>data-id</code> key. Explaining that this is exactly what React's reconciliation solves is a strong finish.</p>
+<h3>Common tasks</h3>
+<p>Tabs, accordion (<code>details</code> gives you most of it), modal (use <code>dialog</code>), carousel, autocomplete, infinite scroll with <code>IntersectionObserver</code>, drag-to-reorder, countdown timer, tic-tac-toe.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>State stored in the DOM</b><p>Reading "is it open?" from a class name gets out of step quickly. Keep state in JavaScript.</p></div><div class="pit"><b>A listener on every item</b><p>New items miss out, and removed ones may leak. Delegate.</p></div><div class="pit"><b>Rebuilding what the platform has</b><p><code>dialog</code> traps focus and closes on Escape. <code>details</code> already toggles.</p></div><div class="pit"><b>Forgetting to clean up</b><p>Timers, observers and document listeners should be removed when the widget is destroyed.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you structure a widget without a framework?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>One state object, a render function that derives the DOM from it, and event handlers that only change state. Expose a small API (create, update, destroy) and clean up listeners and timers in destroy.</p></div></details><details class="iq"><summary><span>What is event delegation and why use it?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Putting one listener on an ancestor and using <code>event.target.closest()</code> to see what was clicked. It works for elements added later, uses less memory and makes cleanup simple.</p></div></details><details class="iq"><summary><span>How do you avoid losing focus when you re-render?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Update only the nodes that changed, matched by a key, or remember the active element and selection and restore them. Frameworks do it through reconciliation.</p></div></details><details class="iq"><summary><span>How would you announce a toast to screen readers?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use a live region that's already on the page: <code>role="status"</code> for normal messages and <code>role="alert"</code> for urgent ones. Don't move focus to it, and give people enough time to read.</p></div></details><details class="iq"><summary><span>Build a tabs component: what behaviour do you need?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Roles <code>tablist</code>, <code>tab</code> and <code>tabpanel</code>, <code>aria-selected</code>, arrow keys to move between tabs, one tab stop with a roving tabindex, and panels linked by id. Keep the active tab in the URL if people will share it.</p></div></details><details class="iq"><summary><span>How do you build a carousel that isn't annoying?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use CSS scroll snapping, real buttons for previous and next, and no automatic movement, or at least a pause button. Announce the position, and keep hidden slides out of the tab order.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Coding and Behavioural Rounds mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>State in one place, and render derives the DOM.</li><li>Delegate events from the container.</li><li>Use <code>textContent</code> for user text.</li><li>Use <code>dialog</code> and <code>details</code> before building your own.</li><li>Provide cleanup for timers and listeners.</li></ol></div></div></section><nav class="pnav"><a href="../ir-explorer/"><span>Previous lesson</span><b>Machine coding: file explorer and nested comments</b></a><a href="../ir-behaviour/"><span>Next lesson</span><b>Behavioural interviews with STAR</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Coding and Behavioural Rounds</h2><ul><li><a href="../ir-trees/">Trees and recursion: DOM, menus and nested data</a></li><li><a href="../ir-otp/">Machine coding: OTP input and star rating</a></li><li><a href="../ir-explorer/">Machine coding: file explorer and nested comments</a></li><li><a href="../ir-behaviour/">Behavioural interviews with STAR</a></li><li><a href="../ir-lead/">Senior and lead rounds: project deep dives and leadership</a></li><li><a href="../questions-rounds/">Coding and Behavioural Rounds interview questions</a></li><li><a href="../quiz-rounds/">Coding and Behavioural Rounds quiz</a></li><li><a href="../cards-rounds/">Coding and Behavioural Rounds flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

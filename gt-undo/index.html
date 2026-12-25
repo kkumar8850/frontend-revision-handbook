@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Reset vs Revert, Reflog and How to Undo Anything</title>
+<meta name="description" content="The right Git undo for every situation: restore, amend, reset, revert, reflog, cherry-pick and bisect, and what can't be rescued.">
+<link rel="canonical" href="./gt-undo/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gt-undo">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Git Reset vs Revert, Reflog and How to Undo Anything">
+<meta property="og:description" content="The right Git undo for every situation: restore, amend, reset, revert, reflog, cherry-pick and bisect, and what can't be rescued.">
+<meta property="og:url" content="./gt-undo/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Git Reset vs Revert, Reflog and How to Undo Anything">
+<meta name="twitter:description" content="The right Git undo for every situation: restore, amend, reset, revert, reflog, cherry-pick and bisect, and what can't be rescued.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DevOps","item":"./devops/"},{"@type":"ListItem","position":3,"name":"Git","item":"./git/"},{"@type":"ListItem","position":4,"name":"Undo and rescue","item":"./gt-undo/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Undo and rescue","description":"The right Git undo for every situation: restore, amend, reset, revert, reflog, cherry-pick and bisect, and what can't be rescued.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./gt-undo/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b75404">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../git/">Git</a><span>/</span><span>Core</span></nav><h1>Undo and rescue</h1><p class="lmeta"><span>Lesson 2 of 4</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"You committed to the wrong branch", "you lost a commit", "a secret is in the history". These are the practical Git questions, and they all have calm answers.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Git throws almost nothing away. The <b>reflog</b> is the camera in the hallway: it recorded every place where HEAD has been.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Which undo?</h3>
+<div class="tbl"><table><thead><tr><th>Situation</th><th>Command</th></tr></thead><tbody><tr><td>Discard changes in a file</td><td><code>git restore file</code></td></tr><tr><td>Take it out of the index</td><td><code>git restore --staged file</code></td></tr><tr><td>Correct the last commit</td><td><code>git commit --amend</code></td></tr><tr><td>Undo a commit that's already <b>pushed</b></td><td><code>git revert HASH</code></td></tr><tr><td>Remove local commits, keep the changes</td><td><code>git reset --soft HEAD~2</code></td></tr><tr><td>Remove local commits and changes</td><td><code>git reset --hard HEAD~2</code></td></tr></tbody></table></div>
+<p><b>reset or revert?</b> <code>reset</code> moves the branch back and changes history, so only for commits nobody else has. <code>revert</code> adds a new commit that does the opposite, and is safe on shared branches.</p>
+<h3>Three kinds of reset</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Branch</th><th>Index</th><th>Files</th></tr></thead><tbody><tr><td><code>--soft</code></td><td>moves</td><td>stays</td><td>stay</td></tr><tr><td><code>--mixed</code> (default)</td><td>moves</td><td>reset</td><td>stay</td></tr><tr><td><code>--hard</code></td><td>moves</td><td>reset</td><td><b>overwritten</b></td></tr></tbody></table></div>
+<h3>Finding lost commits</h3>
+<pre><code>git reflog                      # every position of HEAD
+git branch rescue HEAD@{2}      # bring it back</code></pre>
+<p>Git keeps lost commits for at least about 30 days. Changes that were <b>never committed</b> are gone after <code>reset --hard</code>.</p>
+<h3>Typical rescues</h3>
+<p><b>Committed to main instead of a branch:</b></p>
+<pre><code>git branch feature          # keep the commits
+git reset --hard origin/main
+git switch feature</code></pre>
+<p><b>One commit from another branch:</b> <code>git cherry-pick HASH</code>.</p>
+<p><b>Reverting a merge:</b> <code>git revert -m 1 HASH</code>. <code>-m 1</code> says which parent is the main line.</p>
+<p><b>A secret was pushed:</b> replace it <b>first</b>. After that you can clean the history with <code>git filter-repo</code> and a forced push, and everyone must clone again.</p>
+<h3>Which commit broke it?</h3>
+<pre><code>git bisect start
+git bisect bad
+git bisect good v1.4.0
+git bisect run npm test</code></pre>
+<p>Git halves the range each time. 1,000 commits need about ten steps.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>git push --force</code> on a shared branch</b><p>You delete other people's commits. Use <code>--force-with-lease</code>, and only on your own branch.</p></div><div class="pit"><b><code>git reset --hard</code> with uncommitted work</b><p>The reflog can't bring that back. Use <code>git stash</code> first.</p></div><div class="pit"><b><code>git clean -fd</code> without a preview</b><p>It deletes new files forever. <code>git clean -nd</code> shows them first.</p></div><div class="pit"><b>Reverting a merge and merging the branch again</b><p>Git thinks the commits are already there. Revert the revert first.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span><code>git reset</code> vs <code>git revert</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>reset</code> moves the branch and rewrites history. <code>revert</code> makes a new commit that undoes an old one. On shared branches I use <code>revert</code>.</p></div></details><details class="iq"><summary><span>How do you bring back a deleted branch?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Find the last commit in <code>git reflog</code> and create a branch there with <code>git branch name HASH</code>.</p></div></details><details class="iq"><summary><span>What does <code>git stash</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It puts uncommitted changes aside and cleans the working tree. <code>git stash pop</code> brings them back. <code>-u</code> includes new files.</p></div></details><details class="iq"><summary><span>How do you remove a secret from history?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Replace the secret first. Then rewrite the history with <code>git filter-repo</code>, push with force, and have everyone clone again.</p></div></details><details class="iq"><summary><span><code>--force</code> vs <code>--force-with-lease</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>--force-with-lease</code> refuses the push if somebody else has pushed in the meantime.</p></div></details><details class="iq"><summary><span>What does <code>git bisect</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A binary search through the commits for the one that introduced a bug. With <code>run</code> it tests automatically.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Git mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="git">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Shared: <code>revert</code>. Local: <code>reset</code>.</li><li>The reflog finds lost commits.</li><li>Uncommitted work can't be rescued.</li><li>Replace a leaked secret first.</li></ol></div></div></section><nav class="pnav"><a href="../gt-core/"><span>Previous lesson</span><b>How Git stores your work</b></a><a href="../gt-flow/"><span>Next lesson</span><b>Branching, releases and large repositories</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Git</h2><ul><li><a href="../gt-core/">How Git stores your work</a></li><li><a href="../gt-flow/">Branching, releases and large repositories</a></li><li><a href="../gt-cases/">Git situations: what would you do?</a></li><li><a href="../questions-git/">Git interview questions</a></li><li><a href="../quiz-git/">Git quiz</a></li><li><a href="../cards-git/">Git flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next.js Cache Components and use cache Explained</title>
+<meta name="description" content="Next.js Cache Components and 'use cache' explained: how cache keys work, updateTag vs revalidateTag, the static shell, and how to migrate an existing app.">
+<link rel="canonical" href="./nx-cc/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nx-cc">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Next.js Cache Components and use cache Explained">
+<meta property="og:description" content="Next.js Cache Components and 'use cache' explained: how cache keys work, updateTag vs revalidateTag, the static shell, and how to migrate an existing app.">
+<meta property="og:url" content="./nx-cc/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Cache Components and use cache Explained">
+<meta name="twitter:description" content="Next.js Cache Components and 'use cache' explained: how cache keys work, updateTag vs revalidateTag, the static shell, and how to migrate an existing app.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Next.js","item":"./nextjs/"},{"@type":"ListItem","position":4,"name":"Cache Components and 'use cache'","item":"./nx-cc/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Cache Components and 'use cache'","description":"Next.js Cache Components and 'use cache' explained: how cache keys work, updateTag vs revalidateTag, the static shell, and how to migrate an existing app.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./nx-cc/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8852db">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../nextjs/">Next.js</a><span>/</span><span>Server and data</span></nav><h1>Cache Components and 'use cache'</h1><p class="lmeta"><span>Lesson 8 of 20</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>This is the biggest change to Next.js since the App Router. From version 16.4 it's the recommended model, new projects have it switched on, and it becomes the default in Next.js 17. Interviewers now ask how it differs from the older implicit caching, and many candidates only know the old one.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of a page as a <b>printed magazine with blank boxes</b>. Everything that can be printed in advance (the static shell) is ready on the shelf. The boxes (Suspense fallbacks) are filled in by hand for each reader. <code>'use cache'</code> is a stamp on a part that says: "this can be printed too, and here's how long it stays valid".</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The idea in one table</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Previous model</th><th>Cache Components</th></tr></thead><tbody><tr><td>Default</td><td>A route is static unless something makes it dynamic</td><td>Everything runs at request time unless you cache it</td></tr><tr><td>Decision is made for</td><td>The whole route</td><td>Each component or function</td></tr><tr><td>Caching is switched on by</td><td><code>fetch</code> options, <code>export const revalidate</code></td><td><code>'use cache'</code> and <code>cacheLife</code></td></tr><tr><td>One <code>cookies()</code> call</td><td>Makes the whole route dynamic</td><td>Affects only its Suspense boundary</td></tr></tbody></table></div>
+<p>Switch it on in an existing project:</p>
+<pre><code>// next.config.ts
+const nextConfig = { cacheComponents: true, partialPrefetching: true };
+export default nextConfig;</code></pre>
+<h3>Three kinds of content on one page</h3>
+<pre><code>import { Suspense } from 'react';
+import { cacheLife, cacheTag } from 'next/cache';
+import { cookies } from 'next/headers';
+
+export default function ProductPage({ params }) {
+  return (
+    &lt;&gt;
+      &lt;Nav /&gt;                        {/* 1. static: part of the shell */}
+      &lt;Suspense fallback={&lt;ProductSkeleton /&gt;}&gt;
+        &lt;Product params={params} /&gt;  {/* 2. cached */}
+      &lt;/Suspense&gt;
+      &lt;Suspense fallback={&lt;CartSkeleton /&gt;}&gt;
+        &lt;CartSummary /&gt;              {/* 3. fresh for every request */}
+      &lt;/Suspense&gt;
+    &lt;/&gt;
+  );
+}
+
+async function Product({ params }) {
+  const { id } = await params;
+  const p = await getProduct(id);
+  return &lt;h1&gt;{p.name}&lt;/h1&gt;;
+}
+
+async function getProduct(id) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('product-' + id);
+  return db.product.find(id);
+}
+
+async function CartSummary() {
+  const cartId = (await cookies()).get('cart')?.value;
+  return &lt;Cart items={await getCart(cartId)} /&gt;;
+}</code></pre>
+<p>The visitor gets the shell at once, and the rest streams into the same response. This is what used to be called Partial Prerendering.</p>
+<h3>The rule you'll meet first</h3>
+<p>Data that isn't cached, and request data such as <code>cookies()</code>, <code>headers()</code> and <code>searchParams</code>, must be read <b>inside a Suspense boundary</b>. Otherwise it would hold back the whole page, and Next.js reports it. You have two fixes: cache the data, or wrap the component in Suspense.</p>
+<h3>How 'use cache' works</h3>
+<ul><li>It can be placed at the top of a file, a component or an async function.</li><li>The cache key is created from the function, its <b>arguments</b> and the outer values it uses. You don't write keys yourself.</li><li>Arguments and results must be serialisable. <code>children</code> can be passed through without being read.</li><li>You can't call <code>cookies()</code> or <code>headers()</code> inside. Read the value outside and pass it in as an argument.</li></ul>
+<pre><code>const userId = await getUserId();      // reads the cookie outside
+const orders = await getOrders(userId);   // 'use cache' inside: one entry per user</code></pre>
+<h3>How long, and how to refresh</h3>
+<p><code>cacheLife</code> takes a profile (<code>'seconds'</code>, <code>'minutes'</code>, <code>'hours'</code>, <code>'days'</code>, <code>'weeks'</code>, <code>'max'</code>) or your own values: <code>stale</code> (how long the browser may reuse it), <code>revalidate</code> (when to refresh in the background) and <code>expire</code> (the longest it may be served).</p>
+<div class="tbl"><table><thead><tr><th>After a change</th><th>Use</th><th>What users see</th></tr></thead><tbody><tr><td>In a Server Action, and the user must see it</td><td><code>updateTag('product-42')</code></td><td>The new value on the next render</td></tr><tr><td>In a webhook, or slight delay is fine</td><td><code>revalidateTag('product-42', 'max')</code></td><td>The old value once more, while it refreshes</td></tr><tr><td>Only uncached data should refresh</td><td><code>refresh()</code></td><td>Cached parts stay as they are</td></tr></tbody></table></div>
+<h3>Where entries are stored</h3>
+<p>By default in the memory of the server process, so a serverless instance loses them when it stops. <code>'use cache: remote'</code> uses shared storage. <code>'use cache: private'</code> is for personal data and isn't stored in a server cache between requests.</p>
+<h3>Other changes to expect</h3>
+<ul><li><code>dynamic</code>, <code>revalidate</code> and <code>fetchCache</code> exports are errors. Remove them.</li><li><code>generateStaticParams</code> must return at least one entry.</li><li>In <code>generateStaticParams</code> routes, an address that wasn't built gets the shell first and is saved as a full page afterwards.</li><li>Pages you leave are kept with <code>&lt;Activity&gt;</code>, so form input and open menus are still there when you come back.</li><li><code>export const ensureStatic = 'navigation'</code> makes the build fail if someone adds dynamic content to a page that must stay static.</li></ul></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Reading cookies inside a cached function</b><p>It isn't allowed. Read them outside and pass the value as an argument.</p></div><div class="pit"><b>new Date() or Math.random() in the shell</b><p>The value would be frozen at build time, so Next.js reports it. Cache it, or move it into a request-time component inside Suspense.</p></div><div class="pit"><b>Caching per user without thinking</b><p>One entry per user and filter fills the cache and is rarely reused. Cache what's shared.</p></div><div class="pit"><b>Expecting memory storage to last</b><p>On serverless hosting, entries disappear with the instance. Use remote storage for expensive data.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does Cache Components differ from the earlier App Router caching?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Nothing is cached unless you ask for it. You mark components or functions with <code>'use cache'</code> and set their lifetime, and the rest runs at request time. A single dynamic component no longer makes the whole route dynamic.</p></div></details><details class="iq"><summary><span>How is the cache key for 'use cache' determined?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>From the function's identity and code, its serialised arguments, and values it captures from outside. Two calls with the same arguments share an entry.</p></div></details><details class="iq"><summary><span>Why can't you call cookies() inside 'use cache'?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The result would depend on the user without that being part of the key, so one person's data could be shown to another. Passing the value as an argument makes it part of the key.</p></div></details><details class="iq"><summary><span>updateTag vs revalidateTag?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>updateTag</code> works only in Server Actions and expires the data at once, so the user sees their own change. <code>revalidateTag</code> with a profile serves stale data while refreshing in the background, and also works in route handlers.</p></div></details><details class="iq"><summary><span>What ends up in the static shell of a page?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Everything that needs no request data: plain markup, results of <code>'use cache'</code> functions, and the fallbacks of Suspense boundaries. The dynamic parts are streamed into the same response later. This is how Partial Prerendering works.</p></div></details><details class="iq"><summary><span>You get an error about uncached data outside Suspense. What do you do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Decide whether the data may be reused. If yes, put it in a <code>'use cache'</code> function. If not, move it into a component wrapped in Suspense with a good skeleton, and keep the rest of the page in the shell.</p></div></details><details class="iq"><summary><span>How would you migrate an existing app?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Upgrade to version 16 first, switch on the flag, replace the route segment settings, opt out routes that aren't ready with <code>export const instant = false</code>, then convert one route at a time.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Next.js mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="nextjs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Dynamic by default, cached where you say so.</li><li><code>'use cache'</code> with <code>cacheLife</code> and <code>cacheTag</code>.</li><li>Request data belongs inside Suspense.</li><li><code>updateTag</code> for your own writes and <code>revalidateTag</code> for background refresh.</li><li>It's the recommended model and the future default.</li></ol></div></div></section><nav class="pnav"><a href="../nx-cache/"><span>Previous lesson</span><b>Caching and revalidation</b></a><a href="../nx-actions/"><span>Next lesson</span><b>Server Actions and mutations</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Next.js</h2><ul><li><a href="../nx-intro/">What Next.js adds to React</a></li><li><a href="../nx-routing/">Routing, layouts and navigation</a></li><li><a href="../nx-navigation/">How navigation, prefetching and the RSC payload work</a></li><li><a href="../nx-rendering/">Rendering strategies: static, dynamic, ISR, streaming, PPR</a></li><li><a href="../nx-rsc/">Server and Client Components in practice</a></li><li><a href="../nx-data/">Data fetching patterns</a></li><li><a href="../nx-cache/">Caching and revalidation</a></li><li><a href="../nx-actions/">Server Actions and mutations</a></li><li><a href="../nx-handlers/">Route handlers and proxy (formerly middleware)</a></li><li><a href="../nx-errors/">Error handling in the App Router</a></li><li><a href="../nx-auth/">Authentication and authorisation</a></li><li><a href="../nx-security/">Security in Next.js apps</a></li><li><a href="../nx-perf/">Optimisation, metadata and SEO</a></li><li><a href="../nx-testing/">Testing and debugging Next.js apps</a></li><li><a href="../nx-deploy/">Deployment, runtimes and configuration</a></li><li><a href="../nx-upgrade/">Next.js versions: what changed from 13 to 16</a></li><li><a href="../nx-pages/">Pages Router essentials</a></li><li><a href="../nx-build/">Build it: a product list with search, filters and pagination</a></li><li><a href="../nx-case/">Case study: choosing rendering for an online shop</a></li><li><a href="../questions-nextjs/">Next.js interview questions</a></li><li><a href="../quiz-nextjs/">Next.js quiz</a></li><li><a href="../cards-nextjs/">Next.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

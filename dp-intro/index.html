@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Programming Explained: Recursion to DP Tables</title>
+<meta name="description" content="Learn dynamic programming from recursion: overlapping subproblems, state, choice, base case, order, top-down vs bottom-up and how to find the complexity.">
+<link rel="canonical" href="./dp-intro/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dp-intro">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Dynamic Programming Explained: Recursion to DP Tables">
+<meta property="og:description" content="Learn dynamic programming from recursion: overlapping subproblems, state, choice, base case, order, top-down vs bottom-up and how to find the complexity.">
+<meta property="og:url" content="./dp-intro/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dynamic Programming Explained: Recursion to DP Tables">
+<meta name="twitter:description" content="Learn dynamic programming from recursion: overlapping subproblems, state, choice, base case, order, top-down vs bottom-up and how to find the complexity.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"./dp/"},{"@type":"ListItem","position":4,"name":"From recursion to dynamic programming","item":"./dp-intro/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"From recursion to dynamic programming","description":"Learn dynamic programming from recursion: overlapping subproblems, state, choice, base case, order, top-down vs bottom-up and how to find the complexity.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./dp-intro/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a63c8a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dp/">Dynamic Programming</a><span>/</span><span>Foundations</span></nav><h1>From recursion to dynamic programming</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Dynamic programming is the topic people fear most in coding rounds, and it's asked at every level from mid-level up. The good news is that nearly every DP question follows one recipe. Once you can answer four questions about a problem, the code is usually short.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>DP is <b>a notebook kept on a long walk</b>. At each town you write down the cheapest way you found to get there. When you reach a new town, you don't walk the whole route again. You look up the towns you could have come from, add one step, and write the best result down.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>The recursion lesson showed climbing stairs: plain recursion is exponential because it solves the same step again and again, and a memo makes it O(n). Dynamic programming is that idea made into a method.</p>
+<h3>When does DP apply?</h3>
+<p>Two properties must hold:</p>
+<ol><li><b>Overlapping subproblems.</b> The same smaller question is asked many times. In climbing stairs, <code>ways(3)</code> is needed by both <code>ways(4)</code> and <code>ways(5)</code>. Merge sort also splits a problem, but its halves never repeat, so a memo wouldn't help there.</li><li><b>Optimal substructure.</b> The best answer is built from best answers to smaller questions. The cheapest route to a town goes through the cheapest route to the town before it.</li></ol>
+<h3>The four questions</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Climbing stairs</th></tr></thead><tbody><tr><td><b>State</b>: what does one entry mean?</td><td><code>ways[i]</code> = number of ways to reach step i</td></tr><tr><td><b>Choice</b>: how is it built from smaller entries?</td><td>the last move was 1 or 2 steps: <code>ways[i - 1] + ways[i - 2]</code></td></tr><tr><td><b>Base case</b>: which entries are known?</td><td><code>ways[0] = 1</code>, <code>ways[1] = 1</code></td></tr><tr><td><b>Order</b>: which entries must come first?</td><td>small i before large i</td></tr></tbody></table></div>
+<p>Write the state as one sentence before any code. Most wrong DP solutions come from a state that was never said out loud.</p>
+<h3>A worked example: min cost climbing stairs</h3>
+<p><code>cost[i]</code> is the price of stepping on step i. You may start on step 0 or step 1, climb 1 or 2 steps at a time, and the top is just past the last step. What's the cheapest way up?</p>
+<ul><li><b>State:</b> <code>dp[i]</code> = the cheapest cost to arrive at step i, before paying for it.</li><li><b>Choice:</b> you arrived from step i - 1 (and paid for it) or from step i - 2: <code>dp[i] = min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2])</code>.</li><li><b>Base case:</b> <code>dp[0] = dp[1] = 0</code>, because you may start on either.</li><li><b>Order:</b> i from 2 up to n. The answer is <code>dp[n]</code>, the top.</li></ul>
+<p><b>Top-down</b> is the recursion with a memo. It starts at the question you want and only solves what it needs:</p>
+<pre><code>function minCost(cost) {
+  const memo = new Map();
+  const arrive = i =&gt; {
+    if (i &lt;= 1) return 0;                         // base case
+    if (memo.has(i)) return memo.get(i);
+    const r = Math.min(arrive(i - 1) + cost[i - 1], arrive(i - 2) + cost[i - 2]);
+    memo.set(i, r);
+    return r;
+  };
+  return arrive(cost.length);
+}</code></pre>
+<p><b>Bottom-up</b> fills a table from the base cases, in the order from the fourth question:</p>
+<pre><code>function minCost(cost) {
+  const n = cost.length, dp = new Array(n + 1).fill(0);
+  for (let i = 2; i &lt;= n; i++) {
+    dp[i] = Math.min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]);
+  }
+  return dp[n];
+}                                                 // [10, 15, 20] -&gt; 15</code></pre>
+<p>Each entry only reads the two before it, so two variables can replace the array and the space drops to O(1).</p>
+<p>In Python, top-down is a decorator on the recursive function:</p>
+<pre><code>from functools import cache
+
+def min_cost(cost):
+    @cache
+    def arrive(i):
+        if i &lt;= 1:
+            return 0
+        return min(arrive(i - 1) + cost[i - 1], arrive(i - 2) + cost[i - 2])
+    return arrive(len(cost))</code></pre>
+<h3>Top-down or bottom-up?</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Top-down (memo)</th><th>Bottom-up (table)</th></tr></thead><tbody><tr><td>Easy to write from the recursion</td><td>Yes</td><td>Needs the order worked out</td></tr><tr><td>Solves only the states it needs</td><td>Yes</td><td>Fills every state</td></tr><tr><td>Stack depth</td><td>Can overflow on deep input</td><td>No recursion</td></tr><tr><td>Saving memory</td><td>Hard</td><td>Often down to one row or two variables</td></tr></tbody></table></div>
+<p>A good interview path: write the recursion, add a memo, then turn it into a loop if the interviewer asks for less space or the input is deep.</p>
+<h3>Working out the complexity</h3>
+<p><b>Time = number of states × work per state.</b> Space is the size of the table, unless you keep only part of it.</p>
+<div class="tbl"><table><thead><tr><th>Problem</th><th>States</th><th>Work per state</th><th>Time</th></tr></thead><tbody><tr><td>Min cost climbing</td><td>n</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Coin change</td><td>amount</td><td>O(number of coins)</td><td>O(amount × k)</td></tr><tr><td>Longest common subsequence</td><td>m × n</td><td>O(1)</td><td>O(m·n)</td></tr><tr><td>Longest increasing subsequence (simple)</td><td>n</td><td>O(n)</td><td>O(n²)</td></tr></tbody></table></div>
+<p>This rule also works for top-down: each state is computed once, and every later call is an O(1) lookup.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Starting to code before defining the state</b><p>The recurrence ends up mixing two meanings. Say "dp[i] means…" in one sentence first.</p></div><div class="pit"><b>Filling the table in the wrong order</b><p>An entry reads a neighbour that hasn't been computed yet and gets 0 or undefined. Check that every entry you read comes earlier in the loop.</p></div><div class="pit"><b>Off-by-one at the top</b><p>In min cost climbing the top is step n, one past the last index. Size the table n + 1 and return <code>dp[n]</code>.</p></div><div class="pit"><b>Using top-down on very deep input</b><p>A memo still recurses once per state. With 100,000 states the stack overflows in both JavaScript and Python. Use a loop.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is dynamic programming?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's a way to solve problems whose answer is built from answers to smaller versions of the same problem, when those smaller problems repeat. I store each smaller answer once and reuse it, which usually turns exponential recursion into polynomial time.</p></div></details><details class="iq"><summary><span>What are overlapping subproblems and optimal substructure?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Overlapping subproblems means the same smaller question comes up many times, so storing answers pays off. Optimal substructure means the best answer is made of best answers to smaller questions. DP needs both: without the first a memo doesn't help, and without the second the smaller answers can't be combined.</p></div></details><details class="iq"><summary><span>How do you approach a new DP problem?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I answer four questions: what one state means, which choices build it from smaller states, which states are known as base cases, and in which order to compute them. Then I write the recurrence, check it on a tiny example and work out states times work per state.</p></div></details><details class="iq"><summary><span>What's the difference between top-down and bottom-up DP?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Top-down is the recursion plus a memo: it starts from the full question and only solves the states it needs. Bottom-up fills a table from the base cases in a loop. Bottom-up has no stack risk and is easier to shrink to one row, while top-down is quicker to write from the recursion.</p></div></details><details class="iq"><summary><span>How do you find the time complexity of a DP solution?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I multiply the number of distinct states by the work done for each one. Coin change has amount + 1 states and tries k coins for each, so it's O(amount × k). Space is the size of the table, or less if I only keep the last row.</p></div></details><details class="iq"><summary><span>Why doesn't memoization help merge sort?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Its subproblems never repeat: every split is a different part of the array. A memo only pays off when the same state is asked for again, and in merge sort each one is asked once.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Dynamic Programming mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dp">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>DP needs repeated subproblems and an answer built from best smaller answers.</li><li>State, choice, base case, order: answer all four before coding.</li><li>Top-down is recursion plus a memo. Bottom-up is a loop over a table.</li><li>Time is states × work per state.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-house-robber/">House robber</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dp/"><span>Back to</span><b>Dynamic Programming</b></a><a href="../dp-1d/"><span>Next lesson</span><b>1D DP: house robber, coin change and decode ways</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Dynamic Programming</h2><ul><li><a href="../dp-1d/">1D DP: house robber, coin change and decode ways</a></li><li><a href="../dp-grid/">Grid and two-string DP: paths, LCS and edit distance</a></li><li><a href="../dp-knapsack/">Knapsack: 0/1, unbounded and subset sum</a></li><li><a href="../dp-lis/">Subsequences and palindromes: LIS and longest palindrome</a></li><li><a href="../dp-states/">Spotting DP, state machines and saving space</a></li><li><a href="../questions-dp/">Dynamic Programming interview questions</a></li><li><a href="../quiz-dp/">Dynamic Programming quiz</a></li><li><a href="../cards-dp/">Dynamic Programming flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

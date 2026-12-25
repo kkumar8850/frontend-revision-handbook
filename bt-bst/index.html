@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search Tree: Insert, Delete and Validate BST</title>
+<meta name="description" content="Binary search tree search, insert and delete in O(h), validating a BST with bounds instead of the classic wrong check, kth smallest, and AVL vs red-black.">
+<link rel="canonical" href="./bt-bst/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="bt-bst">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Binary Search Tree: Insert, Delete and Validate BST">
+<meta property="og:description" content="Binary search tree search, insert and delete in O(h), validating a BST with bounds instead of the classic wrong check, kth smallest, and AVL vs red-black.">
+<meta property="og:url" content="./bt-bst/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Search Tree: Insert, Delete and Validate BST">
+<meta name="twitter:description" content="Binary search tree search, insert and delete in O(h), validating a BST with bounds instead of the classic wrong check, kth smallest, and AVL vs red-black.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Trees and BSTs","item":"./trees/"},{"@type":"ListItem","position":4,"name":"Binary search trees: search, insert, delete and validate","item":"./bt-bst/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Binary search trees: search, insert, delete and validate","description":"Binary search tree search, insert and delete in O(h), validating a BST with bounds instead of the classic wrong check, kth smallest, and AVL vs red-black.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./bt-bst/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1f7a2e">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../trees/">Trees and BSTs</a><span>/</span><span>Search trees and paths</span></nav><h1>Binary search trees: search, insert, delete and validate</h1><p class="lmeta"><span>Lesson 4 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>A binary search tree keeps data sorted while it changes, which an array can't do cheaply. Interviews test the rule itself (the validation trap catches many people), deleting a node with two children, and whether you know why a search tree can become as slow as a list.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A search tree is a <b>road with a signpost at every junction</b>: smaller values to the left, larger to the right. You never try both roads. Each junction rules out a whole side, the way binary search rules out half of an array.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The rule</h3>
+<p>For every node, <b>every</b> value in its left subtree is smaller than the node, and <b>every</b> value in its right subtree is larger. It's a rule about whole subtrees, not only about the two children. Most interview questions have no duplicates. If they're allowed, pick one side for them (for example, equal values go right) and keep to it.</p>
+<p>Because of this rule, an inorder traversal visits the values in sorted order.</p>
+<h3>Search and insert: O(h)</h3>
+<pre><code>function search(node, x) {
+  while (node &amp;&amp; node.val !== x) node = x &lt; node.val ? node.left : node.right;
+  return node;                              // null if x isn't there
+}
+
+function insert(root, x) {
+  if (!root) return new TreeNode(x);
+  if (x &lt; root.val) root.left = insert(root.left, x);
+  else if (x &gt; root.val) root.right = insert(root.right, x);
+  return root;                              // an equal value is ignored
+}</code></pre>
+<p>Each step goes one level down, so both cost O(h).</p>
+<h3>Delete: three cases</h3>
+<ol><li>A leaf: remove it.</li><li>One child: replace the node with that child.</li><li>Two children: copy the value of its <b>inorder successor</b> (the smallest value in its right subtree) into the node, then delete the successor from the right subtree. The successor has no left child, so that second delete is case 1 or case 2.</li></ol>
+<pre><code>function remove(root, x) {
+  if (!root) return null;
+  if (x &lt; root.val) root.left = remove(root.left, x);
+  else if (x &gt; root.val) root.right = remove(root.right, x);
+  else {
+    if (!root.left) return root.right;      // cases 1 and 2
+    if (!root.right) return root.left;
+    let succ = root.right;                  // case 3
+    while (succ.left) succ = succ.left;
+    root.val = succ.val;
+    root.right = remove(root.right, succ.val);
+  }
+  return root;
+}</code></pre>
+<p>The inorder predecessor (the largest value on the left) works just as well. Returning the new root of each subtree, and assigning it to <code>root.left</code> or <code>root.right</code>, is what updates the links without a parent pointer. Delete is O(h) too.</p>
+<h3>Validate: the classic wrong check</h3>
+<p>Checking only that <code>left.val &lt; node.val &lt; right.val</code> at every node is not enough:</p>
+<pre><code>      5
+     / \
+    4   6
+       / \
+      3   7</code></pre>
+<p>Every parent and child pair looks right, but 3 is in the right subtree of 5 and is smaller than 5. In level order this tree is <code>[5, 4, 6, null, null, 3, 7]</code>, and it is not a valid search tree.</p>
+<p>The fix is to pass down the range that each node must fall in. Going left, the node's value becomes the upper bound. Going right, it becomes the lower bound.</p>
+<pre><code>function isValidBST(node, low = -Infinity, high = Infinity) {
+  if (!node) return true;
+  if (node.val &lt;= low || node.val &gt;= high) return false;
+  return isValidBST(node.left, low, node.val) &amp;&amp;
+         isValidBST(node.right, node.val, high);
+}</code></pre>
+<p>That's O(n) time and O(h) space. The other correct method is an inorder traversal that checks that each value is larger than the one before it.</p>
+<p>In Java or C++, people often start the bounds at the smallest and largest int, which fails when a node holds exactly that value. Use <code>null</code> for "no bound", or infinity in JavaScript and Python.</p>
+<h3>Kth smallest: inorder, then stop</h3>
+<p>Inorder visits the values in ascending order, so the kth node visited is the answer. With the iterative inorder you can stop as soon as you've popped k nodes:</p>
+<pre><code>function kthSmallest(root, k) {
+  const stack = [];
+  let node = root;
+  while (node || stack.length) {
+    while (node) { stack.push(node); node = node.left; }
+    node = stack.pop();
+    if (--k === 0) return node.val;
+    node = node.right;
+  }
+  return null;                              // fewer than k nodes
+}</code></pre>
+<p>That's O(h + k) time. If the question is asked again and again on a tree that keeps changing, store the size of each subtree in its node. Then each query is O(h): compare k with the size of the left subtree, and go left, stop, or go right with a smaller k.</p>
+<h3>Why sorted input ruins a search tree</h3>
+<p>Insert 1, 2, 3, 4, 5 in that order, and each value goes to the right of the one before. The tree is a chain of height n - 1, and every operation becomes O(n), no better than a list.</p>
+<p><b>Self-balancing trees</b> fix this. After an insert or a delete, they repair the shape with small local changes called <b>rotations</b>, which move a node up and its parent down while keeping the order.</p>
+<div class="tbl"><table><thead><tr><th>Tree</th><th>What it guarantees</th><th>In practice</th></tr></thead><tbody><tr><td>AVL</td><td>At every node, the two subtree heights differ by at most 1</td><td>Stricter balance, so slightly faster lookups</td></tr><tr><td>Red-black</td><td>Colour rules keep the longest root-to-leaf path at most twice the shortest</td><td>Fewer rotations on updates; behind Java's <code>TreeMap</code> and most <code>std::map</code> implementations</td></tr></tbody></table></div>
+<p>Both keep search, insert and delete at O(log n). You're rarely asked to code one: knowing why they exist and what a rotation does is enough. JavaScript and Python have no balanced search tree built in. Use a sorted array with binary search for small or rarely changing data, or a heap if you only ever need the smallest item.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Comparing a node only with its children</b><p>The rule covers whole subtrees, so <code>[5, 4, 6, null, null, 3, 7]</code> passes that check but isn't a search tree. Pass a lower and an upper bound down.</p></div><div class="pit"><b>Starting the bounds at the smallest and largest int</b><p>A node that holds exactly that value is wrongly rejected. Use <code>null</code> or infinity for "no bound".</p></div><div class="pit"><b>Forgetting to reattach the subtree after a delete</b><p>Changing a local variable doesn't change the parent's link. Return the new subtree root and assign it to the parent.</p></div><div class="pit"><b>Claiming O(log n) for every search tree</b><p>That holds only when it's balanced. A plain search tree built from sorted input has height n - 1.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a binary search tree?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's a binary tree where every value in a node's left subtree is smaller than the node and every value in its right subtree is larger. That lets search, insert and delete follow a single path, so they cost O(h), which is O(log n) when the tree is balanced.</p></div></details><details class="iq"><summary><span>How do you check whether a binary tree is a valid binary search tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I recurse with a lower and an upper bound. Going left, the node's value becomes the upper bound, going right it becomes the lower bound, and any node outside its range fails. Comparing each node only with its children isn't enough. It's O(n) time and O(h) space.</p></div></details><details class="iq"><summary><span>How do you delete a node with two children from a binary search tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I find its inorder successor, the smallest node in its right subtree, copy that value into the node, and then delete the successor from the right subtree. The successor has no left child, so that delete is one of the easy cases. It's O(h).</p></div></details><details class="iq"><summary><span>How do you find the kth smallest element in a binary search tree?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I do an iterative inorder traversal, which visits the values in ascending order, and stop when I've popped k nodes. That's O(h + k). If the question is asked often on a changing tree, I store subtree sizes in the nodes so that each query is O(h).</p></div></details><details class="iq"><summary><span>Why can a binary search tree become slow, and how is that fixed?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>If values arrive in sorted order, each insert goes to the same side and the tree becomes a chain, so every operation is O(n). Self-balancing trees such as AVL and red-black trees use rotations after updates to keep the height at O(log n).</p></div></details><details class="iq"><summary><span>What's the difference between an AVL tree and a red-black tree?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Both keep the height at O(log n). An AVL tree keeps the two subtree heights of every node within 1 of each other, so lookups are slightly faster. A red-black tree is less strict and needs fewer rotations on inserts and deletes, which is why many standard library sorted maps use it.</p></div></details><details class="iq"><summary><span>When would you use a binary search tree instead of a hash map?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When I need order: the smallest or largest key, the next key after x, or every key in a range. A balanced search tree answers those in O(log n), and an inorder walk gives sorted output. A hash map is O(1) on average for exact lookups but keeps no order.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Trees and BSTs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="trees">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Left subtree smaller, right subtree larger, at every node.</li><li>Search, insert and delete are O(h), which is O(log n) only when balanced.</li><li>Validate with bounds passed down, or check that inorder keeps increasing.</li><li>Delete with two children: copy the successor, then delete the successor.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-validate-bst/">Validate a binary search tree</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../bt-bfs/"><span>Previous lesson</span><b>BFS and level order traversal</b></a><a href="../bt-paths/"><span>Next lesson</span><b>Depth, diameter and path sums</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Trees and BSTs</h2><ul><li><a href="../bt-basics/">Binary trees: terms, shapes and recursion on a tree</a></li><li><a href="../bt-dfs/">DFS traversals: preorder, inorder and postorder</a></li><li><a href="../bt-bfs/">BFS and level order traversal</a></li><li><a href="../bt-paths/">Depth, diameter and path sums</a></li><li><a href="../bt-build/">Lowest common ancestor, building and serializing trees</a></li><li><a href="../questions-trees/">Trees and BSTs interview questions</a></li><li><a href="../quiz-trees/">Trees and BSTs quiz</a></li><li><a href="../cards-trees/">Trees and BSTs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

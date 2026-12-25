@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dockerfile Best Practices: Cache, CMD vs ENTRYPOINT</title>
+<meta name="description" content="Write a Dockerfile that builds fast and stays small, with a visual of the build cache: order, multi-stage builds, CMD, ENTRYPOINT and secrets.">
+<link rel="canonical" href="./dk-file/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dk-file">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Dockerfile Best Practices: Cache, CMD vs ENTRYPOINT">
+<meta property="og:description" content="Write a Dockerfile that builds fast and stays small, with a visual of the build cache: order, multi-stage builds, CMD, ENTRYPOINT and secrets.">
+<meta property="og:url" content="./dk-file/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dockerfile Best Practices: Cache, CMD vs ENTRYPOINT">
+<meta name="twitter:description" content="Write a Dockerfile that builds fast and stays small, with a visual of the build cache: order, multi-stage builds, CMD, ENTRYPOINT and secrets.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DevOps","item":"./devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"./docker/"},{"@type":"ListItem","position":4,"name":"Writing a good Dockerfile","item":"./dk-file/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Writing a good Dockerfile","description":"Write a Dockerfile that builds fast and stays small, with a visual of the build cache: order, multi-stage builds, CMD, ENTRYPOINT and secrets.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./dk-file/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0175bc">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../docker/">Docker</a><span>/</span><span>Core</span></nav><h1>Writing a good Dockerfile</h1><p class="lmeta"><span>Lesson 2 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Review this Dockerfile" is a popular exercise. The same mistakes are always in it: wrong order, root user, huge image.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A Dockerfile is a <b>stack of transparent sheets</b>. If you change one, you must redraw every sheet above it. So put what rarely changes at the bottom.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code># syntax=docker/dockerfile:1
+FROM node:26-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build &amp;&amp; npm prune --omit=dev
+
+FROM node:26-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre>
+<h3>Why it looks like this</h3>
+<ol><li><b>Dependencies before the code.</b> Docker keeps each layer until its input changes. The code changes every day, the dependencies rarely. So <code>npm ci</code> usually comes from the cache.</li><li><b>Multi-stage build.</b> The compiler and dev packages stay in the first stage. Only the result gets into the final image.</li><li>**<code>USER node</code>.** The process doesn't run as root.</li><li>**<code>CMD</code> as a list.** The app then gets signals directly. As plain text, a shell starts in between and SIGTERM may not arrive.</li></ol>
+<p>A <code>.dockerignore</code> keeps <code>node_modules</code>, <code>.git</code> and <code>.env</code> out of the build.</p>
+<h3>Pairs that get confused</h3>
+<div class="tbl"><table><thead><tr><th>Pair</th><th>Difference</th></tr></thead><tbody><tr><td><code>CMD</code> and <code>ENTRYPOINT</code></td><td><code>ENTRYPOINT</code> is the program, <code>CMD</code> the default arguments. <code>docker run image x</code> replaces <code>CMD</code></td></tr><tr><td><code>COPY</code> and <code>ADD</code></td><td><code>ADD</code> also unpacks archives and loads URLs. Use <code>COPY</code></td></tr><tr><td><code>ARG</code> and <code>ENV</code></td><td><code>ARG</code> exists only during the build, <code>ENV</code> also in the container</td></tr><tr><td><code>EXPOSE</code> and <code>-p</code></td><td><code>EXPOSE</code> is documentation. Only <code>-p</code> opens a port</td></tr></tbody></table></div>
+<h3>Secrets during the build</h3>
+<pre><code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code></pre>
+<p>The secret is there for this one step only and isn't stored in a layer.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>COPY . .</code> before <code>npm ci</code></b><p>Every change to the code installs all packages again.</p></div><div class="pit"><b>Deleting a file in a later layer</b><p>It's still in the earlier one, and the image isn't smaller. Delete it in the same <code>RUN</code>, or use stages.</p></div><div class="pit"><b>A token in <code>ARG</code> or <code>ENV</code></b><p><code>docker history</code> and <code>docker inspect</code> show it. Use a secret mount.</p></div><div class="pit"><b><code>apt-get update</code> in its own <code>RUN</code></b><p>The cached list gets old. Write <code>apt-get update &amp;&amp; apt-get install -y --no-install-recommends … &amp;&amp; rm -rf /var/lib/apt/lists/*</code> in one step.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does the build cache work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Each instruction creates a layer. If the instruction and its files are unchanged, Docker reuses it. After the first change, everything below it is built again.</p></div></details><details class="iq"><summary><span><code>CMD</code> vs <code>ENTRYPOINT</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>ENTRYPOINT</code> says which program always runs. <code>CMD</code> gives default arguments, or the default command if there's no entrypoint.</p></div></details><details class="iq"><summary><span>What is a multi-stage build?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Several <code>FROM</code> in one file. You build in one stage and copy only the result into a small final image.</p></div></details><details class="iq"><summary><span>How do you make an image smaller?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Multi-stage build, a slim base image, only production packages, a <code>.dockerignore</code>, and fewer files in each layer.</p></div></details><details class="iq"><summary><span><code>COPY</code> vs <code>ADD</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>COPY</code> only copies. <code>ADD</code> can also load URLs and unpack archives, which is surprising. <code>COPY</code> is the standard choice.</p></div></details><details class="iq"><summary><span>Shell form vs exec form?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The exec form <code>["node", "x.js"]</code> starts the program directly as PID 1, so it receives signals. The shell form starts <code>/bin/sh -c</code> first.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Docker mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="docker">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>What rarely changes goes first.</li><li>Build in one stage, run in another.</li><li>Not as root.</li><li><code>CMD</code> as a list.</li><li>Never put secrets in layers.</li></ol></div></div></section><nav class="pnav"><a href="../dk-what/"><span>Previous lesson</span><b>Containers, images and virtual machines</b></a><a href="../dk-run/"><span>Next lesson</span><b>Networks, volumes and running containers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Docker</h2><ul><li><a href="../dk-what/">Containers, images and virtual machines</a></li><li><a href="../dk-run/">Networks, volumes and running containers</a></li><li><a href="../dk-compose/">Docker Compose</a></li><li><a href="../dk-registry/">Registries, tags and images for several platforms</a></li><li><a href="../dk-secure/">Small and secure images</a></li><li><a href="../dk-review/">Review this Dockerfile</a></li><li><a href="../dk-trouble/">Docker problems and exit codes</a></li><li><a href="../questions-docker/">Docker interview questions</a></li><li><a href="../quiz-docker/">Docker quiz</a></li><li><a href="../cards-docker/">Docker flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

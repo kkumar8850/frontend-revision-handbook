@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flask Application Factory and Blueprints Explained</title>
+<meta name="description" content="Structure a Flask app that grows: the application factory, blueprints, reading requests, returning JSON, and a tiny Flask you can run.">
+<link rel="canonical" href="./fl-app/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fl-app">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Flask Application Factory and Blueprints Explained">
+<meta property="og:description" content="Structure a Flask app that grows: the application factory, blueprints, reading requests, returning JSON, and a tiny Flask you can run.">
+<meta property="og:url" content="./fl-app/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flask Application Factory and Blueprints Explained">
+<meta name="twitter:description" content="Structure a Flask app that grows: the application factory, blueprints, reading requests, returning JSON, and a tiny Flask you can run.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Flask","item":"./flask/"},{"@type":"ListItem","position":4,"name":"Flask basics: routes, blueprints and the app factory","item":"./fl-app/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Flask basics: routes, blueprints and the app factory","description":"Structure a Flask app that grows: the application factory, blueprints, reading requests, returning JSON, and a tiny Flask you can run.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./fl-app/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#757508">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../flask/">Flask</a><span>/</span><span>Core</span></nav><h1>Flask basics: routes, blueprints and the app factory</h1><p class="lmeta"><span>Lesson 1 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Flask is small, so the questions are about what you <b>add</b>: "how do you structure a Flask app that grows?" The app factory is the expected answer.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Flask is a <b>toolbox with three good tools</b>: routing, templates and sessions. Everything else, such as a database or a login, is an extension you choose.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>from flask import Blueprint, Flask, jsonify, request
+
+notes = Blueprint("notes", __name__, url_prefix="/notes")
+NOTES: dict[int, dict] = {}
+
+@notes.get("/")
+def list_notes():
+    limit = request.args.get("limit", default=20, type=int)
+    return list(NOTES.values())[:limit]
+
+@notes.post("/")
+def add_note():
+    data = request.get_json()
+    text = str(data.get("text", "")).strip()
+    if not text:
+        return {"error": "text is required"}, 422
+    note = {"id": len(NOTES) + 1, "text": text}
+    NOTES[note["id"]] = note
+    return note, 201
+
+@notes.get("/&lt;int:note_id&gt;")
+def get_note(note_id):
+    return NOTES.get(note_id) or ({"error": "Not found"}, 404)
+
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_prefixed_env()
+    app.config.from_mapping(config or {})
+    app.register_blueprint(notes)
+    return app</code></pre>
+<h3>What to know</h3>
+<ul><li>A view returns a string, a dict or list (becomes JSON), or a <b>tuple</b> with the status and headers.</li><li><code>request.args</code> is the query, <code>request.form</code> a form, <code>request.get_json()</code> the JSON body and <code>request.files</code> uploads.</li><li><code>&lt;int:note_id&gt;</code> converts the value and gives 404 if it isn't a number.</li></ul>
+<h3>Why a factory?</h3>
+<p><code>create_app</code> builds the app when you call it. Each test gets its own app with its own settings, and extensions don't need the app when they're imported. That also prevents circular imports.</p>
+<h3>Blueprints</h3>
+<p>A blueprint is a group of routes, templates and files that you register under a prefix. Use one for each feature.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>app = Flask(__name__)</code> at the top and imports everywhere</b><p>Circular imports. Use a factory and blueprints.</p></div><div class="pit"><b><code>get_json()</code> with the wrong content type</b><p>Flask answers 415. Broken JSON gives 400.</p></div><div class="pit"><b><code>/notes</code> and <code>/notes/</code></b><p>If the route ends with a slash, Flask redirects the version without it. Choose one style.</p></div><div class="pit"><b><code>flask run</code> in production</b><p>The development server isn't made for that. Use Gunicorn.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is the application factory pattern?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A function that creates and configures the app. It allows several instances with different settings, for example for tests, and avoids circular imports.</p></div></details><details class="iq"><summary><span>What is a blueprint?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A collection of routes and templates that isn't an app yet. You register it on the app with a prefix.</p></div></details><details class="iq"><summary><span>Why is Flask called a microframework?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The core is small: routing, requests, templates and sessions. The database, forms and login come from extensions.</p></div></details><details class="iq"><summary><span><code>request.args</code>, <code>request.form</code>, <code>request.json</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The query string, the fields of a submitted form and the parsed JSON body.</p></div></details><details class="iq"><summary><span>Flask vs Django?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Django brings decisions and tools for a full product. Flask leaves them to you, which fits small services or unusual needs.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Flask mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="flask">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>create_app</code> builds the app.</li><li>One blueprint per feature.</li><li>Return a dict, and add a status with a tuple.</li><li>Never use the development server in production.</li></ol></div></div></section><nav class="pnav"><a href="../flask/"><span>Back to</span><b>Flask</b></a><a href="../fl-context/"><span>Next lesson</span><b>Application and request context</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Flask</h2><ul><li><a href="../fl-context/">Application and request context</a></li><li><a href="../fl-db/">Databases, forms and login in Flask</a></li><li><a href="../fl-testing/">Errors, testing and deployment</a></li><li><a href="../fl-rest/">REST APIs in Flask: validation, pagination and versions</a></li><li><a href="../fl-auth/">Authentication in Flask: Flask-Login, JWT, CORS and limits</a></li><li><a href="../fl-scale/">Larger Flask apps: config, CLI, migrations and background jobs</a></li><li><a href="../questions-flask/">Flask interview questions</a></li><li><a href="../quiz-flask/">Flask quiz</a></li><li><a href="../cards-flask/">Flask flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

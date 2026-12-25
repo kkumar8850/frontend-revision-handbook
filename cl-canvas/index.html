@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celery chain, group and chord, Queues and Rate Limits</title>
+<meta name="description" content="Celery workflows: signatures, chain, group and chord, why not to wait inside a task, routing to queues, priorities and per-worker rate limits.">
+<link rel="canonical" href="./cl-canvas/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="cl-canvas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Celery chain, group and chord, Queues and Rate Limits">
+<meta property="og:description" content="Celery workflows: signatures, chain, group and chord, why not to wait inside a task, routing to queues, priorities and per-worker rate limits.">
+<meta property="og:url" content="./cl-canvas/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Celery chain, group and chord, Queues and Rate Limits">
+<meta name="twitter:description" content="Celery workflows: signatures, chain, group and chord, why not to wait inside a task, routing to queues, priorities and per-worker rate limits.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Celery and Background Jobs","item":"./celery/"},{"@type":"ListItem","position":4,"name":"Workflows, queues and rate limits","item":"./cl-canvas/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Workflows, queues and rate limits","description":"Celery workflows: signatures, chain, group and chord, why not to wait inside a task, routing to queues, priorities and per-worker rate limits.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./cl-canvas/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#377e0a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../celery/">Celery and Background Jobs</a><span>/</span><span>Workflows and schedules</span></nav><h1>Workflows, queues and rate limits</h1><p class="lmeta"><span>Lesson 3 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Real jobs come in steps: download, process, notify. Interviewers ask how you chain tasks, run many in parallel and collect the results, keep slow jobs from blocking urgent ones, and respect another service's rate limit.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Celery's canvas is a <b>production line</b>. A chain is a conveyor belt from one station to the next. A group is several workers at the same table. A chord is the group plus one supervisor who checks everything at the end.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Signatures</h3>
+<p>A signature is a task call that hasn't been sent yet:</p>
+<pre><code>from celery import chain, group, chord
+
+sig = resize.s(image_id=7)       # .s() makes a signature
+sig.delay()                      # send it later</code></pre>
+<p><code>.si()</code> makes an <b>immutable</b> signature that ignores the result of the previous step.</p>
+<h3>chain: one after another</h3>
+<pre><code>chain(download.s(url), parse.s(), store.s()).delay()</code></pre>
+<p>Each task gets the previous result as its first argument. If one fails, the rest don't run.</p>
+<h3>group: in parallel</h3>
+<pre><code>group(resize.s(i) for i in image_ids).delay()</code></pre>
+<h3>chord: in parallel, then one callback</h3>
+<pre><code>chord(
+    (count_sales.s(shop_id) for shop_id in shop_ids),
+    build_report.s(),
+).delay()</code></pre>
+<p><code>build_report</code> gets the list of all results. Chords need a result backend. Large chords are heavy, so for thousands of items, batch them first.</p>
+<h3>Never wait for a task inside a task</h3>
+<pre><code>@app.task
+def bad():
+    return other.delay().get()     # blocks a worker while it waits for another worker</code></pre>
+<p>If every worker waits like this, nobody is left to run the inner tasks, and everything stops. Celery raises an error for it by default. Use a chain or chord instead.</p>
+<h3>Queues and routing</h3>
+<pre><code>app.conf.task_routes = {
+    "shop.tasks.send_*": {"queue": "email"},
+    "shop.tasks.build_report": {"queue": "reports"},
+}</code></pre>
+<pre><code>celery -A shop worker -Q email --concurrency 8
+celery -A shop worker -Q reports --concurrency 2</code></pre>
+<p>A slow report then never holds up a password reset email. Separate queues also let you scale each kind of work on its own.</p>
+<h3>Priorities</h3>
+<p>RabbitMQ supports real priorities per queue (<code>x-max-priority</code>). Redis only approximates them. Separate queues with their own workers are usually clearer than priorities.</p>
+<h3>Rate limits</h3>
+<pre><code>@app.task(rate_limit="10/m")
+def call_partner_api(order_id): ...</code></pre>
+<p>The limit applies <b>per worker process</b>, not across all workers. For a real limit across the whole system, use a shared counter in Redis (a token bucket) or a single worker for that queue.</p>
+<h3>Big inputs</h3>
+<p>Don't put a 50 MB file into a message. Store it in object storage such as S3 and pass the key. Brokers are made for many small messages.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Calling <code>.get()</code> inside a task</b><p>Workers wait for each other until nothing moves.</p></div><div class="pit"><b>One queue for everything</b><p>A batch of 10,000 reports delays every login email behind it.</p></div><div class="pit"><b>Relying on <code>rate_limit</code> across many workers</b><p>Each process has its own limit, so 10 workers send ten times as much.</p></div><div class="pit"><b>Large files in messages</b><p>The broker's memory fills. Pass a storage key.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a Celery signature?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A task call with its arguments that hasn't been sent yet. <code>.s()</code> creates one, and <code>.si()</code> creates one that ignores the previous result in a chain.</p></div></details><details class="iq"><summary><span>chain vs group vs chord?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A chain runs tasks one after another, passing results on. A group runs tasks in parallel. A chord runs a group and then one callback with all the results.</p></div></details><details class="iq"><summary><span>Why shouldn't a task wait for another task's result?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It blocks a worker while it waits. If all workers do that, no worker is free to run the inner tasks, and the system stops. Use chains or chords.</p></div></details><details class="iq"><summary><span>How do you stop slow tasks from delaying urgent ones?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Route them to separate queues and run separate workers for each queue, so urgent queues always have free workers.</p></div></details><details class="iq"><summary><span>How does <code>rate_limit</code> work in Celery?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It limits how often one worker process starts the task. Across many workers you need a shared limiter, for example a token bucket in Redis.</p></div></details><details class="iq"><summary><span>How do you pass a large file to a task?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Upload it to object storage or the database and pass the key or id. Messages should stay small.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Celery and Background Jobs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="celery">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Signatures, then chain, group and chord.</li><li>Never <code>.get()</code> inside a task.</li><li>Separate queues for separate kinds of work.</li><li><code>rate_limit</code> counts per process.</li><li>Small messages, big data in storage.</li></ol></div></div></section><nav class="pnav"><a href="../cl-reliable/"><span>Previous lesson</span><b>Reliable tasks: retries, idempotency and acknowledgements</b></a><a href="../cl-beat/"><span>Next lesson</span><b>Scheduled jobs with Celery Beat</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Celery and Background Jobs</h2><ul><li><a href="../cl-basics/">Celery basics: broker, workers and tasks</a></li><li><a href="../cl-reliable/">Reliable tasks: retries, idempotency and acknowledgements</a></li><li><a href="../cl-beat/">Scheduled jobs with Celery Beat</a></li><li><a href="../cl-prod/">Running Celery in production: pools, monitoring and testing</a></li><li><a href="../questions-celery/">Celery and Background Jobs interview questions</a></li><li><a href="../quiz-celery/">Celery and Background Jobs quiz</a></li><li><a href="../cards-celery/">Celery and Background Jobs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

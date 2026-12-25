@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytest Fixtures: Scope, conftest.py and Teardown</title>
+<meta name="description" content="pytest fixtures in depth: yield teardown, scopes and ScopeMismatch, conftest.py, factory fixtures, parametrized fixtures and built-ins.">
+<link rel="canonical" href="./pt-fixtures/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pt-fixtures">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="pytest Fixtures: Scope, conftest.py and Teardown">
+<meta property="og:description" content="pytest fixtures in depth: yield teardown, scopes and ScopeMismatch, conftest.py, factory fixtures, parametrized fixtures and built-ins.">
+<meta property="og:url" content="./pt-fixtures/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pytest Fixtures: Scope, conftest.py and Teardown">
+<meta name="twitter:description" content="pytest fixtures in depth: yield teardown, scopes and ScopeMismatch, conftest.py, factory fixtures, parametrized fixtures and built-ins.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"pytest","item":"./pytest/"},{"@type":"ListItem","position":4,"name":"Fixtures in depth: scope, conftest and teardown","item":"./pt-fixtures/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Fixtures in depth: scope, conftest and teardown","description":"pytest fixtures in depth: yield teardown, scopes and ScopeMismatch, conftest.py, factory fixtures, parametrized fixtures and built-ins.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./pt-fixtures/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b7906">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pytest/">pytest</a><span>/</span><span>Writing tests</span></nav><h1>Fixtures in depth: scope, conftest and teardown</h1><p class="lmeta"><span>Lesson 2 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What is a fixture?" is the most common pytest question, and the follow-ups go deeper: scopes, where fixtures live, the order of setup and teardown, and what happens when setup fails. Senior candidates are asked how they keep shared fixtures from making tests depend on each other.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Fixtures are <b>room service by name</b>. A test writes on its order card what it needs, <code>db</code> and <code>user</code>, and pytest delivers each one, including whatever those need in turn. When the test leaves, the staff clean up in the opposite order.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Asking for a fixture</h3>
+<pre><code>import pytest
+
+@pytest.fixture
+def user():
+    return {"id": 1, "name": "Asha", "role": "admin"}
+
+def test_admin_can_delete(user):
+    assert can_delete(user)</code></pre>
+<p>pytest sees the parameter name <code>user</code>, calls the fixture and passes the result. Fixtures can ask for other fixtures the same way.</p>
+<h3>Setup and teardown with yield</h3>
+<pre><code>@pytest.fixture
+def db():
+    conn = connect("postgresql://localhost/test")
+    conn.begin()
+    yield conn               # the test runs here
+    conn.rollback()          # runs even if the test failed
+    conn.close()</code></pre>
+<p>If the code <b>before</b> <code>yield</code> raises, the test is reported as an error and the code after <code>yield</code> doesn't run. So open one resource per fixture, and each one is cleaned up properly.</p>
+<h3>Scope: how often a fixture is created</h3>
+<div class="tbl"><table><thead><tr><th>Scope</th><th>Created once per…</th><th>Good for</th></tr></thead><tbody><tr><td><code>function</code> (default)</td><td>test</td><td>data that tests change</td></tr><tr><td><code>class</code></td><td>test class</td><td>a shared object in a class</td></tr><tr><td><code>module</code></td><td>file</td><td>an expensive object for one file</td></tr><tr><td><code>package</code></td><td>folder</td><td>rarely used</td></tr><tr><td><code>session</code></td><td>whole run</td><td>a database container, an app</td></tr></tbody></table></div>
+<p>A fixture can only use fixtures with the <b>same or a wider</b> scope. A session fixture asking for a function fixture gives a <code>ScopeMismatch</code> error.</p>
+<p>A common pattern: a session-scoped database, and a function-scoped transaction that's rolled back after each test. The slow part happens once, and every test still starts clean.</p>
+<h3>conftest.py</h3>
+<p>Fixtures in a <code>conftest.py</code> are available to all tests in that folder and below, without an import. A <code>conftest.py</code> in a subfolder can <b>override</b> a fixture of the same name for its tests.</p>
+<pre><code>tests/
+  conftest.py          # app, db
+  api/
+    conftest.py        # client, logged-in user
+    test_orders.py</code></pre>
+<h3>Fixtures that build things</h3>
+<p>When a test needs several users with different settings, return a function:</p>
+<pre><code>@pytest.fixture
+def make_user(db):
+    created = []
+    def make(role="member", **extra):
+        u = User(role=role, **extra)
+        db.add(u)
+        created.append(u)
+        return u
+    yield make
+    for u in created:
+        db.delete(u)
+
+def test_member_cannot_delete(make_user):
+    assert not can_delete(make_user(role="member"))</code></pre>
+<h3>Fixtures with parameters</h3>
+<pre><code>@pytest.fixture(params=["sqlite", "postgres"])
+def engine(request):
+    return create_engine_for(request.param)</code></pre>
+<p>Every test that uses <code>engine</code> runs twice. <code>request</code> also gives the test name and markers, and <code>request.addfinalizer</code> registers cleanup.</p>
+<h3>autouse and built-in fixtures</h3>
+<p><code>autouse=True</code> applies a fixture to every test in its scope without asking. Keep it for things like resetting a cache, because hidden fixtures make tests hard to read.</p>
+<div class="tbl"><table><thead><tr><th>Built-in</th><th>Gives you</th></tr></thead><tbody><tr><td><code>tmp_path</code></td><td>A new folder for each test</td></tr><tr><td><code>monkeypatch</code></td><td>Change env variables and attributes, undone afterwards</td></tr><tr><td><code>capsys</code></td><td>What the test printed</td></tr><tr><td><code>caplog</code></td><td>Log records</td></tr><tr><td><code>request</code></td><td>Information about the running test</td></tr></tbody></table></div>
+<p><code>pytest --fixtures</code> lists all fixtures, and <code>pytest --setup-show</code> prints when each one is created and torn down.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A session fixture with data that tests change</b><p>The first test changes it, the second fails, but only when the order changes. Give each test fresh data, or roll back.</p></div><div class="pit"><b>Several resources in one fixture</b><p>If the second one fails to open, the first one is never closed. One resource per fixture.</p></div><div class="pit"><b><code>autouse</code> for real dependencies</b><p>Readers can't see why a test needs a database. Ask for it by name.</p></div><div class="pit"><b>Importing fixtures from <code>conftest.py</code></b><p>Not needed, and it can create two copies. pytest finds them by name.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a pytest fixture?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A function that prepares something a test needs, such as data, a client or a connection, and cleans it up afterwards. A test asks for it by naming it as a parameter.</p></div></details><details class="iq"><summary><span>How does teardown work in a fixture?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The code after <code>yield</code> runs when the fixture goes out of scope, even if the test failed. If setup fails before <code>yield</code>, teardown doesn't run.</p></div></details><details class="iq"><summary><span>Explain fixture scopes.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>function</code>, <code>class</code>, <code>module</code>, <code>package</code> and <code>session</code> decide how often a fixture is created. A fixture can only depend on fixtures with the same or a wider scope.</p></div></details><details class="iq"><summary><span>What is <code>conftest.py</code> for?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It holds fixtures and hooks for its folder and everything below, without imports. A deeper <code>conftest.py</code> can override a fixture by name.</p></div></details><details class="iq"><summary><span>How do you share an expensive database but keep tests independent?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Create the database once with a session fixture, and wrap each test in a transaction that a function fixture rolls back.</p></div></details><details class="iq"><summary><span>What is a factory fixture?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A fixture that returns a function, so a test can create several objects with different settings. It can also track and clean up everything it created.</p></div></details><details class="iq"><summary><span>When would you use <code>autouse</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For setup that every test needs and nobody should forget, such as resetting a cache or freezing settings. Not for real dependencies, which should be visible.</p></div></details><details class="iq"><summary><span>How do you parametrize a fixture?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>@pytest.fixture(params=[...])</code> and <code>request.param</code>. Every test that uses it runs once for each value.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pytest mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pytest">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Tests ask for fixtures by name.</li><li>Code after <code>yield</code> is the cleanup.</li><li>Wider scope means faster, but shared state.</li><li>Session database plus a rollback per test.</li><li>Factory fixtures for many similar objects.</li></ol></div></div></section><nav class="pnav"><a href="../pt-basics/"><span>Previous lesson</span><b>pytest basics: finding, running and choosing tests</b></a><a href="../pt-param/"><span>Next lesson</span><b>Parametrize, subtests and property-based tests</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pytest</h2><ul><li><a href="../pt-basics/">pytest basics: finding, running and choosing tests</a></li><li><a href="../pt-param/">Parametrize, subtests and property-based tests</a></li><li><a href="../pt-mock/">Mocking in pytest: patch, monkeypatch and fakes</a></li><li><a href="../pt-integration/">Testing APIs, databases and async code with pytest</a></li><li><a href="../pt-suite/">Large suites: parallel runs, coverage, flaky tests and plugins</a></li><li><a href="../questions-pytest/">pytest interview questions</a></li><li><a href="../quiz-pytest/">pytest quiz</a></li><li><a href="../cards-pytest/">pytest flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash Map Interview Pattern: Two Sum, Anagrams, Counting</title>
+<meta name="description" content="Use hash maps and sets in coding interviews: two sum in one pass, counting, grouping anagrams and the longest consecutive run in O(n).">
+<link rel="canonical" href="./al-hash/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-hash">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Hash Map Interview Pattern: Two Sum, Anagrams, Counting">
+<meta property="og:description" content="Use hash maps and sets in coding interviews: two sum in one pass, counting, grouping anagrams and the longest consecutive run in O(n).">
+<meta property="og:url" content="./al-hash/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hash Map Interview Pattern: Two Sum, Anagrams, Counting">
+<meta name="twitter:description" content="Use hash maps and sets in coding interviews: two sum in one pass, counting, grouping anagrams and the longest consecutive run in O(n).">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Arrays and Strings","item":"./arrays/"},{"@type":"ListItem","position":4,"name":"Hash maps and sets: count, group and find pairs","item":"./al-hash/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Hash maps and sets: count, group and find pairs","description":"Use hash maps and sets in coding interviews: two sum in one pass, counting, grouping anagrams and the longest consecutive run in O(n).","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./al-hash/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a3480f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../arrays/">Arrays and Strings</a><span>/</span><span>Patterns</span></nav><h1>Hash maps and sets: count, group and find pairs</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>The hash map is the most useful tool in a coding round. It removes the inner loop from "find the other one", "is there a duplicate?" and "group these", and turns O(n²) into O(n).</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A hash map is a <b>cloakroom</b>. You hand over a coat and get a number. Later, the number takes you straight to the hook, without looking at every coat. Checking whether something is there costs the same with ten coats or ten thousand.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Three uses cover most questions.</p>
+<h3>1. Have I seen it?</h3>
+<p>Two sum asks for two numbers that add up to a target. For each number, the partner is already known: <code>target - x</code>. So the question becomes "have I seen the partner?"</p>
+<pre><code>const seen = new Map();                     // value -&gt; index
+for (let i = 0; i &lt; nums.length; i++) {
+  const need = target - nums[i];
+  if (seen.has(need)) return [seen.get(need), i];
+  seen.set(nums[i], i);                     // store after the check
+}</code></pre>
+<h3>2. How many?</h3>
+<pre><code>function firstUnique(s) {
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of s) if (count.get(c) === 1) return c;
+  return null;
+}</code></pre>
+<p>Python has <code>Counter</code> for this:</p>
+<pre><code>from collections import Counter
+
+def first_unique(s):
+    count = Counter(s)
+    return next((c for c in s if count[c] == 1), None)</code></pre>
+<h3>3. Which ones belong together?</h3>
+<p>Find a <b>key</b> that is the same for everything in a group. Anagrams have the same letters, so their sorted letters are the key:</p>
+<pre><code>const groups = new Map();
+for (const w of words) {
+  const key = [...w].sort().join('');
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(w);
+}
+return [...groups.values()];</code></pre>
+<p>Choosing the key is the real work in grouping questions. Slopes of lines, remainders and letter counts are all used as keys.</p>
+<h3>Longest run without sorting</h3>
+<p>Given <code>[100, 4, 200, 1, 3, 2]</code>, find the longest run of consecutive numbers in O(n). Put everything in a Set, and start counting only at the beginning of a run, where <code>x - 1</code> is missing:</p>
+<pre><code>function longestRun(nums) {
+  const set = new Set(nums);
+  let best = 0;
+  for (const x of set) {
+    if (set.has(x - 1)) continue;           // not the start of a run
+    let end = x;
+    while (set.has(end + 1)) end++;
+    best = Math.max(best, end - x + 1);
+  }
+  return best;
+}                                           // each number is visited at most twice: O(n)</code></pre></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Storing before checking</b><p>In two sum, an item could then pair with itself. Check first, then store.</p></div><div class="pit"><b>Using an array as a Map key in JavaScript</b><p>Arrays are compared by identity, so <code>[1,2]</code> never matches another <code>[1,2]</code>. Join it into a string. In Python, use a tuple.</p></div><div class="pit"><b>Forgetting the default value</b><p><code>undefined + 1</code> is NaN. Use <code>?? 0</code>, or <code>defaultdict(int)</code> in Python.</p></div><div class="pit"><b>Leaving out the memory cost</b><p>The map takes O(n) space. Say so.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you solve two sum in one pass?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I go through the array and look for <code>target - x</code> in a hash map of the values I've already seen. If it's there, I return both indexes. If not, I store the current value with its index. It's O(n) time and O(n) space.</p></div></details><details class="iq"><summary><span>How do you group anagrams, and what's the complexity?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I use a key that all anagrams share. Sorted letters cost O(k log k) for each word of length k. A count of 26 letters as the key brings that down to O(k), so the total is O(n·k).</p></div></details><details class="iq"><summary><span>How do you find the longest consecutive run in O(n)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I put the numbers in a set and only start counting from numbers whose predecessor is missing. Each number then belongs to one run and is visited at most twice, so the total is O(n), although there's a loop inside a loop.</p></div></details><details class="iq"><summary><span>When would you sort instead of using a hash map?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When memory is limited, when the input is already sorted, or when I need the order in the answer. Sorting costs O(n log n) time but can need little extra space.</p></div></details><details class="iq"><summary><span>How do you find the items that two arrays have in common?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I put the smaller array in a set and go through the other one, keeping what's in the set. That's O(n + m) time. If the result should keep duplicates, I use a map of counts and reduce the count at each match.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Arrays and Strings mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="arrays">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Ask "have I seen what I need?" and store as you go.</li><li>Counting takes one pass, and using the counts takes another.</li><li>For grouping, find a key that all members share.</li><li>A hash map trades O(n) memory for speed.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-js-two-sum/">Two sum</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-py-group-anagrams/">Group anagrams</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-py-top-k/">Top k frequent elements</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-contains-duplicate/">Contains duplicate</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-subarray-sum-k/">Subarray sum equals k</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../arrays/"><span>Back to</span><b>Arrays and Strings</b></a><a href="../al-twoptr/"><span>Next lesson</span><b>Two pointers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Arrays and Strings</h2><ul><li><a href="../al-twoptr/">Two pointers</a></li><li><a href="../al-window/">Sliding window</a></li><li><a href="../al-prefix/">Prefix sums</a></li><li><a href="../al-inplace/">Changing an array in place</a></li><li><a href="../al-strings/">String problems: characters, substrings and building</a></li><li><a href="../questions-arrays/">Arrays and Strings interview questions</a></li><li><a href="../quiz-arrays/">Arrays and Strings quiz</a></li><li><a href="../cards-arrays/">Arrays and Strings flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

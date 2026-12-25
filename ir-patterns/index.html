@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Patterns Cheat Sheet: Which Pattern to Use When</title>
+<meta name="description" content="Match a coding question to its pattern: hash map, two pointers, sliding window, stack or binary search, with code, a visual and a live playground.">
+<link rel="canonical" href="./ir-patterns/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ir-patterns">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="DSA Patterns Cheat Sheet: Which Pattern to Use When">
+<meta property="og:description" content="Match a coding question to its pattern: hash map, two pointers, sliding window, stack or binary search, with code, a visual and a live playground.">
+<meta property="og:url" content="./ir-patterns/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DSA Patterns Cheat Sheet: Which Pattern to Use When">
+<meta name="twitter:description" content="Match a coding question to its pattern: hash map, two pointers, sliding window, stack or binary search, with code, a visual and a live playground.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"DSA Foundations","item":"./dsa-basics/"},{"@type":"ListItem","position":4,"name":"Coding patterns: hash map, two pointers, sliding window, stack","item":"./ir-patterns/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Coding patterns: hash map, two pointers, sliding window, stack","description":"Match a coding question to its pattern: hash map, two pointers, sliding window, stack or binary search, with code, a visual and a live playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./ir-patterns/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dsa-basics/">DSA Foundations</a><span>/</span><span>Tools</span></nav><h1>Coding patterns: hash map, two pointers, sliding window, stack</h1><p class="lmeta"><span>Lesson 6 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Most easy and medium array and string questions use one of about five patterns. Recognising the pattern from the wording is faster and more reliable than memorising hundreds of solutions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Patterns are <b>tools in a belt</b>. "Have I seen this before?" calls for the hash map. "Longest or shortest stretch" calls for the sliding window. "Sorted" calls for two pointers or binary search. "Matching pairs or undo" calls for a stack.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>The question says…</th><th>Try</th></tr></thead><tbody><tr><td>Pair that adds up, duplicates, counts, grouping</td><td>Hash map or Set</td></tr><tr><td>Sorted array, pair, palindrome, remove in place</td><td>Two pointers</td></tr><tr><td>Longest or shortest substring or subarray</td><td>Sliding window</td></tr><tr><td>Matching brackets, undo, next greater item</td><td>Stack</td></tr><tr><td>Sorted and fast, or "minimum value that works"</td><td>Binary search</td></tr></tbody></table></div>
+<h3>Hash map: two sum</h3>
+<pre><code>function twoSum(nums, target) {
+  const seen = new Map();                       // value -&gt; index
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return null;
+}                                               // O(n) time, O(n) space</code></pre>
+<h3>Two pointers: palindrome</h3>
+<pre><code>function isPalindrome(s) {
+  const t = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let l = 0, r = t.length - 1;
+  while (l &lt; r) if (t[l++] !== t[r--]) return false;
+  return true;
+}</code></pre>
+<h3>Sliding window: longest substring without repeats</h3>
+<pre><code>function longestUnique(s) {
+  const last = new Map();                       // character -&gt; last index
+  let start = 0, best = 0;
+  for (let end = 0; end &lt; s.length; end++) {
+    if (last.has(s[end]) &amp;&amp; last.get(s[end]) &gt;= start) start = last.get(s[end]) + 1;
+    last.set(s[end], end);
+    best = Math.max(best, end - start + 1);
+  }
+  return best;
+}                                               // each character is visited once: O(n)</code></pre>
+<h3>Stack: valid brackets</h3>
+<pre><code>function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const c of s) {
+    if (c in pairs) { if (stack.pop() !== pairs[c]) return false; }
+    else stack.push(c);
+  }
+  return stack.length === 0;
+}</code></pre>
+<h3>Binary search</h3>
+<pre><code>function search(a, x) {
+  let lo = 0, hi = a.length - 1;
+  while (lo &lt;= hi) {
+    const mid = (lo + hi) &gt;&gt; 1;
+    if (a[mid] === x) return mid;
+    if (a[mid] &lt; x) lo = mid + 1; else hi = mid - 1;
+  }
+  return -1;
+}</code></pre>
+<h3>How to work through a question aloud</h3>
+<ol><li>Repeat the problem, and ask about input size, empty input and duplicates.</li><li>Work through a small example by hand.</li><li>Say the brute-force solution and its complexity.</li><li>Name the repeated work and the pattern that removes it.</li><li>Write the code, then trace it with your example and an edge case.</li></ol></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Coding in silence</b><p>The interviewer grades your reasoning. Say what you're thinking, including dead ends.</p></div><div class="pit"><b>Skipping the brute force</b><p>Stating it first gives you a working fallback and a baseline to improve.</p></div><div class="pit"><b>Off-by-one errors in windows</b><p>Decide whether <code>end</code> is included, then keep to it. The length is <code>end - start + 1</code> when it is.</p></div><div class="pit"><b>Moving the window start backwards</b><p>In the no-repeats problem, check that the last index is inside the current window.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you recognise a sliding window problem?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It asks for the longest, shortest or count of a <b>contiguous</b> stretch that satisfies a condition. You extend the right edge, and move the left edge when the condition breaks, so each item enters and leaves once.</p></div></details><details class="iq"><summary><span>Why does two pointers need a sorted array for pair sums?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The order tells you which pointer to move. If the sum is too small, only moving the left pointer can increase it. Without sorting, use a hash map.</p></div></details><details class="iq"><summary><span>What do you do when you're stuck?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Say so calmly, go back to a small example, describe the brute force, and look for work that's repeated. Asking a precise question is better than five minutes of silence.</p></div></details><details class="iq"><summary><span>Find the first non-repeating character.<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Count every character with a Map in one pass, then go through the string again and return the first character whose count is 1. O(n) time.</p></div></details><details class="iq"><summary><span>Check whether two strings are anagrams.<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Count the characters of the first in a Map, subtract those of the second, and check that all counts are zero. It's O(n), compared with O(n log n) for sorting both. Compare lengths first.</p></div></details><details class="iq"><summary><span>Find the maximum sum of a contiguous subarray.<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Kadane's algorithm: for each number, choose between extending the current run and starting again, <code>cur = Math.max(x, cur + x)</code>, and remember the best. O(n) time and O(1) space. Start from the first element so that all-negative input works.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a DSA Foundations mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dsa-basics">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Match the wording of the question to a pattern.</li><li>A hash map removes the inner loop of a pair search.</li><li>Sliding windows need a contiguous range.</li><li>Stacks handle nesting and matching.</li><li>Brute force first, then improve it aloud.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-js-two-sum/">Two sum</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-js-valid-parentheses/">Valid parentheses</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-js-longest-substring/">Longest substring without repeating characters</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-recursion/"><span>Previous lesson</span><b>Recursion: base case, call stack and memoization</b></a><a href="../quiz-dsa-basics/"><span>Last lesson done</span><b>Take the DSA Foundations quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in DSA Foundations</h2><ul><li><a href="../al-approach/">How to solve a DSA problem in an interview</a></li><li><a href="../ir-complexity/">Big-O notation: how fast is your code?</a></li><li><a href="../al-complexity/">Finding the complexity of real code</a></li><li><a href="../al-structures/">Choosing the right data structure</a></li><li><a href="../al-recursion/">Recursion: base case, call stack and memoization</a></li><li><a href="../questions-dsa-basics/">DSA Foundations interview questions</a></li><li><a href="../quiz-dsa-basics/">DSA Foundations quiz</a></li><li><a href="../cards-dsa-basics/">DSA Foundations flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

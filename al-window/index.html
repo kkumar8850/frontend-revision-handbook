@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window Technique: Fixed and Variable Size</title>
+<meta name="description" content="Sliding window explained: fixed size, longest and shortest windows, templates in JavaScript and Python, and when it fails with negative numbers.">
+<link rel="canonical" href="./al-window/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-window">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Sliding Window Technique: Fixed and Variable Size">
+<meta property="og:description" content="Sliding window explained: fixed size, longest and shortest windows, templates in JavaScript and Python, and when it fails with negative numbers.">
+<meta property="og:url" content="./al-window/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sliding Window Technique: Fixed and Variable Size">
+<meta name="twitter:description" content="Sliding window explained: fixed size, longest and shortest windows, templates in JavaScript and Python, and when it fails with negative numbers.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Arrays and Strings","item":"./arrays/"},{"@type":"ListItem","position":4,"name":"Sliding window","item":"./al-window/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Sliding window","description":"Sliding window explained: fixed size, longest and shortest windows, templates in JavaScript and Python, and when it fails with negative numbers.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./al-window/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a3480f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../arrays/">Arrays and Strings</a><span>/</span><span>Patterns</span></nav><h1>Sliding window</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Longest substring", "smallest subarray", "best sum of k days": when a question asks about a stretch of neighbours, a sliding window usually takes it from O(n²) to O(n). It's one of the most common medium questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Picture a <b>window frame that slides over a row of houses</b>. When it moves one house to the right, one house comes in and one goes out. You update your notes for those two and never look at the whole view again.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Fixed size</h3>
+<p>The best sum of k neighbours. Add the new item, and take away the one that left:</p>
+<pre><code>function bestSum(a, k) {
+  let sum = 0;
+  for (let i = 0; i &lt; k; i++) sum += a[i];
+  let best = sum;
+  for (let i = k; i &lt; a.length; i++) {
+    sum += a[i] - a[i - k];
+    best = Math.max(best, sum);
+  }
+  return best;
+}                                           // assumes 1 &lt;= k &lt;= a.length</code></pre>
+<h3>Variable size: longest</h3>
+<p>Grow on the right. While the window breaks the rule, shrink it on the left. Then record the length.</p>
+<pre><code>let left = 0, best = 0;
+for (let right = 0; right &lt; a.length; right++) {
+  add(a[right]);
+  while (!valid()) remove(a[left++]);
+  best = Math.max(best, right - left + 1);  // the window is valid here
+}</code></pre>
+<h3>Variable size: shortest</h3>
+<p>Here you record <b>while</b> the window is valid, and shrink to look for a smaller one. The smallest subarray with a sum of at least <code>target</code>, for positive numbers:</p>
+<pre><code>function minLength(target, a) {
+  let left = 0, sum = 0, best = Infinity;
+  for (let right = 0; right &lt; a.length; right++) {
+    sum += a[right];
+    while (sum &gt;= target) {
+      best = Math.min(best, right - left + 1);
+      sum -= a[left++];
+    }
+  }
+  return best === Infinity ? 0 : best;
+}</code></pre>
+<p>The same in Python:</p>
+<pre><code>def min_length(target, a):
+    left = total = 0
+    best = float("inf")
+    for right, x in enumerate(a):
+        total += x
+        while total &gt;= target:
+            best = min(best, right - left + 1)
+            total -= a[left]
+            left += 1
+    return 0 if best == float("inf") else best</code></pre>
+<h3>What the window remembers</h3>
+<div class="tbl"><table><thead><tr><th>Question</th><th>Keep</th></tr></thead><tbody><tr><td>Sum of a stretch</td><td>A number</td></tr><tr><td>No repeated characters</td><td>A set, or a map to the last index</td></tr><tr><td>At most k different values</td><td>A map of counts</td></tr><tr><td>Contains all letters of a word</td><td>A map of what's still missing</td></tr></tbody></table></div>
+<h3>When it doesn't work</h3>
+<p>The window relies on a promise: growing pushes the rule one way, and shrinking pushes it the other way. With <b>negative numbers</b>, adding an item can lower the sum, so the promise breaks. Use prefix sums with a hash map there.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using a window for sums with negative numbers</b><p>Growing no longer means a larger sum. Use prefix sums.</p></div><div class="pit"><b>Recording at the wrong moment</b><p>For the longest, record after the shrinking. For the shortest, record inside it.</p></div><div class="pit"><b>Using if instead of while to shrink</b><p>One step may not be enough to make the window valid again.</p></div><div class="pit"><b>Keeping zero counts in a map</b><p><code>map.size</code> then counts values that have left. Delete a key when its count reaches 0.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why is a sliding window O(n)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Every item enters the window once and leaves at most once, so the two pointers make at most 2n moves together, even though one loop sits inside the other.</p></div></details><details class="iq"><summary><span>What's the difference between finding the longest and the shortest window?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For the longest, I shrink until the window is valid and then record it. For the shortest, I record while it's valid and keep shrinking to find a smaller one.</p></div></details><details class="iq"><summary><span>Why doesn't a sliding window work for a target sum with negative numbers?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>It needs the sum to grow when the window grows. With negative numbers the sum can fall, so I can't tell which end to move. Prefix sums with a hash map solve it in O(n).</p></div></details><details class="iq"><summary><span>How do you find the longest substring with at most k different characters?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I keep a map of counts for the window. When it has more than k keys, I move the left edge, reduce that count and delete the key at zero. Then I record the length. It's O(n) time and O(k) space.</p></div></details><details class="iq"><summary><span>How do you find the best sum of k neighbours?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I add up the first k items, then slide: add the new item and subtract the one that leaves. Each step is O(1), so the total is O(n), not O(n·k).</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Arrays and Strings mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="arrays">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A stretch of neighbours suggests a window.</li><li>Longest: record after shrinking. Shortest: record while shrinking.</li><li>Update for the item that enters and the one that leaves, nothing else.</li><li>Sum windows need non-negative numbers.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-js-longest-substring/">Longest substring without repeating characters</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-min-subarray-len/">Smallest subarray with a given sum</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-twoptr/"><span>Previous lesson</span><b>Two pointers</b></a><a href="../al-prefix/"><span>Next lesson</span><b>Prefix sums</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Arrays and Strings</h2><ul><li><a href="../al-hash/">Hash maps and sets: count, group and find pairs</a></li><li><a href="../al-twoptr/">Two pointers</a></li><li><a href="../al-prefix/">Prefix sums</a></li><li><a href="../al-inplace/">Changing an array in place</a></li><li><a href="../al-strings/">String problems: characters, substrings and building</a></li><li><a href="../questions-arrays/">Arrays and Strings interview questions</a></li><li><a href="../quiz-arrays/">Arrays and Strings quiz</a></li><li><a href="../cards-arrays/">Arrays and Strings flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

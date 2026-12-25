@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fastify vs Express: Schemas, Hooks and Plugins</title>
+<meta name="description" content="What makes Fastify different from Express: schemas that validate input and filter output, hooks with fixed places, scoped plugins and inject.">
+<link rel="canonical" href="./fs-core/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fs-core">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Fastify vs Express: Schemas, Hooks and Plugins">
+<meta property="og:description" content="What makes Fastify different from Express: schemas that validate input and filter output, hooks with fixed places, scoped plugins and inject.">
+<meta property="og:url" content="./fs-core/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fastify vs Express: Schemas, Hooks and Plugins">
+<meta name="twitter:description" content="What makes Fastify different from Express: schemas that validate input and filter output, hooks with fixed places, scoped plugins and inject.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Express and Fastify","item":"./express/"},{"@type":"ListItem","position":4,"name":"Fastify: schemas, hooks and plugins","item":"./fs-core/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Fastify: schemas, hooks and plugins","description":"What makes Fastify different from Express: schemas that validate input and filter output, hooks with fixed places, scoped plugins and inject.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./fs-core/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#047b93">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Fastify</span></nav><h1>Fastify: schemas, hooks and plugins</h1><p class="lmeta"><span>Lesson 6 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Fastify comes up as "have you used anything besides Express?" Three ideas make it different: schemas, hooks with fixed places, and plugins with their own scope.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Express is one <b>long corridor</b> that everyone walks through. Fastify is a <b>building with rooms</b>. What you install in one room (a plugin) is only there, unless you put it in the hallway.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A schema does two jobs</h3>
+<pre><code>import Fastify from 'fastify';
+
+export function build() {
+  const app = Fastify();
+
+  app.post('/users', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['email'],
+        properties: { email: { type: 'string', format: 'email' }, age: { type: 'integer', minimum: 18 } },
+      },
+      response: {
+        201: { type: 'object', properties: { id: { type: 'integer' }, email: { type: 'string' } } },
+      },
+    },
+  }, async (req, reply) =&gt; {
+    reply.code(201);
+    return { id: 1, ...req.body, passwordHash: 'never sent' };
+  });
+
+  return app;
+}</code></pre>
+<ol><li><b>Validation</b>: a wrong body gets a 400 before your code runs.</li><li><b>Serialization</b>: only fields in the response schema are sent. That's faster than <code>JSON.stringify</code>, and <code>passwordHash</code> can't leak.</li></ol>
+<p>Handlers <b>return</b> the answer. You don't call <code>res.json()</code>.</p>
+<h3>Hooks</h3>
+<div class="tbl"><table><thead><tr><th>Hook</th><th>Typical use</th></tr></thead><tbody><tr><td><code>onRequest</code></td><td>Authentication, before the body is read</td></tr><tr><td><code>preValidation</code></td><td>Change the input before the check</td></tr><tr><td><code>preHandler</code></td><td>Permissions that need the checked body</td></tr><tr><td><code>onSend</code></td><td>Change the finished answer</td></tr><tr><td><code>onResponse</code></td><td>Metrics</td></tr></tbody></table></div>
+<h3>Plugins have a scope</h3>
+<pre><code>export function buildWithPlugins() {
+  const app = Fastify();
+  app.register(async admin =&gt; {
+    admin.addHook('onRequest', async (req, reply) =&gt; {
+      if (req.headers['x-key'] !== 'secret') return reply.code(401).send({ error: 'No key' });
+    });
+    admin.get('/stats', async () =&gt; ({ users: 2 }));
+  }, { prefix: '/admin' });
+  app.get('/health', async () =&gt; ({ ok: true }));
+  return app;
+}</code></pre>
+<p>The hook protects only <code>/admin</code>. To share a decorator or hook with the rest of the app, wrap the plugin in <code>fastify-plugin</code>.</p>
+<h3>Tests</h3>
+<pre><code>const res = await build().inject({ method: 'POST', url: '/users', payload: { email: 'a@b.in' } });
+console.log(res.statusCode, res.json());</code></pre>
+<p><code>inject</code> runs the request without a network port.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A field is missing in the answer</b><p>It isn't in the response schema. That's the protection working.</p></div><div class="pit"><b>Calling <code>reply.send()</code> and returning a value</b><p>In an async handler, do one of them. Return <code>reply</code> if you've already sent.</p></div><div class="pit"><b>A decorator isn't found outside its plugin</b><p>Plugins are closed. Use <code>fastify-plugin</code> to open one.</p></div><div class="pit"><b>Choosing it only for benchmarks</b><p>With a database call of 5 ms, the framework is rarely what's slow.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Express vs Fastify?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Express has the largest number of examples and packages. Fastify has validation and fast serialization from schemas, hooks in fixed places, plugin scopes and logging built in. I'd take Fastify for a new API and keep Express where it works.</p></div></details><details class="iq"><summary><span>Why is Fastify faster?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It compiles the schemas into functions for checking and for writing JSON, and it has a fast router. The difference matters with many small requests.</p></div></details><details class="iq"><summary><span>What is encapsulation in Fastify?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Hooks, decorators and routes registered in a plugin are visible only there and in its children. <code>fastify-plugin</code> removes that border.</p></div></details><details class="iq"><summary><span>Why declare a response schema?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It makes the output faster, documents it and drops every field that isn't listed.</p></div></details><details class="iq"><summary><span>How do you use Express middleware in Fastify?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>@fastify/express</code> or <code>@fastify/middie</code>, mainly as a step during a migration.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>The schema checks the input and filters the output.</li><li>Return the answer from the handler.</li><li>Hooks have fixed places.</li><li>Plugins are closed by default.</li><li>Test with <code>inject</code>.</li></ol></div></div></section><nav class="pnav"><a href="../ex-structure/"><span>Previous lesson</span><b>Structure and testing of an Express app</b></a><a href="../ex-output/"><span>Next lesson</span><b>What does this server answer?</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-app/">Express basics: routing, requests and responses</a></li><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-security/">Cookies, CORS and secure defaults</a></li><li><a href="../ex-structure/">Structure and testing of an Express app</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

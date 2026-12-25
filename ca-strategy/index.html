@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Web Caching Strategy for Frontend Apps</title>
+<meta name="description" content="A caching policy for production web apps: hashed file names, immutable, making sure users get a new deploy, and caching API responses safely.">
+<link rel="canonical" href="./ca-strategy/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ca-strategy">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Production Web Caching Strategy for Frontend Apps">
+<meta property="og:description" content="A caching policy for production web apps: hashed file names, immutable, making sure users get a new deploy, and caching API responses safely.">
+<meta property="og:url" content="./ca-strategy/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Production Web Caching Strategy for Frontend Apps">
+<meta name="twitter:description" content="A caching policy for production web apps: hashed file names, immutable, making sure users get a new deploy, and caching API responses safely.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Caching","item":"./caching/"},{"@type":"ListItem","position":4,"name":"A production caching recipe","item":"./ca-strategy/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"A production caching recipe","description":"A caching policy for production web apps: hashed file names, immutable, making sure users get a new deploy, and caching API responses safely.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./ca-strategy/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d02e68">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../caching/">Caching</a><span>/</span><span>HTTP and CDN caching</span></nav><h1>A production caching recipe</h1><p class="lmeta"><span>Lesson 3 of 10</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Turning header knowledge into a deployable policy is what leads actually do. Interviewers ask how you'd cache a typical SPA or SSR app so deployments are instant and safe.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of the HTML as a <b>restaurant menu</b> and assets as <b>dishes with batch numbers</b>. The menu is reprinted often and always checked (short or revalidated cache); dishes with a batch number never change, so they can be stored forever. A new menu simply points to new batch numbers.</p></div></div><h2 class="lh">How it works</h2><div class="prose">
+<pre><code># Hashed static assets: main.3f9a1c.js, logo.8b2e.svg
+Cache-Control: public, max-age=31536000, immutable
+
+# HTML documents: always check, so new deploys show up
+Cache-Control: no-cache          # with an ETag, so the answer is usually a cheap 304
+
+# Personalised API JSON
+Cache-Control: private, no-cache   # or no-store if it’s sensitive
+
+# Public API / ISR page at the CDN
+Cache-Control: public, s-maxage=60, stale-while-revalidate=300</code></pre>
+<ul>
+<li><b>Cache busting</b> through content hashes in filenames is the key idea. A new deploy produces new URLs, so assets can be cached forever. Only the HTML, which references them, needs revalidating.</li>
+<li>Never give HTML a long max-age. Users would keep loading old HTML that points at deleted chunks, the "ChunkLoadError after deploy" bug. Handle that error by reloading once.</li>
+<li>Purge the CDN, or use cache tags (Next.js <code>revalidateTag</code>), when content changes ahead of its TTL.</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Caching index.html for a long time</b><p>Users won’t see new deployments.</p></div><div class="pit"><b>Deleting old assets on deploy</b><p>Open tabs still reference them; keep previous versions for a while.</p></div><div class="pit"><b>Different policies across CDN and origin</b><p>Make sure CDN rules don’t override your headers unexpectedly.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Describe a caching policy for a production web app.<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Hashed static assets (JS, CSS, fonts, images): public, max-age=31536000, immutable, served from a CDN. HTML: no-cache with ETag (or a short s-maxage plus stale-while-revalidate at the CDN, purged on deploy). APIs: private or no-store for user data; short public caching with SWR for public data. Service worker file itself: no-cache. Keep old assets available after deploys.</p></div></details><details class="iq"><summary><span>How do you make sure users get a new deploy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Content-hashed filenames for assets, revalidated or short-lived HTML, CDN purge on deploy, and a service worker update flow (skipWaiting with a "new version available" prompt). Handle chunk-load errors by reloading once.</p></div></details><details class="iq"><summary><span>Why put hashes in file names instead of using a query string?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A new file name is a new cache entry everywhere, and old and new versions can exist side by side during a deployment. Query strings are ignored by some caches, and the old file is overwritten.</p></div></details><details class="iq"><summary><span>What does immutable do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It tells the browser not to revalidate the file while it's fresh, even when the user reloads. It's right for hashed assets with a lifetime of one year.</p></div></details><details class="iq"><summary><span>How would you cache API responses?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Personal data: <code>private, no-cache</code> with an ETag, or <code>no-store</code> if sensitive. Public data that changes slowly: <code>s-maxage</code> with <code>stale-while-revalidate</code> at the CDN. Add a client cache to avoid repeated requests.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Caching mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="caching">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Immutable, long caching for hashed assets.</li><li>Revalidated or short-lived HTML.</li><li>Private or no-store for personal API data.</li><li>Purge CDN HTML on deploy; keep old assets.</li><li>Handle chunk-load errors after deploys.</li></ol></div></div></section><nav class="pnav"><a href="../ca-http/"><span>Previous lesson</span><b>HTTP caching headers</b></a><a href="../ca-cdn/"><span>Next lesson</span><b>CDNs in depth</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Caching</h2><ul><li><a href="../ca-layers/">The cache layers</a></li><li><a href="../ca-http/">HTTP caching headers</a></li><li><a href="../ca-cdn/">CDNs in depth</a></li><li><a href="../ca-hints/">Prefetching and speculative loading</a></li><li><a href="../ca-sw/">Service worker strategies</a></li><li><a href="../ca-pwa/">Progressive Web Apps</a></li><li><a href="../ca-app/">Application-level caching</a></li><li><a href="../ca-next/">Caching in the Next.js App Router</a></li><li><a href="../ca-memo/">Invalidation strategies and LRU caches</a></li><li><a href="../questions-caching/">Caching interview questions</a></li><li><a href="../quiz-caching/">Caching quiz</a></li><li><a href="../cards-caching/">Caching flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

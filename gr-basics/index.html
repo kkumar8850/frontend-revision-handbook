@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Representation: Adjacency List vs Matrix</title>
+<meta name="description" content="Store a graph for an interview: edge lists, adjacency lists and matrices, directed and weighted edges, and grids as implicit graphs, in JS and Python.">
+<link rel="canonical" href="./gr-basics/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gr-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Graph Representation: Adjacency List vs Matrix">
+<meta property="og:description" content="Store a graph for an interview: edge lists, adjacency lists and matrices, directed and weighted edges, and grids as implicit graphs, in JS and Python.">
+<meta property="og:url" content="./gr-basics/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Graph Representation: Adjacency List vs Matrix">
+<meta name="twitter:description" content="Store a graph for an interview: edge lists, adjacency lists and matrices, directed and weighted edges, and grids as implicit graphs, in JS and Python.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"./graphs/"},{"@type":"ListItem","position":4,"name":"Graphs: adjacency lists, matrices and edge lists","item":"./gr-basics/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Graphs: adjacency lists, matrices and edge lists","description":"Store a graph for an interview: edge lists, adjacency lists and matrices, directed and weighted edges, and grids as implicit graphs, in JS and Python.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./gr-basics/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#3d5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../graphs/">Graphs</a><span>/</span><span>Building and walking</span></nav><h1>Graphs: adjacency lists, matrices and edge lists</h1><p class="lmeta"><span>Lesson 1 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many interview questions are graph questions in disguise: friends of friends, course prerequisites, routes between cities, islands on a map. Before you can run BFS or DFS, you have to turn the input into something you can walk. Choosing the right representation takes a minute and saves the rest of the round.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A graph is a <b>city map</b>. The places are nodes and the roads are edges. A one-way street is a directed edge, and a road with a length is a weighted edge. An adjacency list is the set of roads that leave each place, like the signposts at a crossroads.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The words you need</h3>
+<ul><li>A <b>node</b> (or vertex) is a thing. An <b>edge</b> connects two nodes.</li><li><b>Undirected</b>: the edge works both ways, like a friendship. <b>Directed</b>: it has one direction, like "course A must come before course B".</li><li><b>Weighted</b>: each edge carries a number, such as a distance, a time or a cost.</li><li><b>V</b> is the number of nodes and <b>E</b> the number of edges. Graph complexity is written with both, such as O(V + E).</li><li>A <b>cycle</b> is a path that comes back to where it started. A directed graph with no cycle is a <b>DAG</b> (directed acyclic graph).</li><li>A graph can have several <b>connected components</b>: groups of nodes with no edges between the groups.</li></ul>
+<h3>Three ways to store a graph</h3>
+<p>Inputs usually arrive as an <b>edge list</b>: <code>[[0, 1], [1, 2], [2, 0], [3, 4]]</code>. It's easy to read, but finding the neighbours of one node means scanning every edge.</p>
+<p>An <b>adjacency list</b> keeps, for each node, the nodes it connects to. This is what you build in almost every question.</p>
+<p>An <b>adjacency matrix</b> is a V × V table where <code>m[a][b]</code> is 1 (or the weight) when there's an edge from a to b.</p>
+<div class="tbl"><table><thead><tr><th></th><th>Space</th><th>Is a-b an edge?</th><th>Neighbours of a</th></tr></thead><tbody><tr><td>Edge list</td><td>O(E)</td><td>O(E)</td><td>O(E)</td></tr><tr><td>Adjacency list</td><td>O(V + E)</td><td>O(degree of a)</td><td>O(degree of a)</td></tr><tr><td>Adjacency matrix</td><td>O(V²)</td><td>O(1)</td><td>O(V)</td></tr></tbody></table></div>
+<h3>Building an adjacency list</h3>
+<pre><code>function buildGraph(n, edges, directed = false) {
+  const adj = Array.from({ length: n }, () =&gt; []);   // not new Array(n).fill([])
+  for (const [a, b] of edges) {
+    adj[a].push(b);
+    if (!directed) adj[b].push(a);                   // undirected: both ways
+  }
+  return adj;
+}
+
+buildGraph(5, [[0, 1], [1, 2], [2, 0], [3, 4]]);
+// [[1, 2], [0, 2], [1, 0], [4], [3]]</code></pre>
+<p><code>new Array(n).fill([])</code> puts the <b>same</b> array in every slot, so every node would share one list of neighbours. <code>Array.from</code> creates a new array for each.</p>
+<p>When the nodes are names rather than numbers 0 to n − 1, use a Map. In Python, <code>defaultdict(list)</code> creates the list the first time a node is seen:</p>
+<pre><code>from collections import defaultdict
+
+def build_graph(edges, directed=False):
+    adj = defaultdict(list)
+    for a, b in edges:
+        adj[a].append(b)
+        if not directed:
+            adj[b].append(a)
+    return adj</code></pre>
+<p>For a weighted graph, store pairs: <code>adj[a].push([b, w])</code>.</p>
+<h3>A grid is a graph too</h3>
+<p>In a grid, every cell is a node, and its neighbours are the cells up, down, left and right. You don't build an adjacency list: the neighbours are worked out when you need them. A directions array keeps the code short, and a bounds check keeps you inside the grid:</p>
+<pre><code>const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function neighbours(grid, r, c) {
+  const out = [];
+  for (const [dr, dc] of DIRS) {
+    const nr = r + dr, nc = c + dc;
+    if (nr &gt;= 0 &amp;&amp; nr &lt; grid.length &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; grid[0].length) out.push([nr, nc]);
+  }
+  return out;
+}</code></pre>
+<p>A grid of R rows and C columns has V = R·C nodes and at most 4 edges from each, so E is O(R·C) too. Walking all of it costs O(R·C). Some questions allow diagonal moves: then the array has 8 directions.</p>
+<h3>Which one to use</h3>
+<ul><li><b>Adjacency list</b>: the default. Most real graphs are <b>sparse</b> (E far smaller than V²), and BFS, DFS and Dijkstra all keep asking "what are my neighbours?".</li><li><b>Adjacency matrix</b>: small or <b>dense</b> graphs, or when you often ask whether one particular edge exists. With 10,000 nodes it already needs 100 million cells.</li><li><b>Edge list</b>: when you handle the edges one by one, as union-find and Kruskal's algorithm do, or sort them by weight.</li><li><b>Implicit graph</b>: grids, word ladders and puzzle states. Work out the neighbours on the fly instead of building anything.</li></ul>
+<h3>Questions to ask before you code</h3>
+<ol><li>Is it directed or undirected? Edge lists often leave this to you.</li><li>Are there weights? Can they be negative?</li><li>Are the nodes numbered 0 to n − 1, 1 to n, or named?</li><li>Can there be several components, self-loops or repeated edges?</li></ol>
+<p><b>n = 4, edges [[1, 2], [2, 3], [3, 4]], nodes numbered from 1. What goes wrong with an array of size 4?</b></p>
+<details class="ans"><summary>Show the answer</summary><p>Node 4 has no slot, because the indexes only go up to 3. Make the array n + 1 long and ignore index 0, or subtract 1 from every node as you read the edges.</p></details></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Filling an array with one shared list</b><p><code>new Array(n).fill([])</code> gives every node the same array. Use <code>Array.from({ length: n }, () =&gt; [])</code>, or <code>[[] for _ in range(n)]</code> in Python.</p></div><div class="pit"><b>Adding an undirected edge only once</b><p>Then node b never sees node a, and a search misses part of the graph. Push both directions.</p></div><div class="pit"><b>Forgetting nodes with no edges</b><p>They don't appear in the edge list, but they still count as components. Create a slot for every node from 0 to n − 1.</p></div><div class="pit"><b>Using a matrix for a large sparse graph</b><p>V² cells for 100,000 nodes don't fit in memory. Use an adjacency list.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you represent a graph in an interview?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>I'd build an adjacency list from the edge list: an array of arrays when the nodes are numbered 0 to n − 1, or a Map when they're names. It takes O(V + E) space and gives each node's neighbours directly, which is what BFS, DFS and Dijkstra need.</p></div></details><details class="iq"><summary><span>When would you choose an adjacency matrix?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the graph is small or dense, or when I need to check a single edge in O(1). It costs O(V²) space, and listing a node's neighbours takes O(V), so for large sparse graphs I'd use a list.</p></div></details><details class="iq"><summary><span>How do you treat a grid as a graph?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each cell is a node and its neighbours are the four cells next to it. I don't build the edges: I loop over a directions array and check the bounds. With R rows and C columns, a full walk is O(R·C).</p></div></details><details class="iq"><summary><span>What do V and E mean in O(V + E)?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>V is the number of nodes and E the number of edges. A traversal visits every node once and looks at every edge once (twice in an undirected graph), so the cost grows with both. In a dense graph E can be close to V², so I say which case I expect.</p></div></details><details class="iq"><summary><span>What's the difference between a directed and an undirected graph in code?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>In an undirected graph I add each edge in both directions to the adjacency list. In a directed graph I add it once, from source to target. Getting this wrong is a common bug, so I ask about it before I code.</p></div></details><details class="iq"><summary><span>How do you store a weighted graph?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>In the adjacency list I store pairs of neighbour and weight, such as <code>[b, w]</code>. In a matrix the cell holds the weight, with Infinity or another marker where there's no edge. The space stays O(V + E) for the list and O(V²) for the matrix.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Graphs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="graphs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Most inputs are edge lists. Turn them into an adjacency list first.</li><li>Undirected edges go into the list in both directions.</li><li>A grid is an implicit graph: a directions array and a bounds check.</li><li>A list for sparse graphs, a matrix for small dense ones, edges for union-find.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-num-islands/">Number of islands</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../graphs/"><span>Back to</span><b>Graphs</b></a><a href="../gr-traverse/"><span>Next lesson</span><b>BFS and DFS on graphs and grids</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Graphs</h2><ul><li><a href="../gr-traverse/">BFS and DFS on graphs and grids</a></li><li><a href="../gr-shortest/">Shortest paths: BFS, multi-source BFS and Dijkstra</a></li><li><a href="../gr-topo/">Topological sort and cycle detection</a></li><li><a href="../gr-union/">Union-find: connected components and redundant edges</a></li><li><a href="../gr-patterns/">Graph problems in disguise</a></li><li><a href="../questions-graphs/">Graphs interview questions</a></li><li><a href="../quiz-graphs/">Graphs quiz</a></li><li><a href="../cards-graphs/">Graphs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

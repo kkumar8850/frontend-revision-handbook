@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Output Questions: Predict What It Logs</title>
+<meta name="description" content="Predict what React logs or how many times it renders: batching, effect order, Strict Mode double logs and keys. Short snippets with explained answers.">
+<link rel="canonical" href="./re-output/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-output">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="React Output Questions: Predict What It Logs">
+<meta property="og:description" content="Predict what React logs or how many times it renders: batching, effect order, Strict Mode double logs and keys. Short snippets with explained answers.">
+<meta property="og:url" content="./re-output/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React Output Questions: Predict What It Logs">
+<meta name="twitter:description" content="Predict what React logs or how many times it renders: batching, effect order, Strict Mode double logs and keys. Short snippets with explained answers.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"React","item":"./react/"},{"@type":"ListItem","position":4,"name":"Predict the output: React snippets","item":"./re-output/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Predict the output: React snippets","description":"Predict what React logs or how many times it renders: batching, effect order, Strict Mode double logs and keys. Short snippets with explained answers.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./re-output/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#097a9f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Interview practice</span></nav><h1>Predict the output: React snippets</h1><p class="lmeta"><span>Lesson 33 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many rounds include a short React snippet and the question "what does this log?" or "how many times does it render?". These check batching, closures, effects and keys far better than definitions do.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Read a snippet like a <b>referee watching a replay in slow motion</b>: first the render (what does each variable hold right now?), then the commit, then the effects from child to parent, and only then the next render.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>Work out each answer before you read it.</p>
+<h3>1. Three updates, one click</h3>
+<pre><code>const [n, setN] = useState(0);
+const onClick = () =&gt; {
+  setN(n + 1);
+  setN(n =&gt; n + 1);
+  setN(n + 1);
+  console.log(n);
+};</code></pre>
+<p>Logs <code>0</code>, and then <code>n</code> becomes <b>1</b>. React goes through the queue: set to 1, add 1 (gives 2), then set to 1, because <code>n + 1</code> uses the snapshot, where <code>n</code> is 0.</p>
+<h3>2. Order of logs</h3>
+<pre><code>function App() {
+  console.log('render');
+  useEffect(() =&gt; { console.log('effect'); return () =&gt; console.log('cleanup'); });
+  useLayoutEffect(() =&gt; console.log('layout'));
+  return null;
+}</code></pre>
+<p>On mount: <code>render</code>, <code>layout</code>, <code>effect</code>. On the next render: <code>render</code>, <code>layout</code>, <code>cleanup</code>, <code>effect</code>. (Strict Mode adds extra calls in development.)</p>
+<h3>3. Parent and child effects</h3>
+<pre><code>function Child() { useEffect(() =&gt; console.log('child')); return null; }
+function Parent() { useEffect(() =&gt; console.log('parent')); return &lt;Child /&gt;; }</code></pre>
+<p><code>child</code>, then <code>parent</code>. Effects run from the inside out.</p>
+<h3>4. The stuck interval</h3>
+<pre><code>const [s, setS] = useState(0);
+useEffect(() =&gt; {
+  const t = setInterval(() =&gt; setS(s + 1), 1000);
+  return () =&gt; clearInterval(t);
+}, []);</code></pre>
+<p>The screen shows 1 and stays there. The callback captured <code>s</code> as 0, so it sets 1 again and again. Fix: <code>setS(s =&gt; s + 1)</code>.</p>
+<h3>5. Same value</h3>
+<pre><code>const [user, setUser] = useState({ name: 'Asha' });
+const onClick = () =&gt; { user.name = 'Ravi'; setUser(user); };</code></pre>
+<p>Nothing changes on screen. The reference is the same, so React skips the update. If something else renders the component later, "Ravi" suddenly appears.</p>
+<h3>6. The zero</h3>
+<pre><code>const items = [];
+return &lt;div&gt;{items.length &amp;&amp; &lt;List items={items} /&gt;}&lt;/div&gt;;</code></pre>
+<p>It displays <b>0</b>. <code>0 &amp;&amp; x</code> is 0, and React renders numbers. Use <code>items.length &gt; 0 &amp;&amp;</code>.</p>
+<h3>7. Await in a handler</h3>
+<pre><code>const onClick = async () =&gt; {
+  setA(1);
+  await save();
+  setB(1);
+  setC(1);
+};</code></pre>
+<p>Two renders: one for <code>setA</code>, and one for <code>setB</code> and <code>setC</code> together. Since React 18, updates after an <code>await</code> are batched too.</p>
+<h3>8. New component type</h3>
+<pre><code>function App() {
+  const [n, setN] = useState(0);
+  const Field = () =&gt; &lt;input /&gt;;
+  return &lt;&gt;&lt;button onClick={() =&gt; setN(n + 1)}&gt;{n}&lt;/button&gt;&lt;Field /&gt;&lt;/&gt;;
+}</code></pre>
+<p>Text typed into the input disappears on each click. <code>Field</code> is a new function every time, so React sees a different type and remounts it. Define it outside.</p>
+<h3>9. Same position, different meaning</h3>
+<pre><code>{isLogin ? &lt;input placeholder="Email" /&gt; : &lt;input placeholder="Phone" /&gt;}</code></pre>
+<p>Typed text <b>stays</b> when <code>isLogin</code> changes, because it's the same type in the same position. Give each a different <code>key</code> to reset it.</p>
+<h3>10. Memo with children</h3>
+<pre><code>const Box = memo(function Box({ children }) { console.log('Box'); return &lt;div&gt;{children}&lt;/div&gt;; });
+&lt;Box&gt;&lt;span&gt;Hi&lt;/span&gt;&lt;/Box&gt;</code></pre>
+<p><code>Box</code> logs every time the parent renders. <code>&lt;span&gt;</code> creates a new element object on each render, so the <code>children</code> prop is always different.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Answering before tracing</b><p>Write down the value of each variable for this render, then the queue of updates.</p></div><div class="pit"><b>Forgetting Strict Mode</b><p>In development, components render twice and effects run an extra cycle. Say which mode you assume.</p></div><div class="pit"><b>Mixing React 17 and 18 rules</b><p>Before 18, updates after <code>await</code> or in timers weren't batched.</p></div><div class="pit"><b>Ignoring references</b><p>Objects, arrays, functions and elements created in render are always new.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why does setCount(count + 1) three times add only one?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Each call uses the same <code>count</code> from the current render, so all three set the same value. Use <code>setCount(c =&gt; c + 1)</code> to build on the previous result.</p></div></details><details class="iq"><summary><span>In what order do effects run for nested components?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Children first, then parents. All layout effects run before the browser paints, and normal effects afterwards. Cleanups of the previous render run before the new effects.</p></div></details><details class="iq"><summary><span>How many times does a component render when you call two setters after an await?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Once in React 18 and later, because of automatic batching. In React 17 it rendered twice, since batching only worked inside event handlers.</p></div></details><details class="iq"><summary><span>Why does a component log twice in development?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Strict Mode renders components twice to reveal impure code, and runs effects, cleanup and effects again on mount. It doesn't happen in production.</p></div></details><details class="iq"><summary><span>Why does typed text survive when a conditional shows a different input?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>React matches by type and position. Both branches return an <code>input</code> in the same place, so the DOM node and its value are reused. Different keys make them separate.</p></div></details><details class="iq"><summary><span>A useEffect without a dependency array: when does it run?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>After every render of the component. With an empty array it runs after the first one, and with dependencies when one of them has changed.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a React mock interview with your voice.</p><a class="cta" href="../react-mock-interview/" data-mock="react">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>State is a snapshot for each render.</li><li>Updaters build on the queue, and plain values replace it.</li><li>Effects run child to parent.</li><li>Same type in the same position keeps its state.</li><li>New references defeat memo.</li></ol></div></div></section><nav class="pnav"><a href="../re-security/"><span>Previous lesson</span><b>Security in React apps</b></a><a href="../re-machine/"><span>Next lesson</span><b>Machine coding round: approach and practice</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-class/">Class components and lifecycle methods</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-context/">Context in depth</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-query/">TanStack Query in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-new/">What's new: React 19.2 and 19.3</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../re-solved/">Solved machine coding: search, infinite scroll and modal</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

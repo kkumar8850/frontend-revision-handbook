@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Increasing Subsequence and Palindrome DP</title>
+<meta name="description" content="Longest increasing subsequence in O(n²) and O(n log n) with binary search, plus longest palindromic substring and subsequence, explained for interviews.">
+<link rel="canonical" href="./dp-lis/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dp-lis">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Longest Increasing Subsequence and Palindrome DP">
+<meta property="og:description" content="Longest increasing subsequence in O(n²) and O(n log n) with binary search, plus longest palindromic substring and subsequence, explained for interviews.">
+<meta property="og:url" content="./dp-lis/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Longest Increasing Subsequence and Palindrome DP">
+<meta name="twitter:description" content="Longest increasing subsequence in O(n²) and O(n log n) with binary search, plus longest palindromic substring and subsequence, explained for interviews.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"./dp/"},{"@type":"ListItem","position":4,"name":"Subsequences and palindromes: LIS and longest palindrome","item":"./dp-lis/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Subsequences and palindromes: LIS and longest palindrome","description":"Longest increasing subsequence in O(n²) and O(n log n) with binary search, plus longest palindromic substring and subsequence, explained for interviews.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./dp-lis/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a63c8a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dp/">Dynamic Programming</a><span>/</span><span>Classic families</span></nav><h1>Subsequences and palindromes: LIS and longest palindrome</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>The longest increasing subsequence is the DP question with a famous follow-up: "can you do better than O(n²)?". Palindrome questions test whether you know when a DP table is the right tool and when a simpler idea beats it.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>LIS with binary search is <b>the card game patience</b>. You deal cards one by one onto piles. A card goes on the leftmost pile whose top card is at least as large, or starts a new pile on the right. However the game goes, the number of piles at the end is the length of the longest increasing run.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Substring or subsequence changes the state</h3>
+<p>For a <b>substring</b>, the state usually means "ending exactly here", because the run must be unbroken. For a <b>subsequence</b>, items can be skipped, so a state can look back at any earlier position. Both ideas appear in this lesson.</p>
+<h3>LIS in O(n²)</h3>
+<p><code>lis[i]</code> is the length of the longest strictly increasing subsequence that <b>ends at</b> <code>nums[i]</code>. It extends the best run that ends at a smaller, earlier number:</p>
+<pre><code>function lengthOfLIS(nums) {
+  const lis = new Array(nums.length).fill(1);
+  for (let i = 0; i &lt; nums.length; i++)
+    for (let j = 0; j &lt; i; j++)
+      if (nums[j] &lt; nums[i]) lis[i] = Math.max(lis[i], lis[j] + 1);
+  return nums.length ? Math.max(...lis) : 0;
+}                                           // [10, 9, 2, 5, 3, 7, 101, 18] -&gt; 4</code></pre>
+<p>The answer is the <b>largest</b> entry, not the last one: the best run doesn't have to end at the last number. To rebuild the run itself, store for each i the j it came from, and follow those links back.</p>
+<h3>LIS in O(n log n)</h3>
+<p>Keep <code>tails[k]</code>: the smallest number that ends an increasing run of length k + 1 seen so far. A smaller tail is always better, because more numbers can follow it. <code>tails</code> stays sorted, so for each number, binary search the first tail that is at least as large and replace it. If there's none, append.</p>
+<pre><code>from bisect import bisect_left
+
+def length_of_lis(nums):
+    tails = []
+    for x in nums:
+        k = bisect_left(tails, x)
+        if k == len(tails):
+            tails.append(x)          # extends the longest run
+        else:
+            tails[k] = x             # a run of length k + 1 can now end lower
+    return len(tails)</code></pre>
+<p>For <code>[10, 9, 2, 5, 3, 7, 101, 18]</code>, tails goes <code>[10]</code>, <code>[9]</code>, <code>[2]</code>, <code>[2, 5]</code>, <code>[2, 3]</code>, <code>[2, 3, 7]</code>, <code>[2, 3, 7, 101]</code>, <code>[2, 3, 7, 18]</code>. The length is 4.</p>
+<p>Two details matter:</p>
+<ul><li><code>tails</code> isn't a real subsequence of the input, only its length is meaningful. Here it happens to be one, but <code>[3, 4, 1]</code> ends with tails <code>[1, 4]</code>, which isn't a subsequence.</li><li><code>bisect_left</code> (first tail at least x) gives a <b>strictly</b> increasing run. For non-decreasing, use <code>bisect_right</code> (first tail greater than x).</li></ul>
+<p>The same trick solves Russian doll envelopes: sort by width ascending and, for equal widths, height descending, then run LIS on the heights.</p>
+<h3>Longest palindromic substring</h3>
+<p>The strings lesson expands around every centre: each character, and each gap for even lengths. That's O(n²) time and O(1) space. The DP version uses <code>pal[i][j]</code>, true if <code>s[i..j]</code> is a palindrome:</p>
+<pre><code>pal[i][j] = s[i] === s[j] &amp;&amp; (j - i &lt; 2 || pal[i + 1][j - 1])</code></pre>
+<p><code>pal[i][j]</code> reads <code>pal[i + 1][j - 1]</code>, a shorter string inside it, so fill by increasing length, or with i going down from the end. It's also O(n²) time, but O(n²) space. In an interview, expanding around centres is the better answer. Mention the table if asked about DP, and Manacher's algorithm for O(n).</p>
+<h3>Longest palindromic subsequence</h3>
+<p>Now letters can be skipped. <code>dp[i][j]</code> is the length of the longest palindromic subsequence inside <code>s[i..j]</code>:</p>
+<ul><li><code>s[i] === s[j]</code>: both ends can be used, <code>dp[i + 1][j - 1] + 2</code>.</li><li>Otherwise: drop one end, <code>max(dp[i + 1][j], dp[i][j - 1])</code>.</li><li>One letter: <code>dp[i][i] = 1</code>.</li></ul>
+<pre><code>function longestPalindromeSubseq(s) {
+  const n = s.length, dp = Array.from({ length: n }, () =&gt; new Array(n).fill(0));
+  for (let i = n - 1; i &gt;= 0; i--) {
+    dp[i][i] = 1;
+    for (let j = i + 1; j &lt; n; j++)
+      dp[i][j] = s[i] === s[j] ? dp[i + 1][j - 1] + 2 : Math.max(dp[i + 1][j], dp[i][j - 1]);
+  }
+  return n ? dp[0][n - 1] : 0;
+}                                           // "bbbab" -&gt; 4 ("bbbb")</code></pre>
+<p>It equals the LCS of the string and its reverse, which is a good thing to say aloud: one idea solves both. O(n²) time, and O(n) space with one row.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Returning the last lis entry</b><p>The longest run may end earlier. Return the maximum over all entries.</p></div><div class="pit"><b>Treating tails as the answer sequence</b><p>Only its length is right. Rebuild the run with parent links if it's asked for.</p></div><div class="pit"><b>Using bisect_right for a strictly increasing run</b><p>Equal values would then extend the run. Use bisect_left (first tail at least x).</p></div><div class="pit"><b>Wrong fill order for palindrome tables</b><p><code>dp[i][j]</code> needs <code>dp[i + 1][...]</code>, so i must go from the end towards the start.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you find the longest increasing subsequence in O(n²)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>lis[i] is the longest strictly increasing run that ends at nums[i]. For each i, I look at every earlier j with a smaller value and take lis[j] + 1 at best. The answer is the maximum entry. Two nested loops make it O(n²) time and O(n) space.</p></div></details><details class="iq"><summary><span>How do you get LIS down to O(n log n)?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I keep tails, where tails[k] is the smallest end of any increasing run of length k + 1. It stays sorted, so for each number I binary search the first tail at least as large and replace it, or append if there's none. The length of tails is the answer.</p></div></details><details class="iq"><summary><span>Why does replacing a tail never hurt?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A run of the same length that ends lower can be extended by more future numbers, so it's at least as good. Replacing never changes the length of tails, it only makes later extensions easier.</p></div></details><details class="iq"><summary><span>How do you find the longest palindromic substring, and when would you use DP for it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I expand around each of the 2n − 1 centres, which is O(n²) time and O(1) space. A DP table with pal[i][j] = s[i] == s[j] and pal[i + 1][j − 1] is also O(n²) time but needs O(n²) space, so I only mention it. Manacher's algorithm does it in O(n).</p></div></details><details class="iq"><summary><span>How do you find the longest palindromic subsequence?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>dp[i][j] is the answer inside s[i..j]. If the ends match, it's the inside plus two, otherwise the better of dropping either end. I fill i from the end so the inner ranges are ready. It's O(n²) time, and it equals the LCS of the string and its reverse.</p></div></details><details class="iq"><summary><span>What's the difference between a substring DP and a subsequence DP?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For a substring the state must mean "ending exactly here", because the run can't skip. For a subsequence the state can draw on any earlier position or carry a maximum, because skipping is allowed. Choosing the wrong meaning is a common cause of wrong answers.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Dynamic Programming mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dp">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>lis[i] ends at i, and the answer is the maximum, O(n²).</li><li>Smallest tails plus binary search give O(n log n).</li><li>bisect_left for strictly increasing, bisect_right for non-decreasing.</li><li>Palindromic substring: expand around centres. Subsequence: a 2D DP.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-longest-increasing-subsequence/">Longest increasing subsequence</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dp-knapsack/"><span>Previous lesson</span><b>Knapsack: 0/1, unbounded and subset sum</b></a><a href="../dp-states/"><span>Next lesson</span><b>Spotting DP, state machines and saving space</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Dynamic Programming</h2><ul><li><a href="../dp-intro/">From recursion to dynamic programming</a></li><li><a href="../dp-1d/">1D DP: house robber, coin change and decode ways</a></li><li><a href="../dp-grid/">Grid and two-string DP: paths, LCS and edit distance</a></li><li><a href="../dp-knapsack/">Knapsack: 0/1, unbounded and subset sum</a></li><li><a href="../dp-states/">Spotting DP, state machines and saving space</a></li><li><a href="../questions-dp/">Dynamic Programming interview questions</a></li><li><a href="../quiz-dp/">Dynamic Programming quiz</a></li><li><a href="../cards-dp/">Dynamic Programming flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

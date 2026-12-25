@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python LRU Cache, Rate Limiter and Retry Decorator</title>
+<meta name="description" content="Small Python design tasks: an O(1) LRU cache, a token bucket rate limiter, a retry decorator, a timing context manager, a bank account class.">
+<link rel="canonical" href="./pc-design/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pc-design">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python LRU Cache, Rate Limiter and Retry Decorator">
+<meta property="og:description" content="Small Python design tasks: an O(1) LRU cache, a token bucket rate limiter, a retry decorator, a timing context manager, a bank account class.">
+<meta property="og:url" content="./pc-design/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python LRU Cache, Rate Limiter and Retry Decorator">
+<meta name="twitter:description" content="Small Python design tasks: an O(1) LRU cache, a token bucket rate limiter, a retry decorator, a timing context manager, a bank account class.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Backend","item":"./backend/"},{"@type":"ListItem","position":3,"name":"Python Coding Round","item":"./python-rounds/"},{"@type":"ListItem","position":4,"name":"Small design tasks: LRU cache, rate limiter and classes","item":"./pc-design/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Small design tasks: LRU cache, rate limiter and classes","description":"Small Python design tasks: an O(1) LRU cache, a token bucket rate limiter, a retry decorator, a timing context manager, a bank account class.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./pc-design/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b83d9a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python-rounds/">Python Coding Round</a><span>/</span><span>Design and debugging</span></nav><h1>Small design tasks: LRU cache, rate limiter and classes</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Mid-level and senior Python rounds often ask you to build a small component in 30 minutes: an LRU cache, a rate limiter, a retry decorator, or a class for a bank account. They test data structures, clean classes and Python features like decorators and context managers.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>These tasks are <b>building a small machine with a clear front panel</b>. Decide the buttons first, the public methods and what they promise. Then pick the parts inside, the data structures, that make each button fast.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>LRU cache</h3>
+<pre><code>from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.data: OrderedDict[str, object] = OrderedDict()
+
+    def get(self, key: str):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)          # now the most recent
+        return self.data[key]
+
+    def put(self, key: str, value) -&gt; None:
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) &gt; self.capacity:
+            self.data.popitem(last=False)    # remove the least recent</code></pre>
+<p>Both methods are O(1). Mention <code>functools.lru_cache</code> for caching a function, and that a real cache shared between processes would be Redis.</p>
+<h3>Rate limiter: a token bucket</h3>
+<pre><code>import time
+
+class TokenBucket:
+    def __init__(self, rate: float, capacity: int):
+        self.rate, self.capacity = rate, capacity        # tokens per second, max burst
+        self.tokens = capacity
+        self.last = time.monotonic()
+
+    def allow(self) -&gt; bool:
+        now = time.monotonic()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens &gt;= 1:
+            self.tokens -= 1
+            return True
+        return False</code></pre>
+<p>Use <code>time.monotonic()</code>, which never jumps back when the clock is changed. Say how you'd make it per user (a dict of buckets), thread-safe (a lock) and shared across servers (Redis).</p>
+<h3>Retry decorator</h3>
+<pre><code>import functools, random, time
+
+def retry(times=3, on=(ConnectionError,), base=0.5):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(times):
+                try:
+                    return fn(*args, **kwargs)
+                except on:
+                    if attempt == times - 1:
+                        raise
+                    time.sleep(base * 2 ** attempt + random.random() * 0.1)
+        return wrapper
+    return deco</code></pre>
+<h3>A context manager that measures time</h3>
+<pre><code>from contextlib import contextmanager
+
+@contextmanager
+def timer(name: str):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(f"{name}: {time.perf_counter() - start:.3f}s")</code></pre>
+<h3>A class with rules</h3>
+<pre><code>from dataclasses import dataclass, field
+from decimal import Decimal
+
+class InsufficientFunds(Exception):
+    pass
+
+@dataclass
+class Account:
+    owner: str
+    balance: Decimal = Decimal("0")
+    history: list[tuple[str, Decimal]] = field(default_factory=list)
+
+    def deposit(self, amount: Decimal) -&gt; None:
+        if amount &lt;= 0:
+            raise ValueError("amount must be positive")
+        self.balance += amount
+        self.history.append(("deposit", amount))
+
+    def withdraw(self, amount: Decimal) -&gt; None:
+        if amount &gt; self.balance:
+            raise InsufficientFunds(f"balance is {self.balance}")
+        self.balance -= amount
+        self.history.append(("withdraw", amount))</code></pre>
+<p>Points to mention: <code>Decimal</code>, not float, for money, <code>default_factory</code> instead of a shared default list, your own exception type, and rules checked inside the class.</p>
+<h3>An iterator class</h3>
+<pre><code>class Countdown:
+    def __init__(self, start: int):
+        self.n = start
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.n &lt;= 0:
+            raise StopIteration
+        self.n -= 1
+        return self.n + 1</code></pre>
+<p>A generator function does the same in three lines. Explain both if asked about the protocol.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>An LRU cache with a list</b><p>Moving an item is O(n). Use <code>OrderedDict</code> or a dict plus a doubly linked list.</p></div><div class="pit"><b><code>time.time()</code> in a rate limiter</b><p>The clock can jump. Use <code>time.monotonic()</code>.</p></div><div class="pit"><b>Float for money</b><p><code>0.1 + 0.2</code> isn't <code>0.3</code>. Use <code>Decimal</code> or whole paise.</p></div><div class="pit"><b>A decorator without <code>functools.wraps</code></b><p>The function loses its name and docstring, which confuses logs and tools.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you implement an LRU cache in Python?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With an <code>OrderedDict</code>: <code>get</code> moves the key to the end, <code>put</code> adds it at the end and removes the first item when over capacity. Both are O(1).</p></div></details><details class="iq"><summary><span>How does a token bucket rate limiter work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Tokens are added at a fixed rate up to a maximum. Each request takes one token, and a request with no tokens left is refused. The maximum allows short bursts.</p></div></details><details class="iq"><summary><span>How would you scale a rate limiter to many servers?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Keep the counters in a shared store such as Redis, with an atomic update per request, for example a Lua script or a fixed-window counter with expiry.</p></div></details><details class="iq"><summary><span>Write a retry decorator. What do you include?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Configurable attempts and exception types, exponential backoff with jitter, re-raising after the last attempt, and <code>functools.wraps</code>.</p></div></details><details class="iq"><summary><span>Why use <code>Decimal</code> for money?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Floats store binary fractions, so many decimal amounts are inexact and errors add up. <code>Decimal</code> or integer paise are exact.</p></div></details><details class="iq"><summary><span>What does a class need to be an iterator?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>__iter__</code> returning itself and <code>__next__</code> returning the next value or raising <code>StopIteration</code>.</p></div></details><details class="iq"><summary><span>What's the difference between <code>@contextmanager</code> and a class with <code>__enter__</code> and <code>__exit__</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Both make context managers. <code>@contextmanager</code> turns a generator into one, with setup before <code>yield</code> and cleanup after it. A class is better when the object has more state or methods.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python Coding Round mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="python-rounds">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Decide the public methods first.</li><li><code>OrderedDict</code> for an O(1) LRU.</li><li><code>time.monotonic()</code> for timing.</li><li><code>Decimal</code> for money.</li><li><code>functools.wraps</code> in every decorator.</li></ol></div></div></section><nav class="pnav"><a href="../pc-files/"><span>Previous lesson</span><b>Backend tasks: logs, CSV, JSON and APIs</b></a><a href="../pc-debug/"><span>Next lesson</span><b>The debugging round: find and fix the bug</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python Coding Round</h2><ul><li><a href="../pc-output/">What does this print? More Python puzzles</a></li><li><a href="../pc-strings/">Coding tasks with strings, lists and dicts</a></li><li><a href="../pc-files/">Backend tasks: logs, CSV, JSON and APIs</a></li><li><a href="../pc-debug/">The debugging round: find and fix the bug</a></li><li><a href="../questions-python-rounds/">Python Coding Round interview questions</a></li><li><a href="../quiz-python-rounds/">Python Coding Round quiz</a></li><li><a href="../cards-python-rounds/">Python Coding Round flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

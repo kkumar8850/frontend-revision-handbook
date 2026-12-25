@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacks and Queues Quiz: 8 Interview MCQs with Answers</title>
+<meta name="description" content="Test your Stacks and Queues knowledge with 8 interview-style questions with explanations. Which structure checks whether brackets are balanced? In…">
+<link rel="canonical" href="./quiz-stacks-queues/">
+<meta name="robots" content="noindex, follow">
+<meta name="route" content="quiz-stacks-queues">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Stacks and Queues Quiz: 8 Interview MCQs with Answers">
+<meta property="og:description" content="Test your Stacks and Queues knowledge with 8 interview-style questions with explanations. Which structure checks whether brackets are balanced? In…">
+<meta property="og:url" content="./quiz-stacks-queues/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stacks and Queues Quiz: 8 Interview MCQs with Answers">
+<meta name="twitter:description" content="Test your Stacks and Queues knowledge with 8 interview-style questions with explanations. Which structure checks whether brackets are balanced? In…">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Stacks and Queues","item":"./stacks-queues/"},{"@type":"ListItem","position":4,"name":"Quiz","item":"./quiz-stacks-queues/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#6f6a00">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../stacks-queues/">Stacks and Queues</a><span>/</span><span>Quiz</span></nav><h1>Stacks and Queues quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap"><div class="qcard"><p class="qn">Question 1 of 8</p><p class="qp">Which structure checks whether brackets are balanced?</p><ol><li>A queue</li><li>A stack</li><li>A heap</li><li>A set</li></ol></div><div class="qcard"><p class="qn">Question 2 of 8</p><p class="qp">In reverse Polish notation, [&quot;3&quot;, &quot;5&quot;, &quot;-&quot;] gives…</p><ol><li>2</li><li>-2</li><li>15</li><li>An error</li></ol></div><div class="qcard"><p class="qn">Question 3 of 8</p><p class="qp">A min stack returns its minimum in O(1) by…</p><ol><li>Sorting on every push</li><li>Scanning the stack</li><li>Storing the minimum so far with each item</li><li>Keeping one variable</li></ol></div><div class="qcard"><p class="qn">Question 4 of 8</p><p class="qp">Next greater element for every item, in one pass, uses…</p><ol><li>A sliding window</li><li>A decreasing stack of indexes</li><li>Binary search</li><li>A heap</li></ol></div><div class="qcard"><p class="qn">Question 5 of 8</p><p class="qp">A monotonic stack has a while loop inside a for loop. Its time is…</p><ol><li>O(n²)</li><li>O(n log n)</li><li>O(n)</li><li>O(log n)</li></ol></div><div class="qcard"><p class="qn">Question 6 of 8</p><p class="qp">In largest rectangle in a histogram, why add a bar of height 0 after the end?</p><ol><li>To handle negative heights</li><li>It pops every bar still on the stack</li><li>To make the stack decreasing</li><li>It's needed for empty input only</li></ol></div><div class="qcard"><p class="qn">Question 7 of 8</p><p class="qp">Removing n items with array.shift() can cost…</p><ol><li>O(n) in total</li><li>O(n log n)</li><li>O(n²) in total</li><li>O(1) in total</li></ol></div><div class="qcard"><p class="qn">Question 8 of 8</p><p class="qp">Sliding window maximum in O(n) keeps…</p><ol><li>A sorted copy of the window</li><li>A max heap of the window</li><li>A deque of indexes with decreasing values</li><li>Two stacks</li></ol></div></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Stacks and Queues</h2><ul><li><a href="../sk-stack/">Stacks: brackets, min stack and expression evaluation</a></li><li><a href="../sk-mono/">Monotonic stack: next greater element and largest rectangle</a></li><li><a href="../sk-queue/">Queues and deques: BFS, queues from stacks and window maximum</a></li><li><a href="../questions-stacks-queues/">Stacks and Queues interview questions</a></li><li><a href="../cards-stacks-queues/">Stacks and Queues flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next.js Authentication and Authorization Guide</title>
+<meta name="description" content="How to add authentication to a Next.js App Router app: JWT vs database sessions, why a layout check isn't enough, role checks and logging out everywhere.">
+<link rel="canonical" href="./nx-auth/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nx-auth">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Next.js Authentication and Authorization Guide">
+<meta property="og:description" content="How to add authentication to a Next.js App Router app: JWT vs database sessions, why a layout check isn't enough, role checks and logging out everywhere.">
+<meta property="og:url" content="./nx-auth/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Authentication and Authorization Guide">
+<meta name="twitter:description" content="How to add authentication to a Next.js App Router app: JWT vs database sessions, why a layout check isn't enough, role checks and logging out everywhere.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Next.js","item":"./nextjs/"},{"@type":"ListItem","position":4,"name":"Authentication and authorisation","item":"./nx-auth/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Authentication and authorisation","description":"How to add authentication to a Next.js App Router app: JWT vs database sessions, why a layout check isn't enough, role checks and logging out everywhere.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./nx-auth/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8852db">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../nextjs/">Next.js</a><span>/</span><span>Mutations and the server layer</span></nav><h1>Authentication and authorisation</h1><p class="lmeta"><span>Lesson 12 of 20</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Authentication mistakes in Next.js are common and serious: checking auth only in middleware or layouts, leaking user data through cached pages, or unprotected Server Actions. Interviews for full-stack React roles almost always include "how would you implement auth in Next.js?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Authentication is <b>checking the ID card at the door</b>; authorisation is <b>checking the ticket at every room</b>. In Next.js there are many side doors (Server Actions, route handlers, direct navigation), so the reliable place to check tickets is the vault itself: the data access layer.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><ul>
+<li><b>Sessions:</b> store a session ID or a signed, encrypted token in an <b>httpOnly, Secure, SameSite</b> cookie. Read it on the server with <code>cookies()</code>. Libraries: Auth.js (NextAuth), Clerk, Supabase Auth, Better Auth, Lucia-style DIY with a database.</li>
+<li><b>Stateless vs database sessions:</b> stateless JWT cookies avoid a lookup per request but are hard to revoke; database sessions can be revoked instantly at the cost of a query (cache it per request with React.cache).</li>
+<li><b>Data Access Layer (DAL):</b> centralise auth checks in server-only functions that every data read and write goes through.</li>
+</ul>
+<pre><code>// lib/dal.ts
+import 'server-only';
+import { cache } from 'react';
+export const verifySession = cache(async () =&gt; {
+  const token = (await cookies()).get('session')?.value;
+  const session = token ? await decrypt(token) : null;
+  if (!session) redirect('/login');
+  return session;                       // { userId, role }
+});
+export async function getInvoices() {
+  const { userId } = await verifySession();
+  return db.invoice.findMany({ where: { userId } });   // authorised by owner
+}</code></pre>
+<ul>
+<li><b>Why not only in a layout?</b> Layouts don't re-render on navigation between their children, and Server Actions and route handlers can be called without rendering the layout at all. Checks must happen where data is accessed.</li>
+<li><b>Role-based access:</b> check roles in the DAL and in actions; hide UI as a convenience, never as protection.</li>
+<li><b>OAuth flows</b> (Google, GitHub) use the Authorization Code flow with PKCE through the auth library's route handlers; tokens stay on the server.</li>
+<li><b>Logout</b> deletes the cookie, invalidates the database session, and clears client caches (Router Cache via refresh or redirect, TanStack Query cache, stores).</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Auth check only in middleware or layout</b><p>Server Actions and handlers can be called directly; layouts don’t re-run on child navigation.</p></div><div class="pit"><b>Tokens in localStorage</b><p>Readable by any XSS. Use httpOnly cookies.</p></div><div class="pit"><b>Caching authenticated pages</b><p>A static or shared-cached page can serve one user’s data to others. Personalised routes must be dynamic or fetched client-side.</p></div><div class="pit"><b>Trusting the role sent by the client</b><p>Roles come from the server session, never from a hidden field or a URL parameter.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you implement authentication in a Next.js App Router app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use an auth library or custom sessions stored in httpOnly, Secure, SameSite cookies. Middleware or proxy does an optimistic redirect when no session cookie is present. A server-only data access layer verifies the session (cached per request) and enforces ownership and roles on every query and mutation. Server Actions and route handlers call the DAL. Logout clears the session and client caches.</p></div></details><details class="iq"><summary><span>Stateless JWT sessions vs database sessions?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>JWT sessions (signed or encrypted cookies) need no database lookup and scale easily, but revocation before expiry needs extra machinery, and the cookie size grows with claims. Database sessions store an ID in the cookie and the session server-side: easy revocation and device lists, but a lookup per request (cache it). Many apps use short-lived JWTs with refresh, or DB sessions with caching.</p></div></details><details class="iq"><summary><span>Why is checking auth in a layout not enough?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Layouts persist across navigation and don't re-render for every child route, and Server Actions and route handlers bypass layouts entirely. An attacker can call an action or handler directly. Checks must be performed in the code that reads or writes the data.</p></div></details><details class="iq"><summary><span>How do you handle authorisation for different roles?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Store the role in the server session, check it in the DAL or a policy function (can(user, "invoice:delete", invoice)), enforce it in actions and handlers, and use it to hide UI elements. Test the policies separately and log denied attempts.</p></div></details><details class="iq"><summary><span>Where should authorisation checks happen?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>As close to the data as possible: in a data access layer used by every page, action and route handler. A check in the proxy is good for a quick redirect, but isn't enough by itself.</p></div></details><details class="iq"><summary><span>How do you log a user out everywhere?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Delete the sessions on the server. With stateless tokens you need a short lifetime plus a block list or a version number on the user, because issued tokens stay valid until they expire.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Next.js mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="nextjs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Sessions in httpOnly, Secure, SameSite cookies.</li><li>Middleware checks are optimistic; the data access layer enforces.</li><li>Every Server Action and route handler authenticates and authorises.</li><li>Personalised pages must not be statically or shared-cached.</li><li>Logout clears the session and every client cache.</li></ol></div></div></section><nav class="pnav"><a href="../nx-errors/"><span>Previous lesson</span><b>Error handling in the App Router</b></a><a href="../nx-security/"><span>Next lesson</span><b>Security in Next.js apps</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Next.js</h2><ul><li><a href="../nx-intro/">What Next.js adds to React</a></li><li><a href="../nx-routing/">Routing, layouts and navigation</a></li><li><a href="../nx-navigation/">How navigation, prefetching and the RSC payload work</a></li><li><a href="../nx-rendering/">Rendering strategies: static, dynamic, ISR, streaming, PPR</a></li><li><a href="../nx-rsc/">Server and Client Components in practice</a></li><li><a href="../nx-data/">Data fetching patterns</a></li><li><a href="../nx-cache/">Caching and revalidation</a></li><li><a href="../nx-cc/">Cache Components and 'use cache'</a></li><li><a href="../nx-actions/">Server Actions and mutations</a></li><li><a href="../nx-handlers/">Route handlers and proxy (formerly middleware)</a></li><li><a href="../nx-errors/">Error handling in the App Router</a></li><li><a href="../nx-security/">Security in Next.js apps</a></li><li><a href="../nx-perf/">Optimisation, metadata and SEO</a></li><li><a href="../nx-testing/">Testing and debugging Next.js apps</a></li><li><a href="../nx-deploy/">Deployment, runtimes and configuration</a></li><li><a href="../nx-upgrade/">Next.js versions: what changed from 13 to 16</a></li><li><a href="../nx-pages/">Pages Router essentials</a></li><li><a href="../nx-build/">Build it: a product list with search, filters and pagination</a></li><li><a href="../nx-case/">Case study: choosing rendering for an online shop</a></li><li><a href="../questions-nextjs/">Next.js interview questions</a></li><li><a href="../quiz-nextjs/">Next.js quiz</a></li><li><a href="../cards-nextjs/">Next.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

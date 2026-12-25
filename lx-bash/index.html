@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bash Scripting for Interviews: set -euo pipefail, awk</title>
+<meta name="description" content="Write shell scripts that stop on errors and clean up: quoting, traps, exit codes, and counting things in a log with awk, sort and uniq.">
+<link rel="canonical" href="./lx-bash/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="lx-bash">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Bash Scripting for Interviews: set -euo pipefail, awk">
+<meta property="og:description" content="Write shell scripts that stop on errors and clean up: quoting, traps, exit codes, and counting things in a log with awk, sort and uniq.">
+<meta property="og:url" content="./lx-bash/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bash Scripting for Interviews: set -euo pipefail, awk">
+<meta name="twitter:description" content="Write shell scripts that stop on errors and clean up: quoting, traps, exit codes, and counting things in a log with awk, sort and uniq.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DevOps","item":"./devops/"},{"@type":"ListItem","position":3,"name":"Linux and Networking","item":"./linux/"},{"@type":"ListItem","position":4,"name":"Shell scripts that don't break","item":"./lx-bash/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Shell scripts that don't break","description":"Write shell scripts that stop on errors and clean up: quoting, traps, exit codes, and counting things in a log with awk, sort and uniq.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./lx-bash/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7f7207">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../linux/">Linux and Networking</a><span>/</span><span>The system</span></nav><h1>Shell scripts that don't break</h1><p class="lmeta"><span>Lesson 4 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many interviews include a small script: count errors in a log, delete old files, check a service. How you handle quotes and errors shows your experience.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A shell script is a <b>conveyor belt without an emergency stop</b>. If one step fails, the next one still runs, unless you install the stop yourself.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The first lines</h3>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail</code></pre>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-e</code></td><td>Stop when a command fails</td></tr><tr><td><code>-u</code></td><td>Stop when a variable isn't set</td></tr><tr><td><code>-o pipefail</code></td><td>A pipeline fails if <b>any</b> part fails</td></tr></tbody></table></div>
+<h3>A complete example</h3>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+backup_dir=${1:?usage: backup.sh DIR [DAYS]}
+days=${2:-7}
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+log() { printf '%s %s\n' "$(date +%FT%T)" "$*" &gt;&amp;2; }
+
+tar -czf "$work/data.tgz" -C "$backup_dir" .
+mkdir -p "$backup_dir.archive"
+mv "$work/data.tgz" "$backup_dir.archive/$(date +%F).tgz"
+
+find "$backup_dir.archive" -name '*.tgz' -mtime +"$days" -print -delete
+log "backup done"</code></pre>
+<ul><li><code>${1:?message}</code> stops with a message if the argument is missing. <code>${2:-7}</code> gives a default.</li><li><code>trap … EXIT</code> always cleans up, also after an error.</li><li><b>Quote every variable</b>: <code>"$file"</code>. Without quotes, a space in a name makes two arguments.</li><li>Messages go to <code>stderr</code> with <code>&gt;&amp;2</code>, so the output stays usable in a pipeline.</li></ul>
+<h3>Working with text</h3>
+<pre><code># the five addresses with the most requests
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5
+
+# number of 5xx answers per minute
+awk '$9 ~ /^5/ {print substr($4, 2, 17)}' access.log | sort | uniq -c
+
+sed -i 's/debug/info/' app.conf</code></pre>
+<p><code>uniq</code> only finds duplicates that are <b>next to each other</b>. That's why <code>sort</code> comes first.</p>
+<h3>Exit codes</h3>
+<p><code>0</code> means success, and everything else is an error. <code>$?</code> holds the last one. <code>cmd1 &amp;&amp; cmd2</code> runs the second only after success, and <code>cmd1 || cmd2</code> only after a failure.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>for f in $(ls)</code></b><p>It breaks with spaces in names. Use <code>for f in *.log</code>.</p></div><div class="pit"><b><code>cat file | grep x</code> with <code>set -e</code></b><p><code>grep</code> without a match returns 1 and ends the script. Use <code>grep x file || true</code> if that's fine.</p></div><div class="pit"><b>Passwords as arguments</b><p>Everyone can see them in <code>ps</code>. Use an environment file or standard input.</p></div><div class="pit"><b>Scripts of 500 lines</b><p>Bash has few tools for data and tests. Switch to Python earlier.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What does <code>set -euo pipefail</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It stops the script at the first error, at an undefined variable and at an error inside a pipeline.</p></div></details><details class="iq"><summary><span><code>$@</code> vs <code>$*</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>"$@"</code> passes on every argument separately, also with spaces. <code>"$*"</code> joins all of them into one text.</p></div></details><details class="iq"><summary><span><code>$(…)</code> vs <code>$((…))</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The first inserts the output of a command. The second calculates.</p></div></details><details class="iq"><summary><span>What do <code>&gt;</code>, <code>&gt;&gt;</code> and <code>2&gt;&amp;1</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>&gt;</code> writes to a file and replaces it, <code>&gt;&gt;</code> appends, and <code>2&gt;&amp;1</code> sends the errors to the same place as the output.</p></div></details><details class="iq"><summary><span>How do you find the most frequent IPs in a log?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>awk '{print $1}' access.log | sort | uniq -c | sort -rn | head</code>.</p></div></details><details class="iq"><summary><span>How do you stop a cron job from running twice at once?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>flock -n /tmp/job.lock command</code>. The second run ends immediately.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Linux and Networking mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="linux">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Start with <code>set -euo pipefail</code>.</li><li>Quote all variables.</li><li><code>trap</code> for cleaning up.</li><li><code>sort</code> before <code>uniq</code>.</li><li>Longer than a page: use Python.</li></ol></div></div></section><nav class="pnav"><a href="../lx-disk/"><span>Previous lesson</span><b>Disks, file systems and boot</b></a><a href="../lx-ssh/"><span>Next lesson</span><b>SSH and server access</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Linux and Networking</h2><ul><li><a href="../lx-files/">Files, permissions and users</a></li><li><a href="../lx-proc/">Processes, signals and systemd</a></li><li><a href="../lx-disk/">Disks, file systems and boot</a></li><li><a href="../lx-ssh/">SSH and server access</a></li><li><a href="../lx-net/">Networking: IP, ports, DNS and load balancers</a></li><li><a href="../lx-web/">TLS, reverse proxies and Nginx</a></li><li><a href="../lx-cmds/">Read the output: what's going on here?</a></li><li><a href="../lx-trouble/">&quot;The server is slow&quot;: finding the cause</a></li><li><a href="../questions-linux/">Linux and Networking interview questions</a></li><li><a href="../quiz-linux/">Linux and Networking quiz</a></li><li><a href="../cards-linux/">Linux and Networking flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

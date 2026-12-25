@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue computed vs watch vs watchEffect Explained</title>
+<meta name="description" content="When to use computed, watch or watchEffect in Vue: caching, watching props, cancelling old requests and flush timing. With a live playground.">
+<link rel="canonical" href="./vu-computed/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="vu-computed">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Vue computed vs watch vs watchEffect Explained">
+<meta property="og:description" content="When to use computed, watch or watchEffect in Vue: caching, watching props, cancelling old requests and flush timing. With a live playground.">
+<meta property="og:url" content="./vu-computed/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vue computed vs watch vs watchEffect Explained">
+<meta name="twitter:description" content="When to use computed, watch or watchEffect in Vue: caching, watching props, cancelling old requests and flush timing. With a live playground.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Vue","item":"./vue/"},{"@type":"ListItem","position":4,"name":"computed, watch and watchEffect","item":"./vu-computed/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"computed, watch and watchEffect","description":"When to use computed, watch or watchEffect in Vue: caching, watching props, cancelling old requests and flush timing. With a live playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./vu-computed/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#08815b">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../vue/">Vue</a><span>/</span><span>Fundamentals</span></nav><h1>computed, watch and watchEffect</h1><p class="lmeta"><span>Lesson 3 of 23</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"<code>computed</code> or <code>watch</code>?" separates people who derive state from people who synchronise it by hand. Interviewers also ask about cancelling old requests, which is where watchers are tricky.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p><code>computed</code> is a <b>live total on a receipt</b>: always right, nobody updates it. <code>watch</code> is a <b>doorbell</b>: it rings when something happens, and you decide what to do.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>&lt;script setup lang="ts"&gt;
+import { computed, onWatcherCleanup, ref, watch } from 'vue'
+
+const query = ref('')
+const results = ref&lt;string[]&gt;([])
+const canSearch = computed(() =&gt; query.value.trim().length &gt; 1)
+
+watch(query, async q =&gt; {
+  if (!canSearch.value) {
+    results.value = []
+    return
+  }
+  const controller = new AbortController()
+  onWatcherCleanup(() =&gt; controller.abort())
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+    results.value = await res.json()
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') throw e
+  }
+})
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model="query" aria-label="Search" /&gt;
+  &lt;p v-for="r in results" :key="r"&gt;{{ r }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+<p><code>onWatcherCleanup</code> (Vue 3.5) runs before the next call and when the watcher stops, so an old response can't overwrite a newer one. Register it <b>before</b> the first <code>await</code>.</p>
+<h3>Which one?</h3>
+<div class="tbl"><table><thead><tr><th></th><th><code>computed</code></th><th><code>watch</code></th><th><code>watchEffect</code></th></tr></thead><tbody><tr><td>Returns</td><td>A cached value</td><td>Nothing</td><td>Nothing</td></tr><tr><td>Runs</td><td>When read, if something changed</td><td>When the source changes</td><td>At once, then on changes</td></tr><tr><td>Dependencies</td><td>Found automatically</td><td>You name the source</td><td>Found automatically</td></tr><tr><td>Old value</td><td>No</td><td>Yes</td><td>No</td></tr><tr><td>Use for</td><td>Deriving</td><td>Requests, storage, logging</td><td>Simple effects with several inputs</td></tr></tbody></table></div>
+<h3>What to pass to watch</h3>
+<ul><li>A ref: <code>watch(query, …)</code></li><li>A getter: <code>watch(() =&gt; props.id, …)</code></li><li>A list: <code>watch([a, b], …)</code></li></ul>
+<p><code>watch(props.id, …)</code> is wrong, because it passes the current value, not a source.</p>
+<p>Options: <code>immediate</code> runs it at once, <code>deep</code> follows nested changes and is slow on large objects, <code>once</code> stops after the first call, and <code>flush: 'post'</code> runs after the DOM update.</p>
+<h3>computed or a method</h3>
+<p>A method in a template runs on every render. A <code>computed</code> keeps its result until a dependency changes.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using <code>watch</code> to set a value you could compute</b><p>You get an extra render and a moment when the two disagree. Use <code>computed</code>.</p></div><div class="pit"><b>Side effects inside a <code>computed</code></b><p>It may run at times you don't expect, or not at all. Keep it pure.</p></div><div class="pit"><b>Sorting in place in a <code>computed</code></b><p><code>list.value.sort()</code> changes the source. Copy first: <code>[...list.value].sort()</code> or <code>toSorted()</code>.</p></div><div class="pit"><b>Dependencies after <code>await</code> in <code>watchEffect</code></b><p>Only reads before the first <code>await</code> are tracked.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span><code>computed</code> vs <code>watch</code>?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>computed</code> derives a value and caches it. <code>watch</code> runs code when something changes, such as a request or saving to storage. If the result is a value for the template, it should be a <code>computed</code>.</p></div></details><details class="iq"><summary><span><code>watch</code> vs <code>watchEffect</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>watch</code> names its source, runs lazily and gives the old value. <code>watchEffect</code> runs at once and tracks whatever it reads. I use <code>watch</code> when I need control over what triggers it.</p></div></details><details class="iq"><summary><span>How do you watch a prop or an object's property?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Pass a getter: <code>watch(() =&gt; props.userId, load)</code>. Passing <code>props.userId</code> gives a plain value that never changes.</p></div></details><details class="iq"><summary><span>How do you handle race conditions in a watcher?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Cancel the previous request with an AbortController in <code>onWatcherCleanup</code>, or in the <code>onCleanup</code> argument in older versions. Otherwise a slow old response can replace the new one.</p></div></details><details class="iq"><summary><span>Is <code>computed</code> lazy?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Yes. It runs when it's first read, keeps the result, and recalculates on the next read after a dependency changed.</p></div></details><details class="iq"><summary><span>Can a computed be writable?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Yes, with <code>get</code> and <code>set</code>. It's used to wrap a store value for <code>v-model</code>. Most of the time <code>defineModel</code> or a plain event is clearer.</p></div></details><details class="iq"><summary><span>What does <code>flush: 'post'</code> do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It runs the watcher after Vue has updated the DOM. By default watchers run before the component updates, so they see the old DOM.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Vue mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="vue">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Derive with <code>computed</code>, react with <code>watch</code>.</li><li>Watch a ref or a getter, never a plain value.</li><li>Cancel old work in <code>onWatcherCleanup</code>.</li><li>Keep computeds pure.</li><li><code>watchEffect</code> runs at once.</li></ol></div></div></section><nav class="pnav"><a href="../vu-reactivity/"><span>Previous lesson</span><b>Reactivity: ref, reactive and proxies</b></a><a href="../vu-forms/"><span>Next lesson</span><b>Forms, validation and accessibility</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Vue</h2><ul><li><a href="../vu-basics/">Templates, directives and single-file components</a></li><li><a href="../vu-reactivity/">Reactivity: ref, reactive and proxies</a></li><li><a href="../vu-forms/">Forms, validation and accessibility</a></li><li><a href="../vu-comm/">Props, emits, v-model and provide/inject</a></li><li><a href="../vu-slots/">Slots, Teleport and KeepAlive</a></li><li><a href="../vu-lifecycle/">Lifecycle hooks and template refs</a></li><li><a href="../vu-composables/">Composables and the Composition API</a></li><li><a href="../vu-directives/">Custom directives and plugins</a></li><li><a href="../vu-transition/">Transitions and animations</a></li><li><a href="../vu-router/">Vue Router</a></li><li><a href="../vu-pinia/">State management with Pinia</a></li><li><a href="../vu-query/">Server data: caching, races and optimistic updates</a></li><li><a href="../vu-async/">Async components, Suspense and errors</a></li><li><a href="../vu-arch/">Structuring a large Vue app</a></li><li><a href="../vu-perf/">Rendering and performance</a></li><li><a href="../vu-render/">Render functions, JSX and generic components</a></li><li><a href="../vu-nuxt/">SSR and Nuxt</a></li><li><a href="../vu-security/">Security in Vue apps</a></li><li><a href="../vu-testing/">TypeScript and testing</a></li><li><a href="../vu-options/">Options API, Vue 2 and migration</a></li><li><a href="../vu-output/">Predict the output: Vue reactivity</a></li><li><a href="../vu-machine/">Machine coding: an autocomplete</a></li><li><a href="../questions-vue/">Vue interview questions</a></li><li><a href="../quiz-vue/">Vue quiz</a></li><li><a href="../cards-vue/">Vue flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

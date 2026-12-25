@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next.js Caching and Revalidation Explained</title>
+<meta name="description" content="How Next.js App Router caching works: the cache layers, time-based vs on-demand revalidation, refreshing the UI after a mutation, and Next 15 changes.">
+<link rel="canonical" href="./nx-cache/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nx-cache">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Next.js Caching and Revalidation Explained">
+<meta property="og:description" content="How Next.js App Router caching works: the cache layers, time-based vs on-demand revalidation, refreshing the UI after a mutation, and Next 15 changes.">
+<meta property="og:url" content="./nx-cache/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Caching and Revalidation Explained">
+<meta name="twitter:description" content="How Next.js App Router caching works: the cache layers, time-based vs on-demand revalidation, refreshing the UI after a mutation, and Next 15 changes.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Next.js","item":"./nextjs/"},{"@type":"ListItem","position":4,"name":"Caching and revalidation","item":"./nx-cache/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Caching and revalidation","description":"How Next.js App Router caching works: the cache layers, time-based vs on-demand revalidation, refreshing the UI after a mutation, and Next 15 changes.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./nx-cache/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8852db">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../nextjs/">Next.js</a><span>/</span><span>Server and data</span></nav><h1>Caching and revalidation</h1><p class="lmeta"><span>Lesson 7 of 20</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Caching is the most confusing part of the App Router and the most common source of "my data won't update" bugs. Interviewers at companies using Next.js ask how the caches interact, how to revalidate after a mutation, and how the defaults changed across versions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Picture <b>four sticky notes</b> holding a copy of the answer: one on the cashier's hand for this order only (memoisation), one on the kitchen board (Data Cache), a pre-printed menu card (Full Route Cache), and one in the customer's pocket (Router Cache). Updating the recipe means peeling off the right notes, by tag or by page, or customers keep reading old copies.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>Layer</th><th>What and where</th><th>Lifetime</th><th>Invalidate with</th></tr></thead><tbody>
+<tr><td>Request memoisation</td><td>Identical fetch / React.cache calls, server</td><td>One request</td><td>Automatic</td></tr>
+<tr><td>Data Cache</td><td>fetch results or <code>"use cache"</code> functions, server, persistent</td><td>Until revalidated</td><td><code>revalidateTag</code>, <code>revalidatePath</code>, time-based revalidate</td></tr>
+<tr><td>Full Route Cache</td><td>Rendered HTML and RSC payload of static routes, server</td><td>Until revalidated or redeployed</td><td>Revalidating its data</td></tr>
+<tr><td>Router Cache</td><td>RSC payloads of visited and prefetched routes, browser memory</td><td>The session (configurable stale times)</td><td><code>router.refresh()</code>, Server Actions that revalidate, cookies set in actions</td></tr>
+</tbody></table></div>
+<pre><code>// Opting in to caching a fetch with a tag (Next 15+ fetch is uncached by default)
+const products = await fetch(api + '/products', { next: { revalidate: 3600, tags: ['products'] } }).then(r =&gt; r.json());
+
+// Caching a whole function or component with the "use cache" directive
+async function getCategory(slug) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('category-' + slug);
+  return db.category.find(slug);
+}
+
+// After a mutation, in a Server Action
+'use server';
+export async function updateProduct(form) {
+  await db.product.update(/* … */);
+  updateTag('products');              // Next 16+: expire now, so the user sees the change
+  revalidatePath('/products');        // or by path
+}</code></pre>
+<ul>
+<li><b>Cache Components</b> (<code>cacheComponents: true</code>) is the recommended model since Next 16.4: nothing is cached unless you write <code>'use cache'</code>. It has its own lesson. The table above still explains where copies live.</li>
+<li><b>After a write:</b> <code>updateTag(tag)</code> in a Server Action shows the new value at once. <code>revalidateTag(tag, 'max')</code> serves the old value while it refreshes, and suits webhooks. Since Next 16, calling <code>revalidateTag</code> with one argument is deprecated.</li>
+<li><b>Defaults changed:</b> in Next 14, fetch was cached by default; from Next 15 it is <b>not</b>, and GET route handlers aren't cached by default either. Always check the version before reasoning about stale data.</li>
+<li><b>Time-based vs on-demand:</b> time-based revalidation bounds staleness (fine for catalogues); on-demand revalidation via tags or paths gives immediate freshness after known changes (CMS webhooks, admin edits).</li>
+<li><b>Tag granularity:</b> tag by entity (<code>product-42</code>) and by collection (<code>products</code>) so you can invalidate precisely.</li>
+<li><b>Never cache personalised data in shared caches</b> without the user's identity in the key. Prefer dynamic rendering or client fetching for per-user data.</li>
+<li><b>Debugging stale data:</b> check, in order, the browser HTTP cache, the Router Cache (try a hard refresh), the Data Cache (logging, tags), the Full Route Cache (is the route static in the build output?), and any CDN in front.</li>
+</ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Assuming fetch is cached</b><p>From Next 15, fetch isn’t cached by default. Opt in explicitly.</p></div><div class="pit"><b>Revalidating the wrong thing</b><p>revalidatePath("/products") doesn’t refresh /products/[id] pages unless you target them, or use the "layout" type, or tags.</p></div><div class="pit"><b>Stale client navigation</b><p>The Router Cache can show old payloads on back navigation; mutations should go through Server Actions that revalidate, or call router.refresh().</p></div><div class="pit"><b>Caching per-user data</b><p>A cached function without user-specific keys can serve one user’s data to another.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Explain the caching layers in the App Router.<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Request memoisation (dedupes identical calls within one render), the Data Cache (persistent server cache for fetch results or "use cache" functions, revalidated by time or tags), the Full Route Cache (prerendered HTML and RSC payloads for static routes) and the client Router Cache (RSC payloads of visited and prefetched routes for instant navigation). Revalidating data also invalidates the routes built from it.</p></div></details><details class="iq"><summary><span>How do you update the UI after a mutation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Perform the mutation in a Server Action or route handler, then refresh the affected data: updateTag in a Server Action when the user must see their change at once, revalidateTag(tag, "max") when slightly old data is fine, or revalidatePath for one route. When called in a Server Action, Next returns the updated RSC payload with the response, so the UI refreshes. For optimistic UI, combine with useOptimistic. In client-only flows, invalidate your TanStack Query cache.</p></div></details><details class="iq"><summary><span>Time-based vs on-demand revalidation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Time-based (revalidate: N) refreshes in the background at most every N seconds: simple, bounded staleness, no coupling to writers. On-demand (tags or paths) refreshes immediately when you know data changed, triggered by admin actions or CMS webhooks. Many apps use a long time-based fallback plus on-demand tags.</p></div></details><details class="iq"><summary><span>How did caching defaults change in Next 15?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>fetch requests, GET route handlers and the client Router Cache for page segments became uncached (or zero stale time) by default; you opt in with cache: "force-cache", next.revalidate, "use cache" and stale-time configuration. The change reduced surprise staleness at the cost of explicit opt-in for performance.</p></div></details><details class="iq"><summary><span>Is fetch cached by default in the App Router?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It was in versions 13 and 14. Since 15, <code>fetch</code> isn't cached unless you ask for it with <code>cache: 'force-cache'</code>, <code>next.revalidate</code> or the newer <code>use cache</code> directive.</p></div></details><details class="iq"><summary><span>How do you cache a database query that doesn't use fetch?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use the <code>use cache</code> directive with Cache Components, or <code>unstable_cache</code> in older setups, with tags for invalidation. <code>React.cache</code> removes duplicates only within a single request.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Next.js mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="nextjs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Four layers: request memoisation, Data Cache, Full Route Cache, Router Cache.</li><li>Next 15+ fetch is uncached by default; opt in deliberately.</li><li>Tag data by entity and collection; revalidate tags after mutations.</li><li>Server Actions that revalidate refresh the client too.</li><li>Never share caches of personalised data without the user in the key.</li></ol></div></div></section><nav class="pnav"><a href="../nx-data/"><span>Previous lesson</span><b>Data fetching patterns</b></a><a href="../nx-cc/"><span>Next lesson</span><b>Cache Components and 'use cache'</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Next.js</h2><ul><li><a href="../nx-intro/">What Next.js adds to React</a></li><li><a href="../nx-routing/">Routing, layouts and navigation</a></li><li><a href="../nx-navigation/">How navigation, prefetching and the RSC payload work</a></li><li><a href="../nx-rendering/">Rendering strategies: static, dynamic, ISR, streaming, PPR</a></li><li><a href="../nx-rsc/">Server and Client Components in practice</a></li><li><a href="../nx-data/">Data fetching patterns</a></li><li><a href="../nx-cc/">Cache Components and 'use cache'</a></li><li><a href="../nx-actions/">Server Actions and mutations</a></li><li><a href="../nx-handlers/">Route handlers and proxy (formerly middleware)</a></li><li><a href="../nx-errors/">Error handling in the App Router</a></li><li><a href="../nx-auth/">Authentication and authorisation</a></li><li><a href="../nx-security/">Security in Next.js apps</a></li><li><a href="../nx-perf/">Optimisation, metadata and SEO</a></li><li><a href="../nx-testing/">Testing and debugging Next.js apps</a></li><li><a href="../nx-deploy/">Deployment, runtimes and configuration</a></li><li><a href="../nx-upgrade/">Next.js versions: what changed from 13 to 16</a></li><li><a href="../nx-pages/">Pages Router essentials</a></li><li><a href="../nx-build/">Build it: a product list with search, filters and pagination</a></li><li><a href="../nx-case/">Case study: choosing rendering for an online shop</a></li><li><a href="../questions-nextjs/">Next.js interview questions</a></li><li><a href="../quiz-nextjs/">Next.js quiz</a></li><li><a href="../cards-nextjs/">Next.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

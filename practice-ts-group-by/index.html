@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typed groupBy in TypeScript: Coding Interview Practice</title>
+<meta name="description" content="Write a generic groupBy function in TypeScript whose return type follows its input. Checked by the real compiler and runtime tests.">
+<link rel="canonical" href="./practice-ts-group-by/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="practice-ts-group-by">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Typed groupBy in TypeScript: Coding Interview Practice">
+<meta property="og:description" content="Write a generic groupBy function in TypeScript whose return type follows its input. Checked by the real compiler and runtime tests.">
+<meta property="og:url" content="./practice-ts-group-by/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Typed groupBy in TypeScript: Coding Interview Practice">
+<meta name="twitter:description" content="Write a generic groupBy function in TypeScript whose return type follows its input. Checked by the real compiler and runtime tests.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA and coding problems","item":"./practice-problems/"},{"@type":"ListItem","position":3,"name":"Typed groupBy","item":"./practice-ts-group-by/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Typed groupBy (TypeScript)","description":"Write a generic groupBy function in TypeScript whose return type follows its input. Checked by the real compiler and runtime tests.","learningResourceType":"Practice problem","programmingLanguage":"TypeScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./practice-ts-group-by/"}]</script>
+</head>
+<body data-page="code">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>TypeScript</span></nav><h1>Typed groupBy</h1><p class="cx-meta"><span class="cx-lang cx-ts">TypeScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
+  <div class="cx" data-pr="ts-group-by"><div class="cx-q"><div class="prose"><p>Write a generic <code>groupBy(items, key)</code>. <code>key</code> returns a group name for each item. Return an object from group name to the items in that group, typed so that the compiler knows both.</p>
+<pre>const byParity = groupBy([1, 2, 3], n => (n % 2 ? 'odd' : 'even'));
+// type: Record&lt;'odd' | 'even', number[]&gt;
+// value: { odd: [1, 3], even: [2] }</pre>
+<p>Keep the code as a plain script (no <code>export</code>).</p></div>
+  <div class="viz pv" data-viz="pv-ts-group-by"><p class="viz-t">Watch Gus sort items into groups</p><p class="viz-s">groupBy([1, 2, 3], n =&gt; (n % 2 ? &quot;odd&quot; : &quot;even&quot;)).</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>For each item, the key function gives a group name. The item goes in that group.</li><li>1 % 2 is 1, so &quot;odd&quot;.</li><li>2 % 2 is 0, so &quot;even&quot;.</li><li>3 is odd.</li><li>K is inferred as &quot;odd&quot; | &quot;even&quot;, so the type is Record&lt;&quot;odd&quot; | &quot;even&quot;, number[]&gt;.</li></ol></details></div>
+  
+  <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Groups by the key</li><li>Item and key types flow through</li></ul></div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Use two type parameters: T for the item and K extends PropertyKey for the group name.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>The return type is Record&lt;K, T[]&gt;. Start from {} as Record&lt;K, T[]&gt; and fill it in a loop.</p></details></div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>function groupBy&lt;T, K extends PropertyKey&gt;(items: T[], key: (item: T) =&gt; K): Record&lt;K, T[]&gt; {
+  const out = {} as Record&lt;K, T[]&gt;;
+  for (const item of items) {
+    const k = key(item);
+    (out[k] ||= []).push(item);
+  }
+  return out;
+}
+</code></pre><div class="prose"><p>Because <code>K</code> is constrained to <code>PropertyKey</code>, TypeScript keeps the literal types <code>'odd' | 'even'</code> instead of widening them to <code>string</code>. The <code>as</code> is needed once, because <code>{}</code> doesn't have the keys yet.</p></div></div></details>
+  <p class="cx-les">Revise the idea: <a href="../ts-generics/">Generics and constraints</a></p></div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">solution.ts</span></div><pre class="cx-start"><code>function groupBy(items: any[], key: (item: any) =&gt; string): any {
+  // your code
+}
+</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation"><a href="../practice-ts-deep-readonly/"><span>Previous problem</span><b>DeepReadonly</b></a><a href="../practice-ts-pluck/"><span>Next problem</span><b>Typed pluck</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union-Find Explained: Path Compression, Union by Rank</title>
+<meta name="description" content="Union-find for interviews: find with path compression, union by size or rank, counting components and redundant connection in near O(1) per step.">
+<link rel="canonical" href="./gr-union/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="gr-union">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Union-Find Explained: Path Compression, Union by Rank">
+<meta property="og:description" content="Union-find for interviews: find with path compression, union by size or rank, counting components and redundant connection in near O(1) per step.">
+<meta property="og:url" content="./gr-union/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Union-Find Explained: Path Compression, Union by Rank">
+<meta name="twitter:description" content="Union-find for interviews: find with path compression, union by size or rank, counting components and redundant connection in near O(1) per step.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"DSA","item":"./dsa/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"./graphs/"},{"@type":"ListItem","position":4,"name":"Union-find: connected components and redundant edges","item":"./gr-union/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Union-find: connected components and redundant edges","description":"Union-find for interviews: find with path compression, union by size or rank, counting components and redundant connection in near O(1) per step.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./gr-union/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#3d5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../graphs/">Graphs</a><span>/</span><span>Ordering and grouping</span></nav><h1>Union-find: connected components and redundant edges</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Union-find (also called disjoint set union, or DSU) answers "are these two connected?" in nearly constant time, even while new connections keep arriving. It solves redundant connection, number of provinces, accounts merge and Kruskal's minimum spanning tree in a few lines. Interviewers like it because it's short but easy to get subtly wrong.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Every group is a <b>club with a president</b>. Each member knows someone higher up, and following the chain leads to the president. Two people are in the same club when they have the same president. To merge two clubs, one president agrees to report to the other.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The structure</h3>
+<p>Each node has a <code>parent</code>. A node that is its own parent is a <b>root</b>: the president of its group.</p>
+<ul><li><code>find(x)</code>: follow the parents up to the root.</li><li><code>union(a, b)</code>: find both roots, and if they differ, hang one under the other.</li><li>Two nodes are connected exactly when <code>find(a) === find(b)</code>.</li></ul>
+<pre><code>class UnionFind {
+  constructor(n) {
+    this.parent = Array.from({ length: n }, (_, i) =&gt; i);
+    this.size = new Array(n).fill(1);
+    this.count = n;                              // number of groups
+  }
+  find(x) {
+    while (this.parent[x] !== x) {
+      this.parent[x] = this.parent[this.parent[x]];   // path halving
+      x = this.parent[x];
+    }
+    return x;
+  }
+  union(a, b) {
+    let ra = this.find(a), rb = this.find(b);
+    if (ra === rb) return false;                 // already in one group
+    if (this.size[ra] &lt; this.size[rb]) [ra, rb] = [rb, ra];
+    this.parent[rb] = ra;                        // the smaller tree goes under the larger
+    this.size[ra] += this.size[rb];
+    this.count--;
+    return true;
+  }
+}</code></pre>
+<h3>The two tricks that make it fast</h3>
+<p>Without them, unions can build one long chain, and <code>find</code> becomes O(n).</p>
+<ul><li><b>Path compression</b>: while finding the root, point the nodes you pass closer to it, so the next find is shorter. The loop above uses <b>path halving</b>: each node it passes skips to its grandparent. The recursive form points every node straight at the root: <code>parent[x] = find(parent[x])</code>.</li><li><b>Union by size</b> (or by rank): hang the smaller tree under the larger one, so the trees stay shallow. Rank is an upper bound on the height and works the same way.</li></ul>
+<p>With both, m operations cost O(m·α(n)), where α is the inverse Ackermann function. It's below 5 for any input you'll ever meet, so each operation is <b>near O(1) amortised</b>. With only one of the two tricks it's O(log n) per operation.</p>
+<p>Python is just as short:</p>
+<pre><code>def find(parent, x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x</code></pre>
+<h3>Counting components</h3>
+<p>Start with n groups. Every union that joins two different groups removes one.</p>
+<pre><code>function countComponents(n, edges) {
+  const uf = new UnionFind(n);
+  for (const [a, b] of edges) uf.union(a, b);
+  return uf.count;
+}</code></pre>
+<h3>Redundant connection</h3>
+<p>A tree with n nodes has n − 1 edges. You're given a tree plus one extra edge, and you return an edge whose removal leaves a tree. Go through the edges in order: the first edge whose ends are <b>already connected</b> closes the cycle.</p>
+<pre><code>function redundant(edges) {                      // nodes are 1 to n
+  const uf = new UnionFind(edges.length + 1);
+  for (const [a, b] of edges) if (!uf.union(a, b)) return [a, b];
+  return null;
+}</code></pre>
+<p>If several edges would work, the question asks for the one that comes last in the input. That's exactly the edge that closes the cycle, because the other edges of the cycle came before it.</p>
+<h3>When union-find beats BFS</h3>
+<div class="tbl"><table><thead><tr><th>Situation</th><th>Better choice</th></tr></thead><tbody><tr><td>Edges arrive over time, with "connected yet?" questions in between</td><td>Union-find</td></tr><tr><td>You only need to know who is connected</td><td>Either; union-find is short</td></tr><tr><td>Shortest path or distances</td><td>BFS</td></tr><tr><td>Directed graphs</td><td>BFS or DFS: union-find ignores direction</td></tr><tr><td>Edges get deleted</td><td>BFS again, or handle the deletions in reverse as additions</td></tr></tbody></table></div>
+<p>Union-find also powers <b>Kruskal's algorithm</b> for a minimum spanning tree: sort the edges by weight and keep each one that joins two different groups. The sort dominates, so it's O(E log E).</p>
+<p>Other questions that are union-find: number of provinces, accounts merge (join emails that appear in the same account), "number of islands II" where land is added one cell at a time, and checking equations such as <code>a == b, b != c</code>.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Comparing parents instead of roots</b><p><code>parent[a] === parent[b]</code> can be false for two nodes in one group. Compare <code>find(a)</code> and <code>find(b)</code>.</p></div><div class="pit"><b>Skipping both speed-ups</b><p>A chain of unions makes find O(n), and a large test times out. Use path compression and union by size.</p></div><div class="pit"><b>Linking a node rather than its root</b><p><code>parent[a] = b</code> cuts a away from its old group. Always link root to root.</p></div><div class="pit"><b>Using union-find for a directed graph</b><p>It only tracks undirected connections. For directed cycles, use three-colour DFS or Kahn's algorithm.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is union-find, and what are its operations?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It's a structure that keeps items in groups that don't overlap. <code>find</code> returns a group's root by following parent links, and <code>union</code> joins two groups by linking one root under the other. Two items are connected when their roots are the same, and with the usual tricks each operation is near O(1).</p></div></details><details class="iq"><summary><span>What makes union-find fast?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Two tricks. Path compression points nodes closer to the root during find, and union by size or rank hangs the smaller tree under the larger. Together they make each operation O(α(n)) amortised, which is effectively constant.</p></div></details><details class="iq"><summary><span>How do you find the redundant connection in a graph?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I go through the edges in order with union-find. The first edge whose two ends already have the same root would close a cycle, so I return it. It's also the last edge of that cycle in the input, which is the one the question wants. The whole thing is O(n·α(n)).</p></div></details><details class="iq"><summary><span>When would you use union-find instead of BFS or DFS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When edges arrive one at a time and I need to answer "connected?" in between, because BFS would have to start over each time. Also when I only care about which group something is in. For paths, distances or directed graphs I'd use BFS or DFS.</p></div></details><details class="iq"><summary><span>How do you count connected components with union-find?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I start with a count of n, one group per node. For each edge I union its ends, and every union that joins two different groups lowers the count by one. The count at the end is the answer, in O(V + E·α(V)).</p></div></details><details class="iq"><summary><span>What's the difference between union by rank and union by size?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Both attach the smaller tree under the larger one. Size counts the nodes, while rank is an upper bound on the height that only grows when two equal ranks are joined. Either keeps the trees O(log n) deep on its own, and with path compression each operation becomes near O(1).</p></div></details><details class="iq"><summary><span>How does Kruskal's algorithm use union-find?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I sort the edges by weight and go through them, keeping an edge only if union-find says its ends are in different groups. That avoids cycles cheaply. The sort dominates, so it's O(E log E).</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Graphs mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="graphs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>find follows parents to the root. union links root to root.</li><li>Path compression plus union by size give near O(1) per operation.</li><li>An edge between two nodes with the same root closes a cycle.</li><li>Union-find for edges that arrive over time, BFS for distances.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-count-components/">Number of connected components</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../gr-topo/"><span>Previous lesson</span><b>Topological sort and cycle detection</b></a><a href="../gr-patterns/"><span>Next lesson</span><b>Graph problems in disguise</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Graphs</h2><ul><li><a href="../gr-basics/">Graphs: adjacency lists, matrices and edge lists</a></li><li><a href="../gr-traverse/">BFS and DFS on graphs and grids</a></li><li><a href="../gr-shortest/">Shortest paths: BFS, multi-source BFS and Dijkstra</a></li><li><a href="../gr-topo/">Topological sort and cycle detection</a></li><li><a href="../gr-patterns/">Graph problems in disguise</a></li><li><a href="../questions-graphs/">Graphs interview questions</a></li><li><a href="../quiz-graphs/">Graphs quiz</a></li><li><a href="../cards-graphs/">Graphs flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>

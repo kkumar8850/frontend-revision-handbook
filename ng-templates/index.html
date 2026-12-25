@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ng-template vs ng-container vs ng-content Explained</title>
+<meta name="description" content="The difference between ng-template, ng-container and ng-content, passing templates with context, and creating Angular components dynamically.">
+<link rel="canonical" href="./ng-templates/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ng-templates">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="ng-template vs ng-container vs ng-content Explained">
+<meta property="og:description" content="The difference between ng-template, ng-container and ng-content, passing templates with context, and creating Angular components dynamically.">
+<meta property="og:url" content="./ng-templates/">
+<meta property="og:image" content="./og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ng-template vs ng-container vs ng-content Explained">
+<meta name="twitter:description" content="The difference between ng-template, ng-container and ng-content, passing templates with context, and creating Angular components dynamically.">
+<meta name="twitter:image" content="./og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"./"},{"@type":"ListItem","position":2,"name":"Frontend","item":"./frontend/"},{"@type":"ListItem","position":3,"name":"Angular","item":"./angular/"},{"@type":"ListItem","position":4,"name":"ng-template, ng-container and dynamic components","item":"./ng-templates/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"ng-template, ng-container and dynamic components","description":"The difference between ng-template, ng-container and ng-content, passing templates with context, and creating Angular components dynamically.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"./"},"url":"./ng-templates/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d4312d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../angular/">Angular</a><span>/</span><span>Components and templates</span></nav><h1>ng-template, ng-container and dynamic components</h1><p class="lmeta"><span>Lesson 4 of 25</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Interviewers like the trio <code>ng-template</code>, <code>ng-container</code> and <code>ng-content</code> because the names are so similar. After that comes a design question: how do you render a component you only know at runtime?</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p><code>ng-template</code> is a <b>recipe card</b>: nothing is cooked until somebody uses it. <code>ng-container</code> is a <b>transparent bag</b>: it holds things together and leaves no trace on the table. <code>ng-content</code> is an <b>empty plate</b> for food the guest brings.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Renders by itself</th><th>Leaves an element in the DOM</th></tr></thead><tbody><tr><td><code>&lt;ng-template&gt;</code></td><td>No</td><td>No</td></tr><tr><td><code>&lt;ng-container&gt;</code></td><td>Yes, its children</td><td>No</td></tr><tr><td><code>&lt;ng-content&gt;</code></td><td>The parent's content</td><td>No</td></tr></tbody></table></div>
+<h3>Passing a template to a component</h3>
+<p>A list that lets its user decide what a row looks like:</p>
+<pre><code>import { Component, contentChild, input, TemplateRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+
+@Component({
+  selector: 'app-list',
+  imports: [NgTemplateOutlet],
+  template: `
+    &lt;ul&gt;
+      @for (item of items(); track item.id) {
+        &lt;li&gt;
+          &lt;ng-container [ngTemplateOutlet]="row()" [ngTemplateOutletContext]="{ $implicit: item, index: $index }" /&gt;
+        &lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  `,
+})
+export class List&lt;T extends { id: number }&gt; {
+  items = input.required&lt;T[]&gt;();
+  row = contentChild.required&lt;TemplateRef&lt;{ $implicit: T; index: number }&gt;&gt;(TemplateRef);
+}</code></pre>
+<pre><code>&lt;app-list [items]="users()"&gt;
+  &lt;ng-template let-user let-i="index"&gt;{{ i + 1 }}. {{ user.name }}&lt;/ng-template&gt;
+&lt;/app-list&gt;</code></pre>
+<p><code>let-user</code> without a value receives <code>$implicit</code>. <code>let-i="index"</code> receives the property called <code>index</code>. <code>ng-content</code> couldn't do this, because it renders its content <b>once</b>. A template can be rendered many times, each with its own data.</p>
+<h3>Choosing a component at runtime</h3>
+<pre><code>import { Component, computed, input, Type } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+
+@Component({ selector: 'app-sales', template: `Sales for {{ range() }}` })
+export class SalesWidget { range = input('today'); }
+
+@Component({ selector: 'app-stock', template: `Stock for {{ range() }}` })
+export class StockWidget { range = input('today'); }
+
+const WIDGETS: Record&lt;string, Type&lt;unknown&gt;&gt; = { sales: SalesWidget, stock: StockWidget };
+
+@Component({
+  selector: 'app-widget',
+  imports: [NgComponentOutlet],
+  template: `&lt;ng-container *ngComponentOutlet="type(); inputs: { range: range() }" /&gt;`,
+})
+export class Widget {
+  kind = input.required&lt;string&gt;();
+  range = input('today');
+  type = computed(() =&gt; WIDGETS[this.kind()] ?? null);
+}</code></pre>
+<p>When you need the instance, for example for a toast service, use <code>viewContainerRef.createComponent(Toast, { bindings: [inputBinding('text', this.text)] })</code>. It returns a reference, and you must destroy it yourself unless its container is destroyed.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Expecting content in <code>ng-template</code> to appear</b><p>It's only a definition. Something has to render it.</p></div><div class="pit"><b>Wrapping elements in extra divs for a condition</b><p>They can break grids and tables. Use a block such as <code>@if</code>, or <code>ng-container</code>.</p></div><div class="pit"><b>Changing inputs by setting fields on a created component</b><p>Use <code>setInput</code> or <code>inputBinding</code>, so Angular notices the change.</p></div><div class="pit"><b>One large <code>@switch</code> with twenty components</b><p>They all land in the same bundle. Use a map with dynamic imports.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span><code>ng-template</code> vs <code>ng-container</code> vs <code>ng-content</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>ng-template</code> defines markup that renders only when asked. <code>ng-container</code> groups elements without adding one to the DOM. <code>ng-content</code> marks where the parent's content goes.</p></div></details><details class="iq"><summary><span>How do you pass a template to a component?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The parent writes an <code>ng-template</code> with <code>let-</code> variables. The component finds it with <code>contentChild(TemplateRef)</code> and renders it with <code>ngTemplateOutlet</code> and a context object.</p></div></details><details class="iq"><summary><span>When do you use a template instead of <code>ng-content</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the content must repeat, needs data from the component, or should be created only when shown. Projected content is created once by the parent.</p></div></details><details class="iq"><summary><span>How do you create components dynamically?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>NgComponentOutlet</code> in a template when the type comes from data. <code>ViewContainerRef.createComponent</code> in code when I need the reference. Both accept inputs.</p></div></details><details class="iq"><summary><span>How would you lazy load a dynamically chosen component?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Map each key to a function that returns an <code>import()</code>, await it, and pass the resulting class to the outlet. Show a placeholder while it loads.</p></div></details><details class="iq"><summary><span>What is <code>$implicit</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The default value of a template context. It's what <code>let-item</code> receives when you don't name a property.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Angular mock interview with your voice.</p><a class="cta" href="../angular-mock-interview/" data-mock="angular">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>ng-template</code> is a definition, not output.</li><li><code>ng-container</code> groups without adding an element.</li><li>Use templates when content repeats or needs data.</li><li><code>NgComponentOutlet</code> renders a type you pick at runtime.</li><li>Pass inputs with <code>setInput</code> or bindings.</li></ol></div></div></section><nav class="pnav"><a href="../ng-directives/"><span>Previous lesson</span><b>Directives and pipes</b></a><a href="../ng-styling/"><span>Next lesson</span><b>Styles, encapsulation and animations</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Angular</h2><ul><li><a href="../ng-basics/">Components, templates and data binding</a></li><li><a href="../ng-comm/">Inputs, outputs and content projection</a></li><li><a href="../ng-directives/">Directives and pipes</a></li><li><a href="../ng-styling/">Styles, encapsulation and animations</a></li><li><a href="../ng-lifecycle/">Lifecycle hooks</a></li><li><a href="../ng-signals/">Signals, computed and effect</a></li><li><a href="../ng-cd/">Change detection: OnPush and zoneless</a></li><li><a href="../ng-interop/">Signals and RxJS together</a></li><li><a href="../ng-di/">Dependency injection</a></li><li><a href="../ng-rxjs/">RxJS that interviews ask about</a></li><li><a href="../ng-http/">HTTP, interceptors and resources</a></li><li><a href="../ng-cli/">The CLI, project structure and builds</a></li><li><a href="../ng-routing/">Routing, guards and lazy loading</a></li><li><a href="../ng-forms/">Template-driven, reactive and signal forms</a></li><li><a href="../ng-dynforms/">Dynamic forms and custom controls</a></li><li><a href="../ng-state/">State management: services, NgRx and SignalStore</a></li><li><a href="../ng-cdk/">Accessible UI with the CDK and Angular Aria</a></li><li><a href="../ng-perf/">Performance: defer, SSR and hydration</a></li><li><a href="../ng-security/">Security in Angular apps</a></li><li><a href="../ng-testing/">Testing Angular components and services</a></li><li><a href="../ng-arch/">Structuring a large Angular app</a></li><li><a href="../ng-upgrade/">NgModules, upgrades and comparisons</a></li><li><a href="../ng-output/">Predict the output: Angular and RxJS</a></li><li><a href="../ng-machine/">Machine coding: a searchable table</a></li><li><a href="../questions-angular/">Angular interview questions</a></li><li><a href="../quiz-angular/">Angular quiz</a></li><li><a href="../cards-angular/">Angular flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=1dfd72dabd"></script>
+</body>
+</html>
