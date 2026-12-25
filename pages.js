@@ -24,9 +24,12 @@ const TRACKS=[
 ['Automation','Tools, and how to build with them',['selenium','playwright','cypress','test-frameworks']],
 ['Special areas','Speed, phones, security and data',['performance-testing','mobile-testing','security-testing','etl-testing']],
 ['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]},
-{id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, two pointers, sliding window, binary search, sorting.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
+{id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, trees, graphs, dynamic programming and more.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
 ['Start here','What every coding round builds on',['dsa-basics']],
-['Patterns','The questions that come up most',['arrays','search-sort']]]},
+['Patterns','The questions that come up most',['arrays','search-sort']],
+['Linear structures','Pointers, stacks and queues',['linked-lists','stacks-queues']],
+['Trees and graphs','Recursion, BFS and DFS on connected data',['trees','graphs']],
+['Dynamic programming','Turn a recursion into a table',['dp']]]},
 {id:'ai',title:'AI Engineering',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
@@ -111,6 +114,21 @@ PLANS.push({id:'dsa1w',track:'dsa',tab:'1 week',link:'1-week plan',note:'One pat
  ['Strings and recursion',['al-strings','al-recursion']],
  ['Binary search',['al-bsearch','al-bsanswer']],
  ['Sorting',['al-merge','al-quick','al-sorting']]]});
+PLANS.push({id:'dsa2w',track:'dsa',tab:'2 weeks',link:'2-week plan',note:'The order most coding rounds build on. Solve the problems at the end of each lesson before you look at the solutions.',days:[
+ ['Approach and Big-O',['al-approach','ir-complexity','al-complexity']],
+ ['Hash maps and patterns',['al-structures','al-hash','ir-patterns']],
+ ['Two pointers and windows',['al-twoptr','al-window','al-prefix']],
+ ['Arrays and strings',['al-inplace','al-strings','al-recursion']],
+ ['Binary search and sorting',['al-bsearch','al-bsanswer','al-sorting']],
+ ['Linked lists',['ll-basics','ll-fastslow','ll-merge']],
+ ['Stacks and queues',['sk-stack','sk-mono','sk-queue']],
+ ['Trees: traversals',['bt-basics','bt-dfs','bt-bfs']],
+ ['Trees: BSTs and paths',['bt-bst','bt-paths','bt-build']],
+ ['Graphs: walking them',['gr-basics','gr-traverse','gr-shortest']],
+ ['Graphs: order and groups',['gr-topo','gr-union','gr-patterns']],
+ ['DP: the basics',['dp-intro','dp-1d']],
+ ['DP: tables',['dp-grid','dp-knapsack']],
+ ['DP: subsequences and states',['dp-lis','dp-states']]]});
 PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it.',days:[
  ['LLMs, prompts and RAG',['ae-llm','ae-prompt','ae-embed','ae-rag']],
  ['Agents, evals and tuning',['ae-agents','ae-mcp','ae-evals','ae-halluc','ae-finetune']],
@@ -211,13 +229,13 @@ const WAVE=[.12,.2,.34,.2,.5,.3,.66,.42,.8,.36,.92,.6,.82,.44,.3,.7,1,.74,1,.6,.
 const waveHTML=(x,n)=>{const c=byHue(x,x.M);return `<div class="wave" aria-hidden="true">${WAVE.map((h,i)=>`<i style="--k:${h};--mc:${x.MC(c[Math.floor(i*c.length/WAVE.length)].id)}"></i>`).join('')}</div>`;};
 const MICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // The DSA round comes up for every role, so the homepage shows it on its own, with a few problems from each group.
-const DSA_PICK=['two-sum','longest-substring','three-sum','subarray-sum-k','binary-search','min-reading-speed','merge-sort','kth-largest'];
+const DSA_PICK=['two-sum','longest-substring','three-sum','binary-search','reverse-list','level-order','num-islands','coin-change'];
 function dsaHTML(x){const ps=PROBS.filter(prIsDsa),n=ps.length;
   return `<section class="h-sec h-dsa" id="dsa-problems"><h2>There’s a DSA round too</h2><p class="hd-l">Whatever the role, many companies ask you to solve a coding problem. Learn the pattern, then write the solution in JavaScript or Python. Tests run in your browser.</p>
   <ul class="hd-p">${DSA_PICK.map(id=>ps.find(p=>p.id===id)).map(p=>`<li><a href="${x.H(prRoute(p))}">${x.esc(p.t)}</a><span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span></li>`).join('')}</ul>
   <div class="hero-actions"><a class="cta" href="${x.H('practice-problems')}">See all ${n} DSA problems</a><a class="cta ghost" href="${x.H('dsa')}">Learn the patterns</a></div></section>`;}
 // A line on the other subjects' pages, because their interviews can have a DSA round as well.
-const dsaNote=(x,t)=>t.id==='dsa'?`<p class="hd-n"><b>${PROBS.filter(prIsDsa).length} problems to solve.</b> Write them in JavaScript or Python and run the tests in your browser. <a href="${x.H('practice-problems')}">Open the DSA problems</a></p>`:`<p class="hd-n"><b>Is there a DSA round as well?</b> Many companies add one, whatever the role. <a href="${x.H('dsa')}">Prepare for the DSA round</a></p>`;
+const dsaNote=(x,t)=>t.id==='dsa'?`<p class="hd-n"><b>${PROBS.filter(prIsDsa).length} problems to solve.</b> Write them in JavaScript or Python and run the tests in your browser. <a href="${x.H('dsa-problem-list')}">See them by pattern, in order</a></p>`:`<p class="hd-n"><b>Is there a DSA round as well?</b> Many companies add one, whatever the role. <a href="${x.H('dsa')}">Prepare for the DSA round</a></p>`;
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
   return `<section class="hero"><div class="hero-in"><div class="h-text"><h1>Revise for your next interview</h1>
   <p class="lead">${total} visual lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>/^(DevOps|DSA)$/.test(t.title)?t.title:t.title.toLowerCase().replace(/^ai\b/,'AI')))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>

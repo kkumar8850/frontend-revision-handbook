@@ -757,3 +757,53 @@ The inputs stay the same, but what they mean for the outcome changes. Which drif
 What does a PSI above about 0.25 usually mean? || No change || *A significant shift in the distribution || A faster model || Missing labels :: Below 0.1 is usually stable.
 What does continuous batching do in LLM serving? || Trains the model || *Lets new requests join a running batch on the GPU || Caches answers forever || Splits documents :: It keeps the GPU busy.
 What should you do before moving to a provider's new LLM version? || Nothing || *Run the eval set and compare quality, latency and cost || Delete the old prompts || Lower max tokens :: New versions can change behaviour.
+
+@@ trees
+What's the extra space of a recursive traversal of a tree with height h? || O(1) || O(n log n) || *O(h) || O(n²) :: One stack frame for each node on the current path: O(log n) when balanced, O(n) for a chain.
+Which traversal of a binary search tree gives its values in ascending order? || Preorder || *Inorder || Postorder || Level order :: Left, node, right follows the order of a search tree.
+For the right side view of a binary tree, you keep… || The first node of each level || *The last node of each level || Every right child || Only the rightmost leaf :: The last node of each level is the one you see from the right, even when it's a left child.
+Why does checking left.val < node.val < right.val at every node fail to validate a search tree? || It's too slow || *A value deeper down can still break the rule for an ancestor || It fails on an empty tree || It can't handle negative values :: In [5, 4, 6, null, null, 3, 7], 3 is in the right subtree of 5 but smaller than 5.
+A plain binary search tree is built by inserting 1 to 1,000 in order. A search now costs… || O(1) || O(log n) || *O(n) || O(n log n) :: Each value goes to the right of the one before, so the tree is a chain.
+In the diameter of a binary tree, what does each call return to its parent? || The diameter below it || *Its height || The number of nodes below it || The sum of its values :: The parent can extend only a straight path. The bent path, left + right, is recorded separately.
+The LCA recursion gets a node back from both children. What does it return? || The left result || The right result || *The current node || null :: p and q are on different sides, so this is where they meet.
+Building a tree from preorder and inorder, what makes it O(n) instead of O(n²)? || Sorting inorder first || *A hash map from each value to its inorder index || Using recursion || Using a queue :: Finding the root in inorder becomes O(1) instead of a linear search.
+
+@@ graphs
+A graph has 50,000 nodes and 80,000 edges. How should you store it? || An adjacency matrix || *An adjacency list || A sorted array of nodes || A set of node names :: The graph is sparse, so a list takes O(V + E) space while a matrix needs 2.5 billion cells.
+In BFS, when should a node be marked as visited? || When it's popped from the queue || *When it's pushed onto the queue || After the whole level is done || Only at the target :: Marking on push stops the same node from entering the queue many times.
+Why is recursive DFS risky on a 1000 × 1000 grid? || It's slower than BFS || *The call stack can overflow on a long path || It visits cells twice || It can't count islands :: Use an explicit stack when a search can go very deep.
+Every edge costs the same. Which algorithm finds the fewest steps? || DFS || *BFS || Dijkstra with a heap || Bellman-Ford :: BFS reaches nodes in order of distance, so the first visit is the shortest.
+Why does Dijkstra fail with negative edge weights? || It loops forever || *It finalises a node that a later negative edge could make cheaper || It needs a matrix || Heaps can't hold negative numbers :: Bellman-Ford handles negative weights in O(V·E).
+In course schedule, [a, b] means b must come before a. Kahn's algorithm outputs fewer than numCourses courses. The answer is… || true || *false, because of a cycle || true if numCourses is even || It depends on the order of the pairs :: Courses on a cycle never reach in-degree 0.
+Edges arrive one by one, with "are x and y connected?" questions in between. Best structure? || BFS after each edge || *Union-find || A topological sort || A min-heap :: Each union and find is near O(1) with path compression and union by size.
+A graph contains a cycle of length 5. Is it bipartite? || Yes || *No || Only if it's directed || Only if it's connected :: A cycle of odd length can't be coloured with two colours.
+
+@@ dp
+A problem can be solved with dynamic programming when… || Its input is sorted || *Its subproblems repeat and the best answer is built from best smaller answers || It has no recursion || Every subproblem is different :: Overlapping subproblems and optimal substructure.
+A DP has amount + 1 states, and each state tries k coins. Its time is… || O(amount + k) || *O(amount × k) || O(k²) || O(2^amount) :: States times the work per state.
+House robber: what is best[i]? || best[i − 1] + nums[i] || *max(best[i − 1], best[i − 2] + nums[i]) || nums[i] + nums[i − 2] || max(nums) :: Skip the house, or take it and add the best from two houses back.
+Counting coin combinations, so 1 + 2 and 2 + 1 count once. The outer loop goes over… || The amounts || *The coins || Either one || Neither: use recursion :: With coins outside, each combination is built in one coin order.
+Edit distance, the last characters differ. dp[i][j] is… || dp[i − 1][j − 1] || *1 + min(dp[i − 1][j], dp[i][j − 1], dp[i − 1][j − 1]) || max(dp[i − 1][j], dp[i][j − 1]) || dp[i − 1][j] + dp[i][j − 1] :: Delete, insert or replace, plus one operation.
+0/1 knapsack with one row: why loop the capacity backwards? || It's faster || *So dp[c − w] doesn't already include the current item || To handle zero weights || It doesn't matter :: Going forwards would let an item be taken twice.
+LIS in O(n log n): tails = [1, 4, 7] and the next number is 4. What happens? || Append 4 || *4 replaces the 4 at index 1 || 4 replaces 7 || 4 replaces 1 :: bisect_left finds the first tail at least 4, so a strictly increasing run never repeats a value.
+Stock trading with a cooldown is best solved by… || Sorting the prices || *A DP with a state for holding, sold and resting || Two pointers || Binary search :: What you may do today depends on yesterday's state.
+
+@@ linked-lists
+Reversing a singly linked list with a loop takes how much extra space? || O(n) || *O(1) || O(log n) || O(n²) :: Three pointers, whatever the length of the list.
+When is a dummy node in front of the head most useful? || When the list is sorted || *When the head itself may be removed or replaced || When the list has a cycle || When reading by index :: Then the head has a node before it like every other node, and you return dummy.next.
+What does reading the item at index i of a linked list cost? || O(1) || O(log n) || *O(n) || O(n log n) :: There's no index: you follow next pointers from the head.
+Floyd's slow and fast pointers meet. How do you find where the cycle starts? || Return the meeting node || *Move one pointer to the head and step both by one until they meet || Count the cycle length and divide by two || Use a hash map from the start :: The distance from the head to the start equals the distance from the meeting point on to the start, plus whole laps.
+To detect a cycle, the pointers should be compared by… || Their values || *The nodes themselves (=== or is) || Their positions as numbers || The value of next :: Different nodes can hold the same value.
+In a list of 6 nodes, where does slow stop if both start at the head and the loop runs while fast && fast.next? || On the 3rd node || *On the 4th node || On the 6th node || On the 2nd node :: It returns the second of the two middle nodes.
+Merging k sorted lists with N nodes in total, using a min-heap, costs… || O(N·k) || O(N) || *O(N log k) || O(k²) :: Each node passes through a heap of at most k entries.
+An LRU cache gets O(1) get and put from… || A sorted array || A heap || *A hash map plus a doubly linked list || A stack :: The map finds the node, and the list keeps the order of use and unlinks any node in O(1).
+
+@@ stacks-queues
+Which structure checks whether brackets are balanced? || A queue || *A stack || A heap || A set :: Each closing bracket must match the most recently opened one.
+In reverse Polish notation, ["3", "5", "-"] gives… || 2 || *-2 || 15 || An error :: The first pop is the right operand, so it's 3 − 5.
+A min stack returns its minimum in O(1) by… || Sorting on every push || Scanning the stack || *Storing the minimum so far with each item || Keeping one variable :: One variable is lost when the minimum is popped.
+Next greater element for every item, in one pass, uses… || A sliding window || *A decreasing stack of indexes || Binary search || A heap :: A larger newcomer pops every smaller item that was waiting.
+A monotonic stack has a while loop inside a for loop. Its time is… || O(n²) || O(n log n) || *O(n) || O(log n) :: Each index is pushed once and popped at most once.
+In largest rectangle in a histogram, why add a bar of height 0 after the end? || To handle negative heights || *It pops every bar still on the stack || To make the stack decreasing || It's needed for empty input only :: Bars left on the stack never met a lower bar, so the sentinel closes them all.
+Removing n items with array.shift() can cost… || O(n) in total || O(n log n) || *O(n²) in total || O(1) in total :: Each shift() moves every remaining item.
+Sliding window maximum in O(n) keeps… || A sorted copy of the window || A max heap of the window || *A deque of indexes with decreasing values || Two stacks :: The front is the maximum, and each index enters and leaves once.

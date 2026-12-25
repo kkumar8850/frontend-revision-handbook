@@ -698,6 +698,30 @@ const pfWalk=(id,o)=>pfAdd(id,(()=>{
 })());
 // Marks (hl, ok, dim) belong to boxes. In scenes with swaps they name the box by its starting index.
 
+// pfGraph: boxes placed anywhere (tree nodes, graph nodes, list nodes, grid cells) with lines between them.
+// nodes {key: [x, y, label]} (x is the centre, y the top), edges [[from, to], ...], cast and walkers as in pfWalk.
+// Each step is [caption, at, q]: at names the node each walker stands under (null stays put), and q may hold
+// hl, ok, dim and bad (lists of node keys, kept until changed), put {key: label}, edge {'a-b': colour or 'dim' or 'off'},
+// point {'a-b': key} (the line from a now points at another node), note, good, say [walker, text] and ms.
+const pfGraph=(id,o)=>pfAdd(id,(()=>{
+  const W=o.w||46,Hh=o.h||36,who=['a','b','c'],cast={},cols=['teal','coral','acc'],N=o.nodes,I={note:pfText(320,o.noteY||22,o.note||'',{anchor:'middle',size:18,bold:1})};
+  const X=k=>N[k][0],Y=k=>N[k][1]+Hh/2,clampX=x=>Math.max(20,Math.min(620,x));
+  o.cast.forEach((nm,k)=>{cast[who[k]]={name:nm,col:cols[k],x:clampX(o.at&&o.at[k]!=null?X(o.at[k]):60+k*80),glasses:k===2?1:0};});
+  (o.edges||[]).forEach(([a,b])=>{I['e:'+a+'-'+b]=pfLine(X(a),Y(a),X(b),Y(b),{draw:1,col:'line',sw:3});});
+  for(const k in N){const t=String(N[k][2]);I['n:'+k]=pfBox(X(k)-W/2,N[k][1],t,{w:W,h:Hh,size:Math.min(19,Math.floor((W-8)/(Math.max(1,t.length)*.62)))});}
+  const look={hl:[],ok:[],dim:[],bad:[]};
+  const steps=[[o.intro,2000]].concat(o.steps.map(([cap,at,q],si)=>{q=q||{};const acts=[];
+    (at||[]).forEach((k,j)=>{if(k==null)return;const same=at.filter(z=>z===k).length>1,off=same?(at.indexOf(k)===j?-20:20):0;acts.push(['walk',who[j],clampX(X(k)+off)]);});
+    ['hl','ok','dim','bad'].forEach(l=>{if(q[l]){look[l].filter(k=>!q[l].includes(k)).forEach(k=>acts.push(['set','n:'+k,{[l]:0}]));q[l].forEach(k=>acts.push(['set','n:'+k,{[l]:1}]));look[l]=q[l].slice();}});
+    if(q.put)for(const k in q.put)acts.push(['set','n:'+k,{t:String(q.put[k])}]);
+    if(q.edge)for(const e in q.edge){const v=q.edge[e];acts.push(['set','e:'+e,v==='dim'?{dim:1}:v==='off'?{draw:0}:{col:v,dim:0,draw:1}]);}
+    if(q.point)for(const e in q.point){const to=q.point[e];acts.push(['set','e:'+e,{x2:X(to),y2:Y(to),col:'yel'}]);}
+    if(q.note!=null)acts.push(['set','note',{t:q.note}]);if(q.good)acts.push(['set','note',{ok:1}]);
+    if(q.say)acts.push(['say',who[q.say[0]],q.say[1]]);if(si===o.steps.length-1)acts.push(['party'],...o.cast.map((c,k)=>['hush',who[k]]));
+    return [cap,q.ms||1700,...acts];}));
+  return{title:o.title,sub:o.sub,cast,items:I,steps};
+})());
+
 pfWalk('contains-duplicate',{title:'Watch Sam look for a repeat',sub:'nums = [4, 7, 1, 7]. The set remembers every number Sam has seen.',a:[4,7,1,7],cast:['Sam'],note:'set: { }',
   intro:'Sam walks along the array. Before saving a number, Sam asks: have I seen it?',steps:[
   ['4 is new. Add it to the set.',[0],{hl:[0],note:'set: { 4 }',say:[0,'New!']}],['7 is new. Add it.',[1],{hl:[1],note:'set: { 4, 7 }',say:[0,'New!']}],['1 is new. Add it.',[2],{hl:[2],note:'set: { 4, 7, 1 }',say:[0,'New!']}],
@@ -772,3 +796,315 @@ pfWalk('climb-stairs',{title:'Watch Cleo count the ways up',sub:'n = 5. Each box
   intro:'There’s one way to be at step 0 and one way to reach step 1.',steps:[
   ['Step 2 can be reached from step 1 or from step 0: 1 + 1 = 2.',[2],{hl:[0,1],put:{2:2},note:'1 + 1 = 2',say:[0,'2 ways']}],['Step 3: from step 2 or step 1. 2 + 1 = 3.',[3],{hl:[1,2],put:{3:3},note:'2 + 1 = 3',say:[0,'3 ways']}],['Step 4: 3 + 2 = 5.',[4],{hl:[2,3],put:{4:5},note:'3 + 2 = 5',say:[0,'5 ways']}],['Step 5: 5 + 3 = 8.',[5],{hl:[3,4],put:{5:8},note:'5 + 3 = 8',say:[0,'8 ways']}],
   ['Return 8. Only the last two numbers are needed, so the space is O(1).',[5],{hl:[],ok:[5],note:'return 8',good:1,ms:2500}]]});
+
+// ---------- trees ----------
+pfGraph('max-depth',{title:'Watch Dee measure the depth',sub:'root = [3, 9, 20, null, null, 15, 7]. Each node asks both children for their depth.',
+  nodes:{a:[320,34,3],b:[180,70,9],c:[460,70,20],d:[390,106,15],e:[530,106,7]},edges:[['a','b'],['a','c'],['c','d'],['c','e']],cast:['Dee'],at:['a'],note:'depth(empty) = 0',
+  intro:'An empty child reports 0. Every node reports 1 + the larger answer from its two children.',steps:[
+  ['Dee starts at the root, 3. Before it can answer, it has to ask 9 and 20.',['a'],{hl:['a']}],
+  ['9 has no children. Both report 0, so 9 reports 1 + 0 = 1.',['b'],{ok:['b'],note:'depth(9) = 1',say:[0,'1']}],
+  ['Now 20 asks its children. 15 is a leaf, so it reports 1.',['d'],{hl:['a','c'],ok:['b','d'],note:'depth(15) = 1',say:[0,'1']}],
+  ['7 is a leaf too, so it reports 1.',['e'],{ok:['b','d','e'],note:'depth(7) = 1',say:[0,'1']}],
+  ['20 has both answers: 1 + max(1, 1) = 2.',['c'],{hl:['a'],ok:['b','c','d','e'],note:'depth(20) = 2',say:[0,'2'],edge:{'c-d':'yel'}}],
+  ['Back at 3: 1 + max(1, 2) = 3. The deepest path is 3, 20, 15.',['a'],{hl:[],ok:['a','b','c','d','e'],note:'depth(3) = 3',say:[0,'3!'],edge:{'a-c':'yel'}}],
+  ['Return 3. Each node was visited once: O(n) time, and O(h) space for the calls.',['a'],{note:'return 3',good:1,ms:2400}]]});
+
+pfGraph('invert-tree',{title:'Watch Ivy mirror a tree',sub:'root = [4, 2, 7, 1, 3, 6, 9]. Every node swaps its left and right subtrees.',
+  nodes:{a:[320,34,4],b:[180,70,2],c:[460,70,7],d:[110,106,1],e:[250,106,3],f:[390,106,6],g:[530,106,9]},edges:[['a','b'],['a','c'],['b','d'],['b','e'],['c','f'],['c','g']],cast:['Ivy'],at:['a'],note:'mirror every node',
+  intro:'Each node first inverts both of its subtrees, then swaps them. A leaf has nothing to swap.',steps:[
+  ['Leaves 1 and 3 have no children, so they stay as they are.',['d'],{hl:['a','b'],ok:['d','e']}],
+  ['Node 2 swaps its two subtrees: 3 goes left and 1 goes right.',['b'],{hl:['a'],put:{d:3,e:1},ok:['b','d','e'],say:[0,'Swap!']}],
+  ['Leaves 6 and 9 stay as they are.',['f'],{hl:['a','c'],ok:['b','d','e','f','g']}],
+  ['Node 7 swaps its subtrees: 9 goes left and 6 goes right.',['c'],{hl:['a'],put:{f:9,g:6},ok:['b','c','d','e','f','g'],say:[0,'Swap!']}],
+  ['Back at the root, Ivy swaps the whole left and right subtrees.',['a'],{hl:[],put:{b:7,d:9,e:6,c:2,f:3,g:1},ok:['a','b','c','d','e','f','g'],note:'[4, 7, 2, 9, 6, 3, 1]',say:[0,'Swap!']}],
+  ['The tree is now its own mirror image. Each node was swapped once: O(n) time, O(h) space.',['a'],{good:1,ms:2500}]]});
+
+pfGraph('level-order',{title:'Watch Quinn read a tree level by level',sub:'root = [3, 9, 20, null, null, 15, 7]. The queue holds the nodes that are waiting.',
+  nodes:{a:[320,34,3],b:[180,70,9],c:[460,70,20],d:[390,106,15],e:[530,106,7]},edges:[['a','b'],['a','c'],['c','d'],['c','e']],cast:['Quinn'],at:['a'],note:'queue: 3',
+  intro:'At the start of each level, Quinn counts the queue. Exactly that many nodes belong to the level.',steps:[
+  ['Level 1: the queue holds 1 node. Take 3, and add its children 9 and 20.',['a'],{hl:['a'],note:'levels: [3]   queue: 9, 20',say:[0,'Size 1']}],
+  ['Level 2: the queue holds 2 nodes, so take exactly 2. First 9, which has no children.',['b'],{hl:['b'],ok:['a'],note:'this level: 9   queue: 20',say:[0,'Size 2']}],
+  ['Then 20. Its children 15 and 7 join the back of the queue, for the next level.',['c'],{hl:['b','c'],note:'levels: [3] [9, 20]   queue: 15, 7'}],
+  ['Level 3: the queue holds 2 nodes. Take 15, which has no children.',['d'],{hl:['d'],ok:['a','b','c'],note:'this level: 15   queue: 7',say:[0,'Size 2']}],
+  ['Then 7. Nothing is added, so the queue is now empty.',['e'],{hl:['d','e'],note:'levels: [3] [9, 20] [15, 7]'}],
+  ['Return [[3], [9, 20], [15, 7]]. O(n) time, and O(w) space for the widest level.',['e'],{hl:[],ok:['a','b','c','d','e'],good:1,ms:2600}]]});
+
+pfGraph('validate-bst',{title:'Watch Val check the ranges',sub:'root = [5, 4, 6, null, null, 3, 7]. Every parent and child pair looks fine. Is it a BST?',
+  nodes:{a:[320,34,5],b:[180,70,4],c:[460,70,6],d:[390,106,3],e:[530,106,7]},edges:[['a','b'],['a','c'],['c','d'],['c','e']],cast:['Val'],at:['a'],note:'range: (−∞, ∞)',
+  intro:'Each node must fit a range. Going left, the node becomes the upper limit. Going right, it becomes the lower limit.',steps:[
+  ['5 is the root, so any value fits.',['a'],{ok:['a'],note:'5 in (−∞, ∞)? Yes',say:[0,'Fits']}],
+  ['Go left: 4 must be smaller than 5. It fits.',['b'],{ok:['a','b'],note:'4 in (−∞, 5)? Yes',say:[0,'Fits']}],
+  ['Go right: 6 must be larger than 5. It fits.',['c'],{ok:['a','b','c'],note:'6 in (5, ∞)? Yes',say:[0,'Fits'],edge:{'a-c':'yel'}}],
+  ['Go left of 6: 3 must be between 5 and 6. It’s smaller than 5.',['d'],{bad:['d'],note:'3 in (5, 6)? No',say:[0,'Too small!'],edge:{'c-d':'yel'}}],
+  ['Comparing 3 only with its parent 6 would say yes. The range from the root is what catches it.',['d'],{ms:2300}],
+  ['Return false. Each node is checked once: O(n) time, O(h) space.',['d'],{note:'return false',good:1,ms:2400}]]});
+
+pfGraph('diameter-tree',{title:'Watch Di find the longest path',sub:'root = [1, 2, 3, 4, 5]. Heights go up, and the best bend is written down.',
+  nodes:{a:[320,34,1],b:[180,70,2],c:[460,70,3],d:[110,106,4],e:[250,106,5]},edges:[['a','b'],['a','c'],['b','d'],['b','e']],cast:['Di'],at:['d'],note:'best = 0',
+  intro:'Each node returns its height to its parent, and records left + right: the longest path that bends at it.',steps:[
+  ['Leaf 4: both children are empty. A bend here has 0 + 0 = 0 edges. Return height 1.',['d'],{ok:['d'],say:[0,'Height 1']}],
+  ['Leaf 5: the same. Return height 1.',['e'],{ok:['d','e'],say:[0,'Height 1']}],
+  ['Node 2: left 1, right 1. A path that bends here has 1 + 1 = 2 edges. Return height 2.',['b'],{ok:['b','d','e'],note:'best = 2',say:[0,'2 edges'],edge:{'b-d':'yel','b-e':'yel'}}],
+  ['Leaf 3: return height 1.',['c'],{ok:['b','c','d','e'],say:[0,'Height 1']}],
+  ['Root 1: left 2, right 1. A path that bends here has 2 + 1 = 3 edges, a new best: 4, 2, 1, 3.',['a'],{ok:['a','b','c','d','e'],note:'best = 3',say:[0,'3 edges!'],edge:{'b-e':'line','a-b':'yel','a-c':'yel'}}],
+  ['Return 3. Each node was visited once: O(n) time, O(h) space.',['a'],{note:'return 3',good:1,ms:2400}]]});
+
+pfGraph('lowest-common-ancestor',{title:'Watch Lu find where 2 and 0 meet',sub:'root = [3, 5, 1, 6, 2, 0, 8], p = 2, q = 0. Each node asks: did you find 2 or 0?',
+  nodes:{a:[320,34,3],b:[180,70,5],c:[460,70,1],d:[110,106,6],e:[250,106,2],f:[390,106,0],g:[530,106,8]},edges:[['a','b'],['a','c'],['b','d'],['b','e'],['c','f'],['c','g']],cast:['Lu'],at:['a'],note:'p = 2, q = 0',
+  intro:'A node that is p or q returns itself. Any other node asks both children and passes up what they found.',steps:[
+  ['Start at 3. It isn’t 2 or 0, so it asks its left child, 5.',['a'],{hl:['a']}],
+  ['5 isn’t either, so it asks 6. 6 has no children and returns nothing.',['d'],{hl:['a','b'],dim:['d'],say:[0,'Nothing']}],
+  ['5 asks 2. That’s p, so 2 returns itself at once.',['e'],{ok:['e'],say:[0,'Found 2!']}],
+  ['5 got nothing from the left and 2 from the right, so it passes 2 up.',['b'],{hl:['a'],note:'5 returns 2',edge:{'a-b':'yel','b-e':'yel'}}],
+  ['Now 3 asks its right child 1, which asks 0. That’s q, so 0 returns itself.',['f'],{hl:['a','c'],ok:['e','f'],say:[0,'Found 0!']}],
+  ['8 finds nothing, so 1 passes 0 up.',['c'],{hl:['a'],dim:['d','g'],note:'1 returns 0',edge:{'a-c':'yel','c-f':'yel'}}],
+  ['3 got a node from both sides, so 2 and 0 meet here. The answer is 3.',['a'],{hl:[],ok:['a','e','f'],note:'return 3',say:[0,'They meet!']}],
+  ['Each node was visited at most once: O(n) time, O(h) space.',['a'],{good:1,ms:2400}]]});
+
+// ---------- graphs ----------
+// Grids: rows a, b, c at y 34, 70, 106; columns 0 to 4.
+pfGraph('num-islands',{title:'Watch Ivy count the islands',sub:'A 3 × 5 grid. 1 is land and 0 is water. Land joins up, down, left and right.',w:40,
+  nodes:{a0:[160,34,1],a1:[240,34,1],a2:[320,34,0],a3:[400,34,0],a4:[480,34,1],b0:[160,70,1],b1:[240,70,0],b2:[320,70,0],b3:[400,70,1],b4:[480,70,1],c0:[160,106,0],c1:[240,106,0],c2:[320,106,1],c3:[400,106,0],c4:[480,106,0]},
+  cast:['Ivy'],at:['a0'],note:'islands = 0',
+  intro:'Ivy scans the grid row by row. Every unseen piece of land starts a new island.',steps:[
+  ['Water cells are skipped. The top-left cell is land that nobody has seen yet.',['a0'],{dim:['a2','a3','b1','b2','c0','c1','c3','c4'],hl:['a0'],note:'islands = 1',say:[0,'New island!']}],
+  ['Ivy walks the island with a stack: the land to the right and below joins it. All three are marked A, which sinks them.',['a1'],{hl:[],ok:['a0','a1','b0'],put:{a0:'A',a1:'A',b0:'A'}}],
+  ['The scan moves on. Marked cells and water are skipped until the top-right cell.',['a4'],{hl:['a4'],note:'islands = 2',say:[0,'New island!']}],
+  ['This island spreads down and then left: three cells, marked B.',['b3'],{hl:[],ok:['a0','a1','b0','a4','b4','b3'],put:{a4:'B',b4:'B',b3:'B'}}],
+  ['In the last row, the middle cell is land on its own: island 3.',['c2'],{ok:['a0','a1','b0','a4','b4','b3','c2'],put:{c2:'C'},note:'islands = 3',say:[0,'New island!']}],
+  ['Return 3. Every cell is handled a constant number of times: O(rows × columns).',['c2'],{note:'return 3',good:1,ms:2500}]]});
+
+pfGraph('flood-fill',{title:'Watch Pia fill a region',sub:'image = [[1, 1, 1], [1, 1, 0], [1, 0, 1]]. Start in the middle, new colour 2.',w:40,
+  nodes:{a0:[240,34,1],a1:[320,34,1],a2:[400,34,1],b0:[240,70,1],b1:[320,70,1],b2:[400,70,0],c0:[240,106,1],c1:[320,106,0],c2:[400,106,1]},
+  cast:['Pia'],at:['b1'],note:'old = 1, new = 2',
+  intro:'Pia remembers the starting colour. Only pixels of that colour, joined to the start, get painted.',steps:[
+  ['The start is 1, which isn’t the new colour. Paint it 2 and push it.',['b1'],{hl:['b1'],put:{b1:2},say:[0,'Paint!']}],
+  ['Its neighbours above and to the left are 1, so paint them and push them. The 0s are left alone.',['b0'],{hl:[],ok:['b1','a1','b0'],put:{a1:2,b0:2},dim:['b2','c1']}],
+  ['From the left pixel, the pixels above and below are 1 as well.',['c0'],{ok:['b1','a1','b0','a0','c0'],put:{a0:2,c0:2}}],
+  ['From the top pixel, the top-right pixel is 1. Paint it.',['a2'],{ok:['b1','a1','b0','a0','c0','a2'],put:{a2:2},say:[0,'Paint!']}],
+  ['The bottom-right 1 touches the region only at a corner, so it stays 1.',['c2'],{hl:['c2'],say:[0,'Not joined.']}],
+  ['Return the image. Each pixel is painted once: O(rows × columns). Had the new colour been 1, Pia would have returned at once.',['b1'],{hl:[],note:'done',good:1,ms:2600}]]});
+
+pfGraph('rotting-oranges',{title:'Watch Rex count the minutes',sub:'2 is rotten, 1 is fresh, 0 is empty. All rotten oranges spread at the same time.',w:40,
+  nodes:{a0:[240,34,2],a1:[320,34,1],a2:[400,34,1],b0:[240,70,1],b1:[320,70,1],b2:[400,70,0],c0:[240,106,0],c1:[320,106,1],c2:[400,106,1]},
+  cast:['Rex'],at:['a0'],note:'minute 0',
+  intro:'Every rotten orange goes into the queue at minute 0. Then the BFS runs one level per minute.',steps:[
+  ['One rotten orange in the queue, and 6 fresh ones to count.',['a0'],{bad:['a0'],dim:['b2','c0'],note:'minute 0 · fresh = 6'}],
+  ['Minute 1: the rot spreads right and down.',['b0'],{bad:['a0','a1','b0'],put:{a1:2,b0:2},note:'minute 1 · fresh = 4',say:[0,'Spread!']}],
+  ['Minute 2: both new rotten oranges spread at once.',['b1'],{bad:['a0','a1','b0','a2','b1'],put:{a2:2,b1:2},note:'minute 2 · fresh = 2'}],
+  ['Minute 3: only the orange below the middle is reached.',['c1'],{bad:['a0','a1','b0','a2','b1','c1'],put:{c1:2},note:'minute 3 · fresh = 1'}],
+  ['Minute 4: the last fresh orange turns.',['c2'],{bad:['a0','a1','b0','a2','b1','c1','c2'],put:{c2:2},note:'minute 4 · fresh = 0',say:[0,'All gone!']}],
+  ['No fresh orange is left, so return 4. A fresh one left over would mean -1. Each cell entered the queue once: O(rows × columns).',['c2'],{note:'return 4',good:1,ms:2700}]]});
+
+pfGraph('course-schedule',{title:'Watch Kai plan the courses',sub:'4 courses, prerequisites [[1, 0], [2, 0], [3, 1], [3, 2]]. Each box: course : how many it still waits for.',
+  nodes:{0:[140,70,'0:0'],1:[300,34,'1:1'],2:[300,106,'2:1'],3:[460,70,'3:2']},edges:[[0,1],[0,2],[1,3],[2,3]],
+  cast:['Kai'],at:[0],note:'queue: [0]',
+  intro:'Edges run from a prerequisite to the course that needs it. Kai starts with the courses that wait for nothing.',steps:[
+  ['Only course 0 waits for nothing, so it’s the only one in the queue.',[0],{hl:[0],note:'queue: [0]   taken: 0'}],
+  ['Take course 0. Courses 1 and 2 now wait for nothing, so both join the queue.',[0],{hl:[],ok:[0],put:{1:'1:0',2:'2:0'},edge:{'0-1':'dim','0-2':'dim'},note:'queue: [1, 2]   taken: 1',say:[0,'Done!']}],
+  ['Take course 1. Course 3 still waits for one course.',[1],{ok:[0,1],put:{3:'3:1'},edge:{'1-3':'dim'},note:'queue: [2]   taken: 2'}],
+  ['Take course 2. Course 3 now waits for nothing and joins the queue.',[2],{ok:[0,1,2],put:{3:'3:0'},edge:{'2-3':'dim'},note:'queue: [3]   taken: 3'}],
+  ['Take course 3. All 4 courses are taken, so return true.',[3],{ok:[0,1,2,3],note:'taken 4 of 4 → true',say:[0,'All done!']}],
+  ['Courses on a cycle would never reach 0, and the count would fall short. Kahn’s algorithm is O(V + E).',[3],{good:1,ms:2600}]]});
+
+pfGraph('network-delay',{title:'Watch Dee time the signal',sub:'Links: 1→2 takes 4, 1→3 takes 1, 3→2 takes 2, 2→4 takes 1, 3→4 takes 5. Start at 1.',
+  nodes:{1:[140,70,'1:0'],2:[320,34,'2:∞'],3:[320,106,'3:∞'],4:[500,70,'4:∞']},edges:[[1,2],[1,3],[3,2],[2,4],[3,4]],
+  cast:['Dee'],at:[1],note:'heap: (0, 1)',
+  intro:'Each box shows node : best time so far. Dee always continues from the closest node that isn’t finished.',steps:[
+  ['Take node 1 at time 0. Node 2 can be reached in 4 and node 3 in 1.',[1],{ok:[1],put:{2:'2:4',3:'3:1'},edge:{'1-2':'yel','1-3':'yel'},note:'heap: (1, 3) (4, 2)'}],
+  ['The closest is node 3. Through it, node 2 costs 1 + 2 = 3, better than 4, and node 4 costs 6.',[3],{ok:[1,3],put:{2:'2:3',4:'4:6'},edge:{'1-2':'dim','3-2':'yel','3-4':'yel'},note:'heap: (3, 2) (4, 2) (6, 4)',say:[0,'Cheaper!']}],
+  ['Take node 2 at 3. Node 4 now costs 3 + 1 = 4.',[2],{ok:[1,3,2],put:{4:'4:4'},edge:{'3-4':'dim','2-4':'yel'},note:'heap: (4, 2) (4, 4) (6, 4)'}],
+  ['The old entry (4, 2) comes out. Node 2 is already finished, so Dee skips it.',[2],{note:'heap: (4, 4) (6, 4)',say:[0,'Old. Skip.']}],
+  ['Take node 4 at 4. Every node is finished, and the last old entry is skipped too.',[4],{ok:[1,3,2,4],note:'times: 0, 3, 1, 4'}],
+  ['The last node hears the signal at time 4, so return 4. With a heap it’s O((V + E) log V).',[4],{note:'return 4',good:1,ms:2600}]]});
+
+pfGraph('count-components',{title:'Watch Uma join the groups',sub:'n = 6, edges [[0, 1], [1, 2], [3, 4]]. Union-find links root to root.',
+  nodes:{0:[100,34,0],1:[180,106,1],2:[260,34,2],3:[370,34,3],4:[450,106,4],5:[550,70,5]},edges:[[0,1],[1,2],[3,4]],
+  cast:['Uma'],at:[0],note:'count = 6',
+  intro:'Each node starts as its own group, with itself as the root. Every union of two different groups lowers the count.',steps:[
+  ['union(0, 1): the roots are 0 and 1. Hang 1 under 0.',[1],{hl:[0,1],put:{1:'1→0'},edge:{'0-1':'ok'},note:'count = 5',say:[0,'Join!']}],
+  ['union(1, 2): find(1) is 0 and find(2) is 2. Different roots, so hang 2 under 0.',[2],{hl:[],ok:[0,1,2],put:{2:'2→0'},edge:{'1-2':'ok'},note:'count = 4',say:[0,'Join!']}],
+  ['union(3, 4): different roots again. Hang 4 under 3.',[4],{ok:[0,1,2,3,4],put:{4:'4→3'},edge:{'3-4':'ok'},note:'count = 3'}],
+  ['Node 5 has no edges, so it stays a group of its own.',[5],{hl:[5],say:[0,'On its own.']}],
+  ['Return 3. With path compression and union by size, each find and union is near O(1).',[5],{hl:[],note:'return 3',good:1,ms:2600}]]});
+
+// ---------- dp ----------
+pfWalk('house-robber',{title:'Watch Robin choose which houses to rob',sub:'nums = [2, 7, 9, 3, 1]. Two neighbours can’t both be robbed.',a:[2,7,9,3,1],cast:['Robin'],note:'best so far: ?',
+  intro:'At each house Robin asks: take it and add the best from two houses back, or skip it and keep the best so far?',steps:[
+  ['House 0 has 2. Take it: the best so far is 2.',[0],{hl:[0],note:'best: 2',say:[0,'Take 2.']}],
+  ['House 1 has 7. Taking it means leaving house 0, and 7 beats 2.',[1],{hl:[1],note:'best: 2, 7',say:[0,'7 > 2']}],
+  ['House 2: 9 + the best two houses back (2) = 11, or skip and keep 7. Take it.',[2],{hl:[0,2],note:'best: 2, 7, 11',say:[0,'11!']}],
+  ['House 3: 3 + 7 = 10, or skip and keep 11. Skipping is better.',[3],{hl:[1,3],dim:[3],note:'best: 2, 7, 11, 11',say:[0,'Skip.']}],
+  ['House 4: 1 + 11 = 12, or skip and keep 11. Take it.',[4],{hl:[2,4],note:'best: 2, 7, 11, 11, 12',say:[0,'12!']}],
+  ['Return 12, from houses 0, 2 and 4. One pass and two variables: O(n) time, O(1) space.',[4],{hl:[],dim:[1,3],ok:[0,2,4],note:'return 12',good:1,ms:2600}]]});
+pfWalk('coin-change',{title:'Watch Coco find the fewest coins',sub:'coins = [1, 3, 4], amount = 6. Box i holds the fewest coins for amount i.',a:[0,'?','?','?','?','?','?'],cast:['Coco'],note:'coins = [1, 3, 4]',
+  intro:'Amount 0 needs no coins. For every other amount, Coco tries each coin as the last one.',steps:[
+  ['Amount 1: only the 1 fits. dp[0] + 1 = 1.',[1],{hl:[0],put:{1:1},note:'1 → 1 coin',say:[0,'1']}],
+  ['Amount 2: the 1 again. dp[1] + 1 = 2.',[2],{hl:[1],put:{2:2},note:'2 → 2 coins'}],
+  ['Amount 3: the 1 gives dp[2] + 1 = 3, but the 3 gives dp[0] + 1 = 1.',[3],{hl:[0,2],put:{3:1},note:'3 → 1 coin',say:[0,'Just a 3!']}],
+  ['Amount 4: the 1 and the 3 each give 2 coins, but the 4 alone gives dp[0] + 1 = 1.',[4],{hl:[0,1,3],put:{4:1},note:'4 → 1 coin'}],
+  ['Amount 5: the 1 gives dp[4] + 1 = 2, the 3 gives dp[2] + 1 = 3, the 4 gives dp[1] + 1 = 2.',[5],{hl:[1,2,4],put:{5:2},note:'5 → 2 coins',ms:2300}],
+  ['Amount 6: the 3 gives dp[3] + 1 = 2. Taking the largest coin first would need 4 + 1 + 1.',[6],{hl:[3],put:{6:2},note:'6 → 2 coins (3 + 3)',say:[0,'3 + 3!'],ms:2300}],
+  ['Return 2. Every amount tried every coin once: O(amount × coins) time.',[6],{hl:[],ok:[6],note:'return 2',good:1,ms:2500}]]});
+pfGraph('unique-paths',{title:'Watch Robo count the paths',sub:'m = 3 rows, n = 4 columns. Robo may only move right or down.',
+  nodes:{a0:[200,34,'?'],a1:[280,34,'?'],a2:[360,34,'?'],a3:[440,34,'?'],b0:[200,70,'?'],b1:[280,70,'?'],b2:[360,70,'?'],b3:[440,70,'?'],c0:[200,106,'?'],c1:[280,106,'?'],c2:[360,106,'?'],c3:[440,106,'?']},
+  w:60,h:30,cast:['Robo'],at:['a0'],note:'paths into each cell',
+  intro:'Each box will hold the number of paths from the top-left corner to that cell.',steps:[
+  ['The first row and the first column can only be reached in a straight line: 1 path each.',['a0'],{put:{a0:1,a1:1,a2:1,a3:1,b0:1,c0:1},ok:['a0','a1','a2','a3','b0','c0'],say:[0,'Straight on.']}],
+  ['Row 1, column 1: from above (1) plus from the left (1) = 2.',['b1'],{hl:['a1','b0'],put:{b1:2},note:'1 + 1 = 2'}],
+  ['Next cell: 1 from above + 2 from the left = 3.',['b2'],{hl:['a2','b1'],put:{b2:3},note:'1 + 2 = 3'}],
+  ['Last cell of the row: 1 + 3 = 4.',['b3'],{hl:['a3','b2'],put:{b3:4},note:'1 + 3 = 4'}],
+  ['Bottom row: 2 + 1 = 3.',['c1'],{hl:['b1','c0'],put:{c1:3},note:'2 + 1 = 3'}],
+  ['3 from above + 3 from the left = 6.',['c2'],{hl:['b2','c1'],put:{c2:6},note:'3 + 3 = 6'}],
+  ['The corner: 4 + 6 = 10.',['c3'],{hl:['b3','c2'],put:{c3:10},note:'4 + 6 = 10',say:[0,'10 ways!']}],
+  ['Return 10. Each cell is filled once: O(m·n) time, and one row of memory is enough.',['c3'],{hl:[],ok:['c3'],note:'return 10',good:1,ms:2600}]]});
+pfGraph('longest-common-subsequence',{title:'Watch Lex fill the LCS table',sub:'text1 = "ac" runs down the side, text2 = "abc" along the top. The columns are: empty, a, b, c.',
+  nodes:{L0:[150,34,'""'],L1:[150,70,'a'],L2:[150,106,'c'],x0:[230,34,''],x1:[300,34,''],x2:[370,34,''],x3:[440,34,''],y0:[230,70,''],y1:[300,70,''],y2:[370,70,''],y3:[440,70,''],z0:[230,106,''],z1:[300,106,''],z2:[370,106,''],z3:[440,106,'']},
+  w:52,h:30,cast:['Lex'],at:['x0'],note:'empty, a, b, c',
+  intro:'Cell (i, j) holds the LCS of the first i letters of "ac" and the first j letters of "abc".',steps:[
+  ['The empty row and the empty column: nothing is shared with an empty string, so 0.',['x0'],{put:{x0:0,x1:0,x2:0,x3:0,y0:0,z0:0},dim:['L0'],ok:['x0','x1','x2','x3','y0','z0']}],
+  ['a and a match: 1 + the cell up and to the left (0) = 1.',['y1'],{hl:['x0'],put:{y1:1},note:'a = a → 0 + 1',say:[0,'A match!']}],
+  ['a and b differ: the larger of above (0) and left (1) is 1.',['y2'],{hl:['x2','y1'],put:{y2:1},note:'a ≠ b → max(0, 1)'}],
+  ['a and c differ: 1 again, from the left.',['y3'],{hl:['x3','y2'],put:{y3:1},note:'a ≠ c → max(0, 1)'}],
+  ['c and a differ: 1, from above.',['z1'],{hl:['y1','z0'],put:{z1:1},note:'c ≠ a → max(1, 0)'}],
+  ['c and b differ: 1.',['z2'],{hl:['y2','z1'],put:{z2:1},note:'c ≠ b → max(1, 1)'}],
+  ['c and c match: 1 + the cell up and to the left (1) = 2.',['z3'],{hl:['y2'],put:{z3:2},note:'c = c → 1 + 1',say:[0,'Another match!']}],
+  ['Return 2: "ac". Walking back along the matches from the corner rebuilds it. O(m·n) time.',['z3'],{hl:[],ok:['y1','z3'],note:'return 2',good:1,ms:2600}]]});
+pfWalk('longest-increasing-subsequence',{title:'Watch Tia keep the smallest tails',sub:'nums = [10, 9, 2, 5, 3, 7, 101, 18]. tails[k] is the smallest end of an increasing run of length k + 1.',a:[10,9,2,5,3,7,101,18],cast:['Tia'],note:'tails = [ ]',
+  intro:'For each number, Tia finds the first tail that is at least as large, and replaces it. If there’s none, she appends.',steps:[
+  ['10 starts a run of length 1.',[0],{hl:[0],note:'tails = [10]'}],
+  ['9 is smaller, so it replaces 10: a run of length 1 can now end lower.',[1],{hl:[1],note:'tails = [9]',say:[0,'Lower end.']}],
+  ['2 replaces 9 in the same way.',[2],{hl:[2],note:'tails = [2]'}],
+  ['5 is larger than every tail. Append: a run of length 2 exists.',[3],{hl:[3],note:'tails = [2, 5]',say:[0,'Longer!']}],
+  ['3: binary search finds 5 as the first tail ≥ 3. Replace it.',[4],{hl:[4],note:'tails = [2, 3]'}],
+  ['7 is larger than every tail. Append.',[5],{hl:[5],note:'tails = [2, 3, 7]',say:[0,'Longer!']}],
+  ['101 is larger too. Append.',[6],{hl:[6],note:'tails = [2, 3, 7, 101]'}],
+  ['18: the first tail ≥ 18 is 101. Replace it.',[7],{hl:[7],note:'tails = [2, 3, 7, 18]'}],
+  ['Return 4, the length of tails. One binary search per number: O(n log n).',[7],{hl:[],ok:[2,4,5,7],note:'return 4',good:1,ms:2600}]]});
+pfWalk('partition-equal-subset',{title:'Watch Pat look for half the total',sub:'nums = [1, 5, 11, 5]. The total is 22, so one group must add up to 11. Box s: can some numbers make s?',a:['✓','·','·','·','·','·','·','·','·','·','·','·'],cast:['Pat'],note:'total = 22, half = 11',
+  intro:'Before any number is used, only the sum 0 can be made.',steps:[
+  ['Number 1: from 0, the sum 1 can be made.',[1],{ok:[0,1],put:{1:'✓'},note:'x = 1',say:[0,'0 + 1']}],
+  ['Number 5: Pat goes from 11 down to 5. From 1, reach 6. From 0, reach 5.',[5],{ok:[0,1,5,6],put:{5:'✓',6:'✓'},note:'x = 5',say:[0,'5 and 6']}],
+  ['Why downwards? Going up, 5 would mark 5 and then 10 from that same 5, using one number twice.',[10],{hl:[10],note:'each number once',ms:2600}],
+  ['Number 11: from 0, reach 11. That’s half the total.',[11],{hl:[],ok:[0,1,5,6,11],put:{11:'✓'},note:'11 can be made',say:[0,'Half!']}],
+  ['Return true: [11] and [1, 5, 5]. O(n × sum) time, with one row of booleans.',[11],{note:'return true',good:1,ms:2600}]]});
+pfWalk('word-break',{title:'Watch Wes cut a string into words',sub:'s = "catsanddog", words = cat, cats, and, sand, dog. A cut position is good if the letters before it split into words.',a:['c','a','t','s','a','n','d','d','o','g'],cast:['Wes'],note:'good positions: 0',
+  intro:'Position 0, before any letter, is good: the empty prefix needs no words.',steps:[
+  ['"cat" starts at a good position (0), so position 3 is good.',[2],{hl:[0,1,2],note:'good positions: 0, 3',say:[0,'cat']}],
+  ['"cats" works too: position 4 is good.',[3],{hl:[0,1,2,3],note:'good positions: 0, 3, 4',say:[0,'cats']}],
+  ['Positions 5 and 6: no word from the list ends there and starts at a good position.',[5],{hl:[],note:'good positions: 0, 3, 4',say:[0,'Nothing.']}],
+  ['Position 7: "sand" starts at 3 and "and" starts at 4. One is enough.',[6],{hl:[3,4,5,6],note:'good positions: 0, 3, 4, 7',say:[0,'sand, and']}],
+  ['Positions 8 and 9: nothing again.',[8],{hl:[]}],
+  ['Position 10: "dog" starts at 7, a good position. The whole string can be cut.',[9],{hl:[7,8,9],note:'good positions: 0, 3, 4, 7, 10',say:[0,'dog']}],
+  ['Return true. n positions, each trying a few word lengths: O(n · L²) for words of up to L letters.',[9],{hl:[],ok:[0,1,2,3,4,5,6,7,8,9],note:'return true',good:1,ms:2600}]]});
+
+// ---------- linked-lists ----------
+pfGraph('reverse-list',{title:'Watch three friends turn the arrows round',sub:'head = 1 → 2 → 3 → 4. Yellow lines are arrows that already point backwards.',cast:['prev','cur','next'],at:['P','a','b'],note:'1 → 2 → 3 → 4 → null',
+  nodes:{P:[70,70,'null'],a:[170,70,1],b:[270,70,2],c:[370,70,3],d:[470,70,4],Z:[570,70,'null']},edges:[['a','b'],['b','c'],['c','d'],['d','Z']],
+  intro:'prev starts at null and cur at the head. next will hold on to the rest of the list.',steps:[
+  ['Save next = cur.next, so the rest of the list isn’t lost.',['P','a','b'],{hl:['a'],say:[2,'Holding 2.']}],
+  ['Flip the arrow: 1 now points to null.',['P','a','b'],{point:{'a-b':'P'},say:[1,'Flip!']}],
+  ['Move on: prev = 1, cur = 2. Save next = 3, then point 2 back at 1.',['a','b','c'],{hl:['b'],ok:['a'],point:{'b-c':'a'},say:[1,'Flip!']}],
+  ['prev = 2, cur = 3. Save next = 4, then point 3 back at 2.',['b','c','d'],{hl:['c'],ok:['a','b'],point:{'c-d':'b'},say:[1,'Flip!']}],
+  ['prev = 3, cur = 4. next is null. Point 4 back at 3.',['c','d','Z'],{hl:['d'],ok:['a','b','c'],point:{'d-Z':'c'},say:[1,'Flip!']}],
+  ['cur moves to null, so the loop stops. prev stands on 4, the new head.',['d','Z',null],{hl:[],ok:['a','b','c','d'],dim:['Z'],note:'4 → 3 → 2 → 1 → null',say:[0,'New head!']}],
+  ['Return prev. Each node was visited once with three pointers: O(n) time, O(1) space.',[null,null,null],{good:1,ms:2500}]]});
+
+pfGraph('merge-two-lists',{title:'Watch three friends merge two sorted lists',sub:'list1 = [1, 2, 4] on top, list2 = [1, 3, 4] below. Yellow lines are the merged links.',cast:['list1','list2','tail'],at:['a1','b1','a1'],note:'merged: (empty)',
+  nodes:{a1:[100,34,1],a2:[220,34,2],a3:[340,34,4],nA:[460,34,'null'],b1:[160,106,1],b2:[280,106,3],b3:[400,106,4],nB:[520,106,'null']},
+  edges:[['a1','a2'],['a2','a3'],['a3','nA'],['b1','b2'],['b2','b3'],['b3','nB']],
+  intro:'tail starts on a dummy node. At each step the two front nodes are compared, and the smaller one is linked after tail.',steps:[
+  ['Both fronts are 1. On a tie take from list1, so the merge stays stable. tail moves to it.',['a2','b1','a1'],{ok:['a1'],hl:['a2','b1'],note:'merged: 1',say:[2,'Take the top 1.']}],
+  ['2 against 1: list2’s 1 is smaller. Point the top 1 at it.',['a2','b2','b1'],{ok:['a1','b1'],hl:['a2','b2'],point:{'a1-a2':'b1'},note:'merged: 1, 1'}],
+  ['2 against 3: take the 2.',['a3','b2','a2'],{ok:['a1','b1','a2'],hl:['a3','b2'],point:{'b1-b2':'a2'},note:'merged: 1, 1, 2'}],
+  ['4 against 3: take the 3.',['a3','b3','b2'],{ok:['a1','b1','a2','b2'],hl:['a3','b3'],point:{'a2-a3':'b2'},note:'merged: 1, 1, 2, 3'}],
+  ['4 against 4: a tie, so take list1’s 4. list1 is now used up.',['nA','b3','a3'],{ok:['a1','b1','a2','b2','a3'],hl:['b3'],point:{'b2-b3':'a3'},note:'merged: 1, 1, 2, 3, 4',say:[0,'Empty!']}],
+  ['Attach the rest of list2 in one step: the top 4 now points to the bottom 4.',['nA','b3','b3'],{ok:['a1','b1','a2','b2','a3','b3'],hl:[],dim:['nA'],point:{'a3-nA':'b3'},note:'merged: 1, 1, 2, 3, 4, 4',say:[2,'The rest!']}],
+  ['Return dummy.next. No new nodes were made: O(n + m) time, O(1) space.',[null,null,null],{good:1,ms:2500}]]});
+
+pfGraph('linked-list-cycle',{title:'Watch Sol and Fay run round a loop',sub:'3 → 2 → 0 → −4, and −4 points back to 2. Sol takes one step, Fay takes two.',cast:['slow','fast'],at:['a','a'],note:'slow = 3   fast = 3',
+  nodes:{a:[150,70,3],b:[270,70,2],c:[400,34,0],d:[400,106,-4]},edges:[['a','b'],['b','c'],['c','d'],['d','b']],
+  intro:'If the list ends, fast gets there first and the answer is false. If there’s a loop, fast laps slow.',steps:[
+  ['Both start at the head, 3.',['a','a'],{hl:['a']}],
+  ['slow moves to 2. fast jumps two nodes, to 0.',['b','c'],{hl:['b','c'],note:'slow = 2   fast = 0'}],
+  ['slow moves to 0. fast goes to −4 and back round to 2.',['c','b'],{hl:['c','b'],edge:{'d-b':'coral'},note:'slow = 0   fast = 2',say:[1,'Round again!']}],
+  ['Both are inside the loop now. fast is one node behind slow, and gains one node every step.',['c','b'],{note:'gap = 1',ms:2200}],
+  ['slow moves to −4. fast moves 0, then −4. They stand on the same node.',['d','d'],{hl:[],ok:['d'],edge:{'b-c':'ok','c-d':'ok','d-b':'ok'},note:'slow === fast → true',say:[0,'Caught!']}],
+  ['Return true. Two pointers and no set: O(n) time, O(1) memory.',[null,null],{good:1,ms:2500}]]});
+
+pfGraph('remove-nth-from-end',{title:'Watch Sid and Fin remove the 2nd node from the end',sub:'head = [1, 2, 3, 4, 5], n = 2. D is a dummy node in front of the head.',cast:['slow','fast'],at:['D','D'],note:'n = 2',
+  nodes:{D:[70,70,'D'],a:[170,70,1],b:[270,70,2],c:[370,70,3],d:[470,70,4],e:[570,70,5]},edges:[['D','a'],['a','b'],['b','c'],['c','d'],['d','e']],
+  intro:'Both start at the dummy. fast first walks n nodes ahead, so the gap between them is n.',steps:[
+  ['fast walks 2 nodes alone. Now there are exactly 2 nodes between them.',['D','b'],{hl:['b'],say:[1,'Head start!']}],
+  ['Both move one node: slow 1, fast 3.',['a','c'],{hl:['c']}],
+  ['slow 2, fast 4.',['b','d'],{hl:['d']}],
+  ['slow 3, fast 5. fast is on the last node, so stop.',['c','e'],{hl:['e'],say:[1,'Last node!']}],
+  ['slow is just before the target, 4. Skip it: slow.next = slow.next.next.',['c','e'],{hl:[],bad:['d'],point:{'c-d':'e'},say:[0,'Skip 4.']}],
+  ['Return dummy.next: [1, 2, 3, 5]. With n = 5, slow would stay on D and the head itself would go.',['c','e'],{bad:[],dim:['d'],edge:{'d-e':'dim'},ok:['a','b','c','e'],note:'[1, 2, 3, 5]',ms:2400}],
+  ['One pass with a gap of n: O(n) time, O(1) space.',[null,null],{good:1,ms:2300}]]});
+
+pfGraph('middle-of-list',{title:'Watch Sol and Fay find the middle',sub:'head = [1, 2, 3, 4, 5, 6]. Sol takes one step, Fay takes two.',cast:['slow','fast'],at:['a','a'],note:'slow = 1   fast = 1',
+  nodes:{a:[70,70,1],b:[170,70,2],c:[270,70,3],d:[370,70,4],e:[470,70,5],f:[570,70,6]},edges:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f']],
+  intro:'When fast reaches the end, slow has gone half as far: the middle.',steps:[
+  ['Both start at the head.',['a','a'],{hl:['a']}],
+  ['slow moves to 2, fast to 3.',['b','c'],{hl:['b','c'],note:'slow = 2   fast = 3'}],
+  ['slow moves to 3, fast to 5.',['c','e'],{hl:['c','e'],note:'slow = 3   fast = 5'}],
+  ['fast.next is 6, so one more round: slow moves to 4, and fast jumps past 6 to null.',['d','f'],{hl:['d'],dim:['a','b','c'],note:'slow = 4   fast = null',say:[1,'Off the end!']}],
+  ['fast is null, so stop. Six nodes have two middles, 3 and 4, and slow is on the second.',['d',null],{ok:['d','e','f'],hl:[],note:'return 4 → 5 → 6',say:[0,'Middle!']}],
+  ['One pass and two pointers: O(n) time, O(1) space. With 5 nodes, slow would stop on 3.',[null,null],{good:1,ms:2500}]]});
+
+// ---------- stacks-queues ----------
+pfGraph('next-greater-element',{title:'Watch Nia find the next greater value',sub:'nums = [2, 1, 2, 4, 3]. The top row is nums, the bottom row the answers.',
+  nodes:{v0:[160,40,2],v1:[240,40,1],v2:[320,40,2],v3:[400,40,4],v4:[480,40,3],r0:[160,100,'?'],r1:[240,100,'?'],r2:[320,100,'?'],r3:[400,100,'?'],r4:[480,100,'?']},
+  cast:['Nia'],at:['v0'],note:'stack: [ ]',
+  intro:'Nia walks left to right. The stack holds the items still waiting for a greater value.',steps:[
+  ['The stack is empty, so 2 just waits.',['v0'],{hl:['v0'],note:'stack: [2]'}],
+  ['1 isn’t greater than 2. It waits on top.',['v1'],{hl:['v0','v1'],note:'stack: [2, 1]'}],
+  ['2 is greater than the 1 on top: that 1 gets its answer. The other 2 is only equal, so it keeps waiting.',['v2'],{hl:['v0','v2'],ok:['r1'],put:{r1:2},note:'stack: [2, 2]',say:[0,'1 → 2']}],
+  ['4 is greater than both 2s. Pop them, and both get 4.',['v3'],{hl:['v3'],ok:['r0','r1','r2'],put:{r0:4,r2:4},note:'stack: [4]',say:[0,'Pop, pop!']}],
+  ['3 isn’t greater than 4. It waits.',['v4'],{hl:['v3','v4'],note:'stack: [4, 3]'}],
+  ['The end. Nobody greater came for 4 and 3, so they get −1.',['v4'],{hl:[],ok:['r0','r1','r2','r3','r4'],put:{r3:-1,r4:-1},note:'[4, 2, 4, −1, −1]',say:[0,'Done!']}],
+  ['Each index was pushed once and popped at most once: O(n) time, O(n) space.',['v4'],{good:1,ms:2400}]]});
+
+pfGraph('daily-temperatures',{title:'Watch Tia wait for warmer days',sub:'temperatures = [73, 74, 75, 71, 69, 72, 76]. The bottom row counts the days waited.',
+  nodes:{t0:[80,40,73],t1:[160,40,74],t2:[240,40,75],t3:[320,40,71],t4:[400,40,69],t5:[480,40,72],t6:[560,40,76],a0:[80,100,'?'],a1:[160,100,'?'],a2:[240,100,'?'],a3:[320,100,'?'],a4:[400,100,'?'],a5:[480,100,'?'],a6:[560,100,'?']},
+  cast:['Tia'],at:['t0'],note:'stack: [ ]',
+  intro:'The stack keeps the days still waiting for a warmer one. They get colder towards the top.',steps:[
+  ['Day 0 (73) waits.',['t0'],{hl:['t0'],note:'stack: [73]'}],
+  ['74 is warmer than 73. Day 0 waited 1 − 0 = 1 day.',['t1'],{hl:['t1'],ok:['a0'],put:{a0:1},note:'stack: [74]',say:[0,'Warmer!']}],
+  ['75 is warmer than 74: day 1 waited 1 day.',['t2'],{hl:['t2'],ok:['a0','a1'],put:{a1:1},note:'stack: [75]',say:[0,'Warmer!']}],
+  ['71 and then 69 are colder. Both wait on top.',['t4'],{hl:['t2','t3','t4'],note:'stack: [75, 71, 69]',ms:2000}],
+  ['72 pops 69 (waited 1) and 71 (waited 2). 75 is warmer, so it stays.',['t5'],{hl:['t2','t5'],ok:['a0','a1','a3','a4'],put:{a4:1,a3:2},note:'stack: [75, 72]',say:[0,'Pop, pop!'],ms:2200}],
+  ['76 pops 72 (waited 1) and 75 (waited 6 − 2 = 4).',['t6'],{hl:['t6'],ok:['a0','a1','a2','a3','a4','a5'],put:{a5:1,a2:4},note:'stack: [76]',say:[0,'Pop, pop!'],ms:2200}],
+  ['No warmer day comes for 76, so it gets 0.',['t6'],{hl:[],ok:['a0','a1','a2','a3','a4','a5','a6'],put:{a6:0},note:'[1, 1, 4, 2, 1, 1, 0]'}],
+  ['Every day was pushed once and popped at most once: O(n).',['t6'],{good:1,ms:2400}]]});
+
+pfWalk('eval-rpn',{title:'Watch Rex work out reverse Polish notation',sub:'tokens = ["4", "13", "5", "/", "+"]. Numbers go on the stack, operators take two off.',a:['4','13','5','/','+'],cast:['Rex'],note:'stack: [ ]',
+  intro:'Rex reads the tokens from left to right.',steps:[
+  ['4 is a number. Push it.',[0],{hl:[0],note:'stack: [4]'}],
+  ['13 is a number. Push it.',[1],{hl:[1],note:'stack: [4, 13]'}],
+  ['5 is a number. Push it.',[2],{hl:[2],note:'stack: [4, 13, 5]'}],
+  ['/ pops 5 first: that’s the right operand. Then 13. 13 / 5 = 2.6, truncated toward zero to 2.',[3],{hl:[3],note:'stack: [4, 2]',say:[0,'13 / 5 → 2'],ms:2400}],
+  ['+ pops 2 and 4. 4 + 2 = 6.',[4],{hl:[4],note:'stack: [6]',say:[0,'4 + 2']}],
+  ['One number is left: the answer is 6. Each token was handled once: O(n).',[4],{hl:[],ok:[0,1,2,3,4],note:'return 6',good:1,ms:2400}]]});
+
+pfWalk('largest-rectangle',{title:'Watch Hal find the largest rectangle',sub:'heights = [2, 1, 5, 6, 2, 3]. The last box, 0, is the sentinel that empties the stack.',a:[2,1,5,6,2,3,0],cast:['Hal'],note:'stack: [ ]   best = 0',
+  intro:'The stack keeps bars in increasing height. A lower bar pops the taller ones and measures them.',steps:[
+  ['2 goes on the stack.',[0],{hl:[0],note:'stack: [2]   best = 0'}],
+  ['1 is lower, so 2 is popped. Nothing is left below it, so its width is 1: area 2.',[1],{hl:[1],note:'stack: [1]   best = 2',say:[0,'2 × 1']}],
+  ['5 and 6 are higher. Both are pushed.',[3],{hl:[1,2,3],note:'stack: [1, 5, 6]   best = 2'}],
+  ['2 is lower than 6. Pop 6: the bars on both sides are lower, so its width is 1: area 6.',[4],{hl:[1,2,4],note:'stack: [1, 5]   best = 6',say:[0,'6 × 1']}],
+  ['2 is lower than 5 too. Pop 5: it covers the 5 and the 6, width 2: area 10.',[4],{hl:[1,4],ok:[2,3],note:'stack: [1, 2]   best = 10',say:[0,'5 × 2 = 10'],ms:2200}],
+  ['3 is higher than 2. Push it.',[5],{hl:[1,4,5],note:'stack: [1, 2, 3]   best = 10'}],
+  ['The sentinel 0 pops the rest: 3 × 1, 2 × 4 and 1 × 6. None beats 10.',[6],{hl:[6],note:'stack: [0]   best = 10',say:[0,'3, 8, 6'],ms:2400}],
+  ['Return 10. Each bar was pushed and popped once: O(n).',[6],{hl:[],ok:[2,3],note:'return 10',good:1,ms:2400}]]});
+
+pfWalk('sliding-window-max',{title:'Watch Lin and Ray slide a window',sub:'nums = [1, 3, −1, −3, 5, 3, 6, 7], k = 3. The marked boxes are the window.',a:[1,3,-1,-3,5,3,6,7],cast:['left','right'],at:[0,0],note:'deque: [ ]',
+  intro:'The deque keeps values that could still be a maximum, largest at the front.',steps:[
+  ['First window: 3 pushes out 1 from the back, then −1 joins. The front, 3, is the maximum.',[0,2],{hl:[0,1,2],note:'deque: [3, −1]   out: [3]',say:[1,'Max 3'],ms:2300}],
+  ['−3 joins at the back. The front is still 3.',[1,3],{hl:[1,2,3],note:'deque: [3, −1, −3]   out: [3, 3]'}],
+  ['3 has left the window, so it goes from the front. 5 pops −3 and −1 from the back.',[2,4],{hl:[2,3,4],note:'deque: [5]   out: [3, 3, 5]',say:[1,'Max 5'],ms:2300}],
+  ['3 is smaller than 5, so it waits behind it.',[3,5],{hl:[3,4,5],note:'deque: [5, 3]   out: [3, 3, 5, 5]'}],
+  ['6 pops 3 and 5 from the back.',[4,6],{hl:[4,5,6],note:'deque: [6]   out: [3, 3, 5, 5, 6]',say:[1,'Max 6']}],
+  ['7 pops 6.',[5,7],{hl:[5,6,7],note:'deque: [7]   out: [3, 3, 5, 5, 6, 7]',say:[1,'Max 7']}],
+  ['Return [3, 3, 5, 5, 6, 7]. Each index entered and left the deque once: O(n).',[5,7],{hl:[],ok:[1,4,6,7],good:1,ms:2500}]]});

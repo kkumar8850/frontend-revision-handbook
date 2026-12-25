@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC };')();
+const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -176,6 +176,10 @@ for (const t of TRACKS) {
   write('practice-problems', page({ id: 'practice-problems', title: PR_HUB_TITLE, desc: prHubDesc(), depth: 1, body: codeHubHTML(X, {}),
     ld: [crumbsLd([['Home', ''], ['DSA and coding problems', 'practice-problems/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Coding interview practice problems', itemListElement: PROBS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' })) }] }));
   routes.push('practice-problems');
+  { const ids = PR_PATTERNS.flatMap(r => r[3]); ids.forEach(id => { if (!PROBS.find(p => p.id === id)) throw new Error('coding_pages.js: PR_PATTERNS names an unknown problem ' + id); });
+    write('dsa-problem-list', page({ id: 'dsa-problem-list', title: PR_LIST_TITLE, desc: prListDesc(), depth: 1, body: dsaListHTML(X, {}, M),
+      ld: [crumbsLd([['Home', ''], ['DSA', 'dsa/'], ['Problems by pattern', 'dsa-problem-list/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'DSA problems by pattern', itemListElement: ids.map((id, i) => { const p = PROBS.find(q => q.id === id); return { '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' }; }) }] }));
+    routes.push('dsa-problem-list'); }
   for (const p of PROBS) {
     const id = prRoute(p), title = prTitle(p);
     write(id, page({ id, title, desc: p.d, depth: 1, body: codePageHTML(X, p, M),

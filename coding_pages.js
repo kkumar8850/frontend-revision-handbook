@@ -34,12 +34,42 @@ function prRelHTML(x,lid){
   return `<div class="cx-rel"><h2 class="lh">Practice this</h2><ul>${ps.map(p=>`<li><a href="${x.H(prRoute(p))}">${x.esc(p.t)}</a><span>${prLangName(p)} · ${PR_LV[p.lv]}</span></li>`).join('')}</ul></div>`;
 }
 function prMeta(p){return `<p class="cx-meta">${prLangs(p).map(l=>`<span class="cx-lang cx-${l}">${PR_LANG[l]}</span>`).join('')}<span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span></p>`;}
+// The DSA problems in the order to practice them: one pattern at a time, with its lesson, easy before hard.
+const PR_PATTERNS=[
+['Hash maps and sets','Have I seen it, how many, which belong together.','al-hash',['contains-duplicate','two-sum','py-group-anagrams','py-top-k']],
+['Two pointers','Two indexes that move towards each other or in step.','al-twoptr',['py-palindrome','move-zeroes','container-water','three-sum']],
+['Sliding window','The longest or shortest run that meets a rule.','al-window',['longest-substring','min-subarray-len']],
+['Prefix sums and changes in place','Running totals, and rewriting an array without a copy.','al-prefix',['buy-sell-stock','max-subarray','product-except-self','subarray-sum-k','rotate-array','sort-colors']],
+['Stacks','The most recent unfinished thing comes first.','sk-stack',['valid-parentheses','eval-rpn']],
+['Monotonic stacks and deques','The next greater value, and the maximum of a moving window.','sk-mono',['next-greater-element','daily-temperatures','largest-rectangle','sliding-window-max']],
+['Binary search','Halve the search space, on an array or on the answer.','al-bsearch',['binary-search','first-last-position','search-rotated','min-reading-speed']],
+['Sorting and intervals','Merge, partition, and sort first to make the rest simple.','al-sorting',['py-merge-sorted','merge-intervals','merge-sort','kth-largest']],
+['Linked lists','Dummy nodes, reversal, and fast and slow pointers.','ll-basics',['reverse-list','merge-two-lists','middle-of-list','linked-list-cycle','remove-nth-from-end']],
+['Trees: DFS and BFS','Ask both children, or go level by level.','bt-dfs',['max-depth','invert-tree','diameter-tree','level-order']],
+['Binary search trees and ancestors','Use the order of a BST, and find where two paths meet.','bt-bst',['validate-bst','lowest-common-ancestor']],
+['Graphs and grids','Visit every connected cell or node once.','gr-traverse',['flood-fill','num-islands','count-components','rotting-oranges']],
+['Ordering and shortest paths','Topological sort, and Dijkstra for weighted edges.','gr-topo',['course-schedule','network-delay']],
+['Dynamic programming: 1D','Each answer is built from the few before it.','dp-1d',['climb-stairs','house-robber','coin-change','word-break']],
+['Dynamic programming: tables and subsequences','Grids, two strings, knapsack and increasing runs.','dp-grid',['unique-paths','longest-common-subsequence','partition-equal-subset','longest-increasing-subsequence']]];
+const PR_LIST_TITLE='DSA Problems by Pattern: A Practice List in Order';
+const prListN=()=>PR_PATTERNS.reduce((t,r)=>t+r[3].length,0);
+const prListDesc=()=>`${prListN()} DSA interview problems in study order, grouped by pattern from hash maps to dynamic programming. Solve each in JavaScript or Python in your browser.`;
+function dsaListHTML(x,done,M){
+  done=done||{};const les=id=>{for(const m of M){const s=m.secs.find(s=>s.id===id);if(s)return s;}return null;};
+  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><a href="${x.H('dsa')}">DSA</a><span>/</span><span>Problems by pattern</span></nav><h1>DSA problems by pattern</h1>
+  <p class="lead">${prListN()} problems in the order most coding rounds build on: one pattern at a time, easy before hard. Read the lesson for a pattern, then solve its problems without looking at the solutions.</p>
+  <p class="cx-go"><a class="cta ghost" href="${x.H('dsa')}">All DSA topics</a><a class="cta ghost" href="${x.H('practice-problems')}">All coding problems</a></p></header>
+  <div class="sec cx-hub"><p class="lbl cx-count" role="status"></p>
+  ${PR_PATTERNS.map(([h,sub,lid,ids],k)=>{const l=les(lid),ps=ids.map(id=>PROBS.find(p=>p.id===id)).filter(Boolean);
+    return `<section class="cx-g" id="p-${k+1}"><h2>${k+1}. ${x.esc(h)}</h2><p class="cx-sub">${x.esc(sub)}${l?` Lesson: <a href="${x.H(l.id)}">${x.esc(l.h)}</a>`:''}</p><ol class="cx-list">${ps.map(p=>`<li data-lang="${prLangs(p).join(' ')}"><a href="${x.H(prRoute(p))}"><b>${x.esc(p.t)}</b>${prLangs(p).map(l=>`<span class="cx-lang cx-${l}">${PR_LANG[l]}</span>`).join('')}<span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span>${done[p.id]?'<span class="cx-ok">Solved</span>':''}</a></li>`).join('')}</ol></section>`;}).join('')}
+  </div>`;
+}
 function codeHubHTML(x,done){
   done=done||{};
   const n=PROBS.length,cnt=k=>PROBS.filter(p=>prHas(p,k)).length;
   return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Coding problems</span></nav><h1>DSA and coding problems</h1>
   <p class="lead">${n} interview problems to solve in your browser. Write your code, run it, and check it against tests. Hints are there when you're stuck.</p>
-  <p class="cx-go"><a class="cta ghost" href="${x.H('dsa')}">Learn the DSA patterns first</a><a class="cta ghost" href="${x.H('practice')}">${CODESVG}Open the online compiler</a></p></header>
+  <p class="cx-go"><a class="cta ghost" href="${x.H('dsa-problem-list')}">DSA problems by pattern</a><a class="cta ghost" href="${x.H('dsa')}">Learn the DSA patterns first</a><a class="cta ghost" href="${x.H('practice')}">${CODESVG}Open the online compiler</a></p></header>
   <div class="sec cx-hub"><div class="pl-tabs cx-f" role="group" aria-label="Language"><button data-lang="" aria-pressed="true">All <i>${n}</i></button>${Object.keys(PR_LANG).map(k=>`<button data-lang="${k}" aria-pressed="false">${PR_LANG[k]} <i>${cnt(k)}</i></button>`).join('')}</div>
   <p class="lbl cx-count" role="status"></p>
   ${PR_GROUPS.map(([g,h,sub])=>{const ps=PROBS.filter(p=>p.g===g);return ps.length?`<section class="cx-g" id="g-${g}" data-g="${g}"><h2>${x.esc(h)}</h2><p class="cx-sub">${x.esc(sub)}</p><ol class="cx-list">${ps.map(p=>`<li data-lang="${prLangs(p).join(' ')}"><a href="${x.H(prRoute(p))}"><b>${x.esc(p.t)}</b>${prLangs(p).map(l=>`<span class="cx-lang cx-${l}">${PR_LANG[l]}</span>`).join('')}<span class="cx-lv cx-lv-${p.lv}">${PR_LV[p.lv]}</span>${done[p.id]?'<span class="cx-ok">Solved</span>':''}</a></li>`).join('')}</ol></section>`:'';}).join('')}

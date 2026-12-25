@@ -213,10 +213,11 @@ function cxTable(r,max){
 }
 
 // ---- Pages ----
-function codeRoute(h){if(h==='practice')return{ide:true};if(h==='practice-problems')return{hub:true};const p=prFind(h);return p?{p}:null;}
-const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()):codePageHTML({H,esc},r.p,M);
-const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:prTitle(r.p);
-function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else mountProblem(r.p);}
+function codeRoute(h){if(h==='practice')return{ide:true};if(h==='practice-problems')return{hub:true};if(h==='dsa-problem-list')return{list:true};const p=prFind(h);return p?{p}:null;}
+const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()):r.list?dsaListHTML({H,esc},cxDone(),M):codePageHTML({H,esc},r.p,M);
+const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:r.list?PR_LIST_TITLE:prTitle(r.p);
+function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else if(r.list)mountList();else mountProblem(r.p);}
+function mountList(){const c=$('.cx-count');if(!c)return;const d=cxDone(),ids=PR_PATTERNS.flatMap(r=>r[3]),n=ids.filter(id=>d[id]).length;c.textContent=n?`You've solved ${n} of ${ids.length}.`:'';}
 // Tab, Enter and Ctrl+Enter in a code box. Shared by the compiler and the problem pages.
 function cxKeys(ta,lang,run){
   const pad=lang==='py'?'    ':'  ';

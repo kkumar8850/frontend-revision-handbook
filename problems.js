@@ -6,7 +6,7 @@
 // on the sample data (db) and on a hidden second data set (db2).
 const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
-const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
+const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees and graphs','Traversals, BSTs, islands, shortest paths and topological sort.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[
 // ---------- Frontend classics (JavaScript) ----------
 {id:'debounce',lang:'js',g:'fe',lv:'m',les:['js-impl','js-asyncpat'],t:'Debounce',fn:'debounce',
@@ -1113,18 +1113,95 @@ ORDER BY day;
 // cmp: 'inplace' checks the first argument after the call; 'groups' ignores the order of the outer list and of each inner one.
 // more: extra tests as [name, JavaScript, Python].
 const prPy=v=>v===null?'None':v===true?'True':v===false?'False':Array.isArray(v)?'['+v.map(prPy).join(', ')+']':JSON.stringify(v);
-const prCases=(fn,py,cases,cmp,more)=>{
-  const js=(a,e)=>{const A=a.map(x=>JSON.stringify(x)).join(','),E=JSON.stringify(e);
+// io: inputs and outputs that are trees or linked lists. io.a names a kind for each argument, io.r for the result.
+// 'tree' is a level-order array with null for a missing child, 'list' is an array of values,
+// 'cyc' is [values, pos]: a list whose last node points back to index pos (-1: no cycle).
+// The tests build the nodes before the call and turn a tree or list result back into an array.
+const PR_NODE_JS="if(typeof TreeNode==='undefined')globalThis.TreeNode=class{constructor(val=0,left=null,right=null){this.val=val;this.left=left;this.right=right;}};if(typeof ListNode==='undefined')globalThis.ListNode=class{constructor(val=0,next=null){this.val=val;this.next=next;}};"
+ +"const _mkT=a=>{if(!a.length||a[0]==null)return null;const r=new TreeNode(a[0]),q=[r];let i=1;while(q.length&&i<a.length){const n=q.shift();if(i<a.length&&a[i]!=null){n.left=new TreeNode(a[i]);q.push(n.left);}i++;if(i<a.length&&a[i]!=null){n.right=new TreeNode(a[i]);q.push(n.right);}i++;}return r;};"
+ +"const _arT=r=>{const o=[],q=[r];let k=0;while(k<q.length){const n=q[k++];if(n==null){o.push(null);continue;}o.push(n.val);q.push(n.left,n.right);if(q.length>20000)return 'too many nodes';}while(o.length&&o[o.length-1]==null)o.pop();return o;};"
+ +"const _mkL=a=>{let h=null;for(let i=a.length-1;i>=0;i--)h=new ListNode(a[i],h);return h;};"
+ +"const _mkC=([a,p])=>{const h=_mkL(a);if(p>=0){let t=h,n=h,i=0;while(t.next)t=t.next;while(i++<p)n=n.next;t.next=n;}return h;};"
+ +"const _arL=h=>{const o=[];while(h){o.push(h.val);h=h.next;if(o.length>10000)return 'the list never ends: is there a cycle?';}return o;};";
+const PR_NODE_PY=`_g = globals()
+if "TreeNode" not in _g:
+    class TreeNode:
+        def __init__(self, val=0, left=None, right=None):
+            self.val, self.left, self.right = val, left, right
+    _g["TreeNode"] = TreeNode
+if "ListNode" not in _g:
+    class ListNode:
+        def __init__(self, val=0, next=None):
+            self.val, self.next = val, next
+    _g["ListNode"] = ListNode
+TreeNode, ListNode = _g["TreeNode"], _g["ListNode"]
+def _mkT(a):
+    if not a or a[0] is None:
+        return None
+    r = TreeNode(a[0]); q = [r]; i = 1
+    while q and i < len(a):
+        n = q.pop(0)
+        if i < len(a) and a[i] is not None:
+            n.left = TreeNode(a[i]); q.append(n.left)
+        i += 1
+        if i < len(a) and a[i] is not None:
+            n.right = TreeNode(a[i]); q.append(n.right)
+        i += 1
+    return r
+def _arT(r):
+    o, q, k = [], [r], 0
+    while k < len(q):
+        n = q[k]; k += 1
+        if n is None:
+            o.append(None); continue
+        o.append(n.val); q += [n.left, n.right]
+        if len(q) > 20000:
+            return "too many nodes"
+    while o and o[-1] is None:
+        o.pop()
+    return o
+def _mkL(a):
+    h = None
+    for v in reversed(a):
+        h = ListNode(v, h)
+    return h
+def _mkC(ap):
+    a, p = ap; h = _mkL(a)
+    if p >= 0:
+        t = n = h
+        while t.next:
+            t = t.next
+        for _ in range(p):
+            n = n.next
+        t.next = n
+    return h
+def _arL(h):
+    o = []
+    while h:
+        o.append(h.val); h = h.next
+        if len(o) > 10000:
+            return "the list never ends: is there a cycle?"
+    return o
+`;
+const prCases=(fn,py,cases,cmp,more,io)=>{
+  const K=io&&io.a||[],R=io&&io.r,mk={tree:'_mkT',list:'_mkL',cyc:'_mkC'},back={tree:'_arT',list:'_arL'};
+  const js=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${JSON.stringify(x)})`:JSON.stringify(x)).join(','),E=JSON.stringify(e);
+    if(io)return `{${PR_NODE_JS}t.eq(${R?back[R]+'(':''}${fn}(${A})${R?')':''},${E});}`;
     return cmp==='inplace'?`{const a=${JSON.stringify(a[0])};${fn}(a${a.slice(1).map(x=>','+JSON.stringify(x)).join('')});t.eq(a,${E});}`
       :cmp==='groups'?`{const n=g=>g.map(x=>[...x].sort()).map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`:`t.eq(${fn}(${A}),${E});`;};
-  const p=(a,e)=>{const A=a.map(prPy).join(', '),E=prPy(e);
+  const p=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${prPy(x)})`:prPy(x)).join(', '),E=prPy(e);
+    if(io)return `${PR_NODE_PY}r = ${R?back[R]+'(':''}${py}(${A})${R?')':''}\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;
     return cmp==='inplace'?`a = ${prPy(a[0])}\n${py}(${['a'].concat(a.slice(1).map(prPy)).join(', ')})\nassert a == ${E}, f"Expected ${E.replace(/[{}"]/g,m=>m==='"'?"'":m+m)}, got {a}"`
       :cmp==='groups'?`r = ${py}(${A})\nassert sorted(sorted(g) for g in r) == sorted(sorted(g) for g in ${E}), r`:`r = ${py}(${A})\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;};
   return ['js','py'].map((l,i)=>cases.map(([n,ex,...io])=>{const pairs=[];for(let k=0;k<io.length;k+=2)pairs.push([io[k],io[k+1]]);const t={n,c:pairs.map(([a,e])=>(i?p:js)(a,e)).join('\n')};if(ex)t.ex=1;return t;})
-    .concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:m[1+i]}))));
+    .concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:(io?(i?PR_NODE_PY:'{'+PR_NODE_JS):'')+m[1+i]+(io&&!i?'}':'')}))));
 };
 const prStub=(js,py)=>[`function ${js} {\n  // your code\n}\n`,`def ${py}:\n    # your code\n    pass\n`];
-const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more),[s,t]=prStub(o.js,o.py);
+// The node classes the tests use, shown above the function so the reader knows their shape.
+const PR_HEAD={tree:['// class TreeNode { constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; } }\n','# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None): self.val, self.left, self.right = val, left, right\n'],
+  list:['// class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }\n','# class ListNode:\n#     def __init__(self, val=0, next=None): self.val, self.next = val, next\n']};
+const prHead=io=>{if(!io)return['',''];const k=[...(io.a||[]),io.r].some(x=>x==='tree')?'tree':'list';return PR_HEAD[k];};
+const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more,o.io),[s0,t0]=prStub(o.js,o.py),[hj,hp]=prHead(o.io),s=hj+s0,t=hp+t0;
   PROBS.push({id:o.id,slug:'practice-dsa-'+o.id,lang:'js',g:o.g||'dsa',lv:o.lv,les:o.les,t:o.t,fn,d:o.d,q:o.q,start:s,tests:a,hints:o.hints,sol:o.sol,why:o.why,alt:{lang:'py',fn:pf,start:t,tests:b,sol:o.psol}});};
 
 prDsa({id:'contains-duplicate',lv:'e',les:['al-approach','al-hash'],t:'Contains duplicate',js:'hasDuplicate(nums)',py:'has_duplicate(nums)',
@@ -1714,6 +1791,1335 @@ sol:`function climbStairs(n) {
 `,why:'<p>ways(n) = ways(n - 1) + ways(n - 2), the Fibonacci rule. Plain recursion is exponential, and memoization makes it O(n). Only the last two values are needed, so the loop uses O(1) space.</p>'});
 
 // The second language for problems that were written in one, and their place in the DSA groups.
+
+// ---------- trees ----------
+prDsa({id:'max-depth',g:'dsa-t',lv:'e',les:['bt-basics','bt-dfs'],t:'Maximum depth of a binary tree',js:'maxDepth(root)',py:'max_depth(root)',io:{a:['tree']},
+d:'Find the maximum depth of a binary tree with one recursive call per child. Solve it in JavaScript or Python and run the tests in your browser.',
+q:`<p>Given the root of a binary tree, return its maximum depth: the number of nodes on the longest path from the root down to a leaf. An empty tree has depth 0.</p>
+<p>Trees are written in level order, with <code>null</code> for a missing child. Your function receives the root node.</p>
+<pre>[3, 9, 20, null, null, 15, 7]  ->  3
+[1, null, 2]                   ->  2</pre>`,
+cases:[['[3, 9, 20, null, null, 15, 7]',1,[[3,9,20,null,null,15,7]],3],['[1, null, 2]',1,[[1,null,2]],2],['Empty tree, and one node',0,[[]],0,[[0]],1],
+['A chain to the left',0,[[1,2,null,3,null,4,null,5]],5],['Deepest leaf on the right',0,[[1,2,3,null,null,4,null,null,5]],4],['Perfect tree of 15 nodes',0,[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]],4]],
+more:[['Large input runs fast',`const r=_mkT(Array.from({length:50000},(_,i)=>i));const s=Date.now();t.eq(maxDepth(r),16);t.ok(Date.now()-s<1000,'visit each node once');`,`import time
+r = _mkT(list(range(50000)))
+s = time.time()
+assert max_depth(r) == 16
+assert time.time() - s < 3, "visit each node once"`]],
+hints:['An empty tree has depth 0. What does a node need from its two children to know its own depth?','Return 1 plus the larger of the depths of the left and right subtrees.'],
+sol:`function maxDepth(root) {
+  if (root === null) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+`,psol:`def max_depth(root):
+    if root is None:
+        return 0
+    return 1 + max(max_depth(root.left), max_depth(root.right))
+`,why:'<p>Each node is visited once: O(n) time, and O(h) space for the call stack, where h is the height. A level order BFS that counts the levels gives the same answer and avoids deep recursion on a very tall tree, at the cost of O(w) memory for the widest level.</p>'});
+
+prDsa({id:'invert-tree',g:'dsa-t',lv:'e',les:['bt-basics','bt-dfs'],t:'Invert a binary tree',js:'invertTree(root)',py:'invert_tree(root)',io:{a:['tree'],r:'tree'},
+d:'Mirror a binary tree by swapping the children of every node. Practice tree recursion in JavaScript or Python and run the tests in your browser.',
+q:`<p>Invert a binary tree: swap the left and right child of every node, so that the tree becomes its mirror image. Return the root.</p>
+<pre>[4, 2, 7, 1, 3, 6, 9]  ->  [4, 7, 2, 9, 6, 3, 1]
+[2, 1, 3]              ->  [2, 3, 1]</pre>
+<p>An empty tree stays empty.</p>`,
+cases:[['[4, 2, 7, 1, 3, 6, 9]',1,[[4,2,7,1,3,6,9]],[4,7,2,9,6,3,1]],['[2, 1, 3]',1,[[2,1,3]],[2,3,1]],['Empty tree, and one node',0,[[]],[],[[1]],[1]],
+['Only a left child',0,[[1,2]],[1,null,2]],['Uneven shape',0,[[1,2,3,4,null,null,5]],[1,3,2,5,null,null,4]]],
+more:[['Large input runs fast',`const r=_mkT(Array.from({length:50000},(_,i)=>i));const s=Date.now();let n=invertTree(r);t.ok(Date.now()-s<1000,'visit each node once');const p=[];while(n){p.push(n.val);n=n.right;}t.eq(p,Array.from({length:16},(_,k)=>2**k-1),'the right edge should be the old left edge');`,`import time
+r = _mkT(list(range(50000)))
+s = time.time()
+n = invert_tree(r)
+assert time.time() - s < 3, "visit each node once"
+p = []
+while n:
+    p.append(n.val)
+    n = n.right
+assert p == [2 ** k - 1 for k in range(16)], "the right edge should be the old left edge"`]],
+hints:['What does the mirror of an empty tree look like? And the mirror of a tree whose two subtrees are already mirrored?','Invert both subtrees, then swap them. Return the node.'],
+sol:`function invertTree(root) {
+  if (root === null) return null;
+  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];
+  return root;
+}
+`,psol:`def invert_tree(root):
+    if root is not None:
+        root.left, root.right = invert_tree(root.right), invert_tree(root.left)
+    return root
+`,why:'<p>Each node is visited once: O(n) time and O(h) stack space. The order of the visits doesn\'t matter here: preorder, postorder, or a BFS that swaps the children of every node it takes from the queue all work. The BFS avoids deep recursion on a very tall tree.</p>'});
+
+prDsa({id:'level-order',g:'dsa-t',lv:'m',les:['bt-bfs'],t:'Level order traversal',js:'levelOrder(root)',py:'level_order(root)',io:{a:['tree']},
+d:'Return the values of a binary tree level by level with a queue and the level-size trick. Practice BFS in JavaScript or Python with tests.',
+q:`<p>Return the values of a binary tree level by level: a list of levels from the root down, each level from left to right.</p>
+<pre>[3, 9, 20, null, null, 15, 7]  ->  [[3], [9, 20], [15, 7]]
+[1]                            ->  [[1]]
+[]                             ->  []</pre>`,
+cases:[['[3, 9, 20, null, null, 15, 7]',1,[[3,9,20,null,null,15,7]],[[3],[9,20],[15,7]]],['One node',1,[[1]],[[1]]],['Empty tree',1,[[]],[]],
+['Gaps in the middle',0,[[1,2,3,4,null,null,5]],[[1],[2,3],[4,5]]],['A chain',0,[[1,null,2,null,3]],[[1],[2],[3]]],['Negative values and duplicates',0,[[0,-1,-1,2,2]],[[0],[-1,-1],[2,2]]]],
+more:[['Large input runs fast',`const r=_mkT(Array.from({length:50000},(_,i)=>i));const s=Date.now();const lv=levelOrder(r);t.ok(Date.now()-s<1000,'each node should enter and leave the queue once');t.eq(lv.length,16);t.eq(lv[1],[1,2]);t.eq(lv[15].length,17233);t.eq(lv[15][0],32767);`,`import time
+r = _mkT(list(range(50000)))
+s = time.time()
+lv = level_order(r)
+assert time.time() - s < 3, "each node should enter and leave the queue once (use collections.deque)"
+assert len(lv) == 16
+assert lv[1] == [1, 2]
+assert len(lv[15]) == 17233 and lv[15][0] == 32767`]],
+hints:['A queue gives the nodes back in the order they were added, which is level by level. How do you know where one level ends?','At the start of each round, read the queue length. Take exactly that many nodes, record their values as one level, and add their children to the queue.'],
+sol:`function levelOrder(root) {
+  const levels = [];
+  let level = root ? [root] : [];
+  while (level.length) {
+    levels.push(level.map(node => node.val));
+    const next = [];
+    for (const node of level) {
+      if (node.left) next.push(node.left);
+      if (node.right) next.push(node.right);
+    }
+    level = next;
+  }
+  return levels;
+}
+`,psol:`from collections import deque
+
+def level_order(root):
+    levels, queue = [], deque([root] if root else [])
+    while queue:
+        level = []
+        for _ in range(len(queue)):  # only the nodes of this level
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        levels.append(level)
+    return levels
+`,why:'<p>Each node enters and leaves the queue once: O(n) time, and O(w) space for the widest level, about n / 2 in a complete tree. A DFS that passes the depth down and appends to <code>levels[depth]</code> also works, with O(h) stack space. Avoid <code>shift()</code> or <code>pop(0)</code> on a long queue, because each call moves every item that is left.</p>'});
+
+prDsa({id:'validate-bst',g:'dsa-t',lv:'m',les:['bt-bst'],t:'Validate a binary search tree',js:'isValidBST(root)',py:'is_valid_bst(root)',io:{a:['tree']},
+d:'Check whether a binary tree is a valid BST by passing bounds down, and avoid the classic children-only check. Practice in JavaScript or Python.',
+q:`<p>Return <code>true</code> if the binary tree is a valid binary search tree: for every node, all values in its left subtree are smaller than the node, and all values in its right subtree are larger. Equal values are not allowed. An empty tree is valid.</p>
+<pre>[2, 1, 3]                    ->  true
+[5, 1, 4, null, null, 3, 6]  ->  false   (4 is the right child of 5 but smaller)
+[5, 4, 6, null, null, 3, 7]  ->  false   (3 is in the right subtree of 5)</pre>`,
+cases:[['[2, 1, 3]',1,[[2,1,3]],true],['A right child that is too small',1,[[5,1,4,null,null,3,6]],false],['The trap: a grandchild breaks the rule',1,[[5,4,6,null,null,3,7]],false],
+['Empty tree, and one node',0,[[]],true,[[1]],true],['Equal values',0,[[2,2,2]],false,[[1,1]],false],['A valid tree of 15 nodes',0,[[8,4,12,2,6,10,14,1,3,5,7,9,11,13,15]],true],
+['Extreme values',0,[[2147483647]],true,[[-2147483648,null,2147483647]],true],['A value in the left subtree that is too large',0,[[10,5,15,null,11]],false]],
+more:[['Large input runs fast',`const n=32767,r=_mkT(new Array(n).fill(0));let k=0,c=r;const st=[];while(c||st.length){while(c){st.push(c);c=c.left;}c=st.pop();c.val=k++;c=c.right;}
+const s=Date.now();t.eq(isValidBST(r),true);t.ok(Date.now()-s<1000,'visit each node once');
+let d=r.left;while(d.right)d=d.right;d.val=r.val+1;t.eq(isValidBST(r),false,'a deep node in the left subtree is now larger than the root');`,`import time
+n = 32767
+r = _mkT([0] * n)
+k, c, st = 0, r, []
+while c or st:
+    while c:
+        st.append(c)
+        c = c.left
+    c = st.pop()
+    c.val = k
+    k += 1
+    c = c.right
+s = time.time()
+assert is_valid_bst(r) is True
+assert time.time() - s < 3, "visit each node once"
+d = r.left
+while d.right:
+    d = d.right
+d.val = r.val + 1
+assert is_valid_bst(r) is False, "a deep node in the left subtree is now larger than the root"`]],
+hints:['Comparing a node only with its children is not enough. Look at [5, 4, 6, null, null, 3, 7]: what range must 3 be in?','Pass a lower and an upper bound down. Going left, the node becomes the upper bound. Going right, it becomes the lower bound.'],
+sol:`function isValidBST(root) {
+  const check = (node, low, high) => {
+    if (node === null) return true;
+    if (node.val <= low || node.val >= high) return false;
+    return check(node.left, low, node.val) && check(node.right, node.val, high);
+  };
+  return check(root, -Infinity, Infinity);
+}
+`,psol:`def is_valid_bst(root):
+    def check(node, low, high):
+        if node is None:
+            return True
+        if not low < node.val < high:
+            return False
+        return check(node.left, low, node.val) and check(node.right, node.val, high)
+
+    return check(root, float("-inf"), float("inf"))
+`,why:'<p>Each node is checked once against its range: O(n) time and O(h) space. The other correct method is an inorder traversal that checks that each value is larger than the one before. Starting the bounds at the smallest and largest 32-bit integer fails when a node holds exactly that value, which is why the tests include them.</p>'});
+
+prDsa({id:'diameter-tree',g:'dsa-t',lv:'e',les:['bt-paths'],t:'Diameter of a binary tree',js:'diameterOfBinaryTree(root)',py:'diameter_of_binary_tree(root)',io:{a:['tree']},
+d:'Find the longest path between any two nodes of a binary tree in one pass: return the height, record the best. Practice in JavaScript or Python.',
+q:`<p>Return the diameter of a binary tree: the number of <b>edges</b> on the longest path between any two nodes. The path doesn't have to pass through the root. An empty tree and a single node have diameter 0.</p>
+<pre>[1, 2, 3, 4, 5]  ->  3   (4, 2, 1, 3)
+[1, 2]           ->  1</pre>`,
+cases:[['[1, 2, 3, 4, 5]',1,[[1,2,3,4,5]],3],['[1, 2]',1,[[1,2]],1],['Empty tree, and one node',0,[[]],0,[[1]],0],
+['The longest path misses the root',0,[[1,2,null,3,4,5,null,null,6,7,null,null,8]],6],['A chain',0,[[1,2,null,3,null,4]],3],['Perfect tree of 7 nodes',0,[[1,2,3,4,5,6,7]],4]],
+more:[['Large input runs fast',`const r=_mkT(Array.from({length:50000},(_,i)=>i));const s=Date.now();t.eq(diameterOfBinaryTree(r),30);t.ok(Date.now()-s<1000,'get the height and the answer from the same call');`,`import time
+r = _mkT(list(range(50000)))
+s = time.time()
+assert diameter_of_binary_tree(r) == 30
+assert time.time() - s < 3, "get the height and the answer from the same call"`]],
+hints:['The longest path bends at some node: it goes down into the left subtree and down into the right one. How long is the longest path that bends at a given node?','Write a height function. At each node, update a best answer with left height + right height, and return 1 + the larger height.'],
+sol:`function diameterOfBinaryTree(root) {
+  let best = 0;
+  const height = node => {
+    if (node === null) return 0;
+    const left = height(node.left), right = height(node.right);
+    best = Math.max(best, left + right);    // the longest path that bends here
+    return 1 + Math.max(left, right);       // what the parent can extend
+  };
+  height(root);
+  return best;
+}
+`,psol:`def diameter_of_binary_tree(root):
+    best = 0
+
+    def height(node):
+        nonlocal best
+        if node is None:
+            return 0
+        left, right = height(node.left), height(node.right)
+        best = max(best, left + right)  # the longest path that bends here
+        return 1 + max(left, right)     # what the parent can extend
+
+    height(root)
+    return best
+`,why:'<p>One pass: O(n) time and O(h) space. Calling a separate height function at every node gives the same answer but computes the same heights again and again: O(n log n) on a balanced tree and O(n²) on a chain. The same pattern (return the height, record <code>left + right</code>) solves the longest path with equal values and the maximum path sum.</p>'});
+
+prDsa({id:'lowest-common-ancestor',g:'dsa-t',lv:'m',les:['bt-build'],t:'Lowest common ancestor',js:'lowestCommonAncestor(root, p, q)',py:'lowest_common_ancestor(root, p, q)',io:{a:['tree']},
+d:'Find where two nodes of a binary tree meet with one recursive pass that asks both subtrees. Practice the LCA question in JavaScript or Python.',
+q:`<p>Given the root of a binary tree and two <b>values</b> <code>p</code> and <code>q</code>, return the <b>value</b> of their lowest common ancestor: the deepest node that has both of them in its subtree. A node counts as a descendant of itself.</p>
+<p>In this version <code>p</code> and <code>q</code> are numbers, not nodes, and the function returns a number. All values in the tree are unique, <code>p</code> and <code>q</code> are different, and both are in the tree. The tree is <b>not</b> a search tree, so the order of the values doesn't help.</p>
+<pre>root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]
+p = 5, q = 1  ->  3
+p = 5, q = 4  ->  5   (5 is an ancestor of 4)</pre>`,
+cases:[['5 and 1',1,[[3,5,1,6,2,0,8,null,null,7,4],5,1],3],['5 and 4',1,[[3,5,1,6,2,0,8,null,null,7,4],5,4],5],
+['Both deep in one subtree',0,[[3,5,1,6,2,0,8,null,null,7,4],7,4],2,[[3,5,1,6,2,0,8,null,null,7,4],6,4],5],['Leaves on opposite sides',0,[[3,5,1,6,2,0,8,null,null,7,4],7,8],3],
+['Two nodes only',0,[[1,2],1,2],1,[[1,2],2,1],1],['Values not in search tree order',0,[[10,30,20,null,40,50],40,30],30,[[10,30,20,null,40,50],40,50],10],['Zero and negative values',0,[[0,-1,2,-3,4],-3,4],-1]],
+more:[['Large input runs fast',`const r=_mkT(Array.from({length:50000},(_,i)=>i));const s=Date.now();t.eq(lowestCommonAncestor(r,49998,49999),1561);t.eq(lowestCommonAncestor(r,40000,40001),9999);t.ok(Date.now()-s<1000,'one pass over the tree is enough');`,`import time
+r = _mkT(list(range(50000)))
+s = time.time()
+assert lowest_common_ancestor(r, 49998, 49999) == 1561
+assert lowest_common_ancestor(r, 40000, 40001) == 9999
+assert time.time() - s < 3, "one pass over the tree is enough"`]],
+hints:['Ask each subtree: did you find p or q? What does it mean if both subtrees say yes?','Return the node if it is null or holds p or q. Otherwise call both children: if both return a node, this node is the answer. If not, pass up the one that isn\'t null.'],
+sol:`function lowestCommonAncestor(root, p, q) {
+  const find = node => {
+    if (node === null || node.val === p || node.val === q) return node;
+    const left = find(node.left), right = find(node.right);
+    if (left && right) return node;         // one on each side: they meet here
+    return left || right;                   // pass up whatever was found
+  };
+  return find(root).val;
+}
+`,psol:`def lowest_common_ancestor(root, p, q):
+    def find(node):
+        if node is None or node.val in (p, q):
+            return node
+        left, right = find(node.left), find(node.right)
+        if left and right:
+            return node  # one on each side: they meet here
+        return left or right
+
+    return find(root).val
+`,why:'<p>Each node is visited at most once: O(n) time and O(h) space. Stopping at p or q is safe: the other value is either below it, so p is the answer, or on another branch, so a higher node joins the two. In a binary search tree you can follow one path instead, in O(h). With parent pointers, walk up from p into a set, then up from q until you reach a node in the set.</p>'});
+
+// ---------- graphs ----------
+prDsa({id:'num-islands',g:'dsa-t',lv:'m',les:['gr-traverse','gr-basics'],t:'Number of islands',js:'numIslands(grid)',py:'num_islands(grid)',
+d:'Count the islands in a grid of land and water with BFS or DFS. Practice this classic graph question in JavaScript or Python with tests.',
+q:`<p><code>grid</code> is a map of <code>"1"</code> (land) and <code>"0"</code> (water), given as rows of single-character strings. An island is a group of land cells joined up, down, left or right (not diagonally). Return the number of islands. The grid has at least one cell, and you may change it.</p>
+<pre>[["1","1","0","0","0"],
+ ["1","1","0","0","0"],
+ ["0","0","1","0","0"],
+ ["0","0","0","1","1"]]   ->  3</pre>
+<p>Aim for O(rows × columns) time.</p>`,
+cases:[['Three islands',1,[[['1','1','0','0','0'],['1','1','0','0','0'],['0','0','1','0','0'],['0','0','0','1','1']]],3],
+['One big island',1,[[['1','1','1','1','0'],['1','1','0','1','0'],['1','1','0','0','0'],['0','0','0','0','0']]],1],
+['One cell',0,[[['1']]],1,[[['0']]],0],
+['Only water',0,[[['0','0','0'],['0','0','0']]],0],
+['Diagonal cells are separate islands',0,[[['1','0'],['0','1']]],2],
+['A winding island',0,[[['1','1','1'],['0','0','1'],['1','1','1'],['1','0','0'],['1','1','1']]],1],
+['One row and one column',0,[[['1','0','1','1','0','1']]],3,[[['1'],['1'],['0'],['1']]],2]],
+more:[['Large input runs fast',`const g=Array.from({length:300},(_,r)=>Array.from({length:300},()=>r%2===0?'1':'0'));const s=Date.now();t.eq(numIslands(g),150);t.ok(Date.now()-s<1500,'visit each cell a constant number of times');`,`import time
+g = [["1" if r % 2 == 0 else "0" for _ in range(300)] for r in range(300)]
+s = time.time()
+assert num_islands(g) == 150
+assert time.time() - s < 5, "visit each cell a constant number of times"`]],
+hints:['Scan every cell. Land you haven\'t seen yet is the start of a new island.','From that cell, walk the whole island with a stack or queue, and mark each land cell as seen (for example by turning it into "0") so it isn\'t counted again.'],
+sol:`function numIslands(grid) {
+  const R = grid.length, C = grid[0].length;
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let islands = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] !== '1') continue;
+      islands++;
+      grid[r][c] = '0';
+      const stack = [[r, c]];
+      while (stack.length) {
+        const [cr, cc] = stack.pop();
+        for (const [dr, dc] of DIRS) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr < 0 || nr >= R || nc < 0 || nc >= C || grid[nr][nc] !== '1') continue;
+          grid[nr][nc] = '0';
+          stack.push([nr, nc]);
+        }
+      }
+    }
+  }
+  return islands;
+}
+`,psol:`def num_islands(grid):
+    rows, cols = len(grid), len(grid[0])
+    islands = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] != "1":
+                continue
+            islands += 1
+            grid[r][c] = "0"
+            stack = [(r, c)]
+            while stack:
+                cr, cc = stack.pop()
+                for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
+                        grid[nr][nc] = "0"
+                        stack.append((nr, nc))
+    return islands
+`,why:'<p>Every cell is pushed at most once and looks at four neighbours, so it\'s O(rows × columns) time, with up to O(rows × columns) space for the stack. Sinking the land saves a separate visited grid. If the input must stay unchanged, keep a <code>seen</code> grid instead. A recursive DFS is shorter, but a grid that is all land makes it go rows × columns calls deep, which can overflow the call stack. Union-find also works, and suits the version where land is added one cell at a time.</p>'});
+
+prDsa({id:'flood-fill',g:'dsa-t',lv:'e',les:['gr-traverse'],t:'Flood fill',js:'floodFill(image, sr, sc, color)',py:'flood_fill(image, sr, sc, color)',
+d:'Paint a connected region of an image with BFS or DFS, like a paint bucket tool. Solve flood fill in JavaScript or Python with tests.',
+q:`<p><code>image</code> is a grid of numbers. Starting at row <code>sr</code>, column <code>sc</code>, change the colour of that pixel and of every pixel joined to it up, down, left or right that has the same starting colour, to <code>color</code>. Return the image.</p>
+<pre>image = [[1, 1, 1],
+         [1, 1, 0],
+         [1, 0, 1]], sr = 1, sc = 1, color = 2
+->  [[2, 2, 2],
+     [2, 2, 0],
+     [2, 0, 1]]</pre>
+<p>The bottom-right 1 isn't joined to the start, so it stays 1.</p>`,
+cases:[['The example',1,[[[1,1,1],[1,1,0],[1,0,1]],1,1,2],[[2,2,2],[2,2,0],[2,0,1]]],
+['The new colour equals the old one',1,[[[0,0,0],[0,0,0]],0,0,0],[[0,0,0],[0,0,0]]],
+['One pixel',0,[[[5]],0,0,9],[[9]]],
+['Diagonal pixels are not joined',0,[[[1,0],[0,1]],0,0,3],[[3,0],[0,1]]],
+['Start inside a smaller region',0,[[[0,0,1],[0,1,1]],1,2,5],[[0,0,5],[0,5,5]]],
+['Fill the whole image',0,[[[4,4],[4,4],[4,4]],2,1,7],[[7,7],[7,7],[7,7]]]],
+more:[['Large input runs fast',`const N=200;const img=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>r===0||c%2===0?0:1));const s=Date.now();const out=floodFill(img,0,0,7);t.ok(Date.now()-s<1500,'visit each pixel once');for(let r=0;r<N;r++)for(let c=0;c<N;c++)t.eq(out[r][c],r===0||c%2===0?7:1,'pixel ['+r+', '+c+']');`,`import time
+N = 200
+img = [[0 if r == 0 or c % 2 == 0 else 1 for c in range(N)] for r in range(N)]
+s = time.time()
+out = flood_fill(img, 0, 0, 7)
+assert time.time() - s < 5, "visit each pixel once"
+for r in range(N):
+    for c in range(N):
+        assert out[r][c] == (7 if r == 0 or c % 2 == 0 else 1), f"pixel [{r}, {c}]"`]],
+hints:['Remember the starting colour. If it already equals the new colour, there is nothing to do: return the image straight away.','Walk from the start with a stack or queue. Paint a pixel when you push it, and push only neighbours inside the image that still have the starting colour.'],
+sol:`function floodFill(image, sr, sc, color) {
+  const old = image[sr][sc];
+  if (old === color) return image;
+  const R = image.length, C = image[0].length;
+  image[sr][sc] = color;
+  const stack = [[sr, sc]];
+  while (stack.length) {
+    const [r, c] = stack.pop();
+    for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+      if (nr >= 0 && nr < R && nc >= 0 && nc < C && image[nr][nc] === old) {
+        image[nr][nc] = color;
+        stack.push([nr, nc]);
+      }
+    }
+  }
+  return image;
+}
+`,psol:`def flood_fill(image, sr, sc, color):
+    old = image[sr][sc]
+    if old == color:
+        return image
+    rows, cols = len(image), len(image[0])
+    image[sr][sc] = color
+    stack = [(sr, sc)]
+    while stack:
+        r, c = stack.pop()
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and image[nr][nc] == old:
+                image[nr][nc] = color
+                stack.append((nr, nc))
+    return image
+`,why:'<p>Each pixel of the region is painted and pushed once, so it\'s O(rows × columns) time and up to the same space for the stack. The painted colour doubles as the visited mark, which is why the early return matters: if the new colour equals the old one, painted pixels still match and the walk never ends. A recursive DFS is fine for small images, but a large region can overflow the call stack.</p>'});
+
+prDsa({id:'rotting-oranges',g:'dsa-t',lv:'m',les:['gr-shortest','gr-traverse'],t:'Rotting oranges',js:'orangesRotting(grid)',py:'oranges_rotting(grid)',
+d:'Find how many minutes it takes for rot to spread through a grid with multi-source BFS. Practice it in JavaScript or Python with tests.',
+q:`<p>Each cell of <code>grid</code> is <code>0</code> (empty), <code>1</code> (a fresh orange) or <code>2</code> (a rotten orange). Every minute, each fresh orange next to a rotten one (up, down, left or right) becomes rotten. Return the number of minutes until no fresh orange is left, or <code>-1</code> if that never happens. You may change the grid.</p>
+<pre>[[2, 1, 1],
+ [1, 1, 0],
+ [0, 1, 1]]   ->  4
+
+[[2, 1, 1],
+ [0, 1, 1],
+ [1, 0, 1]]   ->  -1   (the bottom-left orange can't be reached)</pre>`,
+cases:[['Four minutes',1,[[[2,1,1],[1,1,0],[0,1,1]]],4],
+['One orange can\'t be reached',1,[[[2,1,1],[0,1,1],[1,0,1]]],-1],
+['No fresh oranges at the start',1,[[[0,2]]],0],
+['No oranges at all',0,[[[0]]],0],
+['Fresh oranges but nothing rotten',0,[[[1]]],-1,[[[1,1],[0,0]]],-1],
+['Two rotten oranges spread at once',0,[[[2,1,1,1,2]]],2],
+['A column',0,[[[2],[1],[1],[1]]],3]],
+more:[['Large input runs fast',`const g=Array.from({length:300},()=>new Array(300).fill(1));g[0][0]=2;const s=Date.now();t.eq(orangesRotting(g),598);t.ok(Date.now()-s<1500,'one BFS from all rotten oranges, not a scan of the grid every minute');`,`import time
+g = [[1] * 300 for _ in range(300)]
+g[0][0] = 2
+s = time.time()
+assert oranges_rotting(g) == 598
+assert time.time() - s < 5, "one BFS from all rotten oranges, not a scan of the grid every minute"`]],
+hints:['All rotten oranges spread at the same time. Put every one of them in the queue before you start, and count the fresh oranges.','Work through the queue one minute (one level) at a time. Each fresh neighbour becomes rotten and joins the next level. At the end, if any fresh orange is left, return -1.'],
+sol:`function orangesRotting(grid) {
+  const R = grid.length, C = grid[0].length;
+  let queue = [], fresh = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] === 2) queue.push([r, c]);
+      else if (grid[r][c] === 1) fresh++;
+    }
+  }
+  let minutes = 0;
+  while (queue.length && fresh > 0) {
+    const next = [];
+    for (const [r, c] of queue) {
+      for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 1) {
+          grid[nr][nc] = 2;
+          fresh--;
+          next.push([nr, nc]);
+        }
+      }
+    }
+    queue = next;
+    minutes++;
+  }
+  return fresh === 0 ? minutes : -1;
+}
+`,psol:`def oranges_rotting(grid):
+    rows, cols = len(grid), len(grid[0])
+    queue, fresh = [], 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                queue.append((r, c))
+            elif grid[r][c] == 1:
+                fresh += 1
+    minutes = 0
+    while queue and fresh:
+        nxt = []
+        for r, c in queue:
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    nxt.append((nr, nc))
+        queue = nxt
+        minutes += 1
+    return minutes if fresh == 0 else -1
+`,why:'<p>This is a multi-source BFS: all rotten oranges start in the queue at minute 0, and each level of the BFS is one minute. Every cell joins the queue at most once, so it\'s O(rows × columns) time and space. Stopping when <code>fresh</code> reaches 0 avoids counting an extra empty minute. Simulating minute by minute with a scan of the whole grid each time also works, but costs O((rows × columns)²) in the worst case.</p>'});
+
+prDsa({id:'course-schedule',g:'dsa-t',lv:'m',les:['gr-topo'],t:'Course schedule',js:'canFinish(numCourses, prerequisites)',py:'can_finish(num_courses, prerequisites)',
+d:'Decide whether all courses can be finished by finding a cycle with topological sort. Solve course schedule in JavaScript or Python.',
+q:`<p>There are <code>numCourses</code> courses, numbered from 0. Each pair <code>[a, b]</code> in <code>prerequisites</code> means you must take course <code>b</code> before course <code>a</code>. Return <code>true</code> if you can finish every course, and <code>false</code> if not.</p>
+<pre>numCourses = 2, prerequisites = [[1, 0]]          ->  true
+numCourses = 2, prerequisites = [[1, 0], [0, 1]]  ->  false</pre>
+<p>There can be up to 10,000 courses.</p>`,
+cases:[['One prerequisite',1,[2,[[1,0]]],true],
+['Two courses that need each other',1,[2,[[1,0],[0,1]]],false],
+['No prerequisites',0,[3,[]],true,[1,[]],true],
+['A course that needs itself',0,[2,[[1,1]]],false],
+['A diamond',0,[4,[[1,0],[2,0],[3,1],[3,2]]],true],
+['A cycle of three behind a free course',0,[5,[[1,0],[2,1],[3,2],[1,3]]],false],
+['A cycle in one part only',0,[6,[[1,0],[3,2],[4,3],[2,4]]],false]],
+more:[['Large input runs fast',`const n=10000,chain=[];for(let i=0;i<n-1;i++)chain.push([i+1,i]);const s=Date.now();t.eq(canFinish(n,chain),true,'a chain of 10,000 courses');t.eq(canFinish(n,chain.concat([[0,n-1]])),false,'the same chain closed into a cycle');t.ok(Date.now()-s<1500,'aim for O(V + E), and avoid deep recursion');`,`import time
+n = 10000
+chain = [[i + 1, i] for i in range(n - 1)]
+s = time.time()
+assert can_finish(n, chain) is True, "a chain of 10,000 courses"
+assert can_finish(n, chain + [[0, n - 1]]) is False, "the same chain closed into a cycle"
+assert time.time() - s < 5, "aim for O(V + E), and avoid deep recursion"`]],
+hints:['Draw each pair as an edge from the prerequisite b to the course a. You can finish everything exactly when this graph has no cycle.','Count how many prerequisites each course still waits for. Start with the courses that wait for none, and each time you take a course, lower the count of the courses after it. Did you take all of them?'],
+sol:`function canFinish(numCourses, prerequisites) {
+  const adj = Array.from({ length: numCourses }, () => []);
+  const indeg = new Array(numCourses).fill(0);
+  for (const [course, before] of prerequisites) {
+    adj[before].push(course);
+    indeg[course]++;
+  }
+  const queue = [];
+  for (let i = 0; i < numCourses; i++) if (indeg[i] === 0) queue.push(i);
+  let taken = 0;
+  for (let head = 0; head < queue.length; head++) {
+    taken++;
+    for (const next of adj[queue[head]]) {
+      if (--indeg[next] === 0) queue.push(next);
+    }
+  }
+  return taken === numCourses;
+}
+`,psol:`from collections import deque
+
+def can_finish(num_courses, prerequisites):
+    adj = [[] for _ in range(num_courses)]
+    indeg = [0] * num_courses
+    for course, before in prerequisites:
+        adj[before].append(course)
+        indeg[course] += 1
+    queue = deque(i for i in range(num_courses) if indeg[i] == 0)
+    taken = 0
+    while queue:
+        node = queue.popleft()
+        taken += 1
+        for nxt in adj[node]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                queue.append(nxt)
+    return taken == num_courses
+`,why:'<p>Kahn\'s algorithm: O(V + E) time and space. Courses on a cycle, and the ones that depend on them, never reach in-degree 0, so the count of taken courses falls short. A DFS with three states (unvisited, on the current path, finished) is just as fast, but a chain of 10,000 courses makes a recursive version 10,000 calls deep, which can overflow the call stack. Returning the order itself (course schedule II) only needs the queue order.</p>'});
+
+prDsa({id:'network-delay',g:'dsa-t',lv:'m',les:['gr-shortest'],t:'Network delay time',js:'networkDelayTime(times, n, k)',py:'network_delay_time(times, n, k)',
+d:'Find how long a signal takes to reach every node of a weighted network with Dijkstra. Practice it in JavaScript or Python with tests.',
+q:`<p>A network has <code>n</code> nodes, numbered from 1 to <code>n</code>. Each item <code>[u, v, w]</code> in <code>times</code> is a one-way link: a signal takes <code>w</code> time to travel from <code>u</code> to <code>v</code>. All times are 0 or more, and no link appears twice. A signal starts at node <code>k</code>. Return the time it takes for every node to receive it, or <code>-1</code> if some node never does.</p>
+<pre>times = [[2, 1, 1], [2, 3, 1], [3, 4, 1]], n = 4, k = 2  ->  2
+times = [[1, 2, 1]], n = 2, k = 2                       ->  -1</pre>`,
+cases:[['The example',1,[[[2,1,1],[2,3,1],[3,4,1]],4,2],2],
+['One link',1,[[[1,2,1]],2,1],1],
+['Links are one-way',1,[[[1,2,1]],2,2],-1],
+['One node and no links',0,[[],1,1],0],
+['A longer path can be faster',0,[[[1,2,10],[1,3,1],[3,2,2]],3,1],3],
+['Links that take no time',0,[[[1,2,0],[2,3,0]],3,1],0],
+['The last node is cut off',0,[[[1,2,1],[2,3,2],[1,3,4]],4,1],-1]],
+more:[['Large input runs fast',`const n=3000,times=[];for(let i=n-1;i>=1;i--){times.push([i,i+1,1]);for(let k=2;k<=20&&i+k<=n;k++)times.push([i,i+k,1000*k]);}const s=Date.now();t.eq(networkDelayTime(times,n,1),n-1);t.ok(Date.now()-s<1500,'use Dijkstra rather than relaxing every edge again and again');`,`import time
+n = 3000
+times = []
+for i in range(n - 1, 0, -1):
+    times.append([i, i + 1, 1])
+    for k in range(2, 21):
+        if i + k <= n:
+            times.append([i, i + k, 1000 * k])
+s = time.time()
+assert network_delay_time(times, n, 1) == n - 1
+assert time.time() - s < 5, "use Dijkstra rather than relaxing every edge again and again"`]],
+hints:['This is a shortest path from k to every node, with non-negative weights. The answer is the largest of those shortest times.','Use Dijkstra: keep the best known time for each node and always continue from the closest node that isn\'t finished. In JavaScript, a small binary heap or, for small inputs, a loop that picks the closest node will do.'],
+sol:`function networkDelayTime(times, n, k) {
+  const adj = Array.from({ length: n + 1 }, () => []);
+  for (const [u, v, w] of times) adj[u].push([v, w]);
+  const dist = new Array(n + 1).fill(Infinity);
+  dist[k] = 0;
+  // A small binary min-heap of [time, node].
+  const heap = [[0, k]];
+  const push = item => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === i) break;
+        [heap[m], heap[i]] = [heap[i], heap[m]];
+        i = m;
+      }
+    }
+    return top;
+  };
+  while (heap.length) {
+    const [d, u] = pop();
+    if (d > dist[u]) continue;              // an old, longer entry
+    for (const [v, w] of adj[u]) {
+      if (d + w < dist[v]) {
+        dist[v] = d + w;
+        push([d + w, v]);
+      }
+    }
+  }
+  let worst = 0;
+  for (let i = 1; i <= n; i++) worst = Math.max(worst, dist[i]);
+  return worst === Infinity ? -1 : worst;
+}
+`,psol:`import heapq
+
+def network_delay_time(times, n, k):
+    adj = [[] for _ in range(n + 1)]
+    for u, v, w in times:
+        adj[u].append((v, w))
+    dist = [float("inf")] * (n + 1)
+    dist[k] = 0
+    heap = [(0, k)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(heap, (d + w, v))
+    worst = max(dist[1:])
+    return -1 if worst == float("inf") else worst
+`,why:'<p>Dijkstra with a binary heap: O((V + E) log V) time and O(V + E) space. Instead of lowering a key inside the heap, a better time pushes a new entry, and the old one is skipped when it comes out. JavaScript has no heap, so the solution has a small one. For small graphs, picking the closest unfinished node with a loop is O(V²) and needs no heap. Bellman-Ford, which relaxes every edge up to V − 1 times, is O(V·E): too slow here, but needed if times could be negative.</p>'});
+
+prDsa({id:'count-components',g:'dsa-t',lv:'m',les:['gr-union','gr-traverse'],t:'Number of connected components',js:'countComponents(n, edges)',py:'count_components(n, edges)',
+d:'Count the connected components of an undirected graph with union-find or DFS. Solve it in JavaScript or Python and run the tests.',
+q:`<p>A graph has <code>n</code> nodes, numbered from 0 to <code>n − 1</code>. Each pair <code>[a, b]</code> in <code>edges</code> is an undirected edge. Return the number of connected components: groups of nodes that are linked to each other and to no other node.</p>
+<pre>n = 5, edges = [[0, 1], [1, 2], [3, 4]]          ->  2
+n = 5, edges = [[0, 1], [1, 2], [2, 3], [3, 4]]  ->  1</pre>
+<p>A node with no edges is a component on its own.</p>`,
+cases:[['Two components',1,[5,[[0,1],[1,2],[3,4]]],2],
+['One chain',1,[5,[[0,1],[1,2],[2,3],[3,4]]],1],
+['No edges',0,[3,[]],3,[1,[]],1],
+['A cycle and a lone node',0,[4,[[0,1],[1,2],[2,0]]],2],
+['Lone nodes between groups',0,[6,[[0,5],[2,3]]],4],
+['Edges in any order',0,[6,[[4,5],[0,2],[5,3],[2,1]]],2]],
+more:[['Large input runs fast',`const n=60000,edges=[];for(let i=1;i<40000;i++)edges.push([0,i]);const s=Date.now();t.eq(countComponents(n,edges),20001);t.ok(Date.now()-s<1500,'use path compression and union by size, or one BFS');`,`import time
+n = 60000
+edges = [[0, i] for i in range(1, 40000)]
+s = time.time()
+assert count_components(n, edges) == 20001
+assert time.time() - s < 5, "use path compression and union by size, or one BFS"`]],
+hints:['Start with n separate groups. Every edge that joins two different groups reduces the count by one.','With union-find, find each end\'s root. If the roots differ, link the smaller group under the larger one and subtract one from the count. Keep the trees flat with path compression.'],
+sol:`function countComponents(n, edges) {
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const size = new Array(n).fill(1);
+  const find = x => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];       // path halving
+      x = parent[x];
+    }
+    return x;
+  };
+  let count = n;
+  for (const [a, b] of edges) {
+    let ra = find(a), rb = find(b);
+    if (ra === rb) continue;
+    if (size[ra] < size[rb]) [ra, rb] = [rb, ra];
+    parent[rb] = ra;
+    size[ra] += size[rb];
+    count--;
+  }
+  return count;
+}
+`,psol:`def count_components(n, edges):
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    count = n
+    for a, b in edges:
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            continue
+        if size[ra] < size[rb]:
+            ra, rb = rb, ra
+        parent[rb] = ra
+        size[ra] += size[rb]
+        count -= 1
+    return count
+`,why:'<p>Union-find with path halving and union by size: O(V + E·α(V)) time, effectively linear, and O(V) space. Without the two speed-ups, a star of edges can build a long chain and make each find O(V). Building an adjacency list and starting a BFS or iterative DFS from every unvisited node is also O(V + E). Union-find wins when the edges arrive one at a time with questions in between.</p>'});
+
+// ---------- dp ----------
+prDsa({id:'house-robber',g:'dsa-d',lv:'m',les:['dp-1d','dp-intro'],t:'House robber',js:'rob(nums)',py:'rob(nums)',
+d:'Find the most money you can take from houses in a row without taking two neighbours. Practice 1D dynamic programming in JavaScript or Python.',
+q:`<p>Houses stand in a row, and <code>nums[i]</code> is the money in house <code>i</code>. You can't take from two houses that are next to each other. Return the largest total you can take.</p>
+<pre>[1, 2, 3, 1]     ->  4    (houses 0 and 2: 1 + 3)
+[2, 7, 9, 3, 1]  ->  12   (houses 0, 2 and 4: 2 + 9 + 1)</pre>
+<p>Every value is between 0 and 400. The array can be empty.</p>`,
+cases:[['[1, 2, 3, 1]',1,[[1,2,3,1]],4],['[2, 7, 9, 3, 1]',1,[[2,7,9,3,1]],12],['Empty and one house',0,[[]],0,[[5]],5],['Two houses',0,[[2,1]],2,[[1,3]],3],['Skipping two in a row pays',0,[[2,1,1,2]],4],['Zeros',0,[[0,0,0]],0]],
+more:[['Large input runs fast',`const a=Array.from({length:500},(_,i)=>(i*37)%100);const s=Date.now();t.eq(rob(a),14985);t.ok(Date.now()-s<1000,'plain recursion tries every choice: remember each answer, or use a loop');`,`import time
+a = [(i * 37) % 100 for i in range(500)]
+s = time.time()
+assert rob(a) == 14985
+assert time.time() - s < 3, "plain recursion tries every choice: remember each answer, or use a loop"`]],
+hints:['For the last house you have two choices: take it and add the best up to two houses before, or skip it and keep the best up to the house before.','best[i] = max(best[i - 1], best[i - 2] + nums[i]). You only ever need the last two values.'],
+sol:`function rob(nums) {
+  let skip = 0, take = 0;                  // best total two houses back, and one house back
+  for (const x of nums) {
+    [skip, take] = [take, Math.max(take, skip + x)];
+  }
+  return take;
+}
+`,psol:`def rob(nums):
+    two_back, one_back = 0, 0
+    for x in nums:
+        two_back, one_back = one_back, max(one_back, two_back + x)
+    return one_back
+`,why:'<p>best[i] = max(best[i − 1], best[i − 2] + nums[i]): skip this house, or take it and add the best that ends two houses earlier. Each house is looked at once, so it\'s O(n) time, and two variables make the space O(1). Plain recursion makes two calls per house, which is O(2ⁿ). Taking every other house is a wrong greedy idea: [2, 1, 1, 2] gives 4 by taking both ends.</p>'});
+
+prDsa({id:'coin-change',g:'dsa-d',lv:'m',les:['dp-1d','dp-knapsack'],t:'Coin change',js:'coinChange(coins, amount)',py:'coin_change(coins, amount)',
+d:'Find the fewest coins that make an amount, or -1 if it can\'t be made. Practice bottom-up dynamic programming in JavaScript or Python with tests.',
+q:`<p>You have coins of the values in <code>coins</code>, and as many of each as you like. Return the smallest number of coins that add up to exactly <code>amount</code>. If no combination works, return <code>-1</code>.</p>
+<pre>coins = [1, 2, 5], amount = 11  ->  3    (5 + 5 + 1)
+coins = [2], amount = 3         ->  -1
+coins = [1], amount = 0         ->  0</pre>
+<p>Coin values are positive and different. <code>amount</code> is between 0 and 1,000.</p>`,
+cases:[['[1, 2, 5], 11',1,[[1,2,5],11],3],['[2], 3',1,[[2],3],-1],['Amount 0',1,[[1],0],0],['Greedy fails here',0,[[1,3,4],6],2],['One coin type',0,[[3],9],3,[[3],10],-1],['Coins larger than the amount',0,[[5,10],3],-1],['Unsorted coins',0,[[25,10,1,5],63],6]],
+more:[['Large input runs fast',`const s=Date.now();t.eq(coinChange([7,13],997),79);t.eq(coinChange([4,6],999),-1);t.ok(Date.now()-s<1000,'plain recursion tries every order of coins: remember the answer for each amount');`,`import time
+s = time.time()
+assert coin_change([7, 13], 997) == 79
+assert coin_change([4, 6], 999) == -1
+assert time.time() - s < 3, "plain recursion tries every order of coins: remember the answer for each amount"`]],
+hints:['Think of the last coin. If it was c, the rest is the best way to make amount - c, plus one coin.','Fill dp[0..amount] from 0 upwards, with dp[0] = 0 and every other entry starting at "impossible". dp[a] = min over coins c of dp[a - c] + 1.'],
+sol:`function coinChange(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity);   // dp[a]: fewest coins for amount a
+  dp[0] = 0;
+  for (let a = 1; a <= amount; a++) {
+    for (const c of coins) {
+      if (c <= a && dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}
+`,psol:`def coin_change(coins, amount):
+    impossible = amount + 1                 # more coins than any real answer
+    dp = [0] + [impossible] * amount        # dp[a]: fewest coins for amount a
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a and dp[a - c] + 1 < dp[a]:
+                dp[a] = dp[a - c] + 1
+    return -1 if dp[amount] == impossible else dp[amount]
+`,why:'<p>There are amount + 1 states, and each one tries every coin, so it\'s O(amount × k) time for k coins and O(amount) space. Always taking the largest coin is wrong: with [1, 3, 4] and 6, greedy gives 4 + 1 + 1 but 3 + 3 is better. A breadth-first search from 0, where each coin is one step, also finds the fewest coins.</p>'});
+
+prDsa({id:'unique-paths',g:'dsa-d',lv:'m',les:['dp-grid'],t:'Unique paths',js:'uniquePaths(m, n)',py:'unique_paths(m, n)',
+d:'Count the paths from the top-left to the bottom-right of a grid moving only right or down. Practice grid dynamic programming in JavaScript or Python.',
+q:`<p>A robot starts in the top-left cell of a grid with <code>m</code> rows and <code>n</code> columns. It can only move right or down. Return the number of different paths to the bottom-right cell.</p>
+<pre>m = 3, n = 7  ->  28
+m = 3, n = 2  ->  3    (right-down-down, down-right-down, down-down-right)</pre>
+<p><code>1 &lt;= m, n &lt;= 100</code>, and the answer is at most 2 × 10⁹.</p>`,
+cases:[['m = 3, n = 7',1,[3,7],28],['m = 3, n = 2',1,[3,2],3],['One cell',0,[1,1],1],['One row or one column',0,[1,10],1,[10,1],1],['Square grids',0,[2,2],2,[3,3],6,[10,10],48620]],
+more:[['Large input runs fast',`const s=Date.now();t.eq(uniquePaths(17,17),601080390);t.eq(uniquePaths(51,9),1916797311);t.ok(Date.now()-s<1000,'plain recursion walks every path: count each cell once');`,`import time
+s = time.time()
+assert unique_paths(17, 17) == 601080390
+assert unique_paths(51, 9) == 1916797311
+assert time.time() - s < 3, "plain recursion walks every path: count each cell once"`]],
+hints:['The robot reaches a cell either from the cell above or from the cell on the left. So how do their counts combine?','Cells in the first row and the first column have exactly one path. Fill the rest row by row; one array of length n is enough.'],
+sol:`function uniquePaths(m, n) {
+  const row = new Array(n).fill(1);        // the first row: one path to each cell
+  for (let r = 1; r < m; r++) {
+    for (let c = 1; c < n; c++) {
+      row[c] += row[c - 1];                // from above (old value) + from the left (new value)
+    }
+  }
+  return row[n - 1];
+}
+`,psol:`def unique_paths(m, n):
+    row = [1] * n                           # the first row: one path to each cell
+    for _ in range(1, m):
+        for c in range(1, n):
+            row[c] += row[c - 1]            # from above + from the left
+    return row[-1]
+`,why:'<p>paths[r][c] = paths[r − 1][c] + paths[r][c − 1]. There are m × n cells with O(1) work each, so it\'s O(m·n) time, and one row makes the space O(n). Every path is m − 1 moves down and n − 1 moves right in some order, so the answer is also the binomial coefficient C(m + n − 2, m − 1), which can be computed in O(min(m, n)). Plain recursion follows every path one by one, and there can be billions.</p>'});
+
+prDsa({id:'longest-common-subsequence',g:'dsa-d',lv:'m',les:['dp-grid'],t:'Longest common subsequence',js:'longestCommonSubsequence(text1, text2)',py:'longest_common_subsequence(text1, text2)',
+d:'Find the length of the longest subsequence two strings share, with a 2D table. Practice two-string dynamic programming in JavaScript or Python.',
+q:`<p>Return the length of the longest <b>subsequence</b> that appears in both <code>text1</code> and <code>text2</code>. A subsequence keeps the order of the characters but may skip some. If nothing is shared, return <code>0</code>.</p>
+<pre>"abcde", "ace"  ->  3    ("ace")
+"abc", "abc"    ->  3
+"abc", "def"    ->  0</pre>
+<p>Both strings have at most 1,000 lower-case letters, and either can be empty.</p>`,
+cases:[['"abcde", "ace"',1,['abcde','ace'],3],['"abc", "abc"',1,['abc','abc'],3],['"abc", "def"',1,['abc','def'],0],['Empty strings',0,['',''],0,['abc',''],0],['Order matters',0,['abc','cba'],1],['Repeated letters',0,['aab','azb'],2,['bsbininm','jmjkbkjkv'],1],['One letter',0,['a','a'],1]],
+more:[['Large input runs fast',`const g=(n,s)=>{let o='';for(let i=0;i<n;i++){s=(s*1103+12345)%65536;o+='abcd'[(s>>8)&3];}return o;};const x=g(300,1),y=g(300,7);const s=Date.now();t.eq(longestCommonSubsequence(x,y),189);t.ok(Date.now()-s<1000,'plain recursion branches at every mismatch: store each (i, j) answer');`,`import time
+def g(n, s):
+    o = ""
+    for _ in range(n):
+        s = (s * 1103 + 12345) % 65536
+        o += "abcd"[(s >> 8) & 3]
+    return o
+x, y = g(300, 1), g(300, 7)
+s = time.time()
+assert longest_common_subsequence(x, y) == 189
+assert time.time() - s < 3, "plain recursion branches at every mismatch: store each (i, j) answer"`]],
+hints:['Compare the last characters. If they match, they can end the common subsequence. If not, one of them is not part of it: drop the last character of one string or of the other.','Use a table with one extra row and column for the empty prefix, all 0. dp[i][j] = dp[i-1][j-1] + 1 on a match, otherwise max(dp[i-1][j], dp[i][j-1]).'],
+sol:`function longestCommonSubsequence(text1, text2) {
+  const m = text1.length, n = text2.length;
+  let prev = new Array(n + 1).fill(0);      // the row for the empty prefix of text1
+  for (let i = 1; i <= m; i++) {
+    const cur = new Array(n + 1).fill(0);
+    for (let j = 1; j <= n; j++) {
+      cur[j] = text1[i - 1] === text2[j - 1]
+        ? prev[j - 1] + 1                   // both last characters are used
+        : Math.max(prev[j], cur[j - 1]);    // drop one of them
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+`,psol:`def longest_common_subsequence(text1, text2):
+    n = len(text2)
+    prev = [0] * (n + 1)                    # the row for the empty prefix of text1
+    for a in text1:
+        cur = [0] * (n + 1)
+        for j in range(1, n + 1):
+            if a == text2[j - 1]:
+                cur[j] = prev[j - 1] + 1
+            else:
+                cur[j] = max(prev[j], cur[j - 1])
+        prev = cur
+    return prev[n]
+`,why:'<p>dp[i][j] is the answer for the first i characters of text1 and the first j of text2. There are m × n cells with O(1) work each: O(m·n) time. Each row only needs the row above, so two rows make the space O(min(m, n)) if the shorter string runs along the row. Keeping the full table lets you walk back from the corner to rebuild the subsequence itself. Plain recursion is exponential.</p>'});
+
+prDsa({id:'longest-increasing-subsequence',g:'dsa-d',lv:'m',les:['dp-lis'],t:'Longest increasing subsequence',js:'lengthOfLIS(nums)',py:'length_of_lis(nums)',
+d:'Find the length of the longest strictly increasing subsequence, first in O(n²), then in O(n log n) with binary search. Practice it in JavaScript or Python.',
+q:`<p>Return the length of the longest <b>strictly increasing</b> subsequence of <code>nums</code>. A subsequence keeps the order but may skip items.</p>
+<pre>[10, 9, 2, 5, 3, 7, 101, 18]  ->  4    (2, 3, 7, 18)
+[0, 1, 0, 3, 2, 3]            ->  4
+[7, 7, 7, 7]                  ->  1</pre>
+<p>The array has up to 20,000 items, so aim for O(n log n). It can be empty.</p>`,
+cases:[['[10, 9, 2, 5, 3, 7, 101, 18]',1,[[10,9,2,5,3,7,101,18]],4],['[0, 1, 0, 3, 2, 3]',1,[[0,1,0,3,2,3]],4],['All equal',1,[[7,7,7,7]],1],['Empty and one item',0,[[]],0,[[5]],1],['Sorted and reversed',0,[[1,2,3,4,5]],5,[[5,4,3,2,1]],1],['Negative numbers',0,[[-2,-1,-5,0,-3,1]],4],['A late small start',0,[[4,10,4,3,8,9]],3]],
+more:[['Large input runs fast',`const a=Array.from({length:20000},(_,i)=>(i*7919)%20011);const s=Date.now();t.eq(lengthOfLIS(a),145);t.ok(Date.now()-s<1500,'aim for O(n log n) with binary search');`,`import time
+a = [(i * 7919) % 20011 for i in range(20000)]
+s = time.time()
+assert length_of_lis(a) == 145
+assert time.time() - s < 3, "O(n squared) is too slow here: keep the smallest tail for each length and use binary search"`]],
+hints:['The O(n²) idea: lis[i] is the longest run that ends at nums[i]. It is 1 + the best lis[j] for an earlier j with nums[j] < nums[i].','For O(n log n), keep tails[k]: the smallest last value of any increasing subsequence of length k + 1. For each number, binary search the first tail that is >= it and replace it, or append if there is none.'],
+sol:`function lengthOfLIS(nums) {
+  const tails = [];                        // tails[k]: smallest end of an increasing run of length k + 1
+  for (const x of nums) {
+    let lo = 0, hi = tails.length;
+    while (lo < hi) {                      // first tail >= x
+      const mid = (lo + hi) >> 1;
+      if (tails[mid] < x) lo = mid + 1; else hi = mid;
+    }
+    tails[lo] = x;                         // replace it, or append when lo === tails.length
+  }
+  return tails.length;
+}
+`,psol:`from bisect import bisect_left
+
+def length_of_lis(nums):
+    tails = []                              # tails[k]: smallest end of a run of length k + 1
+    for x in nums:
+        k = bisect_left(tails, x)           # first tail >= x
+        if k == len(tails):
+            tails.append(x)
+        else:
+            tails[k] = x
+    return len(tails)
+`,why:'<p>The DP with lis[i] = 1 + max lis[j] over earlier smaller values is O(n²): fine for a few thousand items, too slow here in Python. The tails array stays sorted, so each number costs one binary search: O(n log n) time and O(n) space. tails is not itself a valid subsequence, only its length is the answer. <code>bisect_left</code> (first tail >= x) keeps the run strictly increasing; <code>bisect_right</code> would allow equal values.</p>'});
+
+prDsa({id:'partition-equal-subset',g:'dsa-d',lv:'m',les:['dp-knapsack'],t:'Partition equal subset sum',js:'canPartition(nums)',py:'can_partition(nums)',
+d:'Decide whether an array splits into two parts with equal sums, as a 0/1 knapsack. Practice subset sum dynamic programming in JavaScript or Python.',
+q:`<p>Return <code>true</code> if <code>nums</code> can be split into two groups with the same sum, using every number exactly once, and <code>false</code> otherwise.</p>
+<pre>[1, 5, 11, 5]  ->  true    ([1, 5, 5] and [11])
+[1, 2, 3, 5]   ->  false</pre>
+<p>There are 1 to 200 numbers, each between 1 and 100.</p>`,
+cases:[['[1, 5, 11, 5]',1,[[1,5,11,5]],true],['[1, 2, 3, 5]',1,[[1,2,3,5]],false],['One number',0,[[1]],false,[[2]],false],['Two equal numbers',0,[[7,7]],true],['Odd total',0,[[1,2,4]],false],['Even total, still impossible',0,[[2,2,10]],false],['Needs several numbers on each side',0,[[3,3,3,4,5]],true]],
+more:[['Large input runs fast',`const a=new Array(150).fill(100).concat([2]);const b=[];for(let i=1;i<=100;i++)b.push(i,i);const s=Date.now();t.eq(canPartition(a),false);t.eq(canPartition(b),true);t.ok(Date.now()-s<1000,'plain recursion tries every subset: track which sums can be reached');`,`import time
+a = [100] * 150 + [2]
+b = [i for i in range(1, 101) for _ in range(2)]
+s = time.time()
+assert can_partition(a) is False
+assert can_partition(b) is True
+assert time.time() - s < 3, "plain recursion tries every subset: track which sums can be reached"`]],
+hints:['If the total is odd, the answer is false. Otherwise the question becomes: is there a subset that adds up to exactly half?','Keep a boolean array can[0..half], with can[0] = true. For each number x, go through the sums from half down to x and set can[s] if can[s - x] is true. Going down stops x from being used twice.'],
+sol:`function canPartition(nums) {
+  const total = nums.reduce((a, b) => a + b, 0);
+  if (total % 2) return false;
+  const half = total / 2;
+  const can = new Array(half + 1).fill(false); // can[s]: some subset adds up to s
+  can[0] = true;
+  for (const x of nums) {
+    for (let s = half; s >= x; s--) {        // backwards: each number is used at most once
+      if (can[s - x]) can[s] = true;
+    }
+    if (can[half]) return true;
+  }
+  return can[half];
+}
+`,psol:`def can_partition(nums):
+    total = sum(nums)
+    if total % 2:
+        return False
+    half = total // 2
+    can = [True] + [False] * half           # can[s]: some subset adds up to s
+    for x in nums:
+        for s in range(half, x - 1, -1):    # backwards: each number is used at most once
+            if can[s - x]:
+                can[s] = True
+        if can[half]:
+            return True
+    return can[half]
+`,why:'<p>This is 0/1 knapsack with "can I reach this sum?" in each cell. n numbers times half the total gives O(n · sum) time and O(sum) space, which is pseudo-polynomial: it depends on the size of the values, not only on how many there are. The inner loop runs backwards so that can[s − x] still describes the numbers before x. In Python, a set of reachable sums, or one big integer used as a bitset (<code>bits |= bits &lt;&lt; x</code>), is shorter and often faster.</p>'});
+
+prDsa({id:'word-break',g:'dsa-d',lv:'m',les:['dp-states','dp-1d'],t:'Word break',js:'wordBreak(s, wordDict)',py:'word_break(s, word_dict)',
+d:'Decide whether a string can be cut into dictionary words with a DP over prefixes. Practice this common DP question in JavaScript or Python.',
+q:`<p>Return <code>true</code> if <code>s</code> can be cut into a sequence of one or more words from <code>wordDict</code>. A word may be used more than once.</p>
+<pre>s = "leetcode", wordDict = ["leet", "code"]                      ->  true
+s = "applepenapple", wordDict = ["apple", "pen"]                  ->  true
+s = "catsandog", wordDict = ["cats", "dog", "sand", "and", "cat"]  ->  false</pre>
+<p><code>s</code> has 1 to 300 lower-case letters. Words have 1 to 20 letters and are all different.</p>`,
+cases:[['"leetcode"',1,['leetcode',['leet','code']],true],['"applepenapple"',1,['applepenapple',['apple','pen']],true],['"catsandog"',1,['catsandog',['cats','dog','sand','and','cat']],false],['One word',0,['a',['a']],true,['b',['a']],false],['A greedy cut fails',0,['aaab',['aa','aaa','b']],true,['cars',['car','ca','rs']],true],['Leftover letters',0,['goalspecial',['go','goal','goals','special']],true,['abcd',['a','abc','b','cd']],true,['abcde',['ab','cd']],false]],
+more:[['Large input runs fast',`const d=['a','aa','aaa','aaaa','aaaaa','aaaaaa','aaaaaaa','aaaaaaaa','aaaaaaaaa','aaaaaaaaaa'];const s=Date.now();t.eq(wordBreak('a'.repeat(299)+'b',d),false);t.eq(wordBreak('a'.repeat(300),d),true);t.ok(Date.now()-s<1000,'plain recursion tries every way to cut the string: remember which positions work');`,`import time
+d = ["a" * k for k in range(1, 11)]
+s = time.time()
+assert word_break("a" * 299 + "b", d) is False
+assert word_break("a" * 300, d) is True
+assert time.time() - s < 3, "plain recursion tries every way to cut the string: remember which positions work"`]],
+hints:['Let ok[i] mean "the first i letters can be cut into words". ok[0] is true: the empty prefix needs no words.','ok[i] is true if some word w ends at position i and ok[i - w.length] is true. Put the words in a set, and only try lengths up to the longest word.'],
+sol:`function wordBreak(s, wordDict) {
+  const words = new Set(wordDict);
+  const longest = Math.max(...wordDict.map(w => w.length));
+  const ok = new Array(s.length + 1).fill(false);  // ok[i]: s.slice(0, i) can be cut into words
+  ok[0] = true;
+  for (let i = 1; i <= s.length; i++) {
+    for (let len = 1; len <= Math.min(i, longest); len++) {
+      if (ok[i - len] && words.has(s.slice(i - len, i))) { ok[i] = true; break; }
+    }
+  }
+  return ok[s.length];
+}
+`,psol:`def word_break(s, word_dict):
+    words = set(word_dict)
+    longest = max(map(len, word_dict))
+    ok = [True] + [False] * len(s)          # ok[i]: s[:i] can be cut into words
+    for i in range(1, len(s) + 1):
+        for length in range(1, min(i, longest) + 1):
+            if ok[i - length] and s[i - length:i] in words:
+                ok[i] = True
+                break
+    return ok[len(s)]
+`,why:'<p>There are n + 1 positions. Each tries up to L word lengths, and each try slices and hashes up to L characters, so it\'s O(n · L²) time for words of at most L letters, and O(n + total size of the dictionary) space. Without the limit on lengths it\'s O(n³). Plain recursion re-checks the same suffix many times and is exponential on input like "aaaa…ab". A trie of the words lets each position walk forward letter by letter instead of slicing.</p>'});
+
+// ---------- linked-lists ----------
+prDsa({id:'reverse-list',g:'dsa-l',lv:'e',les:['ll-basics'],t:'Reverse a linked list',js:'reverseList(head)',py:'reverse_list(head)',io:{a:['list'],r:'list'},
+d:'Reverse a singly linked list in place with prev, cur and next pointers, in O(n) time and O(1) space. Solve it in JavaScript or Python with tests.',
+q:`<p>You get the <code>head</code> of a singly linked list. Reverse the list and return the new head.</p>
+<pre>1 → 2 → 3 → 4 → 5  ->  5 → 4 → 3 → 2 → 1
+1 → 2              ->  2 → 1
+(empty)            ->  (empty)</pre>
+<p>The tests show a list as an array of its values. Aim for O(n) time and O(1) extra space, and change the links instead of making new nodes. The list can have up to 100,000 nodes, so a recursive solution may run out of stack.</p>`,
+cases:[['1 → 2 → 3 → 4 → 5',1,[[1,2,3,4,5]],[5,4,3,2,1]],['1 → 2',1,[[1,2]],[2,1]],['Empty list',1,[[]],[]],['One node',0,[[7]],[7]],['Repeated values',0,[[1,1,2,2]],[2,2,1,1]],['Negative numbers and zero',0,[[-3,0,4,-1]],[-1,4,0,-3]]],
+more:[['Large input runs fast',`const h=_mkL(Array.from({length:100000},(_,i)=>i));const s=Date.now();let r;
+try{r=reverseList(h);}catch(e){t.ok(false,'it crashed on 100,000 nodes ('+e.message+'). Use a loop, not recursion');}
+t.ok(Date.now()-s<1000,'aim for one pass');let k=0,good=true;for(let n=r;n&&k<=100000;n=n.next){if(n.val!==99999-k)good=false;k++;}
+t.eq(k,100000,'number of nodes');t.ok(good,'the values are in the wrong order');`,`import time
+h = _mkL(list(range(100000)))
+s = time.time()
+try:
+    r = reverse_list(h)
+except RecursionError:
+    raise AssertionError("recursion is too deep for 100,000 nodes: use a loop")
+assert time.time() - s < 3, "aim for one pass"
+k, good = 0, True
+while r and k <= 100000:
+    if r.val != 99999 - k:
+        good = False
+    k += 1
+    r = r.next
+assert k == 100000, "expected 100000 nodes, got " + str(k)
+assert good, "the values are in the wrong order"`]],
+hints:['Walk along the list and turn each arrow round. Before you change <code>cur.next</code>, what do you need to remember?','Keep <code>prev</code> (starts as null) and <code>cur</code>. Save <code>next = cur.next</code>, set <code>cur.next = prev</code>, then move <code>prev</code> and <code>cur</code> one step on. Return <code>prev</code>.'],
+sol:`function reverseList(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;   // save the rest
+    cur.next = prev;         // flip the arrow
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+`,psol:`def reverse_list(head):
+    prev, cur = None, head
+    while cur:
+        cur.next, prev, cur = prev, cur, cur.next
+    return prev
+`,why:'<p>O(n) time and O(1) space: each node is visited once and only three pointers are kept. The recursive version (reverse the rest, then point <code>head.next.next</code> back at <code>head</code>) is also O(n) time, but it needs O(n) stack space and fails on very long lists. Copying the values into an array and writing them back works too, with O(n) extra space.</p>'});
+
+prDsa({id:'merge-two-lists',g:'dsa-l',lv:'e',les:['ll-merge','ll-basics'],t:'Merge two sorted linked lists',js:'mergeTwoLists(list1, list2)',py:'merge_two_lists(list1, list2)',io:{a:['list','list'],r:'list'},
+d:'Merge two sorted linked lists into one sorted list with a dummy node and a tail pointer. Practice it in JavaScript or Python and run the tests.',
+q:`<p>You get the heads of two linked lists, each sorted in non-decreasing order. Merge them into one sorted list by linking their nodes together, and return its head.</p>
+<pre>[1, 2, 4] and [1, 3, 4]  ->  [1, 1, 2, 3, 4, 4]
+[] and [0]               ->  [0]
+[] and []                ->  []</pre>
+<p>Aim for O(n + m) time and O(1) extra space. Each list can have up to 100,000 nodes.</p>`,
+cases:[['[1, 2, 4] and [1, 3, 4]',1,[[1,2,4],[1,3,4]],[1,1,2,3,4,4]],['[] and [0]',1,[[],[0]],[0]],['Both empty',1,[[],[]],[]],['The first list is empty',0,[[0],[]],[0]],['One list ends early',0,[[5],[1,2,3]],[1,2,3,5],[[1,2,3],[7,8]],[1,2,3,7,8]],['Negative numbers and repeats',0,[[-5,-2,-2,3],[-3,-2,6]],[-5,-3,-2,-2,-2,3,6]]],
+more:[['Large input runs fast',`const A=_mkL(Array.from({length:100000},(_,i)=>2*i)),B=_mkL(Array.from({length:100000},(_,i)=>2*i+1));const s=Date.now();let r;
+try{r=mergeTwoLists(A,B);}catch(e){t.ok(false,'it crashed on 100,000 nodes ('+e.message+'). Use a loop, not recursion');}
+t.ok(Date.now()-s<1000,'aim for one pass');let k=0,good=true;for(let n=r;n&&k<=200000;n=n.next){if(n.val!==k)good=false;k++;}
+t.eq(k,200000,'number of nodes');t.ok(good,'the merged list is not sorted');`,`import time
+A = _mkL(list(range(0, 200000, 2)))
+B = _mkL(list(range(1, 200000, 2)))
+s = time.time()
+try:
+    r = merge_two_lists(A, B)
+except RecursionError:
+    raise AssertionError("recursion is too deep for 100,000 nodes: use a loop")
+assert time.time() - s < 3, "aim for one pass"
+k, good = 0, True
+while r and k <= 200000:
+    if r.val != k:
+        good = False
+    k += 1
+    r = r.next
+assert k == 200000, "expected 200000 nodes, got " + str(k)
+assert good, "the merged list is not sorted"`]],
+hints:['Only the two front nodes can be the next smallest. Compare them, take the smaller one, and move on in that list.','Start with a dummy node and a <code>tail</code> pointer. Attach the smaller front node to <code>tail.next</code>. When one list is empty, attach the rest of the other and return <code>dummy.next</code>.'],
+sol:`function mergeTwoLists(list1, list2) {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (list1 && list2) {
+    if (list1.val <= list2.val) { tail.next = list1; list1 = list1.next; }
+    else { tail.next = list2; list2 = list2.next; }
+    tail = tail.next;
+  }
+  tail.next = list1 ?? list2;
+  return dummy.next;
+}
+`,psol:`def merge_two_lists(list1, list2):
+    dummy = tail = ListNode(0)
+    while list1 and list2:
+        if list1.val <= list2.val:
+            tail.next, list1 = list1, list1.next
+        else:
+            tail.next, list2 = list2, list2.next
+        tail = tail.next
+    tail.next = list1 or list2
+    return dummy.next
+`,why:'<p>O(n + m) time and O(1) space, because the existing nodes are relinked and no new ones are made. The dummy node removes the special case for the first node. The recursive version is shorter, but it uses O(n + m) stack space and fails on long lists. Taking from the first list on ties keeps the merge stable, which matters when the values carry other data.</p>'});
+
+prDsa({id:'linked-list-cycle',g:'dsa-l',lv:'e',les:['ll-fastslow'],t:'Linked list cycle',js:'hasCycle(head)',py:'has_cycle(head)',io:{a:['cyc']},
+d:"Detect a cycle in a linked list with Floyd's slow and fast pointers in O(n) time and O(1) memory. Solve it in JavaScript or Python with tests.",
+q:`<p>You get the <code>head</code> of a linked list. Return <code>true</code> if following <code>next</code> pointers ever brings you back to a node you have already visited, and <code>false</code> if the list ends.</p>
+<p>The tests describe a list as <code>[values, pos]</code>: the last node points back to the node at index <code>pos</code>, and <code>pos = -1</code> means there is no cycle. Your function only gets the head.</p>
+<pre>[[3, 2, 0, -4], 1]  ->  true    (-4 points back to 2)
+[[1, 2], 0]         ->  true
+[[1], -1]           ->  false</pre>
+<p>A set of visited nodes solves it in O(n). The follow-up: can you do it with O(1) memory?</p>`,
+cases:[['[3, 2, 0, -4], tail to index 1',1,[[[3,2,0,-4],1]],true],['[1, 2], tail to index 0',1,[[[1,2],0]],true],['One node, no cycle',1,[[[1],-1]],false],['Empty list',0,[[[],-1]],false],['One node that points to itself',0,[[[1],0]],true],['Longer list without a cycle',0,[[[1,2,3,4,5],-1]],false],['The last node points to itself',0,[[[1,2,3,4,5,6],5]],true],['Repeated values but no cycle',0,[[[1,1,1,1],-1]],false]],
+more:[['Large input runs fast',`const a=Array.from({length:100000},(_,i)=>i);const h1=_mkC([a,50000]),h2=_mkL(a);const s=Date.now();
+t.eq(hasCycle(h1),true,'100,000 nodes with a cycle');t.eq(hasCycle(h2),false,'100,000 nodes without a cycle');t.ok(Date.now()-s<1000,'aim for O(n)');`,`import time
+a = list(range(100000))
+h1, h2 = _mkC([a, 50000]), _mkL(a)
+s = time.time()
+assert has_cycle(h1) is True, "100,000 nodes with a cycle"
+assert has_cycle(h2) is False, "100,000 nodes without a cycle"
+assert time.time() - s < 3, "aim for O(n)"`]],
+hints:['With a set, remember every node you visit and stop if you meet one again. For O(1) memory, think of two runners on a circular track.','Move <code>slow</code> one node and <code>fast</code> two nodes at a time. If <code>fast</code> reaches null, there is no cycle. If <code>slow === fast</code>, there is one.'],
+sol:`function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+`,psol:`def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+`,why:'<p>Floyd\'s algorithm is O(n) time and O(1) space. Inside a loop the fast pointer gains one node on the slow one per step, so the gap closes without jumping over, and they meet before slow finishes one lap. A set of visited nodes is also O(n) time, but it uses O(n) memory. Compare nodes, never values, because different nodes can hold the same value.</p>'});
+
+prDsa({id:'remove-nth-from-end',g:'dsa-l',lv:'m',les:['ll-fastslow','ll-basics'],t:'Remove the nth node from the end',js:'removeNthFromEnd(head, n)',py:'remove_nth_from_end(head, n)',io:{a:['list'],r:'list'},
+d:'Remove the nth node from the end of a linked list in one pass with a dummy node and two pointers n apart. Practice it in JavaScript or Python.',
+q:`<p>You get the <code>head</code> of a linked list and a number <code>n</code>. Remove the <code>n</code>th node from the end of the list and return its head. <code>n</code> is always between 1 and the length of the list.</p>
+<pre>[1, 2, 3, 4, 5], n = 2  ->  [1, 2, 3, 5]
+[1], n = 1              ->  []
+[1, 2], n = 2           ->  [2]     (the head is removed)</pre>
+<p>Can you do it in one pass?</p>`,
+cases:[['[1, 2, 3, 4, 5], n = 2',1,[[1,2,3,4,5],2],[1,2,3,5]],['The only node',1,[[1],1],[]],['Remove the head',1,[[1,2],2],[2]],['Remove the last node',0,[[1,2],1],[1],[[1,2,3,4],1],[1,2,3]],['Remove the head of a longer list',0,[[10,20,30],3],[20,30]],['Repeated values',0,[[7,7,7,7],2],[7,7,7]]],
+more:[['Large input runs fast',`const a=Array.from({length:100000},(_,i)=>i);const s=Date.now();
+let r=removeNthFromEnd(_mkL(a),100000);t.ok(r&&r.val===1,'removing the head of 100,000 nodes');
+r=removeNthFromEnd(_mkL(a),1);let k=0,last=null;for(let n=r;n&&k<=100000;n=n.next){last=n.val;k++;}
+t.ok(Date.now()-s<1000,'aim for O(n)');t.eq(k,99999,'number of nodes');t.eq(last,99998,'the last value');`,`import time
+a = list(range(100000))
+s = time.time()
+r = remove_nth_from_end(_mkL(a), 100000)
+assert r is not None and r.val == 1, "removing the head of 100,000 nodes"
+r = remove_nth_from_end(_mkL(a), 1)
+k, last = 0, None
+while r and k <= 100000:
+    last = r.val
+    k += 1
+    r = r.next
+assert time.time() - s < 3, "aim for O(n)"
+assert k == 99999, "expected 99999 nodes, got " + str(k)
+assert last == 99998, "the last value should be 99998"`]],
+hints:['Two pointers with a gap of exactly n between them: when the front one reaches the end, where is the back one?','Start both at a dummy node before the head. Move <code>fast</code> n steps, then move both until <code>fast.next</code> is null. Now <code>slow.next</code> is the node to remove. Return <code>dummy.next</code>.'],
+sol:`function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);
+  let fast = dummy, slow = dummy;
+  for (let i = 0; i < n; i++) fast = fast.next;
+  while (fast.next) {
+    fast = fast.next;
+    slow = slow.next;
+  }
+  slow.next = slow.next.next;
+  return dummy.next;
+}
+`,psol:`def remove_nth_from_end(head, n):
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        fast, slow = fast.next, slow.next
+    slow.next = slow.next.next
+    return dummy.next
+`,why:'<p>O(n) time and O(1) space in one pass. Counting the length first and then walking to position length − n is also O(n), with two passes. The dummy node matters when <code>n</code> equals the length: the head is removed, <code>slow</code> stays on the dummy, and <code>dummy.next</code> is the new head.</p>'});
+
+prDsa({id:'middle-of-list',g:'dsa-l',lv:'e',les:['ll-fastslow'],t:'Middle of a linked list',js:'middleNode(head)',py:'middle_node(head)',io:{a:['list'],r:'list'},
+d:'Find the middle node of a linked list in one pass with slow and fast pointers. Solve it in JavaScript or Python and run the tests in your browser.',
+q:`<p>You get the <code>head</code> of a non-empty linked list. Return the middle node. If the list has two middle nodes, return the <b>second</b> one.</p>
+<p>The tests show the list from the node you return to the end.</p>
+<pre>[1, 2, 3, 4, 5]     ->  [3, 4, 5]
+[1, 2, 3, 4, 5, 6]  ->  [4, 5, 6]   (two middles: 3 and 4)
+[1]                 ->  [1]</pre>
+<p>Can you do it in one pass, without counting the nodes first?</p>`,
+cases:[['[1, 2, 3, 4, 5]',1,[[1,2,3,4,5]],[3,4,5]],['Even length: the second middle',1,[[1,2,3,4,5,6]],[4,5,6]],['One node',1,[[1]],[1]],['Two nodes',0,[[1,2]],[2]],['Three nodes',0,[[7,8,9]],[8,9]],['Repeated and negative values',0,[[-1,-1,0,0]],[0,0]]],
+more:[['Large input runs fast',`const s=Date.now();let r=middleNode(_mkL(Array.from({length:100000},(_,i)=>i)));t.ok(r&&r.val===50000,'100,000 nodes: the middle is the node with value 50000');
+r=middleNode(_mkL(Array.from({length:99999},(_,i)=>i)));t.ok(r&&r.val===49999,'99,999 nodes: the middle is the node with value 49999');t.ok(Date.now()-s<1000,'aim for O(n)');`,`import time
+s = time.time()
+r = middle_node(_mkL(list(range(100000))))
+assert r is not None and r.val == 50000, "100,000 nodes: the middle is the node with value 50000"
+r = middle_node(_mkL(list(range(99999))))
+assert r is not None and r.val == 49999, "99,999 nodes: the middle is the node with value 49999"
+assert time.time() - s < 3, "aim for O(n)"`]],
+hints:['If one pointer moves twice as fast as another, where is the slow one when the fast one reaches the end?','Start <code>slow</code> and <code>fast</code> at the head. While <code>fast</code> and <code>fast.next</code> exist, move slow one step and fast two. Return <code>slow</code>.'],
+sol:`function middleNode(head) {
+  let slow = head, fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}
+`,psol:`def middle_node(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+`,why:'<p>O(n) time and O(1) space. Counting the nodes and then walking half way is also O(n), with two passes. Copying the nodes into an array and returning the one at index <code>Math.floor(n / 2)</code> is simple, but uses O(n) space. For the first of two middles instead, start <code>fast</code> at <code>head.next</code>.</p>'});
+
+// ---------- stacks-queues ----------
+prDsa({id:'next-greater-element',g:'dsa-l',lv:'e',les:['sk-mono'],t:'Next greater element',js:'nextGreater(nums)',py:'next_greater(nums)',
+d:'Find the next greater value for every item in one pass with a monotonic stack. Solve it in JavaScript or Python and run the tests.',
+q:`<p>For every item in <code>nums</code>, find the first value to its right that is strictly greater. Return an array of the same length with those values, and <code>-1</code> where no greater value follows.</p>
+<pre>[2, 1, 2, 4, 3]  ->  [4, 2, 4, -1, -1]
+[1, 3, 2, 4]     ->  [3, 4, 4, -1]</pre>
+<p>This is the simple one-array version. A well-known variant gives two arrays and asks only about the items of the first one: the same stack solves it, with a map from value to answer.</p>
+<p>Aim for O(n) time.</p>`,
+cases:[['[2, 1, 2, 4, 3]',1,[[2,1,2,4,3]],[4,2,4,-1,-1]],['[1, 3, 2, 4]',1,[[1,3,2,4]],[3,4,4,-1]],['Empty and one item',0,[[]],[],[[7]],[-1]],['Only falling',0,[[5,4,3]],[-1,-1,-1]],['Equal values are not greater',0,[[2,2,2]],[-1,-1,-1],[[3,3,4]],[4,4,-1]],['Negative numbers',0,[[-5,-2,-3,0]],[-2,0,0,-1]]],
+more:[['Large input runs fast',`const n=100000,a=Array.from({length:n},(_,i)=>n-i);const s=Date.now();const r=nextGreater(a);t.eq(r.length,n);t.ok(r.every(x=>x===-1),'a falling array has no greater values');a.push(n+1);const r2=nextGreater(a);t.eq(r2[0],n+1);t.eq(r2[n-1],n+1);t.ok(Date.now()-s<1500,'use a stack, not a scan to the right for every item');`,`import time
+n = 100000
+a = list(range(n, 0, -1))
+s = time.time()
+r = next_greater(a)
+assert r == [-1] * n, "a falling array has no greater values"
+a.append(n + 1)
+r2 = next_greater(a)
+assert r2[0] == n + 1 and r2[n - 1] == n + 1
+assert time.time() - s < 4, "use a stack, not a scan to the right for every item"`]],
+hints:['Walk from left to right and keep the items that are still waiting for their answer. Where do you keep them?','Keep their indexes on a stack. When a new value is larger than the value at the top, it is the answer for that index: pop it and record it, and repeat. Then push the new index.'],
+sol:`function nextGreater(nums) {
+  const ans = new Array(nums.length).fill(-1);
+  const stack = [];                       // indexes still waiting for an answer
+  for (let i = 0; i < nums.length; i++) {
+    while (stack.length && nums[stack[stack.length - 1]] < nums[i]) {
+      ans[stack.pop()] = nums[i];
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+`,psol:`def next_greater(nums):
+    ans = [-1] * len(nums)
+    stack = []  # indexes still waiting for an answer
+    for i, x in enumerate(nums):
+        while stack and nums[stack[-1]] < x:
+            ans[stack.pop()] = x
+        stack.append(i)
+    return ans
+`,why:'<p>O(n) time and O(n) space. The values at the indexes on the stack only go down, so a larger newcomer answers every smaller item at the top. Each index is pushed once and popped at most once. Scanning to the right for every item is O(n²), which a falling array makes slow.</p>'});
+
+prDsa({id:'daily-temperatures',g:'dsa-l',lv:'m',les:['sk-mono'],t:'Daily temperatures',js:'dailyTemperatures(temperatures)',py:'daily_temperatures(temperatures)',
+d:'Count the days until a warmer day with a monotonic stack in O(n). Practice this classic stack question in JavaScript or Python.',
+q:`<p><code>temperatures[i]</code> is the temperature on day <code>i</code>. For every day, return how many days you have to wait for a warmer one. If no warmer day comes, the answer for that day is <code>0</code>.</p>
+<pre>[73, 74, 75, 71, 69, 72, 76, 73]  ->  [1, 1, 4, 2, 1, 1, 0, 0]
+[30, 40, 50, 60]                  ->  [1, 1, 1, 0]</pre>
+<p>An equal temperature isn't warmer. Aim for O(n) time.</p>`,
+cases:[['[73, 74, 75, 71, 69, 72, 76, 73]',1,[[73,74,75,71,69,72,76,73]],[1,1,4,2,1,1,0,0]],['[30, 40, 50, 60]',1,[[30,40,50,60]],[1,1,1,0]],['Getting colder',1,[[30,20,10]],[0,0,0]],['One day, or none',0,[[50]],[0],[[]],[]],['Equal days are not warmer',0,[[50,50,51]],[2,1,0]],['A long wait',0,[[55,38,40,45,30,60]],[5,1,1,2,1,0]]],
+more:[['Large input runs fast',`const n=100000,a=new Array(n).fill(50);a.push(51);const s=Date.now();const r=dailyTemperatures(a);t.eq(r.length,n+1);t.eq(r[0],n);t.eq(r[n-1],1);t.eq(r[n],0);t.ok(Date.now()-s<1500,'use a stack, not a scan for every day');`,`import time
+n = 100000
+a = [50] * n + [51]
+s = time.time()
+r = daily_temperatures(a)
+assert len(r) == n + 1 and r[0] == n and r[n - 1] == 1 and r[n] == 0
+assert time.time() - s < 4, "use a stack, not a scan for every day"`]],
+hints:['For each day you need the next day that is warmer: the next greater element, measured as a distance.','Keep a stack of the indexes of days still waiting. When a warmer day i arrives, pop each cooler day j and store i - j.'],
+sol:`function dailyTemperatures(temperatures) {
+  const ans = new Array(temperatures.length).fill(0);
+  const stack = [];                       // indexes of days still waiting
+  for (let i = 0; i < temperatures.length; i++) {
+    while (stack.length && temperatures[stack[stack.length - 1]] < temperatures[i]) {
+      const j = stack.pop();
+      ans[j] = i - j;
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+`,psol:`def daily_temperatures(temperatures):
+    ans = [0] * len(temperatures)
+    stack = []  # indexes of days still waiting
+    for i, t in enumerate(temperatures):
+        while stack and temperatures[stack[-1]] < t:
+            j = stack.pop()
+            ans[j] = i - j
+        stack.append(i)
+    return ans
+`,why:'<p>O(n) time and O(n) space: every index is pushed once and popped at most once. The stack keeps indexes, not temperatures, so the distance <code>i - j</code> is easy to work out. Scanning ahead from each day is O(n²). Another O(n) way walks from the right and jumps along the answers already found, using O(1) extra space besides the result.</p>'});
+
+prDsa({id:'eval-rpn',g:'dsa-l',lv:'m',les:['sk-stack'],t:'Evaluate reverse Polish notation',js:'evalRPN(tokens)',py:'eval_rpn(tokens)',
+d:'Evaluate an expression in reverse Polish notation with a stack, including division toward zero. Solve it in JavaScript or Python.',
+q:`<p><code>tokens</code> is an expression in reverse Polish notation: every operator comes after its two operands. The operators are <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code>, and the numbers are whole numbers, which may be negative. Return the value.</p>
+<pre>["2", "1", "+", "3", "*"]   ->  9    ((2 + 1) * 3)
+["4", "13", "5", "/", "+"]  ->  6    (4 + 13 / 5)</pre>
+<p>Division between two whole numbers truncates toward zero, so <code>-7 / 2</code> is <code>-3</code>. The expression is always valid, and there's no division by zero.</p>`,
+cases:[['(2 + 1) * 3',1,[['2','1','+','3','*']],9],['4 + 13 / 5',1,[['4','13','5','/','+']],6],['A longer one',0,[['10','6','9','3','+','-11','*','/','*','17','+','5','+']],22],['One number',0,[['42']],42,[['-8']],-8],['The order of the operands',0,[['3','5','-']],-2,[['20','4','/']],5],['Division toward zero',0,[['-7','2','/']],-3,[['7','-2','/']],-3,[['-9','-2','/']],4]],
+more:[['Large input runs fast',`const tokens=['1'];for(let i=1;i<50000;i++)tokens.push('1','+');const s=Date.now();t.eq(evalRPN(tokens),50000);t.ok(Date.now()-s<1500,'use a stack, and read each token once');`,`import time
+tokens = ["1"] + ["1", "+"] * 49999
+s = time.time()
+assert eval_rpn(tokens) == 50000
+assert time.time() - s < 4, "use a stack, and read each token once"`]],
+hints:['Push numbers on a stack. What should an operator do with the stack?','An operator pops two numbers: the first pop is the right operand. Push the result. For division, truncate toward zero: Math.trunc in JavaScript, int(a / b) in Python, because // rounds down.'],
+sol:`function evalRPN(tokens) {
+  const stack = [];
+  for (const t of tokens) {
+    if (t === '+' || t === '-' || t === '*' || t === '/') {
+      const b = stack.pop(), a = stack.pop();     // b was pushed last
+      if (t === '+') stack.push(a + b);
+      else if (t === '-') stack.push(a - b);
+      else if (t === '*') stack.push(a * b);
+      else stack.push(Math.trunc(a / b));
+    } else stack.push(Number(t));
+  }
+  return stack.pop();
+}
+`,psol:`def eval_rpn(tokens):
+    stack = []
+    for t in tokens:
+        if t in ("+", "-", "*", "/"):
+            b = stack.pop()  # pushed last: the right operand
+            a = stack.pop()
+            if t == "+":
+                stack.append(a + b)
+            elif t == "-":
+                stack.append(a - b)
+            elif t == "*":
+                stack.append(a * b)
+            else:
+                stack.append(int(a / b))  # toward zero; // would round down
+        else:
+            stack.append(int(t))
+    return stack.pop()
+`,why:'<p>O(n) time and O(n) space. Compare the whole token with the operators: <code>"-11"</code> starts with a minus but is a number. In Python, <code>//</code> rounds down and turns <code>-7 / 2</code> into <code>-4</code>. <code>int(a / b)</code> is right for the usual 32-bit values. For very large numbers, divide the absolute values with <code>//</code> and fix the sign, because a float loses precision.</p>'});
+
+prDsa({id:'largest-rectangle',g:'dsa-l',lv:'h',les:['sk-mono'],t:'Largest rectangle in a histogram',js:'largestRectangleArea(heights)',py:'largest_rectangle_area(heights)',
+d:'Find the largest rectangle in a histogram in O(n) with an increasing stack and a sentinel. A hard classic in JavaScript or Python.',
+q:`<p><code>heights</code> are the heights of bars of width 1, standing next to each other. Return the area of the largest rectangle that fits inside the histogram.</p>
+<pre>[2, 1, 5, 6, 2, 3]  ->  10   (height 5, over the bars 5 and 6)
+[2, 4]              ->  4</pre>
+<p>Heights are 0 or more. An empty histogram has area 0. Aim for O(n) time.</p>`,
+cases:[['[2, 1, 5, 6, 2, 3]',1,[[2,1,5,6,2,3]],10],['[2, 4]',1,[[2,4]],4],['Empty and one bar',0,[[]],0,[[5]],5],['Equal bars',0,[[2,2,2]],6],['Rising and falling',0,[[1,2,3,4,5]],9,[[5,4,3,2,1]],9],['Zeros split it',0,[[0,2,0]],2,[[3,0,3,3]],6],['A wide low one wins',0,[[6,2,5,4,5,1,6]],12]],
+more:[['Large input runs fast',`const n=100000,a=Array.from({length:n},(_,i)=>i+1);const s=Date.now();t.eq(largestRectangleArea(a),2500050000);t.eq(largestRectangleArea(new Array(n).fill(3)),3*n);t.ok(Date.now()-s<1500,'use a stack, not every pair of bars');`,`import time
+n = 100000
+s = time.time()
+assert largest_rectangle_area(list(range(1, n + 1))) == 2500050000
+assert largest_rectangle_area([3] * n) == 3 * n
+assert time.time() - s < 4, "use a stack, not every pair of bars"`]],
+hints:['The best rectangle of a bar\'s height reaches left and right until a lower bar. So for each bar you need the nearest lower bar on each side.','Keep an increasing stack of indexes. When a lower bar arrives at i, pop: the popped bar\'s width is i - (new top) - 1, or i if the stack is empty. A bar of height 0 after the end empties the stack.'],
+sol:`function largestRectangleArea(heights) {
+  const stack = [];                         // indexes with increasing heights
+  let best = 0;
+  for (let i = 0; i <= heights.length; i++) {
+    const cur = i === heights.length ? 0 : heights[i];   // the sentinel
+    while (stack.length && heights[stack[stack.length - 1]] >= cur) {
+      const height = heights[stack.pop()];
+      const left = stack.length ? stack[stack.length - 1] : -1;
+      best = Math.max(best, height * (i - left - 1));
+    }
+    stack.push(i);
+  }
+  return best;
+}
+`,psol:`def largest_rectangle_area(heights):
+    stack = []  # indexes with increasing heights
+    best = 0
+    for i in range(len(heights) + 1):
+        cur = heights[i] if i < len(heights) else 0  # the sentinel
+        while stack and heights[stack[-1]] >= cur:
+            height = heights[stack.pop()]
+            left = stack[-1] if stack else -1
+            best = max(best, height * (i - left - 1))
+        stack.append(i)
+    return best
+`,why:'<p>O(n) time and O(n) space. When a bar is popped, the bar that popped it is the nearest lower one on the right, and the bar below it on the stack is the nearest lower one on the left, so its widest rectangle is known. Each index is pushed and popped once. Trying every pair of bars is O(n²). Divide and conquer around the lowest bar is O(n log n) on average but O(n²) on sorted input.</p>'});
+
+prDsa({id:'sliding-window-max',g:'dsa-l',lv:'h',les:['sk-queue'],t:'Sliding window maximum',js:'maxSlidingWindow(nums, k)',py:'max_sliding_window(nums, k)',
+d:'Return the maximum of every window of size k in O(n) with a monotonic deque. A hard classic to practice in JavaScript or Python.',
+q:`<p>A window of size <code>k</code> slides over <code>nums</code> from left to right, one place at a time. Return the maximum of each window, in order.</p>
+<pre>nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3  ->  [3, 3, 5, 5, 6, 7]
+nums = [1], k = 1                         ->  [1]</pre>
+<p><code>1 &lt;= k &lt;= nums.length</code>. Checking every window is O(n·k). Can you do it in O(n)?</p>`,
+cases:[['k = 3',1,[[1,3,-1,-3,5,3,6,7],3],[3,3,5,5,6,7]],['One item',1,[[1],1],[1]],['k = 1 keeps every item',0,[[4,-2,7],1],[4,-2,7]],['One window over everything',0,[[2,9,4,1],4],[9]],['Falling values',0,[[9,8,7,6],2],[9,8,7]],['Equal values',0,[[4,4,4],2],[4,4]],['Negative numbers',0,[[-1,-5,-3,-8],2],[-1,-3,-3]]],
+more:[['Large input runs fast',`const n=100000,k=50000,a=Array.from({length:n},(_,i)=>n-i);const s=Date.now();const r=maxSlidingWindow(a,k);t.eq(r.length,n-k+1);t.eq(r[0],n);t.eq(r[n-k],k);t.ok(Date.now()-s<1500,'use a deque, not a scan of every window');`,`import time
+n, k = 100000, 50000
+a = list(range(n, 0, -1))
+s = time.time()
+r = max_sliding_window(a, k)
+assert len(r) == n - k + 1 and r[0] == n and r[n - k] == k
+assert time.time() - s < 4, "use a deque, not a scan of every window"`]],
+hints:['When a new value arrives, every smaller value before it in the window can never be a maximum again. Why?','Keep a deque of indexes whose values decrease from front to back. Drop the front when it leaves the window, drop smaller or equal values from the back, add the new index, and read the maximum at the front.'],
+sol:`function maxSlidingWindow(nums, k) {
+  const dq = [], out = [];                 // dq[head..] holds indexes, values falling
+  let head = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (head < dq.length && dq[head] <= i - k) head++;           // left the window
+    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();
+    dq.push(i);
+    if (i >= k - 1) out.push(nums[dq[head]]);
+  }
+  return out;
+}
+`,psol:`from collections import deque
+
+def max_sliding_window(nums, k):
+    dq = deque()  # indexes, values falling from front to back
+    out = []
+    for i, x in enumerate(nums):
+        if dq and dq[0] <= i - k:  # the front left the window
+            dq.popleft()
+        while dq and nums[dq[-1]] <= x:
+            dq.pop()
+        dq.append(i)
+        if i >= k - 1:
+            out.append(nums[dq[0]])
+    return out
+`,why:'<p>O(n) time and O(k) space for the deque. A value with a larger value after it in the window can never be the maximum, so it can be dropped. Each index enters the deque once and leaves once. JavaScript has no deque, so the solution moves a head index instead of calling <code>shift()</code>, which is O(n). A max heap with lazy removal is O(n log n), and checking every window is O(n·k).</p>'});
+
 const PR_ALT={
 'two-sum':{py:'two_sum(nums, target)',les:['al-hash','ir-patterns'],cases:[['[2, 7, 11, 15], 9',1,[[2,7,11,15],9],[0,1]],['[3, 2, 4], 6',1,[[3,2,4],6],[1,2]],['Same value twice',0,[[3,3],6],[0,1]],['Negative numbers',0,[[-3,4,3,90],0],[0,2]]],
 more:[['Large input runs fast','',`import time

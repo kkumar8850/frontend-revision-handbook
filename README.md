@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA, and AI engineering with LLMs, RAG and agents: 59 modules, 529 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA (arrays, searching and sorting, linked lists, stacks and queues, trees, graphs and dynamic programming), and AI engineering with LLMs, RAG and agents: 73 modules, 568 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -45,6 +45,9 @@ Quiz and flashcard pages, and the Feedback page, carry `noindex` and are left ou
 - `PR_ALT` gives an older problem its second language. The address of a problem never changes when a language is added.
 - Every problem has an animation with the same id in `pscenes.js`. `pfWalk` is the short form for walkers on an array.
 - The visuals in the DSA lessons are in `viz8.js`.
+- Tree and linked-list problems take `io` (for example `io:{a:['tree'],r:'tree'}`): the tests build `TreeNode` or `ListNode` objects from level-order arrays before the call and turn a tree or list result back into an array. See the comment above `prCases` in `problems.js`.
+- `pfGraph` in `pscenes.js` draws trees, graphs, lists and grids for the animations, and `nodesViz` in `viz8.js` does the same for the lesson visuals.
+- `PR_PATTERNS` in `coding_pages.js` orders the DSA problems by pattern for the page `/dsa-problem-list/`.
 - Big-O and the coding patterns (`ir-complexity`, `ir-patterns`) are written in `content/rounds.md`, and `modules_new.js` moves them to the DSA Foundations topic.
 
 ## Build locally
