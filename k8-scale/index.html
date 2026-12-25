@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes HPA vs VPA, Taints, Affinity, Autoscaling</title>
+<meta name="description" content="More pods or more nodes: HPA with its formula, VPA, Karpenter, KEDA, taints, affinity, spreading over zones and disruption budgets.">
+<link rel="canonical" href="__SITE_URL__k8-scale/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="k8-scale">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Kubernetes HPA vs VPA, Taints, Affinity, Autoscaling">
+<meta property="og:description" content="More pods or more nodes: HPA with its formula, VPA, Karpenter, KEDA, taints, affinity, spreading over zones and disruption budgets.">
+<meta property="og:url" content="__SITE_URL__k8-scale/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes HPA vs VPA, Taints, Affinity, Autoscaling">
+<meta name="twitter:description" content="More pods or more nodes: HPA with its formula, VPA, Karpenter, KEDA, taints, affinity, spreading over zones and disruption budgets.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"__SITE_URL__kubernetes/"},{"@type":"ListItem","position":4,"name":"Scaling and scheduling","item":"__SITE_URL__k8-scale/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Scaling and scheduling","description":"More pods or more nodes: HPA with its formula, VPA, Karpenter, KEDA, taints, affinity, spreading over zones and disruption budgets.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__k8-scale/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#685de6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../kubernetes/">Kubernetes</a><span>/</span><span>In production</span></nav><h1>Scaling and scheduling</h1><p class="lmeta"><span>Lesson 7 of 13</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Traffic doubles. What happens in your cluster?" needs three levels: more pods, more nodes, and the rules that decide where pods go.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>More customers come: first you call more <b>waiters</b> (pods). When the restaurant is full, you open another <b>room</b> (node).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Three scalers</h3>
+<div class="tbl"><table><thead><tr><th>Scaler</th><th>Changes</th><th>Looks at</th></tr></thead><tbody><tr><td><b>HPA</b></td><td>Number of pods</td><td>CPU, memory or your own metrics</td></tr><tr><td><b>VPA</b></td><td>Size of pods</td><td>Past usage</td></tr><tr><td><b>Cluster Autoscaler</b>, <b>Karpenter</b></td><td>Number of nodes</td><td>Pods that find no place</td></tr></tbody></table></div>
+<pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: orders }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: orders }
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }</code></pre>
+<p>The formula: desired = current × measured ÷ target. With 4 pods at 105% and a target of 70%: 4 × 105 ÷ 70 = <b>6</b>.</p>
+<p>The percentage refers to the <b>request</b>. Without a CPU request the HPA can't calculate.</p>
+<p>For queues, CPU is a bad signal. <b>KEDA</b> scales by the length of the queue and can go down to zero.</p>
+<h3>Where do pods go?</h3>
+<div class="tbl"><table><thead><tr><th>Tool</th><th>Meaning</th></tr></thead><tbody><tr><td><code>nodeSelector</code>, node affinity</td><td>"I want nodes with an SSD"</td></tr><tr><td>Taints and tolerations</td><td>The node says "keep away", unless you tolerate it</td></tr><tr><td><code>topologySpreadConstraints</code></td><td>Spread over zones</td></tr><tr><td>Pod anti-affinity</td><td>Not next to each other</td></tr></tbody></table></div>
+<pre><code>apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: orders }
+spec:
+  minAvailable: 2
+  selector: { matchLabels: { app: orders } }</code></pre>
+<p>A <b>PodDisruptionBudget</b> protects against <b>planned</b> interruptions, such as draining a node for an upgrade. It doesn't help when a node crashes.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>HPA and VPA both on CPU for the same app</b><p>They work against each other.</p></div><div class="pit"><b><code>replicas</code> in the file while an HPA is active</b><p>Each apply resets the number. Leave <code>replicas</code> out.</p></div><div class="pit"><b>All pods on one node</b><p>If the node fails, the app is down. Spread them.</p></div><div class="pit"><b><code>minAvailable</code> as large as the number of replicas</b><p>No node can ever be drained, and the upgrade hangs.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does the HPA work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It regularly compares a metric with its target and changes the number of pods in proportion. It scales up quickly and waits a few minutes before it scales down.</p></div></details><details class="iq"><summary><span>HPA vs VPA vs Cluster Autoscaler?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>More pods, larger pods, more nodes. HPA and the node autoscaler work together: new pods find no place, so a new node is added.</p></div></details><details class="iq"><summary><span>Taints and tolerations vs affinity?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A taint keeps pods away from a node. A toleration allows one to go there, but doesn't send it there. Affinity is the wish of the pod.</p></div></details><details class="iq"><summary><span>A pod is Pending. Why?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Usually not enough free CPU or memory for its requests, a taint, an affinity rule that can't be met, or a volume in another zone. <code>kubectl describe pod</code> gives the reason.</p></div></details><details class="iq"><summary><span>What is a PodDisruptionBudget?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A minimum of pods that must stay available during planned work such as a node upgrade.</p></div></details><details class="iq"><summary><span>How do you survive the failure of a zone?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Nodes in three zones, pods spread with topology constraints, enough reserve, and storage that's replicated across zones.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Kubernetes mock interview with your voice.</p><a class="cta" href="../kubernetes-mock-interview/" data-mock="kubernetes">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>HPA needs requests.</li><li>Pods first, nodes second.</li><li>Taints push away, affinity attracts.</li><li>Spread over zones.</li><li>A budget only protects against planned work.</li></ol></div></div></section><nav class="pnav"><a href="../k8-health/"><span>Previous lesson</span><b>Probes, rollouts and resources</b></a><a href="../k8-secure/"><span>Next lesson</span><b>RBAC and pod security</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Kubernetes</h2><ul><li><a href="../k8-arch/">How Kubernetes works</a></li><li><a href="../k8-kubectl/">Working fast with kubectl</a></li><li><a href="../k8-work/">Pods, Deployments and other workloads</a></li><li><a href="../k8-net/">Services, DNS and the Gateway API</a></li><li><a href="../k8-config/">Configuration, Secrets and storage</a></li><li><a href="../k8-health/">Probes, rollouts and resources</a></li><li><a href="../k8-secure/">RBAC and pod security</a></li><li><a href="../k8-helm/">Helm, Kustomize and GitOps</a></li><li><a href="../k8-argo/">Argo CD in practice</a></li><li><a href="../k8-ops/">Custom resources, operators and service mesh</a></li><li><a href="../k8-upgrade/">Cluster upgrades, backup and etcd</a></li><li><a href="../k8-trouble/">Kubernetes troubleshooting</a></li><li><a href="../questions-kubernetes/">Kubernetes interview questions</a></li><li><a href="../quiz-kubernetes/">Kubernetes quiz</a></li><li><a href="../cards-kubernetes/">Kubernetes flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

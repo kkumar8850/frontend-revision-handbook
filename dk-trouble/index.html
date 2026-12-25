@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Exit Code 137 and Other Troubleshooting Questions</title>
+<meta name="description" content="Diagnose Docker problems by exit code: 137, 143, 127, slow stops, wrong architecture, missing files and volumes without permission.">
+<link rel="canonical" href="__SITE_URL__dk-trouble/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dk-trouble">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Docker Exit Code 137 and Other Troubleshooting Questions">
+<meta property="og:description" content="Diagnose Docker problems by exit code: 137, 143, 127, slow stops, wrong architecture, missing files and volumes without permission.">
+<meta property="og:url" content="__SITE_URL__dk-trouble/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docker Exit Code 137 and Other Troubleshooting Questions">
+<meta name="twitter:description" content="Diagnose Docker problems by exit code: 137, 143, 127, slow stops, wrong architecture, missing files and volumes without permission.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"__SITE_URL__docker/"},{"@type":"ListItem","position":4,"name":"Docker problems and exit codes","item":"__SITE_URL__dk-trouble/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Docker problems and exit codes","description":"Diagnose Docker problems by exit code: 137, 143, 127, slow stops, wrong architecture, missing files and volumes without permission.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dk-trouble/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0175bc">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../docker/">Docker</a><span>/</span><span>Interview practice</span></nav><h1>Docker problems and exit codes</h1><p class="lmeta"><span>Lesson 8 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Scenario questions test real use: "the container restarts all the time", "the build is slow", "it doesn't stop". Each one has a short diagnosis.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>The exit code is the container's <b>last word</b>. Read it before you guess.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Exit codes</h3>
+<div class="tbl"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>Finished normally. The main process had nothing more to do</td></tr><tr><td>1</td><td>An error in the app</td></tr><tr><td>126</td><td>The file can't be executed</td></tr><tr><td>127</td><td>The command wasn't found</td></tr><tr><td><b>137</b></td><td>Killed with SIGKILL (128 + 9), often <b>out of memory</b></td></tr><tr><td>139</td><td>Crash with SIGSEGV (128 + 11)</td></tr><tr><td><b>143</b></td><td>Ended by SIGTERM (128 + 15): a normal stop</td></tr></tbody></table></div>
+<p><code>docker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}}' api</code> says whether memory was the reason.</p>
+<h3>Say the diagnosis before you open it</h3>
+<p>**1. <code>docker stop</code> always takes exactly ten seconds.**</p>
+<details class="ans"><summary>Show the answer</summary><p>The app doesn't react to SIGTERM, and Docker sends SIGKILL after ten seconds. Either a shell is PID 1 (use the list form of <code>CMD</code>), or the app has no handler for the signal. As PID 1, a process isn't stopped by SIGTERM unless it handles it. <code>--init</code> also helps.</p></details>
+<p><b>2. "exec format error" on the server.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The image was built for another architecture, usually arm64 on a Mac for an amd64 server. Build with <code>--platform linux/amd64</code> or for both.</p></details>
+<p><b>3. "exec /entrypoint.sh: no such file or directory", but the file is there.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The program in the first line is missing, such as <code>/bin/bash</code> in Alpine. Or the file has Windows line ends. Use <code>#!/bin/sh</code> and save with LF.</p></details>
+<p><b>4. "permission denied" when writing into a volume.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The container runs as another user than the owner of the folder. Change the owner on the host or in the image, or run with the matching user id.</p></details>
+<p><b>5. The container exits with 0 straight away.</b></p>
+<details class="ans"><summary>Show the answer</summary><p>The main process is finished. Often it started a service in the background. The main process must stay in the foreground, for example <code>nginx -g 'daemon off;'</code>.</p></details>
+<p><b>6. The build sends 2 GB "build context".</b></p>
+<details class="ans"><summary>Show the answer</summary><p><code>.dockerignore</code> is missing, so <code>node_modules</code>, <code>.git</code> or data are sent too.</p></details></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Reading 137 as "someone stopped it"</b><p>Check <code>OOMKilled</code> and the memory limit first.</p></div><div class="pit"><b>Raising the memory limit again and again</b><p>If the memory grows without end, it's a leak.</p></div><div class="pit"><b><code>docker system prune -a --volumes</code> on a server</b><p>It also deletes volumes that no container uses at the moment.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What does exit code 137 mean?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The process got SIGKILL. Usually it used more memory than its limit, or it didn't react to SIGTERM in time.</p></div></details><details class="iq"><summary><span>Why does PID 1 matter in a container?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The kernel doesn't apply default signal actions to it, so without a handler SIGTERM does nothing. It also has to collect finished child processes. <code>--init</code> adds a small program that does both.</p></div></details><details class="iq"><summary><span>A container keeps restarting. What do you do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Logs of the last run, exit code, <code>OOMKilled</code>, then configuration and dependencies. If needed, I start the image with a shell and run the command by hand.</p></div></details><details class="iq"><summary><span>How do you speed up slow builds in CI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Better order in the Dockerfile, a <code>.dockerignore</code>, and a cache that's shared between runs, for example <code>--cache-to</code> and <code>--cache-from</code> with the registry.</p></div></details><details class="iq"><summary><span>How do you reduce disk usage by Docker?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>docker system df</code> shows what's large. <code>docker image prune</code> and <code>docker builder prune</code> remove unused images and cache. I'm careful with volumes.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Docker mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="docker">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Exit code first, then logs.</li><li>137 is often memory.</li><li>PID 1 must handle SIGTERM.</li><li>Check architecture and line ends.</li></ol></div></div></section><nav class="pnav"><a href="../dk-review/"><span>Previous lesson</span><b>Review this Dockerfile</b></a><a href="../quiz-docker/"><span>Last lesson done</span><b>Take the Docker quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Docker</h2><ul><li><a href="../dk-what/">Containers, images and virtual machines</a></li><li><a href="../dk-file/">Writing a good Dockerfile</a></li><li><a href="../dk-run/">Networks, volumes and running containers</a></li><li><a href="../dk-compose/">Docker Compose</a></li><li><a href="../dk-registry/">Registries, tags and images for several platforms</a></li><li><a href="../dk-secure/">Small and secure images</a></li><li><a href="../dk-review/">Review this Dockerfile</a></li><li><a href="../questions-docker/">Docker interview questions</a></li><li><a href="../quiz-docker/">Docker quiz</a></li><li><a href="../cards-docker/">Docker flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

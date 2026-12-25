@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load Testing with k6, Little's Law and Capacity</title>
+<meta name="description" content="Prepare a system for ten times the traffic: kinds of load tests, a k6 script, Little's law, finding the bottleneck and load shedding.">
+<link rel="canonical" href="__SITE_URL__mo-load/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="mo-load">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Load Testing with k6, Little's Law and Capacity">
+<meta property="og:description" content="Prepare a system for ten times the traffic: kinds of load tests, a k6 script, Little's law, finding the bottleneck and load shedding.">
+<meta property="og:url" content="__SITE_URL__mo-load/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Load Testing with k6, Little's Law and Capacity">
+<meta name="twitter:description" content="Prepare a system for ten times the traffic: kinds of load tests, a k6 script, Little's law, finding the bottleneck and load shedding.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Monitoring and Incidents","item":"__SITE_URL__monitoring/"},{"@type":"ListItem","position":4,"name":"Load tests and capacity","item":"__SITE_URL__mo-load/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Load tests and capacity","description":"Prepare a system for ten times the traffic: kinds of load tests, a k6 script, Little's law, finding the bottleneck and load shedding.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__mo-load/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#c34a02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../monitoring/">Monitoring and Incidents</a><span>/</span><span>Reliability</span></nav><h1>Load tests and capacity</h1><p class="lmeta"><span>Lesson 7 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"The sale starts on Friday with ten times more users. Will it hold?" You need a method: measure, find the bottleneck, calculate the reserve.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A system is a <b>motorway</b>. Up to 70% full, everything flows. At 95% one person brakes, and everyone stands still.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Four kinds of test</h3>
+<div class="tbl"><table><thead><tr><th>Test</th><th>Question</th></tr></thead><tbody><tr><td><b>Load</b></td><td>Does it hold the expected number?</td></tr><tr><td><b>Stress</b></td><td>Where does it break, and how?</td></tr><tr><td><b>Spike</b></td><td>What about a sudden jump?</td></tr><tr><td><b>Soak</b></td><td>Is there a leak after eight hours?</td></tr></tbody></table></div>
+<h3>A test with k6</h3>
+<pre><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  scenarios: {
+    sale: {
+      executor: 'ramping-arrival-rate',
+      startRate: 20, timeUnit: '1s', preAllocatedVUs: 200, maxVUs: 1000,
+      stages: [
+        { target: 200, duration: '5m' },
+        { target: 200, duration: '20m' },
+        { target: 0, duration: '2m' },
+      ],
+    },
+  },
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],
+    http_req_duration: ['p(95)&lt;400'],
+  },
+};
+
+export default function () {
+  const res = http.get('https://staging.example.com/api/products');
+  check(res, { 'is 200': r =&gt; r.status === 200 });
+  sleep(1);
+}</code></pre>
+<p>Use a fixed <b>rate</b> (arrival rate) and not a fixed number of users. Fixed users wait politely when the server gets slow, and hide the problem. Real customers don't.</p>
+<h3>Little's law</h3>
+<p><b>Requests at the same time = requests per second × duration.</b></p>
+<p>200 per second × 0.3 seconds = 60 at the same time. If the database becomes slow and one takes 3 seconds, it's 600, and your pool of 100 connections is empty. That's how a small delay turns into an outage.</p>
+<h3>Finding the bottleneck</h3>
+<p>Raise the load step by step. The point where the number of answers no longer grows, but the time does, is the limit. Which resource is full there: CPU, connections, locks, an external service? Fix <b>this one</b> and measure again, because the next one is already waiting.</p>
+<h3>Being safe under load</h3>
+<ul><li><b>Timeouts</b> everywhere, shorter from outside to inside.</li><li><b>Retries</b> few, with pauses and a random part.</li><li><b>Circuit breaker</b>: after many errors stop asking for a moment.</li><li><b>Load shedding</b>: refuse early with 429 or 503, instead of dying slowly for everyone.</li><li><b>Graceful degradation</b>: the shop sells, even if recommendations are missing.</li></ul>
+<h3>Planning the sale</h3>
+<p>Last year's peak × growth, plus 30 to 50% reserve, plus the failure of a zone. <b>Scale up beforehand</b>, because autoscaling needs minutes. Raise the limits of the cloud in time. Have a list of what you can switch off.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Testing from one computer</b><p>Its network is the limit, not the server.</p></div><div class="pit"><b>Test with ten products in the database</b><p>With a million, the indexes behave differently. Use realistic amounts.</p></div><div class="pit"><b>Only one address in the test</b><p>Everything comes from the cache. Mix requests like real users.</p></div><div class="pit"><b>Testing production or others' services without asking</b><p>It's an attack to them. Announce it, or replace external services.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you prepare a system for ten times the traffic?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Define goals, test with a realistic load, fix one bottleneck after the other, scale up beforehand, prepare switches for unimportant functions, and watch it live.</p></div></details><details class="iq"><summary><span>Load vs stress vs soak test?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Load checks the expected amount, stress looks for the limit, and soak runs for hours to find leaks.</p></div></details><details class="iq"><summary><span>What is Little's law?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The number of requests at the same time equals the rate times the duration. It explains why slow dependencies fill up pools.</p></div></details><details class="iq"><summary><span>What is a circuit breaker?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>After many errors it stops calls to a service for a while and answers at once. The service can recover, and our threads stay free.</p></div></details><details class="iq"><summary><span>What is backpressure?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A part that's too busy tells the one before it to slow down, for example with a full queue or a 429.</p></div></details><details class="iq"><summary><span>Autoscaling exists. Why plan capacity?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>It needs minutes, has limits, and doesn't help a database. For known peaks I scale beforehand.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Monitoring and Incidents mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="monitoring">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A fixed rate, not fixed users.</li><li>Rate × duration = at the same time.</li><li>One bottleneck after the other.</li><li>Better refuse early than die slowly.</li></ol></div></div></section><nav class="pnav"><a href="../mo-incident/"><span>Previous lesson</span><b>Incidents and postmortems</b></a><a href="../quiz-monitoring/"><span>Last lesson done</span><b>Take the Monitoring and Incidents quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Monitoring and Incidents</h2><ul><li><a href="../mo-basics/">Metrics, logs and traces</a></li><li><a href="../mo-prom/">Prometheus and PromQL</a></li><li><a href="../mo-grafana/">Dashboards and alert routing</a></li><li><a href="../mo-logs/">Logging and tracing in practice</a></li><li><a href="../mo-slo/">SLOs, error budgets and good alerts</a></li><li><a href="../mo-incident/">Incidents and postmortems</a></li><li><a href="../questions-monitoring/">Monitoring and Incidents interview questions</a></li><li><a href="../quiz-monitoring/">Monitoring and Incidents quiz</a></li><li><a href="../cards-monitoring/">Monitoring and Incidents flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js Coding Round: LRU Cache, Retry, EventEmitter</title>
+<meta name="description" content="Build an LRU cache, retry with backoff and an event emitter from scratch, with tests you can run in the page and the follow-ups interviewers ask.">
+<link rel="canonical" href="__SITE_URL__nd-machine/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="nd-machine">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Node.js Coding Round: LRU Cache, Retry, EventEmitter">
+<meta property="og:description" content="Build an LRU cache, retry with backoff and an event emitter from scratch, with tests you can run in the page and the follow-ups interviewers ask.">
+<meta property="og:url" content="__SITE_URL__nd-machine/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Node.js Coding Round: LRU Cache, Retry, EventEmitter">
+<meta name="twitter:description" content="Build an LRU cache, retry with backoff and an event emitter from scratch, with tests you can run in the page and the follow-ups interviewers ask.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Node.js","item":"__SITE_URL__nodejs/"},{"@type":"ListItem","position":4,"name":"Coding round: LRU cache and other classics","item":"__SITE_URL__nd-machine/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Coding round: LRU cache and other classics","description":"Build an LRU cache, retry with backoff and an event emitter from scratch, with tests you can run in the page and the follow-ups interviewers ask.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__nd-machine/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#208304">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nodejs/">Node.js</a><span>/</span><span>Interview practice</span></nav><h1>Coding round: LRU cache and other classics</h1><p class="lmeta"><span>Lesson 16 of 16</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Backend coding rounds in JavaScript come back to the same few tasks: an LRU cache, a rate limiter, retry with backoff, a promise pool and a small event emitter. Know these five, and you've seen most of them.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>An LRU cache is a <b>small bookshelf</b>. Each time you read a book, you put it back on the right. When the shelf is full, the leftmost book goes.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>LRU cache</h3>
+<p>A JavaScript <code>Map</code> remembers the order of insertion. Deleting a key and setting it again moves it to the end, so the first key is always the one used longest ago.</p>
+<pre><code>class LRU {
+  #map = new Map();
+  constructor(limit) { this.limit = limit; }
+
+  get(key) {
+    if (!this.#map.has(key)) return undefined;
+    const value = this.#map.get(key);
+    this.#map.delete(key);
+    this.#map.set(key, value);
+    return value;
+  }
+  set(key, value) {
+    this.#map.delete(key);
+    this.#map.set(key, value);
+    if (this.#map.size &gt; this.limit) this.#map.delete(this.#map.keys().next().value);
+  }
+}</code></pre>
+<p>Both operations are O(1). Say that the textbook version uses a hash map and a <b>doubly linked list</b>, and that <code>Map</code> gives you both.</p>
+<h3>Retry with backoff</h3>
+<pre><code>const sleep = ms =&gt; new Promise(r =&gt; setTimeout(r, ms));
+
+async function retry(fn, { attempts = 4, base = 100, when = () =&gt; true } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn(i);
+    } catch (err) {
+      if (i &gt;= attempts || !when(err)) throw err;
+      await sleep(Math.random() * base * 2 ** (i - 1));
+    }
+  }
+}</code></pre>
+<p>Doubling the wait gives the other service time to recover. The <b>random</b> part stops a thousand clients from coming back at the same moment.</p>
+<h3>A small event emitter</h3>
+<pre><code>class Emitter {
+  #listeners = new Map();
+  on(name, fn) {
+    if (!this.#listeners.has(name)) this.#listeners.set(name, new Set());
+    this.#listeners.get(name).add(fn);
+    return () =&gt; this.#listeners.get(name)?.delete(fn);
+  }
+  once(name, fn) {
+    const off = this.on(name, (...args) =&gt; { off(); fn(...args); });
+    return off;
+  }
+  emit(name, ...args) {
+    for (const fn of [...(this.#listeners.get(name) ?? [])]) fn(...args);
+  }
+}</code></pre>
+<p><code>emit</code> copies the set first, so a listener can remove itself while it's running.</p>
+<h3>What interviewers listen for</h3>
+<ol><li>Questions: how large, how often, one process or several?</li><li>A simple version that works, then improvements.</li><li>Edge cases: a limit of 0, a missing key, an error in the function.</li><li>Complexity in time and memory.</li><li>"With several servers I'd keep this in Redis."</li></ol>
+<h3>More to practice</h3>
+<p>A token bucket, a promise pool with a limit, a small router with parameters, a log parser that uses streams, a job queue in memory, and a key-value store with expiry.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>An LRU that doesn't update the order on <code>get</code></b><p>It's then "first in, first out".</p></div><div class="pit"><b>Using an array and <code>shift</code></b><p>Each removal is O(n). Use <code>Map</code>.</p></div><div class="pit"><b>Retrying every error</b><p>A 400 will fail again. Retry only what may pass.</p></div><div class="pit"><b>Backoff without randomness</b><p>All clients come back together.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you implement an LRU cache?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With a <code>Map</code>: on read, delete and set again to move the key to the end. On write, remove the first key when it's over the limit. Both are O(1). In other languages it's a hash map with a doubly linked list.</p></div></details><details class="iq"><summary><span>Why add jitter to exponential backoff?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>After an outage many clients retry at the same moments and cause the next overload. A random wait spreads them out.</p></div></details><details class="iq"><summary><span>How would you make the LRU support expiry?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Store the value with its end time, check it on <code>get</code> and delete it when it's over. For memory, also clean up in the background from time to time.</p></div></details><details class="iq"><summary><span>When should you not retry?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the error is permanent, such as 400, 401 or 404, or when the action isn't safe to repeat, such as a payment without an idempotency key.</p></div></details><details class="iq"><summary><span>How would you scale an in-memory cache to several servers?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Move it to Redis with an LRU eviction policy, or keep a small local cache with a short lifetime in front of it and accept slightly old data.</p></div></details><details class="iq"><summary><span>What's the complexity of your solution?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>O(1) for get and set on average, because <code>Map</code> uses hashing. Memory grows with the limit, not with the number of requests.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Node.js mock interview with your voice.</p><a class="cta" href="../nodejs-mock-interview/" data-mock="nodejs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>Map</code> keeps insertion order, so it makes an easy LRU.</li><li>Reading must update the order.</li><li>Back off exponentially, with randomness.</li><li>Copy listeners before you call them.</li><li>Mention what changes with several servers.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-js-lru-cache/">LRU cache</a><span>JavaScript · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../nd-output/"><span>Previous lesson</span><b>Predict the output: Node.js</b></a><a href="../quiz-nodejs/"><span>Last lesson done</span><b>Take the Node.js quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Node.js</h2><ul><li><a href="../nd-arch/">How Node.js works</a></li><li><a href="../nd-loop/">The event loop, nextTick and setImmediate</a></li><li><a href="../nd-modules/">Modules, npm and TypeScript</a></li><li><a href="../nd-async/">Async patterns, errors and EventEmitter</a></li><li><a href="../nd-streams/">Streams, buffers and backpressure</a></li><li><a href="../nd-scale/">Worker threads, cluster and child processes</a></li><li><a href="../nd-express/">HTTP servers: Express, Fastify and NestJS</a></li><li><a href="../nd-rest/">REST API design and validation</a></li><li><a href="../nd-auth/">Authentication: passwords, sessions and JWT</a></li><li><a href="../nd-db/">Databases: pools, transactions and N+1</a></li><li><a href="../nd-cache/">Caching, queues and rate limiting</a></li><li><a href="../nd-security/">Securing a Node.js API</a></li><li><a href="../nd-testing/">Testing Node.js APIs</a></li><li><a href="../nd-prod/">Running Node.js in production</a></li><li><a href="../nd-output/">Predict the output: Node.js</a></li><li><a href="../questions-nodejs/">Node.js interview questions</a></li><li><a href="../quiz-nodejs/">Node.js quiz</a></li><li><a href="../cards-nodejs/">Node.js flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

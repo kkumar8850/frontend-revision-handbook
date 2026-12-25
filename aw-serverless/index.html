@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS Serverless: Lambda, SQS, Step Functions, API Gateway</title>
+<meta name="description" content="Design with Lambda, SQS and Step Functions: three ways to call a function, failed batches, concurrency, sagas, and a retry simulation.">
+<link rel="canonical" href="__SITE_URL__aw-serverless/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="aw-serverless">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="AWS Serverless: Lambda, SQS, Step Functions, API Gateway">
+<meta property="og:description" content="Design with Lambda, SQS and Step Functions: three ways to call a function, failed batches, concurrency, sagas, and a retry simulation.">
+<meta property="og:url" content="__SITE_URL__aw-serverless/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWS Serverless: Lambda, SQS, Step Functions, API Gateway">
+<meta name="twitter:description" content="Design with Lambda, SQS and Step Functions: three ways to call a function, failed batches, concurrency, sagas, and a retry simulation.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"__SITE_URL__aws/"},{"@type":"ListItem","position":4,"name":"Serverless: API Gateway, Step Functions, events","item":"__SITE_URL__aw-serverless/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Serverless: API Gateway, Step Functions, events","description":"Design with Lambda, SQS and Step Functions: three ways to call a function, failed batches, concurrency, sagas, and a retry simulation.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__aw-serverless/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#8f6b02">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../aws/">AWS</a><span>/</span><span>Services</span></nav><h1>Serverless: API Gateway, Step Functions, events</h1><p class="lmeta"><span>Lesson 7 of 10</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Serverless questions test whether you think about limits, retries and duplicates. "Build an image service without servers" is a typical task.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Serverless is a <b>taxi instead of your own car</b>. Perfect for irregular trips. If you drive eight hours a day, buy one.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>A typical chain</h3>
+<p>Upload to <b>S3</b> → event → <b>SQS</b> → <b>Lambda</b> makes the thumbnail → result in <b>DynamoDB</b> → <b>EventBridge</b> tells others.</p>
+<p>Why the queue in between? It catches peaks, retries, and moves permanent failures to a dead-letter queue.</p>
+<h3>Three ways to call a Lambda</h3>
+<div class="tbl"><table><thead><tr><th>Way</th><th>Example</th><th>After an error</th></tr></thead><tbody><tr><td><b>Synchronous</b></td><td>API Gateway</td><td>The caller gets the error and decides</td></tr><tr><td><b>Asynchronous</b></td><td>S3, SNS, EventBridge</td><td>Lambda tries twice more, then a failure destination</td></tr><tr><td><b>Polling</b></td><td>SQS, Kinesis, DynamoDB Streams</td><td>The message comes back until it succeeds or is moved</td></tr></tbody></table></div>
+<h3>SQS with Lambda</h3>
+<p>Lambda takes messages in batches. If one of ten fails, all ten come back, unless you report the failed ones:</p>
+<pre><code>export async function handler(event) {
+  const batchItemFailures = [];
+  for (const record of event.Records) {
+    try {
+      await work(JSON.parse(record.body));
+    } catch (error) {
+      console.error(record.messageId, error);
+      batchItemFailures.push({ itemIdentifier: record.messageId });
+    }
+  }
+  return { batchItemFailures };
+}</code></pre>
+<p>Turn on <code>ReportBatchItemFailures</code> for this. The visibility timeout should be at least six times the function's timeout.</p>
+<h3>Concurrency</h3>
+<ul><li><b>Reserved</b>: this function gets at most (and surely) so many instances. It also protects a small database.</li><li><b>Provisioned</b>: instances are kept warm, against cold starts. It costs money all the time.</li></ul>
+<h3>Step Functions</h3>
+<p>A flow with several steps, waiting, branches and retries is drawn as a state machine instead of being hidden in code. <b>Standard</b> for long flows (up to a year, every step exactly once), <b>Express</b> for many short ones.</p>
+<p>If step 3 of an order fails, you must undo steps 1 and 2: give back the money, release the stock. That's the <b>saga</b> pattern.</p>
+<h3>HTTP API or REST API?</h3>
+<p>In API Gateway, the <b>HTTP API</b> is cheaper and faster. The <b>REST API</b> has more: API keys, usage plans, WAF, request checks. Answers must come within about 30 seconds by default, so start longer work and return 202.</p>
+<h3>When not?</h3>
+<p>Steady high load, long calculations, special hardware, or very low delay. Compare the price for your real number of requests.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>A Lambda that calls the next one and waits</b><p>You pay for both, and errors add up. Use a queue or Step Functions.</p></div><div class="pit"><b>S3 event writes into the same bucket</b><p>It starts itself again without end. Use another bucket or a prefix.</p></div><div class="pit"><b>Not expecting duplicates</b><p>Every event can come twice. Store the event's id and skip known ones.</p></div><div class="pit"><b>One huge Lambda with everything</b><p>Slow starts and too many rights. But 200 tiny ones aren't better. Cut by task.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Synchronous vs asynchronous Lambda?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Synchronous: the caller waits and handles errors. Asynchronous: Lambda queues the event, tries again and sends failures to a destination.</p></div></details><details class="iq"><summary><span>Why a queue between S3 and Lambda?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It smooths peaks, gives control over retries and concurrency, and keeps failed messages.</p></div></details><details class="iq"><summary><span>What happens if one message of a batch fails?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Without special handling the whole batch comes again. With partial batch responses only the failed ones do.</p></div></details><details class="iq"><summary><span>Reserved vs provisioned concurrency?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Reserved limits and guarantees a share. Provisioned keeps instances ready against cold starts.</p></div></details><details class="iq"><summary><span>What are Step Functions for?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Flows with several steps, retries, waiting and branches, with a visible state for each run.</p></div></details><details class="iq"><summary><span>What is the saga pattern?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A long transaction over several services. Each step has a counter-step that undoes it if a later one fails.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a AWS mock interview with your voice.</p><a class="cta" href="../aws-mock-interview/" data-mock="aws">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Put a queue in front of the work.</li><li>Expect every event twice.</li><li>Report single failures in a batch.</li><li>Limit the concurrency to protect databases.</li></ol></div></div></section><nav class="pnav"><a href="../aw-data/"><span>Previous lesson</span><b>Databases, queues and events</b></a><a href="../aw-ops/"><span>Next lesson</span><b>CloudWatch, CloudTrail and security services</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in AWS</h2><ul><li><a href="../aw-iam/">Accounts, regions and IAM</a></li><li><a href="../aw-vpc/">VPC: subnets, gateways and security groups</a></li><li><a href="../aw-compute/">EC2, containers and Lambda</a></li><li><a href="../aw-edge/">Route 53, CloudFront and WAF</a></li><li><a href="../aw-storage/">S3, EBS and EFS</a></li><li><a href="../aw-data/">Databases, queues and events</a></li><li><a href="../aw-ops/">CloudWatch, CloudTrail and security services</a></li><li><a href="../aw-design/">Designing for availability and cost</a></li><li><a href="../aw-trouble/">AWS situations: what would you do?</a></li><li><a href="../questions-aws/">AWS interview questions</a></li><li><a href="../quiz-aws/">AWS quiz</a></li><li><a href="../cards-aws/">AWS flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

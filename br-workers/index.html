@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Workers and Off-Main-Thread JavaScript</title>
+<meta name="description" content="Web Workers in practice: keep the UI responsive, structured clone vs transfer, Worker vs Service Worker, limits and SharedArrayBuffer. With a playground.">
+<link rel="canonical" href="__SITE_URL__br-workers/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="br-workers">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Web Workers and Off-Main-Thread JavaScript">
+<meta property="og:description" content="Web Workers in practice: keep the UI responsive, structured clone vs transfer, Worker vs Service Worker, limits and SharedArrayBuffer. With a playground.">
+<meta property="og:url" content="__SITE_URL__br-workers/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Web Workers and Off-Main-Thread JavaScript">
+<meta name="twitter:description" content="Web Workers in practice: keep the UI responsive, structured clone vs transfer, Worker vs Service Worker, limits and SharedArrayBuffer. With a playground.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Browser internals","item":"__SITE_URL__browser/"},{"@type":"ListItem","position":4,"name":"Web Workers and off-main-thread work","item":"__SITE_URL__br-workers/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Web Workers and off-main-thread work","description":"Web Workers in practice: keep the UI responsive, structured clone vs transfer, Worker vs Service Worker, limits and SharedArrayBuffer. With a playground.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__br-workers/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0d7f6d">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../browser/">Browser internals</a><span>/</span><span>Performance and tooling</span></nav><h1>Web Workers and off-main-thread work</h1><p class="lmeta"><span>Lesson 12 of 13</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>When a CSV import, image filter or search index freezes the page, workers are the answer. Interviewers ask how you'd keep the UI responsive during heavy computation and how data moves between threads.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A worker is an <b>assistant in the back office</b>. The receptionist (main thread) keeps serving customers while the assistant crunches numbers, and they pass notes (messages) through a hatch. Big boxes can be handed over entirely (transfer) instead of photocopied (clone).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><p>JavaScript on a page runs on one main thread that also handles input, style, layout and paint. <b>Workers</b> run scripts on separate threads, so heavy computation doesn't freeze the UI.</p>
+<div class="tbl"><table><thead><tr><th>Kind</th><th>Scope</th><th>Use for</th></tr></thead><tbody>
+<tr><td>Dedicated Worker</td><td>One page</td><td>Parsing large files, image processing, search indexing, diffing, crypto, data transforms</td></tr>
+<tr><td>Shared Worker</td><td>All same-origin tabs</td><td>One shared WebSocket or state across tabs</td></tr>
+<tr><td>Service Worker</td><td>Origin, between page and network</td><td>Caching, offline, push, background sync</td></tr>
+<tr><td>Worklets</td><td>Rendering or audio pipeline</td><td>CSS Paint API, AudioWorklet</td></tr>
+</tbody></table></div>
+<pre><code>// main.js
+const worker = new Worker(new URL('./search.worker.js', import.meta.url), { type: 'module' });
+worker.postMessage({ type: 'index', docs });
+worker.onmessage = e =&gt; setResults(e.data);
+
+// search.worker.js
+self.onmessage = ({ data }) =&gt; {
+  if (data.type === 'index') buildIndex(data.docs);
+  if (data.type === 'query') self.postMessage(search(data.q));
+};</code></pre>
+<ul>
+<li><b>No DOM access</b> in workers; they have fetch, IndexedDB, WebSockets, timers, crypto and OffscreenCanvas.</li>
+<li><b>Messages are copied</b> with the structured clone algorithm. For large binary data, <b>transfer</b> ownership instead (<code>postMessage(buf, [buf])</code>), which is zero-copy.</li>
+<li><b>SharedArrayBuffer and Atomics</b> share memory between threads, but require cross-origin isolation (COOP: same-origin and COEP: require-corp).</li>
+<li><b>Comlink</b> wraps postMessage in an RPC-style async API.</li>
+<li><b>OffscreenCanvas</b> lets a worker draw charts or games without blocking the main thread.</li>
+<li>Workers have start-up and messaging costs, so use them for work longer than tens of milliseconds, not tiny tasks.</li>
+</ul></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Expecting DOM access</b><p>Workers can’t touch document; send results back to the main thread.</p></div><div class="pit"><b>Cloning huge data on every message</b><p>Use transferables or keep data inside the worker.</p></div><div class="pit"><b>Tiny tasks in workers</b><p>Messaging overhead outweighs the benefit.</p></div><div class="pit"><b>SharedArrayBuffer without isolation</b><p>Requires COOP and COEP headers.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you keep the UI responsive during heavy computation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Move CPU-heavy work to a Web Worker (with Comlink for ergonomics), transfer large buffers instead of copying, stream progress back with messages, chunk work if it must stay on the main thread (yielding between chunks), and use OffscreenCanvas for heavy drawing.</p></div></details><details class="iq"><summary><span>Structured clone vs transfer?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>postMessage copies data with the structured clone algorithm (supports objects, arrays, Maps, Dates, typed arrays; not functions or DOM nodes). Transferable objects (ArrayBuffer, MessagePort, ImageBitmap, OffscreenCanvas, streams) can be moved instead: zero-copy, and the sender loses access.</p></div></details><details class="iq"><summary><span>Web Worker vs Service Worker?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A Web Worker belongs to a page and runs computation for it. A Service Worker is an event-driven proxy between the origin's pages and the network, used for caching, offline, push and sync; it has no persistent state and is started and stopped by the browser.</p></div></details><details class="iq"><summary><span>What can't a Web Worker do?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It can't touch the DOM, <code>window</code> or <code>document</code>. It can use <code>fetch</code>, IndexedDB, timers, WebSockets and <code>OffscreenCanvas</code>. It communicates with the page through messages.</p></div></details><details class="iq"><summary><span>When is a worker not worth it?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When the work takes only a few milliseconds, or the data is so large that copying it costs more than the calculation. Measure first. For many small steps, splitting the task on the main thread may be enough.</p></div></details><details class="iq"><summary><span>What is SharedArrayBuffer, and what does it require?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Memory that the page and its workers can both read and write without copying, coordinated with <code>Atomics</code>. The page must be cross-origin isolated, with the COOP and COEP headers set.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Browser internals mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="browser">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Workers run JS off the main thread, without DOM access.</li><li>Messages are cloned; transfer large buffers.</li><li>SharedArrayBuffer needs cross-origin isolation.</li><li>Comlink simplifies worker communication.</li><li>Use workers for work longer than tens of milliseconds.</li></ol></div></div></section><nav class="pnav"><a href="../br-bundle/"><span>Previous lesson</span><b>Bundling and loading performance</b></a><a href="../br-devtools/"><span>Next lesson</span><b>Debugging with DevTools</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Browser internals</h2><ul><li><a href="../br-nav/">From URL to first paint</a></li><li><a href="../br-net/">HTTP and the network layer</a></li><li><a href="../br-realtime/">Real-time data: WebSockets, SSE and polling</a></li><li><a href="../br-render/">The rendering pipeline</a></li><li><a href="../br-perf/">Runtime performance and the frame budget</a></li><li><a href="../br-events/">Events: capture, target, bubble</a></li><li><a href="../br-dom/">DOM APIs and observers</a></li><li><a href="../br-apis/">Browser APIs you will use</a></li><li><a href="../br-i18n/">Internationalisation: languages, dates, plurals and RTL</a></li><li><a href="../br-vitals/">Core Web Vitals</a></li><li><a href="../br-bundle/">Bundling and loading performance</a></li><li><a href="../br-devtools/">Debugging with DevTools</a></li><li><a href="../questions-browser/">Browser internals interview questions</a></li><li><a href="../quiz-browser/">Browser internals quiz</a></li><li><a href="../cards-browser/">Browser internals flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

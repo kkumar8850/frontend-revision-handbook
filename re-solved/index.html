@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Machine Coding Questions with Solutions</title>
+<meta name="description" content="Solved React machine coding questions: a debounced search, infinite scroll and an accessible modal, with the edge cases and tests interviewers ask about.">
+<link rel="canonical" href="__SITE_URL__re-solved/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-solved">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="React Machine Coding Questions with Solutions">
+<meta property="og:description" content="Solved React machine coding questions: a debounced search, infinite scroll and an accessible modal, with the edge cases and tests interviewers ask about.">
+<meta property="og:url" content="__SITE_URL__re-solved/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React Machine Coding Questions with Solutions">
+<meta name="twitter:description" content="Solved React machine coding questions: a debounced search, infinite scroll and an accessible modal, with the edge cases and tests interviewers ask about.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"React","item":"__SITE_URL__react/"},{"@type":"ListItem","position":4,"name":"Solved machine coding: search, infinite scroll and modal","item":"__SITE_URL__re-solved/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Solved machine coding: search, infinite scroll and modal","description":"Solved React machine coding questions: a debounced search, infinite scroll and an accessible modal, with the edge cases and tests interviewers ask about.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__re-solved/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#097a9f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Interview practice</span></nav><h1>Solved machine coding: search, infinite scroll and modal</h1><p class="lmeta"><span>Lesson 35 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Three features cover a large share of React machine coding rounds: a debounced search, an infinite list and an accessible modal. If you can build these calmly and explain the edge cases, most variations are easy.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Each task has a <b>visible half and a hidden half</b>. The visible half is what the interviewer reads out. The hidden half (stale responses, double loading, focus, cleanup) is what they score.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>1. Debounced search with no stale results</h3>
+<pre><code>function useDebounced(value, ms = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setV(value), ms);
+    return () =&gt; clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
+function Search() {
+  const [q, setQ] = useState('');
+  const query = useDebounced(q.trim());
+  const [state, setState] = useState({ status: 'idle', items: [] });
+
+  useEffect(() =&gt; {
+    if (!query) { setState({ status: 'idle', items: [] }); return; }
+    const ctrl = new AbortController();
+    setState(s =&gt; ({ ...s, status: 'loading' }));          // keep the old items visible
+    fetch('/api/search?q=' + encodeURIComponent(query), { signal: ctrl.signal })
+      .then(r =&gt; { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(items =&gt; setState({ status: 'done', items }))
+      .catch(e =&gt; { if (e.name !== 'AbortError') setState({ status: 'error', items: [] }); });
+    return () =&gt; ctrl.abort();                             // a slow old response can't win
+  }, [query]);
+
+  return (
+    &lt;&gt;
+      &lt;label&gt;Search &lt;input type="search" value={q} onChange={e =&gt; setQ(e.target.value)} /&gt;&lt;/label&gt;
+      &lt;p role="status"&gt;
+        {state.status === 'loading' ? 'Searching…'
+          : state.status === 'error' ? 'Something went wrong.'
+          : state.status === 'done' ? state.items.length + ' results' : ''}
+      &lt;/p&gt;
+      &lt;ul&gt;{state.items.map(i =&gt; &lt;li key={i.id}&gt;{i.name}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<p><b>Say aloud:</b> debounce reduces requests, and aborting prevents the race. You need both.</p>
+<h3>2. Infinite scroll</h3>
+<pre><code>function Feed() {
+  const [pages, setPages] = useState([]);
+  const [status, setStatus] = useState('idle');    // idle, loading, error or done
+  const cursor = useRef('');                       // '' is the first page, null means the end
+  const busy = useRef(false);
+  const sentinel = useRef(null);
+
+  const loadMore = useCallback(async () =&gt; {
+    if (busy.current || cursor.current === null) return;   // no double loading
+    busy.current = true;
+    setStatus('loading');
+    try {
+      const { items, next } = await getPosts(cursor.current);
+      cursor.current = next;                       // changes at once, before the next render
+      setPages(p =&gt; [...p, items]);
+      setStatus(next === null ? 'done' : 'idle');
+    } catch { setStatus('error'); }
+    busy.current = false;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (status === 'error' || status === 'done') return;   // wait for the retry button, or stop
+    const io = new IntersectionObserver(([e]) =&gt; { if (e.isIntersecting) loadMore(); }, { rootMargin: '300px' });
+    io.observe(sentinel.current);
+    return () =&gt; io.disconnect();
+  }, [loadMore, status]);
+
+  return (
+    &lt;&gt;
+      {pages.flat().map(p =&gt; &lt;article key={p.id}&gt;{p.title}&lt;/article&gt;)}
+      &lt;div ref={sentinel} /&gt;
+      {status === 'error' &amp;&amp; &lt;button onClick={loadMore}&gt;Try again&lt;/button&gt;}
+      {status === 'done' &amp;&amp; &lt;p&gt;You've reached the end.&lt;/p&gt;}
+    &lt;/&gt;
+  );
+}</code></pre>
+<p>The cursor and the busy flag are <b>refs</b> on purpose. The observer can fire between the response and the next render, when state still has its old value, and would then load the same page twice.</p>
+<p><b>Say aloud:</b> cursor pagination avoids duplicates when new posts arrive. For thousands of rows, add virtualisation. Offer a "Load more" button for keyboard users, because endless content makes the footer unreachable.</p>
+<h3>3. Accessible modal</h3>
+<pre><code>function Modal({ open, onClose, title, children }) {
+  const ref = useRef(null);
+  const id = useId();
+  useEffect(() =&gt; {
+    const d = ref.current;
+    if (open &amp;&amp; !d.open) d.showModal();
+    if (!open &amp;&amp; d.open) d.close();
+  }, [open]);
+
+  return (
+    &lt;dialog
+      ref={ref}
+      aria-labelledby={id}
+      onClose={onClose}                        // every way of closing ends up here, including Escape
+      onClick={e =&gt; { if (e.target === ref.current) ref.current.close(); }}   // a click on the backdrop
+    &gt;
+      &lt;div className="modal-body"&gt;
+        &lt;h2 id={id}&gt;{title}&lt;/h2&gt;
+        {children}
+        &lt;button onClick={() =&gt; ref.current.close()}&gt;Close&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+  );
+}</code></pre>
+<p><b>Say aloud:</b> the native <code>dialog</code> handles the focus trap, Escape, the inert background and the top layer, and returns focus when it closes. Put the padding on the inner element, so that clicks inside aren't mistaken for the backdrop.</p>
+<h3>Likely follow-ups</h3>
+<div class="tbl"><table><thead><tr><th>Task</th><th>They'll ask</th></tr></thead><tbody><tr><td>Search</td><td>Cache results by query, highlight matches, arrow-key navigation</td></tr><tr><td>Infinite scroll</td><td>Restore the scroll position, pull to refresh, virtualisation</td></tr><tr><td>Modal</td><td>Nested modals, animation on close, opening it from the URL</td></tr></tbody></table></div></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Debounce without cancelling</b><p>A slow first response can still replace a newer one.</p></div><div class="pit"><b>Scroll listeners for infinite loading</b><p>They fire constantly and force layout. Use <code>IntersectionObserver</code>.</p></div><div class="pit"><b>Guarding double loads with state only</b><p>State updates later, so two calls can pass the check. Use a ref.</p></div><div class="pit"><b>Hand-made focus traps</b><p>They're hard to get right. Start with <code>dialog</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Debounce or throttle for search input?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Debounce, because only the final text matters. Throttle suits continuous events, such as scrolling or resizing, where you want regular updates while they happen.</p></div></details><details class="iq"><summary><span>How do you prevent an old response from replacing a new one?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Abort the previous request in the effect's cleanup, or ignore its result with a flag or request id. Debouncing alone makes the race less likely but doesn't remove it.</p></div></details><details class="iq"><summary><span>How do you stop infinite scroll from loading the same page twice?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Keep a busy flag and the next cursor in refs, and check them before starting. State isn't enough, because the observer can fire before the next render and still see the old cursor. Keys by id also prevent duplicates on screen.</p></div></details><details class="iq"><summary><span>How would you test the search component?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Use fake timers or a short delay, mock responses with different speeds, type two queries and assert that only the second result is shown. Also test empty, error and no-result states.</p></div></details><details class="iq"><summary><span>Why use the native dialog element?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>showModal()</code> gives you focus handling, Escape, an inert background and the top layer without a library, so z-index and focus bugs mostly disappear.</p></div></details><details class="iq"><summary><span>How would you build a debounced input that also works when the user presses Enter?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Keep the typed value and the submitted query separately. The debounce updates the query after a pause, and submitting the form updates it immediately and cancels the timer.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a React mock interview with your voice.</p><a class="cta" href="../react-mock-interview/" data-mock="react">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Debounce and cancel: you need both.</li><li>Guard against double loading with a ref.</li><li>Use IntersectionObserver, not scroll events.</li><li>Start modals from <code>dialog</code>.</li><li>Handle empty, loading, error and end states.</li></ol></div></div></section><nav class="pnav"><a href="../re-machine/"><span>Previous lesson</span><b>Machine coding round: approach and practice</b></a><a href="../quiz-react/"><span>Last lesson done</span><b>Take the React quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-class/">Class components and lifecycle methods</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-context/">Context in depth</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-query/">TanStack Query in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-new/">What's new: React 19.2 and 19.3</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-output/">Predict the output: React snippets</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

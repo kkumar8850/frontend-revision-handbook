@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Compiler: JavaScript, TypeScript, Python, SQL</title>
+<meta name="description" content="Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.">
+<link rel="canonical" href="__SITE_URL__practice/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="practice">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Online Compiler: JavaScript, TypeScript, Python, SQL">
+<meta property="og:description" content="Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.">
+<meta property="og:url" content="__SITE_URL__practice/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Online Compiler: JavaScript, TypeScript, Python, SQL">
+<meta name="twitter:description" content="Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Online compiler","item":"__SITE_URL__practice/"}]},{"@context":"https://schema.org","@type":"WebApplication","name":"Interview Revision online compiler","url":"__SITE_URL__practice/","description":"Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript.","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"featureList":["JavaScript","TypeScript with type checking","Python","SQL with a sample database"],"publisher":{"@type":"Organization","name":"Interview Revision","url":"__SITE_URL__"}}]</script>
+</head>
+<body data-page="code">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Online compiler</span></nav><h1>Online compiler</h1>
+  <p class="lead">Write and run JavaScript, TypeScript, Python or SQL in your browser. Your code stays on your device.</p><p class="cx-go"><a class="cta ghost" href="../practice-problems/">Solve DSA and coding problems</a></p></header>
+  <div class="sec ide" id="ide"><div class="ide-bar"><div class="pl-tabs ide-l" role="group" aria-label="Language"><button data-lang="js" aria-pressed="true">JavaScript</button><button data-lang="ts" aria-pressed="false">TypeScript</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="sql" aria-pressed="false">SQL</button></div></div>
+  <div class="ide-main"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.js</span></div><pre class="cx-start"><code>// The editor loads with JavaScript.</code></pre></div></div></div>
+  <div class="ide-db" hidden><h2 class="lh">Sample database</h2><p class="cx-sub">Every run starts from a fresh copy, so you can insert, update or delete freely. Click a table to see its rows.</p><ul class="ide-tables"><li><button class="ide-t" data-table="departments"><b>departments</b><span>id, name, city</span><i>6 departments</i></button></li><li><button class="ide-t" data-table="employees"><b>employees</b><span>id, name, email, dept_id, manager_id, salary, hire_date, city</span><i>16 employees, salaries in rupees a year</i></button></li><li><button class="ide-t" data-table="customers"><b>customers</b><span>id, name, city, signup_date</span><i>8 business customers</i></button></li><li><button class="ide-t" data-table="products"><b>products</b><span>id, name, category, price</span><i>9 products, prices in rupees</i></button></li><li><button class="ide-t" data-table="orders"><b>orders</b><span>id, customer_id, order_date, status</span><i>12 orders</i></button></li><li><button class="ide-t" data-table="order_items"><b>order_items</b><span>order_id, product_id, quantity</span><i>what each order contains</i></button></li></ul><details class="cx-db"><summary>The SQL that creates it</summary><pre><code>CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT);
+INSERT INTO departments VALUES
+ (1, 'Engineering', 'Bengaluru'), (2, 'Sales', 'Mumbai'), (3, 'Marketing', 'Mumbai'),
+ (4, 'Finance', 'Pune'), (5, 'Support', 'Hyderabad'), (6, 'Legal', 'Delhi');
+
+CREATE TABLE employees (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, dept_id INTEGER REFERENCES departments(id),
+  manager_id INTEGER REFERENCES employees(id), salary INTEGER, hire_date TEXT, city TEXT);
+INSERT INTO employees VALUES
+ (1, 'Ananya Rao', 'ananya@example.com', 1, NULL, 3200000, '2017-04-03', 'Bengaluru'),
+ (2, 'Vikram Shah', 'vikram@example.com', 2, NULL, 2600000, '2018-01-15', 'Mumbai'),
+ (3, 'Priya Nair', 'priya@example.com', 1, 1, 2100000, '2019-07-01', 'Bengaluru'),
+ (4, 'Arjun Mehta', 'arjun@example.com', 1, 3, 1450000, '2021-02-10', 'Pune'),
+ (5, 'Sneha Iyer', 'sneha@example.com', 1, 3, 1450000, '2021-08-23', 'Chennai'),
+ (6, 'Rahul Verma', 'rahul@example.com', 2, 2, 1200000, '2020-05-11', 'Mumbai'),
+ (7, 'Kavya Reddy', 'kavya@example.com', 2, 2, 980000, '2022-03-07', 'Hyderabad'),
+ (8, 'Imran Khan', 'imran@example.com', 3, NULL, 1800000, '2019-11-18', 'Mumbai'),
+ (9, 'Neha Gupta', 'neha@example.com', 3, 8, 900000, '2023-01-09', 'Delhi'),
+ (10, 'Rohan Das', 'rohan@example.com', 4, NULL, 2200000, '2016-09-26', 'Pune'),
+ (11, 'Meera Pillai', 'meera@example.com', 4, 10, 1150000, '2020-12-01', 'Kochi'),
+ (12, 'Aditya Singh', 'aditya@example.com', 5, NULL, 1300000, '2018-06-04', 'Hyderabad'),
+ (13, 'Pooja Joshi', 'pooja@example.com', 5, 12, 650000, '2023-06-19', 'Hyderabad'),
+ (14, 'Karan Malhotra', 'karan@example.com', 5, 12, 700000, '2022-10-03', 'Delhi'),
+ (15, 'Divya Menon', 'priya@example.com', 1, 3, 1600000, '2020-04-20', 'Bengaluru'),
+ (16, 'Sameer Kulkarni', NULL, 1, 1, 2400000, '2018-03-12', 'Pune');
+
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, signup_date TEXT);
+INSERT INTO customers VALUES
+ (1, 'Aarav Traders', 'Mumbai', '2023-01-05'), (2, 'Bharat Foods', 'Delhi', '2023-02-11'),
+ (3, 'Chennai Textiles', 'Chennai', '2023-03-02'), (4, 'Deccan Books', 'Hyderabad', '2023-04-18'),
+ (5, 'Eastern Electronics', 'Kolkata', '2023-05-09'), (6, 'Fresh Farms', 'Pune', '2023-06-21'),
+ (7, 'Ganga Crafts', 'Varanasi', '2023-08-30'), (8, 'Himalaya Tea', 'Darjeeling', '2024-01-12');
+
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price INTEGER);
+INSERT INTO products VALUES
+ (1, 'Laptop', 'Electronics', 65000), (2, 'Phone', 'Electronics', 22000), (3, 'Headphones', 'Electronics', 3500),
+ (4, 'Office chair', 'Furniture', 12000), (5, 'Desk', 'Furniture', 18000), (6, 'Notebook pack', 'Stationery', 450),
+ (7, 'Pen set', 'Stationery', 300), (8, 'Water bottle', 'Home', 800), (9, 'Monitor', 'Electronics', 14000);
+
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT, status TEXT);
+INSERT INTO orders VALUES
+ (1, 1, '2024-01-03', 'delivered'), (2, 2, '2024-01-04', 'delivered'), (3, 1, '2024-01-10', 'delivered'),
+ (4, 3, '2024-01-15', 'cancelled'), (5, 4, '2024-02-01', 'delivered'), (6, 2, '2024-02-03', 'shipped'),
+ (7, 5, '2024-02-14', 'delivered'), (8, 1, '2024-02-20', 'shipped'), (9, 6, '2024-03-02', 'pending'),
+ (10, 4, '2024-03-05', 'delivered'), (11, NULL, '2024-03-06', 'pending'), (12, 3, '2024-03-08', 'delivered');
+
+CREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER);
+INSERT INTO order_items VALUES
+ (1, 1, 2), (1, 3, 2), (2, 6, 20), (2, 7, 10), (3, 4, 4), (3, 5, 2), (4, 2, 1), (5, 9, 3), (5, 3, 3),
+ (6, 8, 25), (7, 1, 1), (7, 2, 2), (8, 6, 50), (9, 5, 1), (10, 4, 6), (11, 7, 5), (12, 2, 3), (12, 8, 6);
+</code></pre></details></div>
+  <noscript><p>The compiler needs JavaScript to run code.</p></noscript></div>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

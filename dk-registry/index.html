@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Image Tags, Registries and Multi-Platform Builds</title>
+<meta name="description" content="Name images so you always know what is running: commit tags, promoting by digest, multi-platform builds, CI cache and pull limits.">
+<link rel="canonical" href="__SITE_URL__dk-registry/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dk-registry">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Docker Image Tags, Registries and Multi-Platform Builds">
+<meta property="og:description" content="Name images so you always know what is running: commit tags, promoting by digest, multi-platform builds, CI cache and pull limits.">
+<meta property="og:url" content="__SITE_URL__dk-registry/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docker Image Tags, Registries and Multi-Platform Builds">
+<meta name="twitter:description" content="Name images so you always know what is running: commit tags, promoting by digest, multi-platform builds, CI cache and pull limits.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"__SITE_URL__docker/"},{"@type":"ListItem","position":4,"name":"Registries, tags and images for several platforms","item":"__SITE_URL__dk-registry/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Registries, tags and images for several platforms","description":"Name images so you always know what is running: commit tags, promoting by digest, multi-platform builds, CI cache and pull limits.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dk-registry/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0175bc">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../docker/">Docker</a><span>/</span><span>In production</span></nav><h1>Registries, tags and images for several platforms</h1><p class="lmeta"><span>Lesson 5 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you name your images?" and "our registry costs a lot, what do you do?" come after the Dockerfile. Good answers are short and practical.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A registry is a <b>library</b>. The digest is the ISBN and never changes. The tag is a label on the shelf that anyone with access can move.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>How a name is built</h3>
+<p><code>registry.example.com/shop/orders:1.4.2</code> is registry, path, name and tag. Without a registry, Docker means Docker Hub.</p>
+<h3>A good naming scheme</h3>
+<div class="tbl"><table><thead><tr><th>Tag</th><th>For</th></tr></thead><tbody><tr><td><code>sha-9f2c1ab</code></td><td>Every build. Says exactly which code it is</td></tr><tr><td><code>1.4.2</code></td><td>A release</td></tr><tr><td><code>1.4</code>, <code>1</code></td><td>For others who want updates. It moves</td></tr><tr><td><code>latest</code></td><td>At most for trying something out</td></tr></tbody></table></div>
+<p><b>Promote without building:</b> give the tested image another tag, with the same digest.</p>
+<pre><code>docker buildx imagetools create \
+  -t registry.example.com/shop/orders:1.4.2 \
+  registry.example.com/shop/orders:sha-9f2c1ab</code></pre>
+<p>Turn on <b>immutable tags</b> in the registry. Then nobody can overwrite <code>1.4.2</code>.</p>
+<h3>Several platforms</h3>
+<pre><code>docker buildx build --platform linux/amd64,linux/arm64 -t registry.example.com/shop/orders:1.4.2 --push .</code></pre>
+<p>The tag then points to a <b>list</b> with one image for each platform, and every machine takes the right one. Building a foreign platform by emulation is slow. In CI, use a runner of each kind or cross-compile.</p>
+<h3>Cache in CI</h3>
+<p>Each CI machine starts empty. Store the cache in the registry:</p>
+<pre><code>docker buildx build \
+  --cache-from type=registry,ref=registry.example.com/shop/orders:cache \
+  --cache-to type=registry,ref=registry.example.com/shop/orders:cache,mode=max \
+  -t registry.example.com/shop/orders:sha-9f2c1ab --push .</code></pre>
+<p><code>mode=max</code> also saves the layers of the build stages.</p>
+<h3>Cleaning up</h3>
+<p>A lifecycle rule deletes untagged images after some days, and old builds after 90. Keep everything that's running or that you might roll back to.</p>
+<h3>Pull limits</h3>
+<p>Docker Hub limits how many images you can load without paying. In a cluster with many nodes that becomes <code>ImagePullBackOff</code>. Use a <b>pull-through cache</b> or copy base images into your own registry.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Deploying <code>latest</code></b><p>Two nodes can run different versions with the same name.</p></div><div class="pit"><b>Overwriting a tag that was released</b><p>"It worked yesterday" can't be checked any more.</p></div><div class="pit"><b>Deleting old images by age only</b><p>The one that has been running for half a year is among them.</p></div><div class="pit"><b>Registry password in every project</b><p>Use OIDC in CI and the node's identity in the cluster.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you tag images?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With the commit for each build and a version for releases. Deployments use an unchangeable tag or the digest.</p></div></details><details class="iq"><summary><span>What is a multi-platform image?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>One name that points to several images. The client takes the one for its architecture.</p></div></details><details class="iq"><summary><span>How do you speed up Docker builds in CI?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With a cache in the registry, a good order in the Dockerfile, and base images that are nearby.</p></div></details><details class="iq"><summary><span>What's the difference between a registry and a repository?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The registry is the server. A repository is one image name in it with all its tags.</p></div></details><details class="iq"><summary><span>How do you avoid Docker Hub limits?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Sign in, use a pull-through cache, or keep copies of the base images in our own registry.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Docker mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="docker">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A commit tag for every build.</li><li>Promote, don't rebuild.</li><li>Immutable tags for releases.</li><li>Cache in the registry for CI.</li></ol></div></div></section><nav class="pnav"><a href="../dk-compose/"><span>Previous lesson</span><b>Docker Compose</b></a><a href="../dk-secure/"><span>Next lesson</span><b>Small and secure images</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Docker</h2><ul><li><a href="../dk-what/">Containers, images and virtual machines</a></li><li><a href="../dk-file/">Writing a good Dockerfile</a></li><li><a href="../dk-run/">Networks, volumes and running containers</a></li><li><a href="../dk-compose/">Docker Compose</a></li><li><a href="../dk-secure/">Small and secure images</a></li><li><a href="../dk-review/">Review this Dockerfile</a></li><li><a href="../dk-trouble/">Docker problems and exit codes</a></li><li><a href="../questions-docker/">Docker interview questions</a></li><li><a href="../quiz-docker/">Docker quiz</a></li><li><a href="../cards-docker/">Docker flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

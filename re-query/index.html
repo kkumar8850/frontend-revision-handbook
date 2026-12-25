@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TanStack Query Interview Questions: Keys, staleTime</title>
+<meta name="description" content="TanStack Query interview questions: staleTime vs gcTime, query keys, optimistic updates, invalidateQueries vs setQueryData, and TanStack Query vs Redux.">
+<link rel="canonical" href="__SITE_URL__re-query/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-query">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="TanStack Query Interview Questions: Keys, staleTime">
+<meta property="og:description" content="TanStack Query interview questions: staleTime vs gcTime, query keys, optimistic updates, invalidateQueries vs setQueryData, and TanStack Query vs Redux.">
+<meta property="og:url" content="__SITE_URL__re-query/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TanStack Query Interview Questions: Keys, staleTime">
+<meta name="twitter:description" content="TanStack Query interview questions: staleTime vs gcTime, query keys, optimistic updates, invalidateQueries vs setQueryData, and TanStack Query vs Redux.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"React","item":"__SITE_URL__react/"},{"@type":"ListItem","position":4,"name":"TanStack Query in depth","item":"__SITE_URL__re-query/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"TanStack Query in depth","description":"TanStack Query interview questions: staleTime vs gcTime, query keys, optimistic updates, invalidateQueries vs setQueryData, and TanStack Query vs Redux.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__re-query/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#097a9f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Patterns and state</span></nav><h1>TanStack Query in depth</h1><p class="lmeta"><span>Lesson 19 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Most "state management" problems in React apps are really about server data. TanStack Query is the most common answer, and interviewers go past "it caches" to ask about query keys, staleness, invalidation and optimistic updates.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of it as a <b>newspaper stand for your API</b>. Each title (query key) has a copy on the shelf (cache). If today's copy is there, you get it at once. If it's yesterday's, you still get it immediately while someone fetches the new edition. Titles nobody asks for are eventually cleared away.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000 } },
+});
+
+function useProduct(id) {
+  return useQuery({
+    queryKey: ['products', 'detail', id],
+    queryFn: async ({ signal }) =&gt; {
+      const res = await fetch('/api/products/' + id, { signal });   // cancelled when no longer needed
+      if (!res.ok) throw new Error('HTTP ' + res.status);           // fetch doesn't throw on 404 or 500
+      return res.json();
+    },
+    enabled: !!id,
+  });
+}</code></pre>
+<h3>staleTime and gcTime</h3>
+<div class="tbl"><table><thead><tr><th></th><th><code>staleTime</code> (default 0)</th><th><code>gcTime</code> (default 5 minutes)</th></tr></thead><tbody><tr><td>Question</td><td>How long is the data considered fresh?</td><td>How long is unused data kept?</td></tr><tr><td>Starts</td><td>When the data arrives</td><td>When the last component using it unmounts</td></tr><tr><td>When it ends</td><td>The next trigger refetches in the background</td><td>The data is deleted from memory</td></tr></tbody></table></div>
+<p>With the default <code>staleTime</code> of 0, data is stale at once, so it refetches on mount, window focus and reconnect. Setting a sensible <code>staleTime</code> is the first thing to change in most apps.</p>
+<h3>Query keys</h3>
+<p>Everything the query function uses belongs in the key, like an effect's dependencies. Order keys from general to specific, so you can invalidate a whole group:</p>
+<pre><code>export const productKeys = {
+  all: ['products'],
+  list: filters =&gt; ['products', 'list', filters],
+  detail: id =&gt; ['products', 'detail', id],
+};
+queryClient.invalidateQueries({ queryKey: productKeys.all });   // lists and details</code></pre>
+<h3>Mutations</h3>
+<pre><code>const addToCart = useMutation({
+  mutationFn: item =&gt; api.post('/cart', item),
+  onSuccess: () =&gt; queryClient.invalidateQueries({ queryKey: ['cart'] }),
+});</code></pre>
+<h3>Optimistic updates with rollback</h3>
+<pre><code>useMutation({
+  mutationFn: toggleLike,
+  onMutate: async id =&gt; {
+    await queryClient.cancelQueries({ queryKey: ['post', id] });    // 1. stop refetches that would overwrite us
+    const previous = queryClient.getQueryData(['post', id]);        // 2. remember
+    queryClient.setQueryData(['post', id], p =&gt; ({ ...p, liked: !p.liked }));   // 3. update now
+    return { previous };
+  },
+  onError: (err, id, ctx) =&gt; queryClient.setQueryData(['post', id], ctx.previous),   // 4. undo
+  onSettled: (data, err, id) =&gt; queryClient.invalidateQueries({ queryKey: ['post', id] }),   // 5. confirm
+});</code></pre>
+<h3>Reading the state correctly</h3>
+<div class="tbl"><table><thead><tr><th>Flag</th><th>True when</th><th>Show</th></tr></thead><tbody><tr><td><code>isPending</code></td><td>There's no data yet</td><td>A skeleton</td></tr><tr><td><code>isFetching</code></td><td>Any request is running</td><td>A small indicator</td></tr><tr><td><code>isError</code></td><td>The last attempt failed after retries</td><td>A message and retry button</td></tr></tbody></table></div>
+<p>Check for <code>data</code> before <code>isError</code> if you'd rather keep showing old data when a background refresh fails.</p>
+<h3>Other features worth knowing</h3>
+<ul><li><code>useInfiniteQuery</code> with <code>getNextPageParam</code> for feeds.</li><li><code>placeholderData: keepPreviousData</code> keeps the old page visible while the next loads.</li><li><code>select</code> picks part of the data, and the component re-renders only if that part changes.</li><li><code>prefetchQuery</code> on hover or in a route loader.</li><li><code>useSuspenseQuery</code> moves loading and errors to Suspense and an error boundary.</li></ul>
+<h3>With server rendering</h3>
+<p>Create the <code>QueryClient</code> per request on the server, never in a module, or users will share data. Prefetch, <code>dehydrate</code> the cache, and wrap the client part in <code>HydrationBoundary</code>. If Server Components already cover your reads, you may only need it for polling, infinite lists and optimistic screens.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Leaving a variable out of the key</b><p>Two filters share one cache entry, and users see the wrong list.</p></div><div class="pit"><b>Not throwing on HTTP errors</b><p><code>fetch</code> resolves on a 500, so the query counts as a success. Check <code>res.ok</code>.</p></div><div class="pit"><b>Copying query data into useState</b><p>The copy goes stale. Use the query result directly, or pass <code>initialData</code> to a form once.</p></div><div class="pit"><b>Showing a spinner for isFetching</b><p>The page flashes on each background refresh. Use <code>isPending</code> for the first load.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>staleTime vs gcTime?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>staleTime</code> is how long data counts as fresh, so no refetch happens. <code>gcTime</code> is how long unused data stays in memory after the last component using it unmounts. Data can be stale and still be shown from the cache.</p></div></details><details class="iq"><summary><span>Changing a filter shows the results of the previous filter. What do you check first?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The query key. If the filter isn't part of it, both requests share one cache entry. Every variable the request uses belongs in the key, ideally built by a key factory.</p></div></details><details class="iq"><summary><span>How do optimistic updates work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>In <code>onMutate</code>, cancel running queries, save the current data and write the expected result. Restore it in <code>onError</code>, and invalidate in <code>onSettled</code> so the cache ends up matching the server.</p></div></details><details class="iq"><summary><span>TanStack Query or Redux?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>They solve different problems. Query manages copies of server data: caching, refetching, deduplication. Redux manages client state with complex transitions. Many apps need Query plus a small store, or no store at all.</p></div></details><details class="iq"><summary><span>How does it prevent duplicate requests?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Queries with the same key share one entry. If a request is already running, new subscribers wait for it instead of starting another.</p></div></details><details class="iq"><summary><span>invalidateQueries vs setQueryData?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>invalidateQueries</code> marks data as stale and refetches what's on screen, which is simple and always correct. <code>setQueryData</code> writes to the cache without a request, which is faster but means you must build the right value yourself.</p></div></details><details class="iq"><summary><span>How do you avoid refetching every time the user returns to the tab?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Raise <code>staleTime</code>, since focus refetching only affects stale queries. Turn off <code>refetchOnWindowFocus</code> only if fresh data on return really doesn't matter.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a React mock interview with your voice.</p><a class="cta" href="../react-mock-interview/" data-mock="react">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Server state is a cache, not app state.</li><li>Put every input of the request in the key.</li><li>Set a sensible <code>staleTime</code>.</li><li>Invalidate after mutations, and add optimism where speed matters.</li><li>Throw on HTTP errors yourself.</li></ol></div></div></section><nav class="pnav"><a href="../re-redux/"><span>Previous lesson</span><b>Redux Toolkit in depth</b></a><a href="../re-router/"><span>Next lesson</span><b>Routing with React Router</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-class/">Class components and lifecycle methods</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-context/">Context in depth</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-new/">What's new: React 19.2 and 19.3</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-output/">Predict the output: React snippets</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../re-solved/">Solved machine coding: search, infinite scroll and modal</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

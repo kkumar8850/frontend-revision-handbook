@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep clone in JavaScript: Coding Interview Practice</title>
+<meta name="description" content="Write a deep clone in JavaScript that copies nested objects, arrays and Dates and survives circular references. Run tests in your browser.">
+<link rel="canonical" href="__SITE_URL__practice-js-deep-clone/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="practice-js-deep-clone">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Deep clone in JavaScript: Coding Interview Practice">
+<meta property="og:description" content="Write a deep clone in JavaScript that copies nested objects, arrays and Dates and survives circular references. Run tests in your browser.">
+<meta property="og:url" content="__SITE_URL__practice-js-deep-clone/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deep clone in JavaScript: Coding Interview Practice">
+<meta name="twitter:description" content="Write a deep clone in JavaScript that copies nested objects, arrays and Dates and survives circular references. Run tests in your browser.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA and coding problems","item":"__SITE_URL__practice-problems/"},{"@type":"ListItem","position":3,"name":"Deep clone","item":"__SITE_URL__practice-js-deep-clone/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Deep clone (JavaScript)","description":"Write a deep clone in JavaScript that copies nested objects, arrays and Dates and survives circular references. Run tests in your browser.","learningResourceType":"Practice problem","programmingLanguage":"JavaScript","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__practice-js-deep-clone/"}]</script>
+</head>
+<body data-page="code">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>Frontend classics</span></nav><h1>Deep clone</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lv cx-lv-m">Medium</span></p></header>
+  <div class="cx" data-pr="deep-clone"><div class="cx-q"><div class="prose"><p>Write <code>deepClone(value)</code> that returns a deep copy.</p>
+<ul><li>Copy plain objects and arrays at every level.</li><li>Copy <code>Date</code> objects as new dates.</li><li>Return primitives as they are.</li><li>Handle circular references: if an object points back to itself, so should the copy.</li></ul>
+<pre>const a = { n: 1, list: [1, { x: 2 }] };
+const b = deepClone(a);
+b.list[1].x = 99;
+a.list[1].x; // 2</pre></div>
+  <div class="viz pv" data-viz="pv-deep-clone"><p class="viz-t">Watch Cora make a deep copy</p><p class="viz-s">b = deepClone(a), where a = { n: 1, list: [1, { x: 2 }] }. Cora copies every level.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>Cora copies a level by level, so the copy shares nothing with the original.</li><li>a is an object: make a new { } and note a → b in seen.</li><li>n is a number. Primitives are copied as they are.</li><li>list is an array: make a new [ ] and copy its items.</li><li>1 is a number: copy it as it is.</li><li>list[1] is an object: another new { }.</li><li>x is a number: copy it.</li><li>Now change the copy: b.list[1].x = 99.</li><li>The original still says x: 2, because nothing is shared.</li><li>If an object points back to itself, seen already has its copy, so the loop stops there.</li></ol></details></div>
+  
+  <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>Copies nested objects and arrays</li></ul></div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Recursion handles the nesting: clone each key or item with deepClone.</p></details><details class="cx-hint"><summary>Hint 2</summary><p>For circular references, keep a Map from each original object to its copy. Check it before you copy.</p></details><details class="cx-hint"><summary>Hint 3</summary><p>Put the new object in the Map before you copy its children.</p></details></div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><pre><code>function deepClone(value, seen = new Map()) {
+  if (value === null || typeof value !== 'object') return value;
+  if (value instanceof Date) return new Date(value.getTime());
+  if (seen.has(value)) return seen.get(value);
+  const copy = Array.isArray(value) ? [] : {};
+  seen.set(value, copy);
+  for (const key of Object.keys(value)) copy[key] = deepClone(value[key], seen);
+  return copy;
+}
+</code></pre><div class="prose"><p>The Map remembers every object already copied, so a loop back to an earlier object reuses its copy instead of recursing forever. <code>structuredClone</code> does this natively, but interviewers want to see it built.</p></div></div></details>
+  <p class="cx-les">Revise the idea: <a href="../js-values/">Values, references and copying</a>, <a href="../js-impl/">Classic implementations</a></p></div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">solution.js</span></div><pre class="cx-start"><code>function deepClone(value) {
+  // your code
+}
+</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation"><a href="../practice-js-throttle/"><span>Previous problem</span><b>Throttle</b></a><a href="../practice-js-promise-all/"><span>Next problem</span><b>Promise.all</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

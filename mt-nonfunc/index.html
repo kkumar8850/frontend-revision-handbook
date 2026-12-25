@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security, Accessibility and Compatibility Testing Basics</title>
+<meta name="description" content="Simple security checks every tester can do, accessibility without a mouse, choosing browsers and devices, and testing other languages.">
+<link rel="canonical" href="__SITE_URL__mt-nonfunc/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="mt-nonfunc">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Security, Accessibility and Compatibility Testing Basics">
+<meta property="og:description" content="Simple security checks every tester can do, accessibility without a mouse, choosing browsers and devices, and testing other languages.">
+<meta property="og:url" content="__SITE_URL__mt-nonfunc/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Security, Accessibility and Compatibility Testing Basics">
+<meta name="twitter:description" content="Simple security checks every tester can do, accessibility without a mouse, choosing browsers and devices, and testing other languages.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Manual Testing","item":"__SITE_URL__manual-testing/"},{"@type":"ListItem","position":4,"name":"Beyond functions: security, accessibility, compatibility","item":"__SITE_URL__mt-nonfunc/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Beyond functions: security, accessibility, compatibility","description":"Simple security checks every tester can do, accessibility without a mouse, choosing browsers and devices, and testing other languages.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__mt-nonfunc/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d42e43">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../manual-testing/">Manual Testing</a><span>/</span><span>In a team</span></nav><h1>Beyond functions: security, accessibility, compatibility</h1><p class="lmeta"><span>Lesson 6 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Many testers only check what a feature does. Being able to add "and is it safe, usable and readable for everyone?" sets you apart.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Functional tests ask whether the <b>car drives</b>. Non-functional tests ask whether it's safe, comfortable, and works in the rain.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Security, as a tester</h3>
+<p>You don't need to be a hacker. Try this on your <b>own</b> test system:</p>
+<div class="tbl"><table><thead><tr><th>Try</th><th>Expected</th></tr></thead><tbody><tr><td>Change <code>/orders/17</code> to <code>/orders/18</code></td><td>403 or 404, not another customer's order</td></tr><tr><td>Call an admin address as a normal user</td><td>Refused by the <b>server</b>, not only a hidden button</td></tr><tr><td><code>&lt;b&gt;hi&lt;/b&gt;</code> as a name</td><td>Shown as text</td></tr><tr><td><code>' OR '1'='1</code> in a search</td><td>No error, no additional data</td></tr><tr><td>Go back after signing out</td><td>No private data</td></tr><tr><td>Wrong password 20 times</td><td>Slowed down or locked</td></tr></tbody></table></div>
+<p>The first two belong to the most common holes of all: missing access checks.</p>
+<h3>Accessibility</h3>
+<ol><li>Put the mouse away: can you do everything with <b>Tab, Enter and Escape</b>, and do you always see where you are?</li><li>Zoom to 200%.</li><li>Contrast of at least 4.5 to 1 for normal text.</li><li>Images have a text, and fields have a label.</li><li>Listen with a screen reader, such as NVDA or VoiceOver.</li></ol>
+<p>Tools like axe find perhaps a third to half of the problems. The standard is <b>WCAG 2.2</b>, level AA, and in many countries it's required by law.</p>
+<h3>Compatibility</h3>
+<p>Nobody tests every device. Look at your own usage numbers, take the combinations that cover 90 to 95% of the users, and add the oldest supported one. Real devices for touch and camera, emulators for the rest.</p>
+<h3>Localisation</h3>
+<p>German words are longer, Arabic runs from right to left, 1,000.50 is written as 1.000,50 in Germany, and 03/04 is March or April. Test with long texts and names such as "Nguyễn" or "O'Brien".</p>
+<h3>Usability</h3>
+<p>Five people who try a task show you most of the big problems. Watch and don't help.</p>
+<h3>Others</h3>
+<p><b>Performance</b>, <b>recovery</b> (what happens after a power cut?), <b>installation and update</b> (does old data survive?).</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Security tests on other people's systems</b><p>It's illegal without written permission, even with good intentions.</p></div><div class="pit"><b>"The automatic check is green, so it's accessible"</b><p>Tools can't tell whether a text makes sense.</p></div><div class="pit"><b>Testing only with English and fast internet</b><p>Your users may have neither.</p></div><div class="pit"><b>Non-functional tests at the very end</b><p>Then they can only be reported, not fixed.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Functional vs non-functional testing?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Functional checks what the system does. Non-functional checks how well: speed, security, usability, accessibility.</p></div></details><details class="iq"><summary><span>How would you test security without being an expert?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I check access rights by changing ids and roles, try harmful input, look at sessions and error messages, and use a scanner such as ZAP on our test system.</p></div></details><details class="iq"><summary><span>How do you test accessibility?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Keyboard only, zoom, contrast, labels, a screen reader, and an automatic check with axe as a start.</p></div></details><details class="iq"><summary><span>Which browsers do you test?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Those our users have, from the analytics. The most used ones fully, the others with a smoke test.</p></div></details><details class="iq"><summary><span>What is IDOR?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>An insecure direct object reference: by changing an id in the request you see other people's data, because the server doesn't check whose it is.</p></div></details><details class="iq"><summary><span>What do you check for another language?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Text length, direction, date, number and currency formats, sorting, special characters and whether anything is left untranslated.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Manual Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="manual-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Change ids and roles.</li><li>Try it without a mouse.</li><li>Choose devices by real usage.</li><li>Tools are only the beginning.</li></ol></div></div></section><nav class="pnav"><a href="../mt-agile/"><span>Previous lesson</span><b>Testing in agile teams</b></a><a href="../mt-practice/"><span>Next lesson</span><b>How would you test this? Login, lift and more</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Manual Testing</h2><ul><li><a href="../mt-basics/">Testing basics: principles, levels and types</a></li><li><a href="../mt-design/">Test design: fewer tests, more bugs</a></li><li><a href="../mt-cases/">Test cases, plans and coverage</a></li><li><a href="../mt-bugs/">Bug reports, severity and the bug life cycle</a></li><li><a href="../mt-agile/">Testing in agile teams</a></li><li><a href="../mt-practice/">How would you test this? Login, lift and more</a></li><li><a href="../questions-manual-testing/">Manual Testing interview questions</a></li><li><a href="../quiz-manual-testing/">Manual Testing quiz</a></li><li><a href="../cards-manual-testing/">Manual Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

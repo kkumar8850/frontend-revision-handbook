@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS App Testing: Simulator, TestFlight, XCUITest</title>
+<meta name="description" content="iOS app testing: Simulator vs device, simctl commands, signing and TestFlight, one-time permission prompts, universal links, XCUITest, review.">
+<link rel="canonical" href="__SITE_URL__mb-ios/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="mb-ios">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="iOS App Testing: Simulator, TestFlight, XCUITest">
+<meta property="og:description" content="iOS app testing: Simulator vs device, simctl commands, signing and TestFlight, one-time permission prompts, universal links, XCUITest, review.">
+<meta property="og:url" content="__SITE_URL__mb-ios/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="iOS App Testing: Simulator, TestFlight, XCUITest">
+<meta name="twitter:description" content="iOS app testing: Simulator vs device, simctl commands, signing and TestFlight, one-time permission prompts, universal links, XCUITest, review.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Mobile Testing","item":"__SITE_URL__mobile-testing/"},{"@type":"ListItem","position":4,"name":"iOS testing: simulators, TestFlight, permissions and XCUITest","item":"__SITE_URL__mb-ios/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"iOS testing: simulators, TestFlight, permissions and XCUITest","description":"iOS app testing: Simulator vs device, simctl commands, signing and TestFlight, one-time permission prompts, universal links, XCUITest, review.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__mb-ios/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a845c2">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../mobile-testing/">Mobile Testing</a><span>/</span><span>Platforms</span></nav><h1>iOS testing: simulators, TestFlight, permissions and XCUITest</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>iPhone users are fewer in India but often the most valuable customers, and iOS has its own rules: signing, TestFlight, permission prompts that appear only once, and strict App Store review. Interviewers check that you know how testing an iPhone app differs.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>iOS is a <b>gated housing society</b>. Everything is neat and the rules are the same for every house, but you need the right pass for every gate: certificates, profiles and Apple's review.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Simulator or device</h3>
+<p>The iOS <b>Simulator</b> runs on a Mac with Xcode. It's fast, but it runs on the Mac's processor and has no real camera, no real push notifications from Apple's servers, and different speed and memory. Real devices are needed for camera, performance, push, Face ID and payments.</p>
+<div class="tbl"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>xcrun simctl list devices</code></td><td>Lists simulators</td></tr><tr><td><code>xcrun simctl openurl booted "shop://order/42"</code></td><td>Opens a link</td></tr><tr><td><code>xcrun simctl push booted com.shop payload.json</code></td><td>Sends a test notification to the simulator</td></tr><tr><td><code>xcrun simctl privacy booted grant photos com.shop</code></td><td>Gives a permission</td></tr><tr><td><code>xcrun simctl privacy booted reset all com.shop</code></td><td>Resets permissions</td></tr><tr><td><code>xcrun simctl status_bar booted override --time 9:41</code></td><td>Clean screenshots</td></tr></tbody></table></div>
+<h3>Signing and builds</h3>
+<p>Every app on a real device must be <b>signed</b>. A <b>provisioning profile</b> says which app, which devices and which certificate. "The app won't install" is often an expired profile or a device that isn't registered. Test builds reach testers through <b>TestFlight</b>:</p>
+<ul><li>Internal testers: up to 100 members of the team, without review.</li><li>External testers: up to 10,000, after a short beta review.</li><li>Builds expire after 90 days.</li></ul>
+<h3>Permissions are asked once</h3>
+<p>iOS shows a permission dialog <b>once</b>. If the user says no, the app can't ask again and must explain how to enable it in the Settings. To test the first-time dialog again, delete the app or reset permissions. The text of each dialog comes from the app's <code>Info.plist</code> and must explain why, or App Store review rejects the app.</p>
+<p>Also test: App Tracking Transparency, "Allow once" and "While using" for location, limited photo access, and notification settings changed later.</p>
+<h3>Universal links</h3>
+<p><code>https://shop.example.com/order/42</code> opens the app directly if the website's <code>apple-app-site-association</code> file allows it. Test installed, not installed, signed out, long-press "open in Safari", and links from WhatsApp, Mail and Notes, which handle them differently.</p>
+<h3>iOS-specific behaviour</h3>
+<ul><li>Low Power Mode slows background work.</li><li>Background App Refresh can be off.</li><li>Dynamic Type: the largest text sizes break layouts.</li><li>Dark mode, the notch and Dynamic Island, and iPad split screen if supported.</li><li>Updates: iOS users update quickly, so support for older versions can usually be shorter than on Android.</li></ul>
+<h3>XCUITest</h3>
+<pre><code>func testWrongPasswordShowsError() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-uiTesting"]
+    app.launch()
+    app.textFields["email"].tap()
+    app.textFields["email"].typeText("asha@example.com")
+    app.secureTextFields["password"].tap()
+    app.secureTextFields["password"].typeText("wrong")
+    app.buttons["Sign in"].tap()
+    XCTAssertTrue(app.staticTexts["Wrong email or password"].waitForExistence(timeout: 5))
+}</code></pre>
+<p>Elements are found by <b>accessibility identifier</b>. <code>launchArguments</code> let the app start in a test mode, for example with stubbed data. XCUITest runs in a separate process and is the base that Appium uses on iOS.</p>
+<h3>App Store review</h3>
+<p>Apple reviews every release, usually within a day or two, and may reject it for crashes, broken links, missing login details for reviewers, or unclear permission texts. Plan for it, and give reviewers a working test account.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Only testing on the Simulator</b><p>Speed, camera, push and memory behave differently on real phones.</p></div><div class="pit"><b>Testing permissions once</b><p>The dialog appears only once. Reset to test it again, and test the "denied" path.</p></div><div class="pit"><b>Forgetting reviewer login details</b><p>Apple rejects apps it can't sign in to.</p></div><div class="pit"><b>Old provisioning profiles</b><p>"It won't install" on test day. Check expiry dates.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>When do you need a real iPhone instead of the Simulator?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The Simulator is fast for layout and logic, but it doesn't have a real camera or performance and doesn't receive real push notifications from Apple. Real devices are needed for those.</p></div></details><details class="iq"><summary><span>What is TestFlight?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Apple's beta testing service: internal testers get builds at once, external testers after a beta review, and builds expire after 90 days.</p></div></details><details class="iq"><summary><span>How do iOS permission prompts affect testing?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Each one appears only once. After a refusal the app must guide users to Settings. To test the prompt again, reset permissions or reinstall.</p></div></details><details class="iq"><summary><span>What is a provisioning profile?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A file that ties the app, the signing certificate and the allowed devices together, so a build can run on a real device.</p></div></details><details class="iq"><summary><span>How do you test universal links?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With the app installed and not, signed in and out, from different apps like WhatsApp and Mail, and checking the website's association file.</p></div></details><details class="iq"><summary><span>What is XCUITest?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Apple's UI testing framework in Xcode, written in Swift, which finds elements by accessibility identifiers and runs in a separate process. Appium uses it for iOS.</p></div></details><details class="iq"><summary><span>Why do apps get rejected in App Store review?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Crashes, broken features, missing reviewer login, unclear permission texts, private APIs, or breaking Apple's guidelines.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Mobile Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="mobile-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Simulator for speed, device for reality.</li><li>TestFlight builds expire after 90 days.</li><li>Permission prompts appear once: reset to retest.</li><li>Accessibility identifiers for XCUITest.</li><li>Plan for App Store review.</li></ol></div></div></section><nav class="pnav"><a href="../mb-android/"><span>Previous lesson</span><b>Android testing: adb, permissions, devices and Espresso</b></a><a href="../mb-quality/"><span>Next lesson</span><b>Mobile performance, security and accessibility</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Mobile Testing</h2><ul><li><a href="../mb-basics/">Testing mobile apps</a></li><li><a href="../mb-appium/">Appium, Espresso, XCUITest, Maestro</a></li><li><a href="../mb-android/">Android testing: adb, permissions, devices and Espresso</a></li><li><a href="../mb-quality/">Mobile performance, security and accessibility</a></li><li><a href="../questions-mobile-testing/">Mobile Testing interview questions</a></li><li><a href="../quiz-mobile-testing/">Mobile Testing quiz</a></li><li><a href="../cards-mobile-testing/">Mobile Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

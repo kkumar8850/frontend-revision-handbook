@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytest Interview Questions: Fixtures, Mock, Patch</title>
+<meta name="description" content="pytest for interviews: fixtures and scopes, parametrize, where to patch, Mock vs MagicMock, testing async code and FastAPI endpoints.">
+<link rel="canonical" href="__SITE_URL__py-testing/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="py-testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="pytest Interview Questions: Fixtures, Mock, Patch">
+<meta property="og:description" content="pytest for interviews: fixtures and scopes, parametrize, where to patch, Mock vs MagicMock, testing async code and FastAPI endpoints.">
+<meta property="og:url" content="__SITE_URL__py-testing/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pytest Interview Questions: Fixtures, Mock, Patch">
+<meta name="twitter:description" content="pytest for interviews: fixtures and scopes, parametrize, where to patch, Mock vs MagicMock, testing async code and FastAPI endpoints.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"__SITE_URL__python/"},{"@type":"ListItem","position":4,"name":"Testing with pytest","item":"__SITE_URL__py-testing/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Testing with pytest","description":"pytest for interviews: fixtures and scopes, parametrize, where to patch, Mock vs MagicMock, testing async code and FastAPI endpoints.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__py-testing/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../python/">Python</a><span>/</span><span>Backend with Python</span></nav><h1>Testing with pytest</h1><p class="lmeta"><span>Lesson 14 of 17</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>pytest collects functions whose names start with <code>test</code> from files named <code>test_*.py</code> or <code>*_test.py</code>, and a plain <code>assert</code> is enough because pytest shows both values when it fails. A <b>fixture</b> prepares something a test needs: the test asks for it by naming it as a parameter, and code after <code>yield</code> cleans up. Interviewers most often ask about fixture scope, <code>parametrize</code> and where to patch.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>pytest is the standard, and its fixtures look like magic until you can explain them. "Where do you patch?" is the question that catches most people.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A fixture is a <b>prepared table in a cooking show</b>. You say what you need, it's there when you start, and someone clears up afterwards.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th>Fixture scope</th><th>Created</th><th>Cleaned up</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><code>function</code> (default)</td><td>For each test</td><td>At the end of that test</td><td>Fresh data for every test</td></tr>
+<tr><td><code>class</code></td><td>Once per test class</td><td>After the last test in the class</td><td>Shared setup for a group</td></tr>
+<tr><td><code>module</code></td><td>Once per file</td><td>After the last test in the file</td><td>An expensive client for one file</td></tr>
+<tr><td><code>package</code></td><td>Once per package</td><td>After the last test in the package</td><td>Setup for a folder of tests</td></tr>
+<tr><td><code>session</code></td><td>Once per run</td><td>At the end of the run</td><td>A database container</td></tr>
+</tbody></table></div><pre><code>import pytest
+
+def price(total: int, code: str | None = None) -&gt; int:
+    if total &lt; 0:
+        raise ValueError("total must not be negative")
+    return round(total * 0.9) if code == "SAVE10" else total
+
+@pytest.mark.parametrize(
+    ("total", "code", "expected"),
+    [(100, None, 100), (100, "SAVE10", 90), (100, "WRONG", 100), (0, "SAVE10", 0)],
+)
+def test_price(total, code, expected):
+    assert price(total, code) == expected
+
+def test_negative_total():
+    with pytest.raises(ValueError, match="negative"):
+        price(-1)</code></pre>
+<p>A plain <code>assert</code> is enough. pytest shows both values when it fails.</p>
+<h3>Fixtures</h3>
+<pre><code>@pytest.fixture
+def client():
+    app.dependency_overrides[get_db] = lambda: {}
+    with TestClient(app) as c:
+        yield c                      # the test runs here
+    app.dependency_overrides.clear()
+
+def test_unknown_item(client):
+    assert client.get("/items/99").status_code == 404</code></pre>
+<p>A test asks for a fixture by <b>naming it as a parameter</b>. Code after <code>yield</code> cleans up. <code>scope="session"</code> creates it once for all tests, which suits a database container. Shared fixtures live in <code>conftest.py</code>. Built-in ones include <code>tmp_path</code>, <code>monkeypatch</code>, <code>capsys</code> and <code>caplog</code>.</p>
+<h3>Mocking: patch where it's used</h3>
+<pre><code># shop/orders.py
+from shop.mail import send
+
+# in the test
+with patch("shop.orders.send") as fake:      # not "shop.mail.send"
+    place_order()
+fake.assert_called_once()</code></pre>
+<p><code>from … import</code> creates a new name in <code>shop.orders</code>. Patching the original module doesn't change that name.</p>
+<p>Use <code>autospec=True</code>, so the mock has the same parameters as the real function and a wrong call fails.</p>
+<h3>What to test</h3>
+<p>Rules with many cases as unit tests, routes and queries against a real database, and only outside services faked. Coverage shows what's <b>not</b> tested. It doesn't prove that the rest is tested well.</p>
+<h3>Good tools</h3>
+<p><code>pytest -x --lf</code> runs the failed tests first and stops at the next failure. <code>pytest-xdist</code> runs in parallel. <code>hypothesis</code> invents inputs to break your rules. <code>time-machine</code> sets the clock.</p><h3>More pytest questions</h3>
+<p><b>What is <code>conftest.py</code> for?</b> Fixtures defined there can be used by every test in that folder and below it, without an import. Put shared fixtures there instead of in a helpers module.</p>
+<p><b><code>skip</code> vs <code>xfail</code>?</b> A skip means the test should pass only when a condition is met, so pytest doesn't run it otherwise. An xfail means you expect the test to fail, for example because of a known bug. By default, an xfail test that passes is reported but doesn't fail the run. With <code>strict=True</code>, or <code>xfail_strict</code> in the config, it does, so you notice when the bug is fixed.</p>
+<p><b><code>monkeypatch</code> vs <code>unittest.mock.patch</code>?</b> The <code>monkeypatch</code> fixture changes attributes, dictionary items and environment variables, and undoes every change when the test finishes. <code>patch</code> replaces a name with a <code>Mock</code> that you can check calls on.</p>
+<pre><code>import os
+import pytest
+
+def test_payment_mode(monkeypatch):
+    monkeypatch.setenv("PAYMENTS_MODE", "test")
+    assert os.environ["PAYMENTS_MODE"] == "test"     # undone after the test
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a Unix path")
+def test_unix_path():
+    assert os.path.join("a", "b") == "a/b"
+
+@pytest.mark.xfail(reason="2.675 is stored as 2.67499...", strict=True)
+def test_round():
+    assert round(2.675, 2) == 2.68</code></pre>
+<p>For JavaScript unit tests, see <a href="../te-unit/">Unit tests with Vitest and Jest</a>.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Patching where something is defined</b><p>Patch the name in the module that uses it.</p></div><div class="pit"><b>Fixtures that change shared data</b><p>Tests depend on their order. Create fresh data.</p></div><div class="pit"><b>Mocks without a spec</b><p>A typing error such as <code>assert_called_onec</code> or a wrong parameter passes unnoticed.</p></div><div class="pit"><b>Testing private functions</b><p>Every refactoring breaks the tests. Test the public behaviour.</p></div><div class="pit"><b>An xfail test that starts passing</b><p>By default it doesn’t fail the run, so a fixed bug can go unnoticed. Use <code>strict=True</code> or <code>xfail_strict</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a pytest fixture?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A function that prepares something a test needs and cleans up afterwards. Tests ask for it by parameter name. Its scope decides how often it's created.</p></div></details><details class="iq"><summary><span>Where should you patch?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Where the name is looked up, not where it's defined. If <code>orders.py</code> has <code>from mail import send</code>, patch <code>orders.send</code>.</p></div></details><details class="iq"><summary><span><code>Mock</code> vs <code>MagicMock</code> vs <code>patch</code>?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>Mock</code> is an object that accepts any call. <code>MagicMock</code> also supports special methods such as <code>__len__</code> or <code>with</code>. <code>patch</code> replaces a name with one of them for a limited time.</p></div></details><details class="iq"><summary><span>How do you test async code?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>pytest-asyncio</code> or the AnyIO plugin, so tests can be <code>async def</code>. <code>AsyncMock</code> replaces async functions.</p></div></details><details class="iq"><summary><span>How do you test a FastAPI app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With <code>TestClient</code> or httpx, replacing dependencies through <code>dependency_overrides</code>, and a test database that's rolled back after each test.</p></div></details><details class="iq"><summary><span>What does <code>parametrize</code> do?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It runs one test with several inputs and reports each separately, so a table of cases replaces copied tests.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Python mock interview with your voice.</p><a class="cta" href="../python-mock-interview/" data-mock="python">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Plain <code>assert</code> and small tests.</li><li>Fixtures prepare and clean up with <code>yield</code>.</li><li>Patch where the name is used.</li><li>Use specs for mocks.</li><li>Coverage finds gaps, not quality.</li></ol></div></div></section><nav class="pnav"><a href="../py-db/"><span>Previous lesson</span><b>Databases with SQLAlchemy and the Django ORM</b></a><a href="../py-prod/"><span>Next lesson</span><b>Packaging, Celery and production</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Python</h2><ul><li><a href="../py-basics/">Names, objects and mutability</a></li><li><a href="../py-collections/">Lists, dicts, sets and comprehensions</a></li><li><a href="../py-functions/">Functions, scope and closures</a></li><li><a href="../py-errors/">Exceptions and context managers</a></li><li><a href="../py-oop/">Classes, inheritance and dataclasses</a></li><li><a href="../py-decorators/">Decorators</a></li><li><a href="../py-iter/">Iterators and generators</a></li><li><a href="../py-typing/">Type hints and Pydantic</a></li><li><a href="../py-memory/">How Python runs: bytecode, memory and speed</a></li><li><a href="../py-gil/">The GIL, threads and processes</a></li><li><a href="../py-async/">asyncio</a></li><li><a href="../py-web/">FastAPI, Django and Flask</a></li><li><a href="../py-db/">Databases with SQLAlchemy and the Django ORM</a></li><li><a href="../py-prod/">Packaging, Celery and production</a></li><li><a href="../py-output/">Predict the output: Python</a></li><li><a href="../py-machine/">Coding round: problems and patterns</a></li><li><a href="../questions-python/">Python interview questions</a></li><li><a href="../quiz-python/">Python quiz</a></li><li><a href="../cards-python/">Python flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to Automate: Test Pyramid, ROI and Metrics</title>
+<meta name="description" content="Decide what to automate and at which level, plan pipelines and reports, calculate the benefit, and read coverage correctly.">
+<link rel="canonical" href="__SITE_URL__fw-strategy/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="fw-strategy">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="What to Automate: Test Pyramid, ROI and Metrics">
+<meta property="og:description" content="Decide what to automate and at which level, plan pipelines and reports, calculate the benefit, and read coverage correctly.">
+<meta property="og:url" content="__SITE_URL__fw-strategy/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What to Automate: Test Pyramid, ROI and Metrics">
+<meta name="twitter:description" content="Decide what to automate and at which level, plan pipelines and reports, calculate the benefit, and read coverage correctly.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Test Automation Frameworks","item":"__SITE_URL__test-frameworks/"},{"@type":"ListItem","position":4,"name":"What to automate, and proving its value","item":"__SITE_URL__fw-strategy/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"What to automate, and proving its value","description":"Decide what to automate and at which level, plan pipelines and reports, calculate the benefit, and read coverage correctly.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__fw-strategy/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#7858e2">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../test-frameworks/">Test Automation Frameworks</a><span>/</span><span>Language and strategy</span></nav><h1>What to automate, and proving its value</h1><p class="lmeta"><span>Lesson 5 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Leads are asked less about locators and more about decisions: "What do you automate first? How do you show that it was worth it?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Automation is a <b>washing machine</b>. Great for the weekly laundry, pointless for one sock, and the silk shirt is better done by hand.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>What to automate</h3>
+<div class="tbl"><table><thead><tr><th>Yes</th><th>No</th></tr></thead><tbody><tr><td>Runs often (regression, smoke)</td><td>Runs once</td></tr><tr><td>Stable functions</td><td>Changes every week</td></tr><tr><td>Important for money or safety</td><td>Nobody misses it</td></tr><tr><td>Many data sets</td><td>Judging looks and feeling</td></tr><tr><td>Boring and error-prone by hand</td><td>Exploring something new</td></tr></tbody></table></div>
+<h3>At which level?</h3>
+<p>The <b>pyramid</b>: many unit tests, fewer at API level, few through the browser. Ask for each test: "What's the <b>lowest</b> level where I can find this error?" Twenty rules for discounts belong in unit tests, and one way through the checkout in the browser.</p>
+<p>An <b>ice cream cone</b> is the opposite: nearly everything through the browser or by hand. It's slow, expensive and unreliable.</p>
+<h3>In the pipeline</h3>
+<div class="tbl"><table><thead><tr><th>When</th><th>What</th><th>Time</th></tr></thead><tbody><tr><td>Pull request</td><td>Unit, API, some smoke tests</td><td>Under 10 minutes</td></tr><tr><td>After the merge</td><td>Full API tests, important ways in the browser</td><td>30 minutes</td></tr><tr><td>At night</td><td>All browsers, long tests</td><td>Hours</td></tr><tr><td>After the release</td><td>Smoke in production</td><td>2 minutes</td></tr></tbody></table></div>
+<h3>Reports that are read</h3>
+<p>Allure or the HTML report shows steps, pictures and history. More important: <b>who</b> gets <b>what</b>? Developers get the failure with a trace directly at the pull request. The manager gets a trend once a week.</p>
+<h3>Is it worth it?</h3>
+<pre><code>benefit = runs × (minutes by hand − minutes to look at results)
+costs   = building + maintenance</code></pre>
+<p>Example: regression takes 3 people 2 days for each release, with 24 releases a year. That's 144 days. But the greatest benefit isn't saved time: it's that you can release <b>every day</b>.</p>
+<h3>Good numbers</h3>
+<ul><li>Time from commit to result</li><li>Share of flaky tests (under 1%)</li><li>Escaped bugs per release</li><li>Share of real bugs among the red tests</li></ul>
+<p>"80% automated" says little. 80% of what?</p>
+<h3>Code coverage</h3>
+<p>It shows what was <b>not</b> run. 90% doesn't mean good tests, because a test without an assertion also counts. <b>Mutation testing</b> changes the code on purpose and checks whether a test notices.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Automating all old manual cases one to one</b><p>Many are outdated or fit better at a lower level.</p></div><div class="pit"><b>Automation as a separate team that comes two sprints later</b><p>The feedback arrives too late. It belongs to the story.</p></div><div class="pit"><b>A goal such as "1,000 tests"</b><p>You get 1,000 tests and no confidence.</p></div><div class="pit"><b>Forgetting the maintenance</b><p>Plan about a fifth of the time for it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What do you automate first?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Smoke tests of the most important ways, then stable regression with high risk and many repetitions.</p></div></details><details class="iq"><summary><span>What shouldn't be automated?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>One-time checks, things that change constantly, usability and exploring.</p></div></details><details class="iq"><summary><span>What is the test pyramid?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Many fast unit tests, fewer integration and API tests, and few through the browser. So feedback is fast and reliable.</p></div></details><details class="iq"><summary><span>How do you show the benefit?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Saved time, faster releases, fewer escaped bugs, compared with the costs of building and maintaining.</p></div></details><details class="iq"><summary><span>Does 100% code coverage mean no bugs?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>No. It only means every line was run, not that the result was checked or that requirements aren't missing.</p></div></details><details class="iq"><summary><span>How do you choose a tool?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>By product, team skills, browsers, integration in CI and maintenance. I try two with the same five tests.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Test Automation Frameworks mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="test-frameworks">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Often, stable, important.</li><li>As low as possible.</li><li>Feedback in under ten minutes.</li><li>Measure confidence, not the number.</li></ol></div></div></section><nav class="pnav"><a href="../fw-java/"><span>Previous lesson</span><b>Java and Python for automation engineers</b></a><a href="../quiz-test-frameworks/"><span>Last lesson done</span><b>Take the Test Automation Frameworks quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Test Automation Frameworks</h2><ul><li><a href="../fw-design/">Page objects and framework design</a></li><li><a href="../fw-bdd/">BDD with Cucumber</a></li><li><a href="../fw-data/">Test data and environments</a></li><li><a href="../fw-java/">Java and Python for automation engineers</a></li><li><a href="../questions-test-frameworks/">Test Automation Frameworks interview questions</a></li><li><a href="../quiz-test-frameworks/">Test Automation Frameworks quiz</a></li><li><a href="../cards-test-frameworks/">Test Automation Frameworks flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

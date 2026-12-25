@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Find Time and Space Complexity of Code</title>
+<meta name="description" content="Work out the time and space complexity of real code: loops, nested loops that are still O(n), amortized cost, recursion and the call stack.">
+<link rel="canonical" href="__SITE_URL__al-complexity/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-complexity">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="How to Find Time and Space Complexity of Code">
+<meta property="og:description" content="Work out the time and space complexity of real code: loops, nested loops that are still O(n), amortized cost, recursion and the call stack.">
+<meta property="og:url" content="__SITE_URL__al-complexity/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Find Time and Space Complexity of Code">
+<meta name="twitter:description" content="Work out the time and space complexity of real code: loops, nested loops that are still O(n), amortized cost, recursion and the call stack.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"DSA Foundations","item":"__SITE_URL__dsa-basics/"},{"@type":"ListItem","position":4,"name":"Finding the complexity of real code","item":"__SITE_URL__al-complexity/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Finding the complexity of real code","description":"Work out the time and space complexity of real code: loops, nested loops that are still O(n), amortized cost, recursion and the call stack.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__al-complexity/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b5fd6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dsa-basics/">DSA Foundations</a><span>/</span><span>Before you code</span></nav><h1>Finding the complexity of real code</h1><p class="lmeta"><span>Lesson 3 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What's the time complexity?" comes after almost every solution you write. Reading it off a table isn't enough. You need to look at your own loops and calls, and explain where the number comes from.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Count <b>how many times the busiest line runs</b>. Picture a lap counter next to that line. Everything else is small change.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Three rules</h3>
+<ol><li>Work that happens one after another is <b>added</b>: O(n) + O(n) is O(n).</li><li>Work inside other work is <b>multiplied</b>: a loop of m inside a loop of n is O(n·m).</li><li>Keep the largest part, and drop constants.</li></ol>
+<h3>Loops</h3>
+<pre><code>for (let i = 0; i &lt; n; i++) { }             // n times: O(n)
+for (let i = 0; i &lt; n; i += 2) { }          // n / 2 times: still O(n)
+for (let i = 1; i &lt; n; i *= 2) { }          // doubles: O(log n)
+
+for (let i = 0; i &lt; n; i++)
+  for (let j = i + 1; j &lt; n; j++) { }       // n(n-1)/2 times: O(n²)
+
+for (let i = 0; i &lt; n; i++)
+  for (let j = 1; j &lt; n; j *= 2) { }        // n times log n: O(n log n)</code></pre>
+<h3>A loop inside a loop isn't always O(n²)</h3>
+<pre><code>let left = 0;
+for (let right = 0; right &lt; n; right++) {
+  while (tooBig()) left++;                  // left only ever moves forward
+}</code></pre>
+<p><code>left</code> moves at most n times over the <b>whole</b> run, not n times for each <code>right</code>. The total is at most 2n steps, so it's O(n). Every sliding window relies on this.</p>
+<h3>Amortized cost</h3>
+<p>An array that runs out of room is copied to a larger one. That single <code>push</code> costs O(n), but it happens rarely, because the room usually grows by a constant factor. Spread over all the pushes, each one is O(1). This average over a series of operations is called <b>amortized</b>.</p>
+<h3>Recursion</h3>
+<p>Multiply the number of calls by the work in each call.</p>
+<div class="tbl"><table><thead><tr><th>Shape</th><th>Calls</th><th>Example</th><th>Total</th></tr></thead><tbody><tr><td>One call on n - 1</td><td>n</td><td>Factorial</td><td>O(n)</td></tr><tr><td>One call on n / 2</td><td>log n</td><td>Binary search</td><td>O(log n)</td></tr><tr><td>Two calls on n / 2, plus O(n) work</td><td>log n levels of n work</td><td>Merge sort</td><td>O(n log n)</td></tr><tr><td>Two calls on n - 1</td><td>about 2ⁿ</td><td>All subsets</td><td>O(2ⁿ)</td></tr></tbody></table></div>
+<h3>Space</h3>
+<p>Count the extra memory that grows with the input: new arrays, maps, and the <b>call stack</b>. A recursion that goes n levels deep uses O(n) space, even if it creates no arrays. Interviewers normally leave out the space for the answer itself, but say which one you mean.</p>
+<h3>Best, average and worst case</h3>
+<p>A hash map lookup is O(1) on average and O(n) in the worst case, when many keys collide. Quick sort is O(n log n) on average and O(n²) at worst. If you give one number, name the case.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Counting nested loops only</b><p><code>for</code> with <code>includes</code> inside is also two loops. Look inside the methods you call.</p></div><div class="pit"><b>Calling every nested loop O(n²)</b><p>If the inner pointer never goes back, the total is O(n).</p></div><div class="pit"><b>Using one n for two inputs</b><p>Two arrays of different sizes give O(n + m) or O(n·m).</p></div><div class="pit"><b>Forgetting the call stack</b><p>Recursion of depth n needs O(n) space.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why is a sliding window O(n), although it has a loop inside a loop?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Both pointers only move forward. The right one moves n times and the left one at most n times over the whole run, so there are at most 2n moves in total.</p></div></details><details class="iq"><summary><span>What does amortized O(1) mean?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The average cost over a series of operations is constant, even if a single one is expensive. Pushing to a dynamic array is the usual example: a rare copy costs O(n), but it's paid for by the many cheap pushes before it.</p></div></details><details class="iq"><summary><span>What's the complexity of a loop where i doubles each time?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>O(log n), because i reaches n after about log₂ n doublings. The same idea makes binary search O(log n), since each step halves what's left.</p></div></details><details class="iq"><summary><span>How do you find the complexity of a recursive function?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I multiply the number of calls by the work per call, usually by drawing the call tree. Merge sort has log n levels with n work on each, so it's O(n log n). Its space is the depth of the stack plus any arrays it creates.</p></div></details><details class="iq"><summary><span>Is O(2n) different from O(n)?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>No. Big-O drops constant factors, because it describes growth. In practice the factor still affects the real running time, so it can matter when two solutions have the same complexity.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a DSA Foundations mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dsa-basics">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Add steps that follow each other, multiply steps that are nested.</li><li>Doubling or halving gives O(log n).</li><li>Two pointers that only move forward are O(n) together.</li><li>Count the call stack as space.</li><li>Name the case: average or worst.</li></ol></div></div></section><nav class="pnav"><a href="../ir-complexity/"><span>Previous lesson</span><b>Big-O notation: how fast is your code?</b></a><a href="../al-structures/"><span>Next lesson</span><b>Choosing the right data structure</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in DSA Foundations</h2><ul><li><a href="../al-approach/">How to solve a DSA problem in an interview</a></li><li><a href="../ir-complexity/">Big-O notation: how fast is your code?</a></li><li><a href="../al-structures/">Choosing the right data structure</a></li><li><a href="../al-recursion/">Recursion: base case, call stack and memoization</a></li><li><a href="../ir-patterns/">Coding patterns: hash map, two pointers, sliding window, stack</a></li><li><a href="../questions-dsa-basics/">DSA Foundations interview questions</a></li><li><a href="../quiz-dsa-basics/">DSA Foundations quiz</a></li><li><a href="../cards-dsa-basics/">DSA Foundations flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Sort and Quickselect: Kth Largest Explained</title>
+<meta name="description" content="Quick sort and quickselect: partition with a visual, random pivots, the O(n²) worst case, kth largest in O(n) on average, and merge sort compared.">
+<link rel="canonical" href="__SITE_URL__al-quick/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-quick">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Quick Sort and Quickselect: Kth Largest Explained">
+<meta property="og:description" content="Quick sort and quickselect: partition with a visual, random pivots, the O(n²) worst case, kth largest in O(n) on average, and merge sort compared.">
+<meta property="og:url" content="__SITE_URL__al-quick/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quick Sort and Quickselect: Kth Largest Explained">
+<meta name="twitter:description" content="Quick sort and quickselect: partition with a visual, random pivots, the O(n²) worst case, kth largest in O(n) on average, and merge sort compared.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Searching and Sorting","item":"__SITE_URL__search-sort/"},{"@type":"ListItem","position":4,"name":"Quick sort and quickselect","item":"__SITE_URL__al-quick/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Quick sort and quickselect","description":"Quick sort and quickselect: partition with a visual, random pivots, the O(n²) worst case, kth largest in O(n) on average, and merge sort compared.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__al-quick/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0a7a63">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../search-sort/">Searching and Sorting</a><span>/</span><span>Sorting</span></nav><h1>Quick sort and quickselect</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Quick sort is the usual comparison with merge sort. Its partition step also gives you quickselect, which finds the kth largest item without sorting everything. That's a very common question.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>You're lining up a class by height. You pick one student and say: <b>shorter ones to the left, taller ones to the right</b>. That student is now in the right place for good. Then you do the same with each side.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Partition</h3>
+<p>Choose a <b>pivot</b>, and move everything smaller to its left:</p>
+<pre><code>function partition(a, lo, hi) {
+  const r = lo + Math.floor(Math.random() * (hi - lo + 1));
+  [a[r], a[hi]] = [a[hi], a[r]];            // random pivot, moved to the end
+  let write = lo;
+  for (let i = lo; i &lt; hi; i++) {
+    if (a[i] &lt; a[hi]) {
+      [a[i], a[write]] = [a[write], a[i]];
+      write++;
+    }
+  }
+  [a[write], a[hi]] = [a[hi], a[write]];
+  return write;                             // the pivot's final place
+}</code></pre>
+<p>It's the read and write pointer from the in-place lesson.</p>
+<h3>Quick sort</h3>
+<pre><code>function quickSort(a, lo = 0, hi = a.length - 1) {
+  if (lo &gt;= hi) return a;
+  const p = partition(a, lo, hi);
+  quickSort(a, lo, p - 1);
+  quickSort(a, p + 1, hi);
+  return a;
+}</code></pre>
+<h3>Why random?</h3>
+<p>If the pivot is always the smallest or largest item, one side is empty and the other has n - 1 items. That gives n levels and O(n²). With "last item as pivot", this happens on an array that's <b>already sorted</b>, which is common in real data. A random pivot makes it very unlikely.</p>
+<p>Many equal items cause the same problem with this partition. Splitting into three groups (smaller, equal, larger) solves it.</p>
+<h3>Quickselect: the kth largest</h3>
+<p>After a partition you know the pivot's final position. If that's the position you want, you're done. If not, continue on <b>one side only</b>:</p>
+<pre><code>function kthLargest(a, k) {
+  const want = a.length - k;                // its index in sorted order
+  let lo = 0, hi = a.length - 1;
+  while (true) {
+    const p = partition(a, lo, hi);
+    if (p === want) return a[p];
+    if (p &lt; want) lo = p + 1; else hi = p - 1;
+  }
+}</code></pre>
+<p>On average that's n + n/2 + n/4 + …, which is less than 2n, so O(n). The worst case is O(n²).</p>
+<h3>Quick sort or merge sort?</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Quick sort</th><th>Merge sort</th></tr></thead><tbody><tr><td>Average time</td><td>O(n log n)</td><td>O(n log n)</td></tr><tr><td>Worst time</td><td>O(n²)</td><td>O(n log n)</td></tr><tr><td>Extra space</td><td>O(log n) for the stack, on average</td><td>O(n)</td></tr><tr><td>Stable</td><td>No</td><td>Yes</td></tr><tr><td>In practice</td><td>Often faster in memory</td><td>Predictable, good for lists and files</td></tr></tbody></table></div></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Always using the first or last item as pivot</b><p>Sorted input then takes O(n²). Choose at random.</p></div><div class="pit"><b>Including the pivot in the recursion</b><p>It's already in place. Use p - 1 and p + 1, or the recursion may never end.</p></div><div class="pit"><b>Mixing up kth largest and its index</b><p>The kth largest has index n - k in ascending order.</p></div><div class="pit"><b>Claiming quickselect is always O(n)</b><p>It's O(n) on average. Name the worst case as well.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does quick sort work, and what's its worst case?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It picks a pivot, puts smaller items to the left and larger ones to the right, and repeats on both sides. The average is O(n log n). If the pivot is always the smallest or largest item, it becomes O(n²). A random pivot makes that very unlikely.</p></div></details><details class="iq"><summary><span>How do you find the kth largest item?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With quickselect: partition, compare the pivot's position with n - k, and continue on one side only. That's O(n) on average. A heap of size k gives O(n log k) and suits data that keeps arriving. Sorting is the simple fallback with O(n log n).</p></div></details><details class="iq"><summary><span>Why is quickselect O(n) if quick sort is O(n log n)?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Quick sort works on both sides, so every level costs n. Quickselect continues on one side only, so the work roughly halves: n + n/2 + n/4 and so on, which adds up to less than 2n on average.</p></div></details><details class="iq"><summary><span>When would you prefer merge sort over quick sort?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When I need a stable sort, a guaranteed O(n log n), or I'm sorting a linked list or data on disk. Quick sort is often faster for arrays in memory and needs less extra space.</p></div></details><details class="iq"><summary><span>What happens to quick sort when many items are equal?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With a simple two-way partition, equal items all land on one side, so it can become O(n²) even with a random pivot. A three-way partition puts them in the middle, and they're never looked at again.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Searching and Sorting mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="search-sort">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Partition puts the pivot in its final place.</li><li>A random pivot protects you from sorted input.</li><li>Quickselect follows one side: O(n) on average.</li><li>Quick sort isn't stable, merge sort is.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-kth-largest/">Kth largest element</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-merge/"><span>Previous lesson</span><b>Merge sort</b></a><a href="../al-sorting/"><span>Next lesson</span><b>Sorting in practice: built-in sort, comparators and intervals</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Searching and Sorting</h2><ul><li><a href="../al-bsearch/">Binary search and its boundaries</a></li><li><a href="../al-bsanswer/">Binary search on rotated arrays and on the answer</a></li><li><a href="../al-merge/">Merge sort</a></li><li><a href="../al-sorting/">Sorting in practice: built-in sort, comparators and intervals</a></li><li><a href="../questions-search-sort/">Searching and Sorting interview questions</a></li><li><a href="../quiz-search-sort/">Searching and Sorting quiz</a></li><li><a href="../cards-search-sort/">Searching and Sorting flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

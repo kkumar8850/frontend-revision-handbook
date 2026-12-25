@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETL Testing SQL Queries: Reconciliation and Checks</title>
+<meta name="description" content="SQL for ETL testing: counts, EXCEPT and MINUS, transformation checks, totals by group, duplicates, orphan rows, SCD 2 checks and truncation.">
+<link rel="canonical" href="__SITE_URL__et-checks/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="et-checks">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="ETL Testing SQL Queries: Reconciliation and Checks">
+<meta property="og:description" content="SQL for ETL testing: counts, EXCEPT and MINUS, transformation checks, totals by group, duplicates, orphan rows, SCD 2 checks and truncation.">
+<meta property="og:url" content="__SITE_URL__et-checks/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ETL Testing SQL Queries: Reconciliation and Checks">
+<meta name="twitter:description" content="SQL for ETL testing: counts, EXCEPT and MINUS, transformation checks, totals by group, duplicates, orphan rows, SCD 2 checks and truncation.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"Data and ETL Testing","item":"__SITE_URL__etl-testing/"},{"@type":"ListItem","position":4,"name":"ETL checks with SQL: counts, reconciliation, duplicates and keys","item":"__SITE_URL__et-checks/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"ETL checks with SQL: counts, reconciliation, duplicates and keys","description":"SQL for ETL testing: counts, EXCEPT and MINUS, transformation checks, totals by group, duplicates, orphan rows, SCD 2 checks and truncation.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__et-checks/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#1b8036">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../etl-testing/">Data and ETL Testing</a><span>/</span><span>Basics</span></nav><h1>ETL checks with SQL: counts, reconciliation, duplicates and keys</h1><p class="lmeta"><span>Lesson 2 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Data testing interviews are mostly SQL: compare source and target, find duplicates, find orphan rows, check a transformation. These queries are the core of the job, and interviewers often ask you to write them on the spot.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Reconciliation is <b>counting cash at the end of a shift</b>. The number of notes, the total amount, and the amount for each denomination must all match the register. One check alone can hide a mistake that another reveals.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Counts</h3>
+<pre><code>SELECT COUNT(*) FROM src.orders WHERE order_date = DATE '2026-12-20';
+SELECT COUNT(*) FROM dw.fact_orders WHERE order_date_key = 20261220;</code></pre>
+<p>If they differ, find which rows are missing before anything else. Rows rejected on purpose must be in a reject table, so: source = target + rejected.</p>
+<h3>Rows missing or extra: EXCEPT / MINUS</h3>
+<pre><code>-- in the source but not in the target
+SELECT order_id FROM src.orders WHERE order_date = DATE '2026-12-20'
+EXCEPT
+SELECT order_id FROM dw.fact_orders WHERE order_date_key = 20261220;</code></pre>
+<p>Swap the two queries for rows that are in the target only. Oracle calls it <code>MINUS</code>. A <code>LEFT JOIN ... WHERE t.id IS NULL</code> does the same and works everywhere.</p>
+<h3>Values: compare after the rule</h3>
+<pre><code>SELECT s.order_id, s.amount * r.rate_to_inr AS expected, t.order_amount_inr AS actual
+FROM src.orders s
+JOIN src.fx_rates r ON r.currency = s.currency AND r.rate_date = s.order_date
+JOIN dw.fact_orders t ON t.order_id = s.order_id
+WHERE ROUND(s.amount * r.rate_to_inr, 2) &lt;&gt; t.order_amount_inr;</code></pre>
+<p>Apply the mapping rule to the source in SQL and compare with the target. Any row returned is a defect.</p>
+<h3>Totals and checksums</h3>
+<pre><code>SELECT store_id, SUM(amount), COUNT(*) FROM src.orders GROUP BY store_id;
+SELECT store_id, SUM(order_amount), COUNT(*) FROM dw.fact_orders GROUP BY store_id;</code></pre>
+<p>Totals by group show <b>where</b> a difference is. For big tables, compare a hash of each row or of each group between the two systems.</p>
+<h3>Duplicates</h3>
+<pre><code>SELECT order_id, COUNT(*)
+FROM dw.fact_orders
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;</code></pre>
+<h3>Orphans: referential integrity</h3>
+<pre><code>SELECT f.order_id, f.customer_key
+FROM dw.fact_orders f
+LEFT JOIN dw.dim_customer c ON c.customer_key = f.customer_key
+WHERE c.customer_key IS NULL;</code></pre>
+<p>Many warehouses don't enforce foreign keys, so this check matters. A common design uses a special "unknown" customer row (key <code>-1</code>) instead of missing keys, and you check that it's used, not ignored.</p>
+<h3>Nulls, formats and ranges</h3>
+<pre><code>SELECT COUNT(*) FROM dw.dim_customer WHERE email IS NULL OR email NOT LIKE '%_@_%._%';
+SELECT COUNT(*) FROM dw.fact_orders WHERE order_amount_inr &lt; 0;
+SELECT MIN(order_date_key), MAX(order_date_key) FROM dw.fact_orders;</code></pre>
+<h3>SCD 2 checks</h3>
+<pre><code>-- more than one current row for a customer
+SELECT customer_id FROM dw.dim_customer WHERE is_current = 1
+GROUP BY customer_id HAVING COUNT(*) &gt; 1;
+
+-- overlapping date ranges
+SELECT a.customer_id
+FROM dw.dim_customer a
+JOIN dw.dim_customer b
+  ON a.customer_id = b.customer_id AND a.customer_key &lt; b.customer_key
+ AND a.valid_from &lt; b.valid_to AND b.valid_from &lt; a.valid_to;</code></pre>
+<h3>Truncation and types</h3>
+<p>Compare the longest values: <code>MAX(LENGTH(name))</code> in source and target. A 120-character name loaded into a <code>VARCHAR(100)</code> column may be cut silently. Also check decimals (rounding), dates (time zones) and special characters (encoding).</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Only comparing totals</b><p>A +100 and a −100 error cancel out. Also compare by group and by row.</p></div><div class="pit"><b>Using <code>NOT IN</code> with a column that has nulls</b><p>It returns no rows at all. Use <code>NOT EXISTS</code> or a left join.</p></div><div class="pit"><b>Ignoring rejected rows</b><p>Source and target differ on purpose. Check that source = target + rejected.</p></div><div class="pit"><b>Forgetting time zones in date keys</b><p>Orders at 11:30 p.m. IST fall on the next day in UTC.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you check that all source rows reached the target?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Compare counts, then find the actual missing rows with <code>EXCEPT</code>, <code>MINUS</code> or a left join with <code>IS NULL</code>, and account for rejected rows.</p></div></details><details class="iq"><summary><span>How do you test a transformation rule?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Apply the rule from the mapping document to the source data in SQL, join with the target on the key, and return rows where the expected and actual values differ.</p></div></details><details class="iq"><summary><span>How do you find duplicates in a target table?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>GROUP BY</code> the business key with <code>HAVING COUNT(*) &gt; 1</code>.</p></div></details><details class="iq"><summary><span>How do you check referential integrity in a warehouse?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Left join the fact table to each dimension on its key and look for rows where the dimension key is null. Also check the use of an "unknown" member.</p></div></details><details class="iq"><summary><span>How do you test an SCD 2 dimension?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Check exactly one current row per key, no overlapping or gapped date ranges, the old row closed when an attribute changes, and no new row when nothing changed.</p></div></details><details class="iq"><summary><span>What is data reconciliation?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Comparing data between source and target by counts, totals by group, and row-level values or hashes, to show they agree after the load.</p></div></details><details class="iq"><summary><span>Why is <code>NOT IN</code> risky in these queries?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>If the subquery returns any null, <code>NOT IN</code> returns no rows, which hides missing data. <code>NOT EXISTS</code> or a left join is safe.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Data and ETL Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="etl-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Counts first, then the missing rows themselves.</li><li>Apply the rule to the source and compare.</li><li>Totals by group show where.</li><li>Duplicates with <code>HAVING</code>, orphans with a left join.</li><li>Check SCD 2 for one current row and no overlaps.</li></ol></div></div></section><nav class="pnav"><a href="../et-basics/"><span>Previous lesson</span><b>Data and ETL testing: what it is and what you check</b></a><a href="../et-migration/"><span>Next lesson</span><b>Testing data migrations and reports</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Data and ETL Testing</h2><ul><li><a href="../et-basics/">Data and ETL testing: what it is and what you check</a></li><li><a href="../et-migration/">Testing data migrations and reports</a></li><li><a href="../et-auto/">Automating data tests: Python, dbt and data quality tools</a></li><li><a href="../et-cases/">Data testing situations: what would you do?</a></li><li><a href="../questions-etl-testing/">Data and ETL Testing interview questions</a></li><li><a href="../quiz-etl-testing/">Data and ETL Testing quiz</a></li><li><a href="../cards-etl-testing/">Data and ETL Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

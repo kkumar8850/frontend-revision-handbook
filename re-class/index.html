@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Class Components and Lifecycle Methods</title>
+<meta name="description" content="React class components and lifecycle methods: mount, update and unmount order, componentDidMount vs useEffect, PureComponent, and migrating to hooks.">
+<link rel="canonical" href="__SITE_URL__re-class/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="re-class">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="React Class Components and Lifecycle Methods">
+<meta property="og:description" content="React class components and lifecycle methods: mount, update and unmount order, componentDidMount vs useEffect, PureComponent, and migrating to hooks.">
+<meta property="og:url" content="__SITE_URL__re-class/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React Class Components and Lifecycle Methods">
+<meta name="twitter:description" content="React class components and lifecycle methods: mount, update and unmount order, componentDidMount vs useEffect, PureComponent, and migrating to hooks.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"React","item":"__SITE_URL__react/"},{"@type":"ListItem","position":4,"name":"Class components and lifecycle methods","item":"__SITE_URL__re-class/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Class components and lifecycle methods","description":"React class components and lifecycle methods: mount, update and unmount order, componentDidMount vs useEffect, PureComponent, and migrating to hooks.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__re-class/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#097a9f">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../react/">React</a><span>/</span><span>Fundamentals</span></nav><h1>Class components and lifecycle methods</h1><p class="lmeta"><span>Lesson 5 of 35</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>New code uses functions and hooks, but many companies still run large class-based codebases. Interviewers use lifecycle questions to check whether you understand mounting, updating and unmounting, and whether you can migrate a class safely. Error boundaries also still need a class.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A class component is an <b>employee with a job contract</b>: there's a joining day (mount), normal working days (updates) and a leaving day (unmount), with something to do on each. A function component with effects is more like a <b>standing instruction</b>: "keep this connection in step with roomId". It doesn't care which day it is.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>class Chat extends React.Component {
+  state = { messages: [] };
+
+  componentDidMount() {
+    this.connect(this.props.roomId);
+  }
+  componentDidUpdate(prevProps) {
+    if (prevProps.roomId !== this.props.roomId) {   // always compare, or you can loop forever
+      this.disconnect();
+      this.connect(this.props.roomId);
+    }
+  }
+  componentWillUnmount() {
+    this.disconnect();
+  }
+  handleSend = text =&gt; {                            // arrow field keeps `this`
+    this.setState(prev =&gt; ({ messages: [...prev.messages, text] }));
+  };
+  render() {
+    return &lt;Messages items={this.state.messages} onSend={this.handleSend} /&gt;;
+  }
+}</code></pre>
+<h3>The order of calls</h3>
+<div class="tbl"><table><thead><tr><th>Phase</th><th>Methods, in order</th></tr></thead><tbody><tr><td>Mount</td><td><code>constructor</code>, <code>static getDerivedStateFromProps</code>, <code>render</code>, <code>componentDidMount</code></td></tr><tr><td>Update</td><td><code>getDerivedStateFromProps</code>, <code>shouldComponentUpdate</code>, <code>render</code>, <code>getSnapshotBeforeUpdate</code>, <code>componentDidUpdate</code></td></tr><tr><td>Unmount</td><td><code>componentWillUnmount</code></td></tr><tr><td>Error</td><td><code>static getDerivedStateFromError</code>, <code>componentDidCatch</code></td></tr></tbody></table></div>
+<p>When parent and child mount together, the child's <code>componentDidMount</code> runs <b>before</b> the parent's.</p>
+<h3>The same thing with hooks</h3>
+<div class="tbl"><table><thead><tr><th>Class</th><th>Function</th></tr></thead><tbody><tr><td><code>this.state</code>, <code>setState</code></td><td><code>useState</code>, <code>useReducer</code></td></tr><tr><td><code>componentDidMount</code> and <code>componentWillUnmount</code></td><td><code>useEffect</code> with a cleanup</td></tr><tr><td><code>componentDidUpdate</code></td><td><code>useEffect</code> with dependencies</td></tr><tr><td><code>shouldComponentUpdate</code>, <code>PureComponent</code></td><td><code>React.memo</code></td></tr><tr><td><code>getSnapshotBeforeUpdate</code></td><td>No direct equivalent; <code>useLayoutEffect</code> covers most cases</td></tr><tr><td>Instance fields</td><td><code>useRef</code></td></tr><tr><td><code>componentDidCatch</code></td><td>None: still needs a class or a library</td></tr></tbody></table></div>
+<p>The mapping isn't exact. <code>componentDidMount</code> runs before the browser paints, like <code>useLayoutEffect</code>. <code>useEffect</code> normally runs after. The whole example above becomes one effect:</p>
+<pre><code>useEffect(() =&gt; {
+  connect(roomId);
+  return () =&gt; disconnect(roomId);
+}, [roomId]);</code></pre>
+<p>Connecting and disconnecting now sit together, and a changed <code>roomId</code> is handled without a comparison. That grouping is the main reason hooks replaced lifecycle methods.</p>
+<h3>setState compared with useState</h3>
+<ul><li><code>this.setState</code> <b>merges</b> the object you pass into the state. The <code>useState</code> setter <b>replaces</b> the value.</li><li>Both are batched, so reading <code>this.state</code> right after still gives the old value.</li><li><code>setState</code> takes a second argument, a callback that runs after the update. With hooks, use an effect.</li></ul>
+<h3>A captured-value difference</h3>
+<p>In a class, <code>this.props</code> always points to the latest props. In a function, each render keeps its own. After a 3-second delay, a class handler may therefore show the <b>new</b> user's name, while a function shows the one you clicked on.</p>
+<h3>Legacy methods</h3>
+<p><code>componentWillMount</code>, <code>componentWillReceiveProps</code> and <code>componentWillUpdate</code> are unsafe with concurrent rendering, because the render phase may run more than once. They have an <code>UNSAFE_</code> prefix. Move the work to <code>componentDidMount</code>, <code>componentDidUpdate</code> or a <code>key</code>.</p></div><p class="viz-s">This lesson includes an interactive visual. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>setState in componentDidUpdate without a condition</b><p>It updates, which calls componentDidUpdate again, forever. Compare previous props or state first.</p></div><div class="pit"><b>Losing this in handlers</b><p><code>onClick={this.save}</code> calls the method without its object. Use an arrow field or bind in the constructor.</p></div><div class="pit"><b>Thinking in lifecycles while writing effects</b><p>"Run on mount" leads to missing dependencies. Ask what the effect keeps in step.</p></div><div class="pit"><b>Rewriting every class at once</b><p>Classes still work. Convert when you're changing a component anyway, starting with the leaves.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What are the lifecycle phases of a class component?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Mounting (constructor, render, componentDidMount), updating (shouldComponentUpdate, render, componentDidUpdate) and unmounting (componentWillUnmount). Errors are handled by getDerivedStateFromError and componentDidCatch.</p></div></details><details class="iq"><summary><span>Is useEffect with an empty array the same as componentDidMount?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Not quite. <code>componentDidMount</code> runs synchronously before paint, and <code>useEffect</code> normally after it. The effect also sees the props and state of its own render, and Strict Mode runs it twice in development.</p></div></details><details class="iq"><summary><span>PureComponent vs Component?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>PureComponent</code> implements <code>shouldComponentUpdate</code> with a shallow comparison of props and state. It's the class version of <code>React.memo</code>, and has the same problem with new object and function references.</p></div></details><details class="iq"><summary><span>Why did hooks replace classes?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Related logic stays together instead of being split across lifecycle methods, stateful logic can be shared through custom hooks without wrapper components, there's no <code>this</code>, and the React Compiler can optimise functions.</p></div></details><details class="iq"><summary><span>How would you migrate a class component to a function?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Cover its behaviour with tests, turn state into <code>useState</code> or <code>useReducer</code>, group each subscription into its own effect with cleanup, replace instance fields with refs, then check places that depended on <code>this.props</code> being the latest. Keep error boundaries as classes.</p></div></details><details class="iq"><summary><span>In what order do componentDidMount calls run for parent and child?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Child first, then parent. React finishes the children before completing the parent. <code>useEffect</code> follows the same order.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a React mock interview with your voice.</p><a class="cta" href="../react-mock-interview/" data-mock="react">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Mount, update, unmount, plus error handling.</li><li>One effect with cleanup replaces three lifecycle methods.</li><li><code>setState</code> merges and the <code>useState</code> setter replaces.</li><li>Always compare before calling setState in componentDidUpdate.</li><li>Error boundaries are the remaining reason to write a class.</li></ol></div></div></section><nav class="pnav"><a href="../re-keys/"><span>Previous lesson</span><b>Reconciliation and keys</b></a><a href="../re-hooks/"><span>Next lesson</span><b>Hooks under the hood</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in React</h2><ul><li><a href="../re-jsx/">JSX and the component model</a></li><li><a href="../re-phases/">Render and commit</a></li><li><a href="../re-state/">State updates and batching</a></li><li><a href="../re-keys/">Reconciliation and keys</a></li><li><a href="../re-hooks/">Hooks under the hood</a></li><li><a href="../re-effects/">Effects in depth (and when you don’t need one)</a></li><li><a href="../re-refs/">Refs, DOM access and portals</a></li><li><a href="../re-context/">Context in depth</a></li><li><a href="../re-morehooks/">Hooks reference</a></li><li><a href="../re-customhooks/">Designing custom hooks</a></li><li><a href="../re-fiber/">Fiber, the reconciler and the scheduler</a></li><li><a href="../re-rerender/">Why components re-render</a></li><li><a href="../re-perf/">React performance toolkit</a></li><li><a href="../re-suspense/">Suspense and code splitting in depth</a></li><li><a href="../re-patterns/">Component patterns</a></li><li><a href="../re-statemgmt/">State management libraries</a></li><li><a href="../re-redux/">Redux Toolkit in depth</a></li><li><a href="../re-query/">TanStack Query in depth</a></li><li><a href="../re-router/">Routing with React Router</a></li><li><a href="../re-ts/">TypeScript with React</a></li><li><a href="../re-concurrent/">Concurrent React and Suspense</a></li><li><a href="../re-errors/">Error boundaries</a></li><li><a href="../re-forms/">Forms in React</a></li><li><a href="../re-data/">Data fetching patterns</a></li><li><a href="../re-react19/">React 19 and the React Compiler</a></li><li><a href="../re-new/">What's new: React 19.2 and 19.3</a></li><li><a href="../re-rsc/">SSR, hydration and Server Components</a></li><li><a href="../re-next/">Next.js App Router essentials</a></li><li><a href="../re-testing/">Testing React applications</a></li><li><a href="../re-a11y/">Accessibility in React</a></li><li><a href="../re-security/">Security in React apps</a></li><li><a href="../re-output/">Predict the output: React snippets</a></li><li><a href="../re-machine/">Machine coding round: approach and practice</a></li><li><a href="../re-solved/">Solved machine coding: search, infinite scroll and modal</a></li><li><a href="../questions-react/">React interview questions</a></li><li><a href="../quiz-react/">React quiz</a></li><li><a href="../cards-react/">React flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

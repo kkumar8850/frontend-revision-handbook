@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Flashcards: 24 Quick Revision Cards</title>
+<meta name="description" content="Revise Docker with 24 flashcards: quick cards on images, layers, networks, volumes, Compose, security and common errors.">
+<link rel="canonical" href="__SITE_URL__cards-docker/">
+<meta name="robots" content="noindex, follow">
+<meta name="route" content="cards-docker">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Docker Flashcards: 24 Quick Revision Cards">
+<meta property="og:description" content="Revise Docker with 24 flashcards: quick cards on images, layers, networks, volumes, Compose, security and common errors.">
+<meta property="og:url" content="__SITE_URL__cards-docker/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docker Flashcards: 24 Quick Revision Cards">
+<meta name="twitter:description" content="Revise Docker with 24 flashcards: quick cards on images, layers, networks, volumes, Compose, security and common errors.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"__SITE_URL__docker/"},{"@type":"ListItem","position":4,"name":"Flashcards","item":"__SITE_URL__cards-docker/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0175bc">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../docker/">Docker</a><span>/</span><span>Flashcards</span></nav><h1>Docker flashcards</h1></header><section class="band"><div class="wrap"><dl><dt><b>Limits the view of a container</b></dt><dd>Namespaces</dd><dt><b>Limits CPU and memory</b></dt><dd>Cgroups</dd><dt><b>Standard for container images</b></dt><dd>OCI</dd><dt><b>Files that stay out of the build</b></dt><dd><code>.dockerignore</code></dd><dt><b>Only documentation, opens nothing</b></dt><dd><code>EXPOSE</code></dd><dt><b>Secret for one build step</b></dt><dd><code>RUN --mount=type=secret</code></dd><dt><b>Host port 8080 to container port 3000</b></dt><dd><code>-p 8080:3000</code></dd><dt><b>Shell in a running container</b></dt><dd><code>docker exec -it name sh</code></dd><dt><b>Mount your code during development</b></dt><dd>Bind mount</dd><dt><b>Start and wait until everything is healthy</b></dt><dd><code>docker compose up -d --wait</code></dd><dt><b>Service that starts only when asked for</b></dt><dd><code>profiles</code></dd><dt><b>Sync code into a running container</b></dt><dd><code>docker compose watch</code></dd><dt><b>Tag that can't be overwritten</b></dt><dd>Immutable tag</dd><dt><b>Build for amd64 and arm64</b></dt><dd><code>docker buildx build --platform …</code></dd><dt><b>Local copy of a foreign registry</b></dt><dd>Pull-through cache</dd><dt><b>List of everything in an image</b></dt><dd>SBOM</dd><dt><b>Take away all special rights</b></dt><dd><code>--cap-drop ALL</code></dd><dt><b>C library in Alpine</b></dt><dd>musl</dd><dt><b>Show every layer of an image</b></dt><dd><code>docker history</code></dd><dt><b>Logs from Python immediately</b></dt><dd><code>PYTHONUNBUFFERED=1</code></dd><dt><b>Order of a review</b></dt><dd>Security, correctness, speed, size</dd><dt><b>128 + 9</b></dt><dd>137, killed</dd><dt><b>Small init process for PID 1</b></dt><dd><code>docker run --init</code></dd><dt><b>"exec format error"</b></dt><dd>Wrong CPU architecture</dd></dl></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Docker</h2><ul><li><a href="../dk-what/">Containers, images and virtual machines</a></li><li><a href="../dk-file/">Writing a good Dockerfile</a></li><li><a href="../dk-run/">Networks, volumes and running containers</a></li><li><a href="../dk-compose/">Docker Compose</a></li><li><a href="../dk-registry/">Registries, tags and images for several platforms</a></li><li><a href="../dk-secure/">Small and secure images</a></li><li><a href="../dk-review/">Review this Dockerfile</a></li><li><a href="../dk-trouble/">Docker problems and exit codes</a></li><li><a href="../questions-docker/">Docker interview questions</a></li><li><a href="../quiz-docker/">Docker quiz</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

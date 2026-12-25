@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse a linked list in JavaScript and Python: DSA Problem</title>
+<meta name="description" content="Reverse a singly linked list in place with prev, cur and next pointers, in O(n) time and O(1) space. Solve it in JavaScript or Python with tests.">
+<link rel="canonical" href="__SITE_URL__practice-dsa-reverse-list/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="practice-dsa-reverse-list">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Reverse a linked list in JavaScript and Python: DSA Problem">
+<meta property="og:description" content="Reverse a singly linked list in place with prev, cur and next pointers, in O(n) time and O(1) space. Solve it in JavaScript or Python with tests.">
+<meta property="og:url" content="__SITE_URL__practice-dsa-reverse-list/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reverse a linked list in JavaScript and Python: DSA Problem">
+<meta name="twitter:description" content="Reverse a singly linked list in place with prev, cur and next pointers, in O(n) time and O(1) space. Solve it in JavaScript or Python with tests.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA and coding problems","item":"__SITE_URL__practice-problems/"},{"@type":"ListItem","position":3,"name":"Reverse a linked list","item":"__SITE_URL__practice-dsa-reverse-list/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Reverse a linked list","description":"Reverse a singly linked list in place with prev, cur and next pointers, in O(n) time and O(1) space. Solve it in JavaScript or Python with tests.","learningResourceType":"Practice problem","programmingLanguage":["JavaScript","Python"],"inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__practice-dsa-reverse-list/"}]</script>
+</head>
+<body data-page="code">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../practice-problems/">Coding problems</a><span>/</span><span>DSA: linked lists, stacks and queues</span></nav><h1>Reverse a linked list</h1><p class="cx-meta"><span class="cx-lang cx-js">JavaScript</span><span class="cx-lang cx-py">Python</span><span class="cx-lv cx-lv-e">Easy</span></p></header>
+  <div class="cx" data-pr="reverse-list"><div class="cx-q"><div class="prose"><p>You get the <code>head</code> of a singly linked list. Reverse the list and return the new head.</p>
+<pre>1 → 2 → 3 → 4 → 5  ->  5 → 4 → 3 → 2 → 1
+1 → 2              ->  2 → 1
+(empty)            ->  (empty)</pre>
+<p>The tests show a list as an array of its values. Aim for O(n) time and O(1) extra space, and change the links instead of making new nodes. The list can have up to 100,000 nodes, so a recursive solution may run out of stack.</p><p class="cx-two">Solve it in JavaScript (<code>reverseList</code>) or Python (<code>reverse_list</code>). Choose the language above the editor.</p></div>
+  <div class="viz pv" data-viz="pv-reverse-list"><p class="viz-t">Watch three friends turn the arrows round</p><p class="viz-s">head = 1 → 2 → 3 → 4. Yellow lines are arrows that already point backwards.</p><details class="pv-all"><summary>Read what happens, as text</summary><ol><li>prev starts at null and cur at the head. next will hold on to the rest of the list.</li><li>Save next = cur.next, so the rest of the list isn’t lost.</li><li>Flip the arrow: 1 now points to null.</li><li>Move on: prev = 1, cur = 2. Save next = 3, then point 2 back at 1.</li><li>prev = 2, cur = 3. Save next = 4, then point 3 back at 2.</li><li>prev = 3, cur = 4. next is null. Point 4 back at 3.</li><li>cur moves to null, so the loop stops. prev stands on 4, the new head.</li><li>Return prev. Each node was visited once with three pointers: O(n) time, O(1) space.</li></ol></details></div>
+  
+  <h2 class="lh">Example tests</h2><ul class="cx-ex"><li>1 → 2 → 3 → 4 → 5</li><li>1 → 2</li><li>Empty list</li></ul></div>
+  <div class="cx-help"><h2 class="lh">Hints</h2><div class="cx-hints"><details class="cx-hint"><summary>Hint 1</summary><p>Walk along the list and turn each arrow round. Before you change &lt;code&gt;cur.next&lt;/code&gt;, what do you need to remember?</p></details><details class="cx-hint"><summary>Hint 2</summary><p>Keep &lt;code&gt;prev&lt;/code&gt; (starts as null) and &lt;code&gt;cur&lt;/code&gt;. Save &lt;code&gt;next = cur.next&lt;/code&gt;, set &lt;code&gt;cur.next = prev&lt;/code&gt;, then move &lt;code&gt;prev&lt;/code&gt; and &lt;code&gt;cur&lt;/code&gt; one step on. Return &lt;code&gt;prev&lt;/code&gt;.</p></details></div>
+  <h2 class="lh">Solution</h2><details class="cx-sol"><summary>Show the solution</summary><p class="cx-lock" hidden>Submit your code once to open the solution. You learn more from a try that fails than from reading the answer first.</p><div class="cx-solb"><div data-sl="js"><h3>JavaScript</h3><pre><code>function reverseList(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;   // save the rest
+    cur.next = prev;         // flip the arrow
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+</code></pre></div><div data-sl="py"><h3>Python</h3><pre><code>def reverse_list(head):
+    prev, cur = None, head
+    while cur:
+        cur.next, prev, cur = prev, cur, cur.next
+    return prev
+</code></pre></div><div class="prose"><p>O(n) time and O(1) space: each node is visited once and only three pointers are kept. The recursive version (reverse the rest, then point <code>head.next.next</code> back at <code>head</code>) is also O(n) time, but it needs O(n) stack space and fails on very long lists. Copying the values into an array and writing them back works too, with O(n) extra space.</p></div></div></details>
+  <p class="cx-les">Revise the idea: <a href="../ll-basics/">Linked lists: traversal, dummy nodes and reversal</a></p></div>
+  <div class="cx-ed" id="cx-ed"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">solution.js</span></div><pre class="cx-start"><code>// class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }
+function reverseList(head) {
+  // your code
+}
+</code></pre></div><p class="viz-s">The code editor and tests load with JavaScript.</p></div></div></div>
+  <nav class="pnav" aria-label="Problem navigation"><a href="../practice-dsa-climb-stairs/"><span>Previous problem</span><b>Climbing stairs</b></a><a href="../practice-dsa-merge-two-lists/"><span>Next problem</span><b>Merge two sorted linked lists</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

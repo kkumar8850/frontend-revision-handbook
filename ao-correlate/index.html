@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Correlation and Alert Fatigue: Noise Reduction</title>
+<meta name="description" content="Cut alert fatigue: fixing alerts at the source, deduplication, suppression, grouping by time and topology, enrichment and Alertmanager rules.">
+<link rel="canonical" href="__SITE_URL__ao-correlate/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ao-correlate">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Alert Correlation and Alert Fatigue: Noise Reduction">
+<meta property="og:description" content="Cut alert fatigue: fixing alerts at the source, deduplication, suppression, grouping by time and topology, enrichment and Alertmanager rules.">
+<meta property="og:url" content="__SITE_URL__ao-correlate/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Alert Correlation and Alert Fatigue: Noise Reduction">
+<meta name="twitter:description" content="Cut alert fatigue: fixing alerts at the source, deduplication, suppression, grouping by time and topology, enrichment and Alertmanager rules.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"AIOps","item":"__SITE_URL__aiops/"},{"@type":"ListItem","position":4,"name":"Alert correlation and noise reduction","item":"__SITE_URL__ao-correlate/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Alert correlation and noise reduction","description":"Cut alert fatigue: fixing alerts at the source, deduplication, suppression, grouping by time and topology, enrichment and Alertmanager rules.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ao-correlate/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#b8430a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../aiops/">AIOps</a><span>/</span><span>From alert to cause</span></nav><h1>Alert correlation and noise reduction</h1><p class="lmeta"><span>Lesson 3 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"We get thousands of alerts a day, what do you do?" is the most common AIOps scenario. Interviewers want a layered answer: fix the alerts, then deduplicate, then correlate by time, topology and text.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Correlation is <b>sorting the post</b>. Fifty letters from the same sender about the same thing go into one envelope, and the envelope is labelled with what actually happened: "Database in Mumbai is down".</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Fix the source first</h3>
+<p>The cheapest noise reduction is better alerts:</p>
+<ul><li>Delete alerts nobody acts on. Each alert needs an owner and a runbook.</li><li>Alert on <b>symptoms</b> users feel, not on every cause.</li><li>Use SLO burn-rate alerts instead of many threshold alerts.</li><li>Send low-urgency alerts to a ticket queue, not a pager.</li></ul>
+<h3>Layers of noise reduction</h3>
+<div class="tbl"><table><thead><tr><th>Layer</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td><b>Deduplication</b></td><td>The same alert repeating becomes one, with a counter</td><td>"Disk full on db-3" 200 times becomes 1</td></tr><tr><td><b>Suppression</b></td><td>Hide alerts during maintenance or when a parent is down</td><td>No "service down" alerts while its host is rebooting</td></tr><tr><td><b>Time-based grouping</b></td><td>Alerts in the same short window</td><td>40 alerts within 2 minutes</td></tr><tr><td><b>Topology-based grouping</b></td><td>Alerts on services that depend on each other</td><td>API, checkout and cart errors all depend on one database</td></tr><tr><td><b>Text similarity</b></td><td>Alerts with similar messages</td><td>Clustering by words or embeddings</td></tr><tr><td><b>Learned patterns</b></td><td>Groups that happened together before</td><td>Same set of alerts in past incidents</td></tr></tbody></table></div>
+<p>The result is an <b>incident</b>: one item with all related alerts, a likely cause and a timeline.</p>
+<h3>Topology is the strongest signal</h3>
+<p>Time alone groups unrelated problems that happen at the same moment. Topology tells you that alerts on the checkout service and the payment database are related because checkout calls that database. Sources: service maps from traces, the CMDB, Kubernetes labels, cloud resource tags.</p>
+<h3>Enrichment</h3>
+<p>Add context to every incident so the engineer doesn't search for it:</p>
+<ul><li>Owner team and on-call person.</li><li>Recent <b>changes</b>: deploys, config, flags in the last hour.</li><li>Runbook link and similar past incidents.</li><li>Affected customers or regions.</li></ul>
+<h3>Risks</h3>
+<ul><li><b>Over-grouping</b>: two separate problems merged, so one gets ignored.</li><li><b>Under-grouping</b>: noise stays.</li><li>A wrong topology map leads to confident wrong groups.</li></ul>
+<p>Measure both, and let responders split and merge incidents. Their corrections are training data.</p>
+<h3>Alertmanager example</h3>
+<p>Even without an AIOps product you can do the basics. Prometheus Alertmanager groups by labels, waits briefly to collect related alerts, and inhibits child alerts:</p>
+<pre><code>route:
+  group_by: [cluster, service]
+  group_wait: 30s
+  group_interval: 5m
+inhibit_rules:
+  - source_matchers: [alertname="NodeDown"]
+    target_matchers: [severity="warning"]
+    equal: [node]</code></pre></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Correlating before cleaning up alerts</b><p>You group noise into bigger noise. Delete and fix bad alerts first.</p></div><div class="pit"><b>Grouping only by time</b><p>Unrelated problems get merged. Use topology.</p></div><div class="pit"><b>No change data in incidents</b><p>Engineers spend the first 20 minutes asking "what changed?".</p></div><div class="pit"><b>No way for responders to split groups</b><p>Wrong groups stay wrong, and trust in the tool drops.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How would you reduce alert fatigue for an on-call team?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Remove alerts nobody acts on, alert on user-facing symptoms and SLO burn rate, route low urgency to tickets, then deduplicate, suppress and correlate the rest into incidents with context.</p></div></details><details class="iq"><summary><span>What is alert correlation?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Grouping alerts that come from the same underlying problem into one incident, using time, topology, text similarity and past patterns.</p></div></details><details class="iq"><summary><span>What is the difference between deduplication and correlation of alerts?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Deduplication merges repeats of the same alert. Correlation groups different alerts that share a cause, such as errors in several services that depend on one database.</p></div></details><details class="iq"><summary><span>Why is topology important for alert correlation?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It shows which services depend on each other, so alerts can be grouped by real cause instead of by coincidence in time.</p></div></details><details class="iq"><summary><span>What is alert enrichment?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Adding context to an alert or incident, such as owner, recent changes, runbook links, similar past incidents and affected customers.</p></div></details><details class="iq"><summary><span>How does Prometheus Alertmanager reduce noise?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It groups alerts by labels, waits to collect related alerts before sending, repeats at intervals instead of constantly, and uses inhibition and silences to hide child alerts and maintenance.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take an AIOps mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="aiops">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Fix bad alerts before correlating.</li><li>Dedupe, suppress, then group by time and topology.</li><li>Enrich with owner, changes and runbooks.</li><li>Let responders correct the groups.</li></ol></div></div></section><nav class="pnav"><a href="../ao-anomaly/"><span>Previous lesson</span><b>Anomaly detection on metrics and logs</b></a><a href="../ao-rca/"><span>Next lesson</span><b>Root cause analysis and change correlation</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in AIOps</h2><ul><li><a href="../ao-basics/">What AIOps is and the problem it solves</a></li><li><a href="../ao-anomaly/">Anomaly detection on metrics and logs</a></li><li><a href="../ao-rca/">Root cause analysis and change correlation</a></li><li><a href="../ao-auto/">Incident automation and self-healing systems</a></li><li><a href="../questions-aiops/">AIOps interview questions</a></li><li><a href="../quiz-aiops/">AIOps quiz</a></li><li><a href="../cards-aiops/">AIOps flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

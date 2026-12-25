@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queues and Deques: Two Stacks and Sliding Window Max</title>
+<meta name="description" content="Queues and deques for interviews: why shift() is slow, BFS level by level, a queue from two stacks, circular buffers and sliding window maximum.">
+<link rel="canonical" href="__SITE_URL__sk-queue/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sk-queue">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Queues and Deques: Two Stacks and Sliding Window Max">
+<meta property="og:description" content="Queues and deques for interviews: why shift() is slow, BFS level by level, a queue from two stacks, circular buffers and sliding window maximum.">
+<meta property="og:url" content="__SITE_URL__sk-queue/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Queues and Deques: Two Stacks and Sliding Window Max">
+<meta name="twitter:description" content="Queues and deques for interviews: why shift() is slow, BFS level by level, a queue from two stacks, circular buffers and sliding window maximum.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Stacks and Queues","item":"__SITE_URL__stacks-queues/"},{"@type":"ListItem","position":4,"name":"Queues and deques: BFS, queues from stacks and window maximum","item":"__SITE_URL__sk-queue/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Queues and deques: BFS, queues from stacks and window maximum","description":"Queues and deques for interviews: why shift() is slow, BFS level by level, a queue from two stacks, circular buffers and sliding window maximum.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sk-queue/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#6f6a00">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../stacks-queues/">Stacks and Queues</a><span>/</span><span>Queues</span></nav><h1>Queues and deques: BFS, queues from stacks and window maximum</h1><p class="lmeta"><span>Lesson 3 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Queues drive breadth-first search, which is behind every "shortest path in a grid" and "level order" question. Interviewers also ask you to build a queue from two stacks, and the sliding window maximum, a hard favourite, is solved with a deque. Knowing why <code>shift()</code> is slow is a small detail that shows real experience.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A queue is the <b>line at a ticket counter</b>: people join at the back and leave from the front, first in, first out (FIFO). A deque is a line where people may also leave from the back, for example when they see that waiting is pointless.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>FIFO, and why shift() is a trap</h3>
+<p>A queue adds at the back and removes from the front. In JavaScript, <code>push</code> and <code>shift</code> look like a queue, but <code>shift()</code> removes index 0, so every other item has to move one place: O(n) per call. A loop that empties a queue of n items with <code>shift()</code> can cost O(n²). Engines sometimes optimise it, but you can't count on that.</p>
+<p>The simple fix is a <b>head index</b>: never remove anything, just move a pointer.</p>
+<pre><code>const queue = [start];
+let head = 0;
+while (head &lt; queue.length) {
+  const x = queue[head++];          // O(1), nothing moves
+  for (const next of neighbours(x)) queue.push(next);
+}</code></pre>
+<p>The used part at the front stays in memory. For a long-running queue, cut it off now and then, or use a linked list or a circular buffer.</p>
+<p>In Python, use <code>collections.deque</code>. Its <code>append</code>, <code>popleft</code>, <code>appendleft</code> and <code>pop</code> are all O(1). <code>list.pop(0)</code> moves every item, just like <code>shift()</code>.</p>
+<pre><code>from collections import deque
+
+q = deque([start])
+while q:
+    x = q.popleft()</code></pre>
+<h3>Breadth-first search, level by level</h3>
+<p>BFS visits everything one step away, then everything two steps away, and so on. That's why it finds the <b>shortest path</b> when every step costs the same. To handle one level at a time, read the queue's size before the level starts:</p>
+<pre><code>let level = [root], depth = 0;
+while (level.length) {
+  const next = [];
+  for (const node of level) {
+    if (node.left) next.push(node.left);
+    if (node.right) next.push(node.right);
+  }
+  level = next;
+  depth++;
+}</code></pre>
+<p>Swapping in a new array for each level is another way to avoid <code>shift()</code>. On a graph, mark a node as seen <b>when you add it</b> to the queue, not when you take it out, or the same node can be added many times.</p>
+<h3>A queue from two stacks</h3>
+<p>A classic design question: build a queue using only stack operations. Push new items onto an <code>in</code> stack. To remove, take from an <code>out</code> stack, and only when <code>out</code> is empty, pour everything from <code>in</code> into it. Pouring reverses the order, so the oldest item ends up on top.</p>
+<pre><code>class MyQueue {
+  #in = []; #out = [];
+  push(x) { this.#in.push(x); }
+  pop() { this.#move(); return this.#out.pop(); }
+  peek() { this.#move(); return this.#out[this.#out.length - 1]; }
+  empty() { return !this.#in.length &amp;&amp; !this.#out.length; }
+  #move() {
+    if (!this.#out.length) while (this.#in.length) this.#out.push(this.#in.pop());
+  }
+}</code></pre>
+<p>One <code>pop</code> can cost O(n) when it pours. But each item is moved from <code>in</code> to <code>out</code> <b>once</b> in its life, so n operations cost O(n) together: <b>amortised O(1)</b> per operation. The reverse question, a stack from queues, is asked less: one of push or pop then costs O(n), depending on the version.</p>
+<h3>A circular buffer</h3>
+<p>A fixed-size queue can live in an array of capacity <code>cap</code> that wraps around. Keep the index of the front and the number of items:</p>
+<pre><code>push(x) { this.a[(this.head + this.size) % this.cap] = x; this.size++; }   // check size &lt; cap first
+pop()   { const x = this.a[this.head]; this.head = (this.head + 1) % this.cap; this.size--; return x; }</code></pre>
+<p>Both are O(1), and no memory is wasted. Ring buffers are used for logs, audio and network packets, and "design a circular queue" is a common question.</p>
+<h3>Sliding window maximum with a monotonic deque</h3>
+<p>Return the maximum of every window of size k. Checking each window costs O(n·k). A heap gives O(n log n). A deque gives O(n).</p>
+<p>Keep a deque of <b>indexes</b> whose values decrease from front to back. The front is always the maximum of the current window. For each new index <code>i</code>:</p>
+<ol><li>If the front has left the window (its index is <code>i - k</code> or less), remove it from the front.</li><li>Remove from the back every index whose value is smaller than or equal to the new value. They can never be a maximum again: the new item is larger and will stay in the window longer.</li><li>Add <code>i</code> at the back.</li><li>Once the first window is complete, the front is the answer.</li></ol>
+<pre><code>function maxSlidingWindow(nums, k) {
+  const dq = [], out = [];                   // dq[head..] are indexes
+  let head = 0;
+  for (let i = 0; i &lt; nums.length; i++) {
+    if (head &lt; dq.length &amp;&amp; dq[head] &lt;= i - k) head++;                    // 1
+    while (dq.length &gt; head &amp;&amp; nums[dq[dq.length - 1]] &lt;= nums[i]) dq.pop(); // 2
+    dq.push(i);                                                           // 3
+    if (i &gt;= k - 1) out.push(nums[dq[head]]);                             // 4
+  }
+  return out;
+}</code></pre>
+<p>In Python the same steps use <code>dq.popleft()</code>, <code>dq.pop()</code> and <code>dq.append(i)</code>. Each index enters the deque once and leaves at most once, so it's O(n) time and O(k) space. It's the monotonic stack from the previous lesson with a second exit at the front.</p>
+<h3>Priority queues are heaps</h3>
+<p>A priority queue hands out the most important item first, not the oldest. Despite the name, it isn't built on a queue but on a <b>heap</b>: O(log n) to add or remove the top, O(1) to look at it. Python has <code>heapq</code> (smallest first). JavaScript has none built in, so ask whether you may assume one, or write a small one.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using shift() or pop(0) in a BFS</b><p>Each call moves every other item, so a large BFS becomes O(n²). Use a head index or a new array per level in JavaScript, and <code>collections.deque</code> in Python.</p></div><div class="pit"><b>Marking nodes as seen when they leave the queue</b><p>The same node can then be added many times before it's processed. Mark it when you add it.</p></div><div class="pit"><b>Pouring from in to out on every pop</b><p>Only pour when <code>out</code> is empty. Pouring early mixes the order and breaks the amortised O(1).</p></div><div class="pit"><b>Storing values in the window deque</b><p>You can't tell when a value has left the window. Store indexes and compare them with <code>i - k</code>.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>Why shouldn't you use array.shift() for a queue in JavaScript?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>shift()</code> removes the first item and moves every other item one place, so it's O(n). In a BFS over n items that can add up to O(n²). I use a head index that moves forward, or build a new array for each level.</p></div></details><details class="iq"><summary><span>How do you implement a queue with two stacks?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I push onto an in stack and pop from an out stack. When out is empty, I move everything from in to out, which reverses the order so the oldest item is on top. A single pop can be O(n), but each item is moved only once, so it's amortised O(1) per operation.</p></div></details><details class="iq"><summary><span>How do you find the maximum of every sliding window in O(n)?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>I keep a deque of indexes whose values decrease from front to back. For each new index, I drop the front if it has left the window, drop from the back every value that's not larger than the new one, and add the new index. The front is the window's maximum. Each index enters and leaves once, so it's O(n) time and O(k) space.</p></div></details><details class="iq"><summary><span>Why does BFS find the shortest path in an unweighted graph?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The queue hands out nodes in the order of their distance from the start: all nodes one step away, then all nodes two steps away. So the first time I reach a node, I've used the fewest steps. With weighted edges this breaks, and I'd use Dijkstra's algorithm with a priority queue.</p></div></details><details class="iq"><summary><span>How would you design a circular queue of fixed size?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I use an array of the given capacity, the index of the front and the number of items. A new item goes to (head + size) % capacity, and removing moves head forward with the same modulo. Both are O(1), and I check for full and empty with the size.</p></div></details><details class="iq"><summary><span>What's the difference between a queue, a deque and a priority queue?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A queue removes the oldest item first. A deque can add and remove at both ends in O(1). A priority queue removes the item with the highest priority and is built on a heap, with O(log n) to add or remove.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Stacks and Queues mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="stacks-queues">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>A queue is FIFO. In JavaScript use a head index, in Python <code>collections.deque</code>.</li><li>Two stacks make a queue with amortised O(1) operations.</li><li>Window maximum: a decreasing deque of indexes, O(n).</li><li>A priority queue is a heap, not a queue.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-sliding-window-max/">Sliding window maximum</a><span>JavaScript or Python · Hard</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../sk-mono/"><span>Previous lesson</span><b>Monotonic stack: next greater element and largest rectangle</b></a><a href="../quiz-stacks-queues/"><span>Last lesson done</span><b>Take the Stacks and Queues quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Stacks and Queues</h2><ul><li><a href="../sk-stack/">Stacks: brackets, min stack and expression evaluation</a></li><li><a href="../sk-mono/">Monotonic stack: next greater element and largest rectangle</a></li><li><a href="../questions-stacks-queues/">Stacks and Queues interview questions</a></li><li><a href="../quiz-stacks-queues/">Stacks and Queues quiz</a></li><li><a href="../cards-stacks-queues/">Stacks and Queues flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

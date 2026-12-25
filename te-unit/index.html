@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Testing with Vitest and Jest: Interview Guide</title>
+<meta name="description" content="Vitest interview questions with answers: Vitest vs Jest, globals and test environments, watch mode, matchers, and choosing good test cases.">
+<link rel="canonical" href="__SITE_URL__te-unit/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="te-unit">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Unit Testing with Vitest and Jest: Interview Guide">
+<meta property="og:description" content="Vitest interview questions with answers: Vitest vs Jest, globals and test environments, watch mode, matchers, and choosing good test cases.">
+<meta property="og:url" content="__SITE_URL__te-unit/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Unit Testing with Vitest and Jest: Interview Guide">
+<meta name="twitter:description" content="Vitest interview questions with answers: Vitest vs Jest, globals and test environments, watch mode, matchers, and choosing good test cases.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Frontend","item":"__SITE_URL__frontend/"},{"@type":"ListItem","position":3,"name":"Frontend Testing","item":"__SITE_URL__testing/"},{"@type":"ListItem","position":4,"name":"Unit tests with Vitest and Jest","item":"__SITE_URL__te-unit/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Unit tests with Vitest and Jest","description":"Vitest interview questions with answers: Vitest vs Jest, globals and test environments, watch mode, matchers, and choosing good test cases.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__te-unit/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/" aria-current="true">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#497e08">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../frontend/">Frontend</a><span>/</span><a href="../testing/">Frontend Testing</a><span>/</span><span>Foundations</span></nav><h1>Unit tests with Vitest and Jest</h1><p class="lmeta"><span>Lesson 2 of 8</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>Vitest is a test runner built on Vite, and its API is compatible with most of Jest: <code>describe</code>, <code>it</code> and <code>expect</code> work the same, and <code>vi</code> takes the place of <code>jest</code> for mocks. In an interview, you're usually asked to pick good test cases and the right matcher, and to explain how Vitest's setup differs from Jest's.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Interviewers may hand you a function and ask for tests. They're looking at which cases you choose, how clearly each test reads and whether your assertions would catch a real bug.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A unit test is a <b>small science experiment</b>: set up the conditions, change one thing, measure the result. If the experiment needs fifteen pieces of equipment, the thing you're testing is probably doing too much.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><div class="tbl"><table><thead><tr><th></th><th>Vitest</th><th>Jest</th></tr></thead><tbody>
+<tr><td>Config</td><td>Can share <code>vite.config</code> with the app</td><td>Its own <code>jest.config</code></td></tr>
+<tr><td>TypeScript and ES modules</td><td>Work out of the box through Vite</td><td>TypeScript through Babel or ts-jest; ES modules support is experimental</td></tr>
+<tr><td><code>describe</code>, <code>it</code>, <code>expect</code></td><td>Imported by default; <code>globals: true</code> makes them global</td><td>Global by default</td></tr>
+<tr><td>Mock helpers</td><td><code>vi.fn</code>, <code>vi.mock</code>, <code>vi.spyOn</code></td><td><code>jest.fn</code>, <code>jest.mock</code>, <code>jest.spyOn</code></td></tr>
+<tr><td>Default environment</td><td>Node</td><td>Node</td></tr>
+<tr><td>Watch mode</td><td><code>vitest</code> watches in development and runs once in CI</td><td><code>jest --watch</code></td></tr>
+</tbody></table></div><p>Vitest and Jest share nearly the same API. Vitest reuses your Vite config and handles ES modules and TypeScript directly, so it's the usual choice for new Vite projects.</p>
+<pre><code>import { describe, it, expect } from 'vitest';
+import { applyDiscount } from './price';
+
+describe('applyDiscount', () =&gt; {
+  it('takes a percentage off the price', () =&gt; {
+    const price = 200;                          // arrange
+    const result = applyDiscount(price, 10);    // act
+    expect(result).toBe(180);                   // assert
+  });
+
+  it.each([
+    [100, 0, 100],
+    [100, 100, 0],
+    [0, 50, 0],
+  ])('applyDiscount(%i, %i) is %i', (price, pct, expected) =&gt; {
+    expect(applyDiscount(price, pct)).toBe(expected);
+  });
+
+  it('rejects a percentage above 100', () =&gt; {
+    expect(() =&gt; applyDiscount(100, 120)).toThrow(/between 0 and 100/);
+  });
+});</code></pre>
+<h3>Matchers that matter</h3>
+<div class="tbl"><table><thead><tr><th>Matcher</th><th>Use</th></tr></thead><tbody><tr><td><code>toBe</code></td><td>Primitives and same reference (<code>Object.is</code>)</td></tr><tr><td><code>toEqual</code></td><td>Deep equality, ignoring undefined properties</td></tr><tr><td><code>toStrictEqual</code></td><td>Deep equality including undefined keys and class types</td></tr><tr><td><code>toBeCloseTo</code></td><td>Decimals: <code>0.1 + 0.2</code></td></tr><tr><td><code>toMatchObject</code></td><td>Only part of an object</td></tr><tr><td><code>resolves</code> / <code>rejects</code></td><td>Promises, always with <code>await</code></td></tr></tbody></table></div>
+<h3>Choosing cases</h3>
+<p>Go through this list for any function: a normal case, empty input, one item, the boundaries (0, max, just over), invalid input, duplicates, and anything that depends on the time zone or locale.</p>
+<h3>Keep tests independent</h3>
+<p>Create fresh data in each test, reset shared state in <code>beforeEach</code>, and never rely on the order in which tests run. A small factory keeps setup short:</p>
+<pre><code>const makeUser = (over = {}) =&gt; ({ id: 'u1', name: 'Asha', role: 'user', ...over });
+const admin = makeUser({ role: 'admin' });    // the test shows only what matters</code></pre>
+<h3>Snapshots</h3>
+<p>Small inline snapshots are handy for error messages or serialised output. Large component snapshots get updated without being read, so avoid them.</p><h3>Vitest setup questions</h3>
+<p><b>Do you have to import <code>describe</code>, <code>it</code> and <code>expect</code>?</b> By default, yes. Vitest's <code>globals</code> option is off, which favours explicit imports. Set <code>globals: true</code> in the config, or pass <code>--globals</code>, to use them without imports as in Jest. Some libraries, such as Testing Library's automatic cleanup, need globals turned on.</p>
+<p><b>Why do you get "document is not defined"?</b> The default environment is Node. Install <code>jsdom</code> or <code>happy-dom</code> and set <code>environment</code> in the config, or set it for one file with a comment at the top:</p>
+<pre><code>// @vitest-environment jsdom
+import { it, expect } from 'vitest';
+
+it('can use the DOM', () => {
+  document.body.innerHTML = '&lt;button&gt;Save&lt;/button&gt;';
+  expect(document.querySelector('button')?.textContent).toBe('Save');
+});</code></pre>
+<p><b><code>vitest</code> or <code>vitest run</code>?</b> <code>vitest</code> watches files and re-runs tests in development, and runs once in CI or a terminal that isn't interactive. <code>vitest run</code> always runs once and exits, which suits scripts and pre-commit hooks.</p>
+<p><b>How do you run or skip a single test?</b> <code>it.only</code> runs only the marked tests in a file, <code>it.skip</code> skips one, and <code>it.todo</code> lists a test you still have to write. In CI, Vitest fails the run if it finds <code>.only</code>, so a forgotten one can't hide the rest of the suite.</p>
+<p>Mocking with <code>vi.fn</code>, <code>vi.mock</code> and fake timers is in <a href="../te-doubles/">Mocks, stubs, spies and fake timers</a>. For testing Python code, see <a href="../py-testing/">pytest interview questions</a>.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Forgetting to await</b><p><code>expect(p).rejects.toThrow()</code> without <code>await</code> can pass even when it should fail.</p></div><div class="pit"><b>toBe on objects</b><p>It compares references. Use <code>toEqual</code> or <code>toStrictEqual</code>.</p></div><div class="pit"><b>Passing the call instead of a function</b><p><code>expect(fn()).toThrow()</code> throws before <code>expect</code> runs. Wrap it: <code>expect(() =&gt; fn()).toThrow()</code>.</p></div><div class="pit"><b>Copying the logic into the test</b><p>If the test calculates the expected value the same way, it repeats the same bug. Hard-code expected values.</p></div><div class="pit"><b>Expecting the DOM in the default environment</b><p>Vitest and Jest both run in Node by default, so <code>document</code> is undefined. Set <code>jsdom</code> or <code>happy-dom</code> for tests that need it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>toBe vs toEqual vs toStrictEqual?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p><code>toBe</code> uses <code>Object.is</code>, so it's for primitives and identity. <code>toEqual</code> compares recursively and ignores undefined properties. <code>toStrictEqual</code> also checks undefined keys, sparse arrays and class types.</p></div></details><details class="iq"><summary><span>How do you choose test cases for a function?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The normal case, then the boundaries and the empty case, then invalid input, and one test for every bug found later. Table-driven tests with <code>it.each</code> keep that readable.</p></div></details><details class="iq"><summary><span>Vitest or Jest?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>The APIs are almost identical. Vitest shares Vite's config and transforms and supports ES modules directly, so it's simpler in Vite projects. Jest is mature and common in older and React Native codebases. Moving between them is mostly configuration.</p></div></details><details class="iq"><summary><span>What makes code easy to unit test?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Pure functions with explicit inputs. Pass in the clock, random source or API client instead of reaching for globals, and keep logic out of components.</p></div></details><details class="iq"><summary><span>Should you test private functions?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Normally not directly. Test them through the public function that uses them. If a private part is complex enough to need its own tests, move it to its own module with a clear interface.</p></div></details><details class="iq"><summary><span>How do you test code that uses the current date or random values?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Set the clock with fake timers, or pass the date and random source in as arguments. Fix the time zone for the test run too, or tests pass locally and fail in CI.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Frontend Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Arrange, act, assert, with one behaviour per test.</li><li>Use <code>it.each</code> for tables of cases.</li><li><code>toBe</code> is identity and <code>toEqual</code> is structure.</li><li>Always await async assertions.</li><li>Hard-code expected values.</li></ol></div></div></section><nav class="pnav"><a href="../te-strategy/"><span>Previous lesson</span><b>What to test, and at which level</b></a><a href="../te-doubles/"><span>Next lesson</span><b>Mocks, stubs, spies and fake timers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Frontend Testing</h2><ul><li><a href="../te-strategy/">What to test, and at which level</a></li><li><a href="../te-doubles/">Mocks, stubs, spies and fake timers</a></li><li><a href="../te-network/">Testing async code and the network with MSW</a></li><li><a href="../te-component/">Component tests that survive refactoring</a></li><li><a href="../te-e2e/">End-to-end tests with Playwright</a></li><li><a href="../te-visual/">Visual regression and accessibility testing</a></li><li><a href="../te-practice/">Test suites in practice: flakiness, TDD and contracts</a></li><li><a href="../questions-testing/">Frontend Testing interview questions</a></li><li><a href="../quiz-testing/">Frontend Testing quiz</a></li><li><a href="../cards-testing/">Frontend Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0/1 Knapsack, Unbounded Knapsack and Subset Sum</title>
+<meta name="description" content="Knapsack patterns for coding interviews: the 0/1 table, why the one-row loop goes backwards, unbounded knapsack, partition equal subset sum and target sum.">
+<link rel="canonical" href="__SITE_URL__dp-knapsack/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dp-knapsack">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="0/1 Knapsack, Unbounded Knapsack and Subset Sum">
+<meta property="og:description" content="Knapsack patterns for coding interviews: the 0/1 table, why the one-row loop goes backwards, unbounded knapsack, partition equal subset sum and target sum.">
+<meta property="og:url" content="__SITE_URL__dp-knapsack/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="0/1 Knapsack, Unbounded Knapsack and Subset Sum">
+<meta name="twitter:description" content="Knapsack patterns for coding interviews: the 0/1 table, why the one-row loop goes backwards, unbounded knapsack, partition equal subset sum and target sum.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"__SITE_URL__dp/"},{"@type":"ListItem","position":4,"name":"Knapsack: 0/1, unbounded and subset sum","item":"__SITE_URL__dp-knapsack/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Knapsack: 0/1, unbounded and subset sum","description":"Knapsack patterns for coding interviews: the 0/1 table, why the one-row loop goes backwards, unbounded knapsack, partition equal subset sum and target sum.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dp-knapsack/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a63c8a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dp/">Dynamic Programming</a><span>/</span><span>Classic families</span></nav><h1>Knapsack: 0/1, unbounded and subset sum</h1><p class="lmeta"><span>Lesson 4 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Knapsack is the pattern behind many questions that don't mention a bag at all: partition an array into equal halves, reach a target with plus and minus signs, make change with coins. Knowing which way to loop over the capacity, and why, is what interviewers listen for.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>You're <b>packing a small suitcase for a trip</b>. For each item you decide: take it or leave it. A table records, for every suitcase size up to yours, the best value you can pack with the items you've looked at so far.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>0/1 knapsack</h3>
+<p>Items have a weight and a value. The bag holds at most <code>W</code>. Each item can be taken <b>once</b>. What's the most value you can carry?</p>
+<p><code>dp[i][c]</code> is the best value using the first i items with capacity c. Item i is either left out or taken:</p>
+<pre><code>dp[i][c] = max(dp[i - 1][c], dp[i - 1][c - w] + v)    // the second only if w &lt;= c</code></pre>
+<p>Items (weight, value): (1, 1), (3, 4), (4, 5), (5, 7). Capacity 7.</p>
+<div class="tbl"><table><thead><tr><th>Items used</th><th>c = 0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody><tr><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>+ (1, 1)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>+ (3, 4)</td><td>0</td><td>1</td><td>1</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td></tr><tr><td>+ (4, 5)</td><td>0</td><td>1</td><td>1</td><td>4</td><td>5</td><td>6</td><td>6</td><td>9</td></tr><tr><td>+ (5, 7)</td><td>0</td><td>1</td><td>1</td><td>4</td><td>5</td><td>7</td><td>8</td><td>9</td></tr></tbody></table></div>
+<p>The answer is 9: the items of weight 3 and 4. The table has n × W cells, so it's O(n·W) time.</p>
+<h3>One row, capacity going backwards</h3>
+<p>Each row reads only the row above. Keep one row, and loop the capacity <b>from high to low</b>:</p>
+<pre><code>function knapsack01(items, W) {
+  const dp = new Array(W + 1).fill(0);
+  for (const [w, v] of items)
+    for (let c = W; c &gt;= w; c--)                  // backwards
+      dp[c] = Math.max(dp[c], dp[c - w] + v);
+  return dp[W];
+}                                                 // O(n·W) time, O(W) space</code></pre>
+<p>Why backwards? <code>dp[c - w]</code> must still be the value <b>without</b> the current item. Going from high to low, smaller capacities haven't been updated yet in this round, so they still describe the previous items. Going forwards, <code>dp[c - w]</code> may already include this item, and it would be taken twice.</p>
+<h3>Unbounded knapsack: loop forwards</h3>
+<p>If every item can be taken any number of times, that "mistake" is exactly what you want. Loop the capacity <b>forwards</b>, so an item can build on itself:</p>
+<pre><code>for (const [w, v] of items)
+  for (let c = w; c &lt;= W; c++)                    // forwards: reuse allowed
+    dp[c] = Math.max(dp[c], dp[c - w] + v);</code></pre>
+<p>Coin change is unbounded knapsack: each coin can be used again.</p>
+<div class="tbl"><table><thead><tr><th>Each item can be used</th><th>Capacity loop</th></tr></thead><tbody><tr><td>Once (0/1)</td><td>From W down to w</td></tr><tr><td>Any number of times</td><td>From w up to W</td></tr></tbody></table></div>
+<h3>Subset sum and partition equal subset sum</h3>
+<p>Can some of the numbers add up to exactly <code>T</code>? Replace "best value" with "can I reach it?": <code>can[0] = true</code>, and each number sets <code>can[s]</code> if <code>can[s - x]</code> was true. It's 0/1, so loop backwards.</p>
+<p>To split an array into two halves with equal sums, the total must be even, and some subset must add up to half of it:</p>
+<pre><code>def can_partition(nums):
+    total = sum(nums)
+    if total % 2:
+        return False
+    half = total // 2
+    can = [True] + [False] * half
+    for x in nums:
+        for s in range(half, x - 1, -1):
+            can[s] = can[s] or can[s - x]
+    return can[half]</code></pre>
+<h3>Target sum</h3>
+<p>Put a <code>+</code> or <code>-</code> in front of every number so that the result is <code>target</code>. How many ways are there? Call the plus group P and the minus group N:</p>
+<pre><code>P - N = target
+P + N = total     -&gt;    P = (total + target) / 2</code></pre>
+<p>So count the subsets that add up to <code>(total + target) / 2</code>. If that isn't a whole number, or <code>|target| &gt; total</code>, the answer is 0. Counting uses <code>ways[s] += ways[s - x]</code>, backwards, with <code>ways[0] = 1</code>. For <code>[1, 1, 1, 1, 1]</code> and target 3 there are 5 ways. Zeros need no special case: each zero doubles the count, because +0 and -0 are different signs.</p>
+<h3>Pseudo-polynomial time</h3>
+<p>O(n·W) looks polynomial, but W is a number, not a count of items. Doubling the size of the numbers doubles the work. With a capacity of a billion, the table is useless. The general knapsack problem is NP-hard, so if the values are huge, say so and suggest another approach, such as meet in the middle for about 40 items.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Looping forwards in 0/1 knapsack</b><p>An item can then be added on top of itself. Loop the capacity backwards when each item is used once.</p></div><div class="pit"><b>Forgetting the odd total in partition</b><p>An odd total can never split evenly. Check it first and return false.</p></div><div class="pit"><b>Missing the impossible cases in target sum</b><p>If total + target is odd or |target| &gt; total, there are 0 ways. A negative index would crash or count nonsense.</p></div><div class="pit"><b>Calling O(n·W) polynomial</b><p>It grows with the value of W, not its length. Say pseudo-polynomial.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you solve 0/1 knapsack?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>dp[c] is the best value for capacity c with the items seen so far. For each item I loop the capacity from W down to its weight and take max(dp[c], dp[c − w] + v). It's O(n·W) time and O(W) space with one row.</p></div></details><details class="iq"><summary><span>Why does the capacity loop go backwards in 0/1 knapsack?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With one row, dp[c − w] must still mean "without this item". Going from high to low, the smaller capacities haven't been updated in this round yet. Going forwards would let the item build on itself and be counted twice.</p></div></details><details class="iq"><summary><span>What changes for unbounded knapsack?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Each item can be used any number of times, so I loop the capacity forwards. Then dp[c − w] may already include the same item, which is exactly what reuse means. Coin change is this pattern.</p></div></details><details class="iq"><summary><span>How do you check whether an array can be split into two equal-sum parts?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>If the total is odd, it can't. Otherwise I look for a subset that adds up to half, with a boolean row where can[0] is true and each number sets can[s] from can[s − x], looping backwards. That's O(n · sum) time and O(sum) space.</p></div></details><details class="iq"><summary><span>How do you turn target sum into a subset count?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With P the numbers that get a plus and N the rest, P − N = target and P + N = total, so P = (total + target) / 2. I count the subsets with that sum using a ways row, backwards, with ways[0] = 1. If the division isn't whole or the target is out of range, the answer is 0.</p></div></details><details class="iq"><summary><span>Is knapsack polynomial?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Not really. O(n·W) depends on the value of W, so it's pseudo-polynomial, and the general problem is NP-hard. For small capacities the DP is fine, and for huge ones I'd need another approach.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Dynamic Programming mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dp">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>0/1: one row, capacity backwards.</li><li>Unbounded: capacity forwards.</li><li>Subset sum is knapsack with true and false in the cells.</li><li>Target sum becomes counting subsets with sum (total + target) / 2.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-coin-change/">Coin change</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-partition-equal-subset/">Partition equal subset sum</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dp-grid/"><span>Previous lesson</span><b>Grid and two-string DP: paths, LCS and edit distance</b></a><a href="../dp-lis/"><span>Next lesson</span><b>Subsequences and palindromes: LIS and longest palindrome</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Dynamic Programming</h2><ul><li><a href="../dp-intro/">From recursion to dynamic programming</a></li><li><a href="../dp-1d/">1D DP: house robber, coin change and decode ways</a></li><li><a href="../dp-grid/">Grid and two-string DP: paths, LCS and edit distance</a></li><li><a href="../dp-lis/">Subsequences and palindromes: LIS and longest palindrome</a></li><li><a href="../dp-states/">Spotting DP, state machines and saving space</a></li><li><a href="../questions-dp/">Dynamic Programming interview questions</a></li><li><a href="../quiz-dp/">Dynamic Programming quiz</a></li><li><a href="../cards-dp/">Dynamic Programming flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

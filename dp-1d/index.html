@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1D DP: House Robber, Coin Change and Decode Ways</title>
+<meta name="description" content="Solve 1D DP interview questions: house robber, coin change for fewest coins and number of ways, why loop order matters, and decode ways with zeros.">
+<link rel="canonical" href="__SITE_URL__dp-1d/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="dp-1d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="1D DP: House Robber, Coin Change and Decode Ways">
+<meta property="og:description" content="Solve 1D DP interview questions: house robber, coin change for fewest coins and number of ways, why loop order matters, and decode ways with zeros.">
+<meta property="og:url" content="__SITE_URL__dp-1d/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="1D DP: House Robber, Coin Change and Decode Ways">
+<meta name="twitter:description" content="Solve 1D DP interview questions: house robber, coin change for fewest coins and number of ways, why loop order matters, and decode ways with zeros.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"__SITE_URL__dp/"},{"@type":"ListItem","position":4,"name":"1D DP: house robber, coin change and decode ways","item":"__SITE_URL__dp-1d/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"1D DP: house robber, coin change and decode ways","description":"Solve 1D DP interview questions: house robber, coin change for fewest coins and number of ways, why loop order matters, and decode ways with zeros.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__dp-1d/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#a63c8a">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../dp/">Dynamic Programming</a><span>/</span><span>Foundations</span></nav><h1>1D DP: house robber, coin change and decode ways</h1><p class="lmeta"><span>Lesson 2 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>One-dimensional DP is the most common kind in interviews: one array, where each entry depends on a few entries before it. House robber, coin change and decode ways are asked again and again, and each one teaches a trap that shows up in harder questions.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A 1D DP is <b>a row of boxes filled from left to right</b>. To fill a box you may only look at boxes that are already filled. The question is always: which earlier boxes does this one need, and how do I combine them?</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Say what dp[i] means</h3>
+<p>Before any code, finish the sentence "dp[i] is…". For example: "dp[i] is the most money I can take from the first i houses". Everything else follows from that sentence. If you can't finish it, you're not ready to write the loop.</p>
+<h3>House robber</h3>
+<p>Houses in a row hold <code>nums[i]</code>, and you can't rob two neighbours. At house i you either skip it, and keep the best so far, or take it, and add the best from two houses back:</p>
+<pre><code>best[i] = max(best[i - 1], best[i - 2] + nums[i])</code></pre>
+<p>Only the last two values are read, so two variables are enough:</p>
+<pre><code>function rob(nums) {
+  let twoBack = 0, oneBack = 0;
+  for (const x of nums) {
+    [twoBack, oneBack] = [oneBack, Math.max(oneBack, twoBack + x)];
+  }
+  return oneBack;
+}                                           // O(n) time, O(1) space</code></pre>
+<p>Taking every other house is a tempting greedy idea, and it's wrong: <code>[2, 1, 1, 2]</code> gives 4 by taking both ends. If the houses form a circle, the first and last are neighbours. Run the same loop twice, once without the first house and once without the last, and take the larger.</p>
+<h3>Coin change: the fewest coins</h3>
+<p><code>dp[a]</code> is the fewest coins that make amount a. The last coin was some c, so <code>dp[a] = min(dp[a - c] + 1)</code> over all coins that fit. Start with <code>dp[0] = 0</code> and everything else as "impossible":</p>
+<pre><code>function coinChange(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity);
+  dp[0] = 0;
+  for (let a = 1; a &lt;= amount; a++) {
+    for (const c of coins) {
+      if (c &lt;= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}                                           // O(amount × k) time</code></pre>
+<h3>Coin change: the number of ways</h3>
+<p>Now count how many combinations make the amount. The recurrence is a sum, <code>ways[a] += ways[a - c]</code>, but <b>the order of the loops changes the answer</b>:</p>
+<pre><code>// Coins outside: each combination counted once. [1, 2], 3 -&gt; 2 (1+1+1, 1+2)
+const ways = new Array(amount + 1).fill(0);
+ways[0] = 1;
+for (const c of coins)
+  for (let a = c; a &lt;= amount; a++) ways[a] += ways[a - c];
+
+// Amounts outside: every order counted. [1, 2], 3 -&gt; 3 (1+1+1, 1+2, 2+1)
+for (let a = 1; a &lt;= amount; a++)
+  for (const c of coins) if (c &lt;= a) ways[a] += ways[a - c];</code></pre>
+<p>With coins on the outside, all the 1s are placed before any 2, so 1 + 2 and 2 + 1 can't both appear. Ask which one the question wants: "combinations" or "sequences".</p>
+<h3>Decode ways</h3>
+<p>Letters are encoded as <code>'1'</code> to <code>'26'</code>. How many ways can a digit string be decoded? <code>dp[i]</code> is the number of ways to decode the first i characters. The last piece is one digit or two:</p>
+<ul><li>one digit: allowed if <code>s[i - 1]</code> isn't <code>'0'</code>, adds <code>dp[i - 1]</code></li><li>two digits: allowed if <code>s[i - 2..i - 1]</code> is between 10 and 26, adds <code>dp[i - 2]</code></li></ul>
+<pre><code>def num_decodings(s):
+    two_back, one_back = 0, 1               # dp[-1] (unused), dp[0] = 1
+    for i in range(1, len(s) + 1):
+        cur = one_back if s[i - 1] != "0" else 0
+        if i &gt;= 2 and 10 &lt;= int(s[i - 2:i]) &lt;= 26:
+            cur += two_back
+        two_back, one_back = one_back, cur
+    return one_back</code></pre>
+<p>The zeros are the whole question. <code>"226"</code> has 3 decodings, <code>"10"</code> has 1, and <code>"06"</code>, <code>"100"</code> and <code>"0"</code> have none: a zero can only be the second digit of 10 or 20. Once <code>dp[i]</code> becomes 0 for a long string, it stays 0.</p>
+<h3>Rolling variables</h3>
+<p>When <code>dp[i]</code> reads only the last k entries, keep k variables instead of the array. House robber and decode ways need two. Coin change can't do this, because <code>dp[a - c]</code> can reach far back. Update the variables together, with destructuring or a temporary, or the second one reads a value you just changed.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Greedy for coin change</b><p>Taking the largest coin first fails for [1, 3, 4] and 6: it gives 4 + 1 + 1, but 3 + 3 is better. Try every coin.</p></div><div class="pit"><b>Swapping the loops when counting ways</b><p>Amounts on the outside count 1 + 2 and 2 + 1 separately. Put the coins on the outside for combinations.</p></div><div class="pit"><b>Treating "0" as a letter in decode ways</b><p>No letter is 0. A zero only works as the second digit of 10 or 20, so <code>"06"</code> has no decodings.</p></div><div class="pit"><b>Updating rolling variables one by one</b><p><code>a = b; b = a + x</code> uses the new a. Update both at once.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you solve house robber?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>At each house I either skip it and keep the best so far, or take it and add the best from two houses back. That's best[i] = max(best[i - 1], best[i - 2] + nums[i]). I keep only the last two values, so it's O(n) time and O(1) space.</p></div></details><details class="iq"><summary><span>How do you find the fewest coins for an amount?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I fill dp from 0 to the amount, where dp[a] is the fewest coins for a. For each amount I try every coin as the last one, so dp[a] = min(dp[a - c] + 1), with dp[0] = 0 and the rest starting as impossible. It's O(amount × k) time and O(amount) space.</p></div></details><details class="iq"><summary><span>Why does a greedy approach fail for coin change?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Taking the largest coin first can block a better split. With coins 1, 3 and 4 and amount 6, greedy takes 4 + 1 + 1, while 3 + 3 uses two coins. Greedy happens to work for some coin systems, such as 1, 2, 5, 10, but not in general.</p></div></details><details class="iq"><summary><span>When counting ways to make change, why does the loop order matter?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With the coins in the outer loop, each coin is added only after all smaller coins, so each combination is counted once. With the amounts outside, every order of the same coins is counted separately. I ask whether the question wants combinations or sequences.</p></div></details><details class="iq"><summary><span>How do you handle zeros in decode ways?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A zero can't be decoded alone, so the one-digit step only applies when the digit isn't 0. A zero can only end a two-digit code of 10 or 20. If neither step applies, dp becomes 0, which correctly makes strings like "06" or "100" impossible.</p></div></details><details class="iq"><summary><span>When can you replace the DP array with a few variables?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When each entry reads only a fixed number of earlier entries, as in house robber and decode ways, which read two. Coin change reads dp[a - c] for any coin, which can be far back, so it needs the whole array.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Dynamic Programming mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="dp">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Finish the sentence "dp[i] is…" first.</li><li>House robber: skip or take plus two back.</li><li>Coin change: min over coins of dp[a - c] + 1, with Infinity as "impossible".</li><li>Counting ways: coins outside for combinations, amounts outside for orders.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-house-robber/">House robber</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-coin-change/">Coin change</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-word-break/">Word break</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../dp-intro/"><span>Previous lesson</span><b>From recursion to dynamic programming</b></a><a href="../dp-grid/"><span>Next lesson</span><b>Grid and two-string DP: paths, LCS and edit distance</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Dynamic Programming</h2><ul><li><a href="../dp-intro/">From recursion to dynamic programming</a></li><li><a href="../dp-grid/">Grid and two-string DP: paths, LCS and edit distance</a></li><li><a href="../dp-knapsack/">Knapsack: 0/1, unbounded and subset sum</a></li><li><a href="../dp-lis/">Subsequences and palindromes: LIS and longest palindrome</a></li><li><a href="../dp-states/">Spotting DP, state machines and saving space</a></li><li><a href="../questions-dp/">Dynamic Programming interview questions</a></li><li><a href="../quiz-dp/">Dynamic Programming quiz</a></li><li><a href="../cards-dp/">Dynamic Programming flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

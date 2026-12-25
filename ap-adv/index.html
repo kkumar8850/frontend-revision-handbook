@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Authentication Tests, Contract Testing and Mocks</title>
+<meta name="description" content="Test tokens and access rights as a table, replace missing partners with WireMock, find breaking changes with Pact, and test GraphQL.">
+<link rel="canonical" href="__SITE_URL__ap-adv/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ap-adv">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="API Authentication Tests, Contract Testing and Mocks">
+<meta property="og:description" content="Test tokens and access rights as a table, replace missing partners with WireMock, find breaking changes with Pact, and test GraphQL.">
+<meta property="og:url" content="__SITE_URL__ap-adv/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API Authentication Tests, Contract Testing and Mocks">
+<meta name="twitter:description" content="Test tokens and access rights as a table, replace missing partners with WireMock, find breaking changes with Pact, and test GraphQL.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"API Testing","item":"__SITE_URL__api-testing/"},{"@type":"ListItem","position":4,"name":"Authentication, contracts and mocks","item":"__SITE_URL__ap-adv/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Authentication, contracts and mocks","description":"Test tokens and access rights as a table, replace missing partners with WireMock, find breaking changes with Pact, and test GraphQL.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ap-adv/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#956909">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../api-testing/">API Testing</a><span>/</span><span>Going deeper</span></nav><h1>Authentication, contracts and mocks</h1><p class="lmeta"><span>Lesson 4 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>After the basics come "how do you test an API whose partner service isn't ready?" and "how do you notice that another team has broken our interface?"</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Two teams build a <b>tunnel from both sides</b>. The contract is the plan with the meeting point. Without it, both do good work and still miss each other.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Authentication</h3>
+<div class="tbl"><table><thead><tr><th>Kind</th><th>What to test</th></tr></thead><tbody><tr><td><b>API key</b></td><td>Missing, wrong, blocked key. Not in the address, because it ends up in logs</td></tr><tr><td><b>Session cookie</b></td><td><code>HttpOnly</code>, <code>Secure</code>, gone after signing out</td></tr><tr><td><b>Bearer token (JWT)</b></td><td>Expired, changed, another user's, signed out</td></tr><tr><td><b>OAuth 2</b></td><td>Missing scope, expired refresh token, wrong redirect address</td></tr></tbody></table></div>
+<p>A JWT has three parts and is only <b>signed</b>, not encrypted: everyone can read it. Change one letter of the content, and the server must answer 401.</p>
+<h3>Testing access in a table</h3>
+<div class="tbl"><table><thead><tr><th>Call</th><th>Guest</th><th>User A</th><th>User B</th><th>Admin</th></tr></thead><tbody><tr><td>Read A's order</td><td>401</td><td>200</td><td><b>403/404</b></td><td>200</td></tr><tr><td>Delete A's order</td><td>401</td><td>200</td><td><b>403/404</b></td><td>200</td></tr><tr><td>List all users</td><td>401</td><td>403</td><td>403</td><td>200</td></tr></tbody></table></div>
+<p>Build it once as a parametrised test. The column "User B" finds the worst errors.</p>
+<h3>Mocks for missing partners</h3>
+<p>With <b>WireMock</b>, MockServer or Prism you answer instead of the partner:</p>
+<pre><code>{
+  "request": { "method": "POST", "urlPath": "/payments" },
+  "response": {
+    "status": 503,
+    "fixedDelayMilliseconds": 3000,
+    "jsonBody": { "error": "temporarily unavailable" }
+  }
+}</code></pre>
+<p>So you can test what's hard to create in reality: slow, broken and strange answers. But a mock only knows what <b>you</b> believe about the partner.</p>
+<h3>Contract tests</h3>
+<p>That's the gap they close. With <b>Pact</b>:</p>
+<ol><li>The <b>consumer</b> writes down what it sends and which fields it needs.</li><li>This contract is shared.</li><li>The <b>provider</b> checks in its own pipeline whether it fulfils it.</li></ol>
+<p>If someone renames a field, their own build turns red, and not your app a week later.</p>
+<p>A simpler way: both check against the same <b>OpenAPI</b> file. Tools such as Schemathesis create hundreds of requests from it and look for crashes.</p>
+<h3>What breaks a client?</h3>
+<p>Breaking: removing or renaming a field, changing a type, making an optional field required. Not breaking: a new optional field, if clients ignore unknown ones. Test that yours does.</p>
+<h3>Asynchronous APIs</h3>
+<p>The answer is 202, and the result comes later. Ask repeatedly until the status changes, with a time limit. Test webhooks for: wrong signature, sent twice, wrong order.</p>
+<h3>GraphQL</h3>
+<p>One address, usually status 200 even with errors. So check <code>errors</code> in the body. Also test access for each field, and very deep queries.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Mocking everything</b><p>All tests are green, and nothing works together. Keep a few tests with the real partner.</p></div><div class="pit"><b><code>sleep(10)</code> for asynchronous results</b><p>Too long or too short. Ask until it's there.</p></div><div class="pit"><b>Only testing that user A sees A's data</b><p>The bug is in whether B sees it.</p></div><div class="pit"><b>Trusting a JWT because it's "encrypted"</b><p>It's only encoded. No secrets in it.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you test an API whose partner isn't ready?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With a mock server from the agreed contract, including errors and delays, and later a few tests with the real one.</p></div></details><details class="iq"><summary><span>What is contract testing?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The consumer describes what it needs, and the provider checks it in its pipeline. Changes that break something are noticed before the release.</p></div></details><details class="iq"><summary><span>How do you test JWT authentication?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Valid, missing, expired, changed, wrong signature, token of another user, and whether it still works after signing out or a password change.</p></div></details><details class="iq"><summary><span>How do you test asynchronous operations?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I send the request, check the 202, and ask for the status with a time limit. For messages I wait for the event and test duplicates.</p></div></details><details class="iq"><summary><span>What's special about GraphQL tests?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Errors come with status 200 in the body, permissions apply to each field, and queries can be too deep or expensive.</p></div></details><details class="iq"><summary><span>What is a breaking change?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A change after which existing clients no longer work, such as a removed field or a new required one.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a API Testing mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="api-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Test access as a table.</li><li>Mock what's hard to create.</li><li>Contracts find broken interfaces.</li><li>Wait for a condition, not for time.</li></ol></div></div></section><nav class="pnav"><a href="../ap-auto/"><span>Previous lesson</span><b>API tests in code: Java and Python</b></a><a href="../ap-cases/"><span>Next lesson</span><b>API situations: what would you do?</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in API Testing</h2><ul><li><a href="../ap-basics/">What to check in an API</a></li><li><a href="../ap-postman/">Postman: from request to collection</a></li><li><a href="../ap-auto/">API tests in code: Java and Python</a></li><li><a href="../ap-cases/">API situations: what would you do?</a></li><li><a href="../questions-api-testing/">API Testing interview questions</a></li><li><a href="../quiz-api-testing/">API Testing quiz</a></li><li><a href="../cards-api-testing/">API Testing flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

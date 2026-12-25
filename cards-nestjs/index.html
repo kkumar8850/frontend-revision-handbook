@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestJS Flashcards: 27 Quick Revision Cards</title>
+<meta name="description" content="Revise NestJS with 27 flashcards: quick cards on modules, tokens, guards, pipes, interceptors, filters, config, queues and testing.">
+<link rel="canonical" href="__SITE_URL__cards-nestjs/">
+<meta name="robots" content="noindex, follow">
+<meta name="route" content="cards-nestjs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="NestJS Flashcards: 27 Quick Revision Cards">
+<meta property="og:description" content="Revise NestJS with 27 flashcards: quick cards on modules, tokens, guards, pipes, interceptors, filters, config, queues and testing.">
+<meta property="og:url" content="__SITE_URL__cards-nestjs/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NestJS Flashcards: 27 Quick Revision Cards">
+<meta name="twitter:description" content="Revise NestJS with 27 flashcards: quick cards on modules, tokens, guards, pipes, interceptors, filters, config, queues and testing.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"NestJS","item":"__SITE_URL__nestjs/"},{"@type":"ListItem","position":4,"name":"Flashcards","item":"__SITE_URL__cards-nestjs/"}]}</script>
+</head>
+<body data-page="drill">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d32d54">
+<header class="lhead"><nav class="crumbs"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nestjs/">NestJS</a><span>/</span><span>Flashcards</span></nav><h1>NestJS flashcards</h1></header><section class="band"><div class="wrap"><dl><dt><b>Make a service usable in other modules</b></dt><dd><code>exports</code> in its module</dd><dt><b>Turn a path parameter into a number</b></dt><dd><code>ParseIntPipe</code></dd><dt><b>Default HTTP layer of NestJS</b></dt><dd>Express</dd><dt><b>Inject by a custom token</b></dt><dd><code>@Inject(TOKEN)</code></dd><dt><b>Provider that needs async setup</b></dt><dd><code>useFactory</code></dd><dt><b>Break a circular dependency quickly</b></dt><dd><code>forwardRef</code></dd><dt><b>Order after middleware</b></dt><dd>Guards, interceptors, pipes, controller</dd><dt><b>Global guard with injection</b></dt><dd><code>APP_GUARD</code></dd><dt><b>Knows the handler and its metadata</b></dt><dd><code>ExecutionContext</code></dd><dt><b>Convert and check a path id</b></dt><dd><code>ParseIntPipe</code></dd><dt><b>Validate nested objects with class-validator</b></dt><dd><code>@ValidateNested()</code> and <code>@Type()</code></dd><dt><b>Pipe for Zod schemas in NestJS 12</b></dt><dd><code>StandardSchemaValidationPipe</code></dd><dt><b>Read metadata in a guard</b></dt><dd><code>Reflector</code></dd><dt><b>Make your own <code>@CurrentUser()</code></b></dt><dd><code>createParamDecorator</code></dd><dt><b>Error for a missing token</b></dt><dd><code>UnauthorizedException</code></dd><dt><b>Change the response in an interceptor</b></dt><dd><code>map</code></dd><dt><b>Catch every error type</b></dt><dd><code>@Catch()</code> with no arguments</dd><dt><b>Register a filter for the whole app with injection</b></dt><dd><code>APP_FILTER</code></dd><dt><b>Read a setting that must exist</b></dt><dd><code>config.getOrThrow('KEY')</code></dd><dt><b>Danger of <code>synchronize: true</code></b></dt><dd>It can drop columns</dd><dt><b>Hook for opening a connection</b></dt><dd><code>onModuleInit</code></dd><dt><b>Send and wait for an answer</b></dt><dd><code>client.send()</code></dd><dt><b>Send without waiting</b></dt><dd><code>client.emit()</code></dd><dt><b>Event and data saved together</b></dt><dd>The outbox pattern</dd><dt><b>Replace a service in the real module</b></dt><dd><code>overrideProvider(X).useValue(y)</code></dd><dt><b>Get a request-scoped provider in a test</b></dt><dd><code>await ref.resolve(X)</code></dd><dt><b>End of every HTTP test file</b></dt><dd><code>await app.close()</code></dd></dl></div></section><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in NestJS</h2><ul><li><a href="../ns-modules/">Modules, controllers and providers</a></li><li><a href="../ns-di/">Dependency injection, scopes and custom providers</a></li><li><a href="../ns-pipeline/">The request lifecycle: guards, pipes and interceptors</a></li><li><a href="../ns-validation/">Validation: pipes, DTOs and schemas</a></li><li><a href="../ns-auth/">Guards, roles and JWT</a></li><li><a href="../ns-interceptors/">Interceptors and exception filters</a></li><li><a href="../ns-data/">Configuration, databases and dynamic modules</a></li><li><a href="../ns-micro/">Queues, events and microservices</a></li><li><a href="../ns-testing/">Testing NestJS</a></li><li><a href="../questions-nestjs/">NestJS interview questions</a></li><li><a href="../quiz-nestjs/">NestJS quiz</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

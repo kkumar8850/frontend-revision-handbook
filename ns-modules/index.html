@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestJS Modules, Controllers and Providers Explained</title>
+<meta name="description" content="The building blocks of NestJS: modules, controllers and providers, why exports matter, default status codes, and what's new in NestJS 12.">
+<link rel="canonical" href="__SITE_URL__ns-modules/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="ns-modules">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="NestJS Modules, Controllers and Providers Explained">
+<meta property="og:description" content="The building blocks of NestJS: modules, controllers and providers, why exports matter, default status codes, and what's new in NestJS 12.">
+<meta property="og:url" content="__SITE_URL__ns-modules/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NestJS Modules, Controllers and Providers Explained">
+<meta name="twitter:description" content="The building blocks of NestJS: modules, controllers and providers, why exports matter, default status codes, and what's new in NestJS 12.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"NestJS","item":"__SITE_URL__nestjs/"},{"@type":"ListItem","position":4,"name":"Modules, controllers and providers","item":"__SITE_URL__ns-modules/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Modules, controllers and providers","description":"The building blocks of NestJS: modules, controllers and providers, why exports matter, default status codes, and what's new in NestJS 12.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__ns-modules/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#d32d54">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../nestjs/">NestJS</a><span>/</span><span>Building blocks</span></nav><h1>Modules, controllers and providers</h1><p class="lmeta"><span>Lesson 1 of 9</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"What are the building blocks of NestJS?" is the first question in almost every Nest interview. The follow-up is always about <code>exports</code>.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A Nest app is an <b>office building</b>. Each module is a department with its own staff (providers) and a front desk (controller). Other departments can only use the people you <b>export</b>.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><pre><code>import { Body, Controller, Get, Injectable, Module, NotFoundException, Param, ParseIntPipe, Post } from '@nestjs/common';
+
+type Order = { id: number; total: number };
+
+@Injectable()
+export class OrdersService {
+  private orders: Order[] = [{ id: 1, total: 250 }];
+
+  find(id: number) {
+    const order = this.orders.find(o =&gt; o.id === id);
+    if (!order) throw new NotFoundException('Order not found');
+    return order;
+  }
+  create(total: number) {
+    const order = { id: this.orders.length + 1, total };
+    this.orders.push(order);
+    return order;
+  }
+}
+
+@Controller('orders')
+export class OrdersController {
+  constructor(private readonly orders: OrdersService) {}
+
+  @Get(':id')
+  find(@Param('id', ParseIntPipe) id: number) {
+    return this.orders.find(id);
+  }
+  @Post()
+  create(@Body('total') total: number) {
+    return this.orders.create(total);
+  }
+}
+
+@Module({
+  controllers: [OrdersController],
+  providers: [OrdersService],
+  exports: [OrdersService],
+})
+export class OrdersModule {}</code></pre>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Job</th></tr></thead><tbody><tr><td><b>Controller</b></td><td>Reads the request and calls a service</td></tr><tr><td><b>Provider</b></td><td>Anything Nest can inject: services, repositories, helpers</td></tr><tr><td><b>Module</b></td><td>Groups them and decides what others may use</td></tr></tbody></table></div>
+<ul><li>The return value becomes JSON. GET answers 200 and POST 201.</li><li>Nest creates the objects. You only ask for them in the constructor.</li><li>To use <code>OrdersService</code> in another module, that module <b>imports</b> <code>OrdersModule</code>, and <code>OrdersModule</code> <b>exports</b> the service.</li></ul>
+<h3>What's below</h3>
+<p>Nest runs on Express by default, or on Fastify. It adds structure and dependency injection on top, and you can still reach the original request when you need it.</p>
+<h3>Version 12</h3>
+<p>NestJS 12 ships its packages as ES modules. New projects choose between CommonJS and ESM, and ESM projects get Vitest by default. Existing CommonJS apps keep working.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>"Nest can't resolve dependencies of X"</b><p>A provider isn't in this module, or the other module doesn't export it, or you didn't import that module.</p></div><div class="pit"><b>Adding the same service to <code>providers</code> in two modules</b><p>You get two instances with separate state. Export it from one module.</p></div><div class="pit"><b>Making everything <code>@Global()</code></b><p>It hides who depends on what. Keep it for configuration and logging.</p></div><div class="pit"><b>Business rules in controllers</b><p>The same as everywhere: they can't be reused or tested without HTTP.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>What is a module in NestJS?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A class with <code>@Module</code> that groups controllers and providers. It imports other modules and exports the providers they may use. The app starts from one root module.</p></div></details><details class="iq"><summary><span>Controller vs provider?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A controller handles requests and returns answers. A provider does the work and is injected where it's needed.</p></div></details><details class="iq"><summary><span>Why can't my module use a service from another one?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Providers are private to their module. The owner must export the service, and the user must import the owner's module.</p></div></details><details class="iq"><summary><span>Is a NestJS service a singleton?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>By default yes, one instance for the whole app. You can change the scope to one per request.</p></div></details><details class="iq"><summary><span>NestJS vs Express?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Express gives you routing and middleware, and you design the rest. NestJS gives a full structure with modules, dependency injection, validation and testing tools, and uses Express or Fastify below.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a NestJS mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="nestjs">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Modules group, controllers answer, providers work.</li><li>Providers are private until exported.</li><li>One instance per app by default.</li><li>Nest sits on top of Express or Fastify.</li></ol></div></div></section><nav class="pnav"><a href="../nestjs/"><span>Back to</span><b>NestJS</b></a><a href="../ns-di/"><span>Next lesson</span><b>Dependency injection, scopes and custom providers</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in NestJS</h2><ul><li><a href="../ns-di/">Dependency injection, scopes and custom providers</a></li><li><a href="../ns-pipeline/">The request lifecycle: guards, pipes and interceptors</a></li><li><a href="../ns-validation/">Validation: pipes, DTOs and schemas</a></li><li><a href="../ns-auth/">Guards, roles and JWT</a></li><li><a href="../ns-interceptors/">Interceptors and exception filters</a></li><li><a href="../ns-data/">Configuration, databases and dynamic modules</a></li><li><a href="../ns-micro/">Queues, events and microservices</a></li><li><a href="../ns-testing/">Testing NestJS</a></li><li><a href="../questions-nestjs/">NestJS interview questions</a></li><li><a href="../quiz-nestjs/">NestJS quiz</a></li><li><a href="../cards-nestjs/">NestJS flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

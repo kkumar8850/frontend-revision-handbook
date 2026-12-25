@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL for Test Data: Transactions, Upsert, CTE</title>
+<meta name="description" content="Change data safely in SQL: SELECT before UPDATE, transactions and rollback, creating test data, upsert, deleting duplicates and CTEs.">
+<link rel="canonical" href="__SITE_URL__sq-change/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sq-change">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="SQL for Test Data: Transactions, Upsert, CTE">
+<meta property="og:description" content="Change data safely in SQL: SELECT before UPDATE, transactions and rollback, creating test data, upsert, deleting duplicates and CTEs.">
+<meta property="og:url" content="__SITE_URL__sq-change/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL for Test Data: Transactions, Upsert, CTE">
+<meta name="twitter:description" content="Change data safely in SQL: SELECT before UPDATE, transactions and rollback, creating test data, upsert, deleting duplicates and CTEs.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Testing","item":"__SITE_URL__software-testing/"},{"@type":"ListItem","position":3,"name":"SQL for Testers","item":"__SITE_URL__sql-testing/"},{"@type":"ListItem","position":4,"name":"Changing data safely: inserts, updates, transactions and CTEs","item":"__SITE_URL__sq-change/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Changing data safely: inserts, updates, transactions and CTEs","description":"Change data safely in SQL: SELECT before UPDATE, transactions and rollback, creating test data, upsert, deleting duplicates and CTEs.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sq-change/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/" aria-current="true">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0878ad">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../software-testing/">Testing</a><span>/</span><a href="../sql-testing/">SQL for Testers</a><span>/</span><span>Testing data</span></nav><h1>Changing data safely: inserts, updates, transactions and CTEs</h1><p class="lmeta"><span>Lesson 5 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Testers create test data, fix test environments and sometimes run updates. Interviewers ask how you'd do that without damaging data: transactions, checking before changing, inserting test data, and CTEs to keep long queries readable.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Changing data is <b>surgery</b>. You check the patient first (SELECT), you work under anaesthesia that can be reversed (a transaction), and you count the instruments before closing (check the number of changed rows).</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>SELECT before UPDATE</h3>
+<pre><code>-- first: which rows would change?
+SELECT id, status FROM orders WHERE status = 'pending' AND created_at &lt; now() - interval '30 days';
+
+-- then the same WHERE
+UPDATE orders SET status = 'expired'
+WHERE status = 'pending' AND created_at &lt; now() - interval '30 days';</code></pre>
+<p>The most common accident is an <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, which changes every row.</p>
+<h3>Transactions</h3>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+-- check: the total is unchanged, two rows were updated
+COMMIT;      -- or ROLLBACK;</code></pre>
+<p>Inside a transaction you can check the result and undo it with <code>ROLLBACK</code>. Many database tools commit automatically after each statement unless you start a transaction yourself.</p>
+<h3>Test data</h3>
+<pre><code>INSERT INTO customers (name, city) VALUES ('Test Asha', 'Pune'), ('Test Ravi', 'Delhi');
+
+INSERT INTO orders (customer_id, status, total, created_at)
+SELECT id, 'paid', 999, now() FROM customers WHERE name LIKE 'Test %';
+
+-- PostgreSQL: many rows at once
+INSERT INTO orders (customer_id, status, total, created_at)
+SELECT 1, 'paid', (random() * 5000)::int, now() - (g || ' days')::interval
+FROM generate_series(1, 1000) AS g;</code></pre>
+<p>Mark test data clearly, for example with a name prefix or a flag, so it's easy to find and remove.</p>
+<h3>Insert or update: upsert</h3>
+<pre><code>-- PostgreSQL
+INSERT INTO stock (sku, qty) VALUES ('PEN-01', 50)
+ON CONFLICT (sku) DO UPDATE SET qty = EXCLUDED.qty;
+
+-- MySQL
+INSERT INTO stock (sku, qty) VALUES ('PEN-01', 50)
+ON DUPLICATE KEY UPDATE qty = VALUES(qty);</code></pre>
+<p>Standard SQL, SQL Server and Oracle use <code>MERGE</code>.</p>
+<h3>Delete duplicates, keep one</h3>
+<pre><code>DELETE FROM customers
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn
+    FROM customers
+  ) d
+  WHERE rn &gt; 1
+);</code></pre>
+<p>Run the inner <code>SELECT</code> first to see what would go.</p>
+<h3>CTEs: queries in steps</h3>
+<pre><code>WITH paid AS (
+  SELECT customer_id, SUM(total) AS spent
+  FROM orders WHERE status = 'paid'
+  GROUP BY customer_id
+),
+top AS (
+  SELECT customer_id FROM paid WHERE spent &gt; 10000
+)
+SELECT c.name, p.spent
+FROM top t JOIN paid p USING (customer_id) JOIN customers c ON c.id = t.customer_id;</code></pre>
+<p>A CTE (<code>WITH</code>) names a step, so a long query reads top to bottom. A <b>recursive</b> CTE can walk a tree, such as categories or managers.</p>
+<h3>Isolation, briefly</h3>
+<p>Two transactions at the same time can see each other's changes in different ways, depending on the isolation level. When testing double payments or stock, two sessions running the same update at once show whether the app locks rows correctly.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>UPDATE or DELETE without WHERE</b><p>Every row changes. Run the SELECT with the same WHERE first.</p></div><div class="pit"><b>Forgetting that the tool commits automatically</b><p>There's nothing to roll back. Start a transaction.</p></div><div class="pit"><b>Test data that looks like real data</b><p>Nobody dares delete it later. Mark it clearly.</p></div><div class="pit"><b>Running changes on production "just once"</b><p>Use the agreed process and a reviewed script, never ad-hoc queries.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you update data safely?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Run a SELECT with the same WHERE first, start a transaction, run the update, check the number of rows and the result, then commit or roll back.</p></div></details><details class="iq"><summary><span>What is a transaction?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A group of statements that succeed or fail together. <code>COMMIT</code> saves them, <code>ROLLBACK</code> undoes them, and other sessions don't see uncommitted changes.</p></div></details><details class="iq"><summary><span>How do you create a lot of test data with SQL?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p><code>INSERT ... SELECT</code> from existing rows, or a generated series in PostgreSQL, with clear markers so the data can be removed later.</p></div></details><details class="iq"><summary><span>What is an upsert?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Insert a row, or update it if the key already exists: <code>ON CONFLICT ... DO UPDATE</code> in PostgreSQL, <code>ON DUPLICATE KEY UPDATE</code> in MySQL, <code>MERGE</code> elsewhere.</p></div></details><details class="iq"><summary><span>How do you delete duplicates and keep one row?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Number the rows per duplicate key with <code>ROW_NUMBER</code> and delete those with a number above 1, after checking them with a SELECT.</p></div></details><details class="iq"><summary><span>What is a CTE?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>A named subquery written with <code>WITH</code>, which makes long queries readable step by step. Recursive CTEs can walk hierarchies.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a SQL for Testers mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="sql-testing">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>SELECT with the same WHERE first.</li><li>Change inside a transaction, then check.</li><li>Mark test data.</li><li>Upsert with <code>ON CONFLICT</code> or <code>MERGE</code>.</li><li>CTEs for queries in steps.</li></ol></div></div></section><nav class="pnav"><a href="../sq-checks/"><span>Previous lesson</span><b>Testing data: what to check in the database</b></a><a href="../sq-practice/"><span>Next lesson</span><b>Practice queries that interviews ask</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in SQL for Testers</h2><ul><li><a href="../sq-select/">SQL for testers: select, filter, group</a></li><li><a href="../sq-joins/">Joins and subqueries</a></li><li><a href="../sq-window/">Window functions: rank, running totals and the previous row</a></li><li><a href="../sq-checks/">Testing data: what to check in the database</a></li><li><a href="../sq-practice/">Practice queries that interviews ask</a></li><li><a href="../questions-sql-testing/">SQL for Testers interview questions</a></li><li><a href="../quiz-sql-testing/">SQL for Testers quiz</a></li><li><a href="../cards-sql-testing/">SQL for Testers flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

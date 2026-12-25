@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monotonic Stack: Next Greater Element, Largest Rectangle</title>
+<meta name="description" content="The monotonic stack with a visual: next greater element, daily temperatures, stock span, largest rectangle in a histogram, and why it's O(n).">
+<link rel="canonical" href="__SITE_URL__sk-mono/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="sk-mono">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Monotonic Stack: Next Greater Element, Largest Rectangle">
+<meta property="og:description" content="The monotonic stack with a visual: next greater element, daily temperatures, stock span, largest rectangle in a histogram, and why it's O(n).">
+<meta property="og:url" content="__SITE_URL__sk-mono/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Monotonic Stack: Next Greater Element, Largest Rectangle">
+<meta name="twitter:description" content="The monotonic stack with a visual: next greater element, daily temperatures, stock span, largest rectangle in a histogram, and why it's O(n).">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Stacks and Queues","item":"__SITE_URL__stacks-queues/"},{"@type":"ListItem","position":4,"name":"Monotonic stack: next greater element and largest rectangle","item":"__SITE_URL__sk-mono/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Monotonic stack: next greater element and largest rectangle","description":"The monotonic stack with a visual: next greater element, daily temperatures, stock span, largest rectangle in a histogram, and why it's O(n).","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__sk-mono/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#6f6a00">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../stacks-queues/">Stacks and Queues</a><span>/</span><span>Stacks</span></nav><h1>Monotonic stack: next greater element and largest rectangle</h1><p class="lmeta"><span>Lesson 2 of 3</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"Next greater element", "daily temperatures" and "largest rectangle in a histogram" all look like they need two nested loops. A monotonic stack solves each of them in one pass. Once you know the pattern, a whole family of medium and hard questions becomes the same ten lines.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Picture people <b>waiting in a line for someone taller to arrive</b>. Each newcomer looks at the back of the line: everyone shorter than the newcomer has found their answer and leaves. The people who stay are always ordered from tallest at the front to shortest at the back. The newcomer then joins the back and waits too.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>The idea</h3>
+<p>For each item you want the first item to its right that's larger. The brute force scans to the right for every item: O(n²). Instead, walk once from left to right and keep a stack of the items that are <b>still waiting</b> for their answer.</p>
+<p>When a new item arrives, every waiting item that's smaller has just found its next greater element: it's the newcomer. Pop them and record the answer. Then push the newcomer, because it's waiting now.</p>
+<pre><code>function nextGreater(nums) {
+  const ans = new Array(nums.length).fill(-1);
+  const stack = [];                                  // indexes still waiting
+  for (let i = 0; i &lt; nums.length; i++) {
+    while (stack.length &amp;&amp; nums[stack[stack.length - 1]] &lt; nums[i]) {
+      ans[stack.pop()] = nums[i];                    // nums[i] is its answer
+    }
+    stack.push(i);
+  }
+  return ans;                                        // whoever is left keeps -1
+}</code></pre>
+<h3>Why indexes, not values</h3>
+<p>Keep <b>indexes</b> on the stack. From an index you can read the value, but also work out a distance (daily temperatures) or a width (largest rectangle), and write the answer in the right place. With duplicate values, an index is also the only way to tell two equal items apart.</p>
+<h3>The invariant</h3>
+<p>Look at the stack at any moment: the values it points to only go down from bottom to top (they never go up). That's why it's called <b>monotonic</b>. The <code>while</code> loop is what keeps it true: before pushing, it removes everything that would break the order. The invariant also explains why the answer is right: an item is popped by the first larger item to its right, and nothing earlier could have popped it.</p>
+<div class="tbl"><table><thead><tr><th>You want</th><th>Stack order (bottom to top)</th><th>Pop while the top is…</th></tr></thead><tbody><tr><td>Next greater to the right</td><td>Decreasing</td><td>smaller than the new item</td></tr><tr><td>Next smaller to the right</td><td>Increasing</td><td>larger than the new item</td></tr><tr><td>Previous greater to the left</td><td>Decreasing</td><td>smaller than or equal to the new item; then the top is the answer</td></tr><tr><td>Previous smaller to the left</td><td>Increasing</td><td>larger than or equal to the new item; then the top is the answer</td></tr></tbody></table></div>
+<p>For "previous" questions, the answer for the new item is whatever is left on top <b>after</b> the pops.</p>
+<h3>Why it's O(n)</h3>
+<p>There's a loop inside a loop, but count the work differently. Each index is pushed exactly once and popped at most once. So all the <code>while</code> loops together run at most n times, and the whole walk is O(n) time. The stack can hold n indexes (a decreasing input pops nothing), so the space is O(n).</p>
+<h3>Daily temperatures</h3>
+<p>For each day, how many days until a warmer one? It's next greater element, but the answer is a distance:</p>
+<pre><code>function dailyTemperatures(t) {
+  const ans = new Array(t.length).fill(0), stack = [];
+  for (let i = 0; i &lt; t.length; i++) {
+    while (stack.length &amp;&amp; t[stack[stack.length - 1]] &lt; t[i]) {
+      const j = stack.pop();
+      ans[j] = i - j;                      // days waited
+    }
+    stack.push(i);
+  }
+  return ans;
+}</code></pre>
+<p><code>[73, 74, 75, 71, 69, 72, 76, 73]</code> gives <code>[1, 1, 4, 2, 1, 1, 0, 0]</code>. A day that's only equal isn't warmer, so the comparison is a strict <code>&lt;</code>.</p>
+<h3>Stock span</h3>
+<p>The span of today's price is the number of days in a row, ending today, with a price lower than or equal to today's. That's "previous greater" in disguise: pop every day with a price <code>&lt;=</code> today's, and the top that's left is the last higher day.</p>
+<pre><code>const span = new Array(prices.length), stack = [];
+for (let i = 0; i &lt; prices.length; i++) {
+  while (stack.length &amp;&amp; prices[stack[stack.length - 1]] &lt;= prices[i]) stack.pop();
+  span[i] = stack.length ? i - stack[stack.length - 1] : i + 1;
+  stack.push(i);
+}</code></pre>
+<h3>Largest rectangle in a histogram</h3>
+<p>For each bar, the widest rectangle of its height stretches left and right until a <b>lower</b> bar. So you need the previous smaller and the next smaller bar for each one. An increasing stack gives both at once: when a bar is popped, the new item is its next smaller bar, and the item now on top of the stack is its previous smaller bar.</p>
+<pre><code>function largestRectangleArea(h) {
+  const stack = [];                                   // increasing heights
+  let best = 0;
+  for (let i = 0; i &lt;= h.length; i++) {
+    const cur = i === h.length ? 0 : h[i];            // the sentinel
+    while (stack.length &amp;&amp; h[stack[stack.length - 1]] &gt;= cur) {
+      const height = h[stack.pop()];
+      const left = stack.length ? stack[stack.length - 1] : -1;
+      best = Math.max(best, height * (i - left - 1)); // bars between left and i
+    }
+    stack.push(i);
+  }
+  return best;
+}</code></pre>
+<p>The <b>sentinel</b> is a bar of height 0 after the end. It's lower than everything, so it pops every bar that's still waiting and you don't need a second loop afterwards. For <code>[2, 1, 5, 6, 2, 3]</code>, the 2 at index 4 pops 6 (area 6) and then 5 (width 2, area 10), which is the answer.</p>
+<h3>Trapping rain water with a stack</h3>
+<p>A stack can trap water too. Keep a decreasing stack of bars. When a taller bar arrives, pop the bar it beats: that's the floor of a pool. The new top is the left wall and the new bar is the right wall, so add <code>(min(left, right) − floor) × width</code> and keep popping. It's O(n) time and O(n) space. The two-pointer solution is also O(n) but needs only O(1) space, so mention both: the stack fills the water in horizontal layers, and the two pointers fill it column by column.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Pushing values instead of indexes</b><p>You lose the distances and widths, and equal values become impossible to tell apart. Push the index and read the value from the array.</p></div><div class="pit"><b>Using &lt;= when the question says "greater"</b><p>An equal item isn't greater. For next greater, pop while the top is strictly smaller, or equal values will answer each other.</p></div><div class="pit"><b>Forgetting the bars left at the end</b><p>In largest rectangle, the bars still on the stack never meet a lower bar. A sentinel of height 0 after the end pops them all.</p></div><div class="pit"><b>Calling it O(n²) because of the inner loop</b><p>Each index is pushed once and popped at most once, so the total work is O(n). Say this sentence in the interview.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you find the next greater element for every item in O(n)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I walk left to right with a stack of indexes that are still waiting for an answer. When a new value is larger than the value at the top, it's the answer for that index, so I pop and record it, and repeat. Then I push the new index. Each index is pushed and popped at most once, so it's O(n) time and O(n) space.</p></div></details><details class="iq"><summary><span>Why is a monotonic stack O(n) when it has a loop inside a loop?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I count pushes and pops instead of loop runs. Every index is pushed exactly once and popped at most once, so all the inner loops together do at most n pops. That's O(n) in total, which is an amortised argument.</p></div></details><details class="iq"><summary><span>How do you solve daily temperatures?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>It's next greater element with a distance as the answer. I keep a stack of indexes with decreasing temperatures, and when a warmer day arrives I pop each cooler day and store the difference of the indexes. Days left on the stack get 0. It's O(n) time and space.</p></div></details><details class="iq"><summary><span>How do you find the largest rectangle in a histogram?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>For each bar, the rectangle of its height reaches until the nearest lower bar on each side. I keep an increasing stack of indexes. When a lower bar arrives I pop: the new bar is the right limit and the new top is the left limit, so the width is i − left − 1. A sentinel bar of height 0 at the end empties the stack. It's O(n) time and O(n) space.</p></div></details><details class="iq"><summary><span>How do you know whether the stack should be increasing or decreasing?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>For a next or previous greater element, I keep it decreasing, so a larger newcomer pops the smaller items. For a next or previous smaller element, I keep it increasing. Largest rectangle needs the nearest lower bars, so its stack is increasing.</p></div></details><details class="iq"><summary><span>Stack or two pointers for trapping rain water?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Both are O(n) time. The stack fills the water in horizontal layers between walls and needs O(n) space. Two pointers move in from both ends and keep the highest wall seen on each side, which needs only O(1) space, so that's what I'd write unless I'm asked for the stack version.</p></div></details><details class="iq"><summary><span>How do you find the stock span for each day?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The span counts the days in a row, ending today, with a price lower than or equal to today's. I pop every index whose price is lower than or equal to today's, and the index left on top is the last higher day, so the span is the distance to it, or i + 1 if the stack is empty. It's O(n) overall.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Stacks and Queues mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="stacks-queues">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Keep indexes on the stack, still waiting for their answer.</li><li>Next greater: decreasing stack. Next smaller: increasing stack.</li><li>Each index is pushed once and popped at most once: O(n).</li><li>Largest rectangle: an increasing stack plus a sentinel of height 0.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-next-greater-element/">Next greater element</a><span>JavaScript or Python · Easy</span></li><li><a href="../practice-dsa-daily-temperatures/">Daily temperatures</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-largest-rectangle/">Largest rectangle in a histogram</a><span>JavaScript or Python · Hard</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../sk-stack/"><span>Previous lesson</span><b>Stacks: brackets, min stack and expression evaluation</b></a><a href="../sk-queue/"><span>Next lesson</span><b>Queues and deques: BFS, queues from stacks and window maximum</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Stacks and Queues</h2><ul><li><a href="../sk-stack/">Stacks: brackets, min stack and expression evaluation</a></li><li><a href="../sk-queue/">Queues and deques: BFS, queues from stacks and window maximum</a></li><li><a href="../questions-stacks-queues/">Stacks and Queues interview questions</a></li><li><a href="../quiz-stacks-queues/">Stacks and Queues quiz</a></li><li><a href="../cards-stacks-queues/">Stacks and Queues flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

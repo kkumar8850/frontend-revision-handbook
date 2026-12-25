@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytest-xdist, Coverage and Flaky Tests</title>
+<meta name="description" content="Run large pytest suites: xdist parallel runs, line and branch coverage, mutation testing, flaky test handling, CI reports and pytest hooks.">
+<link rel="canonical" href="__SITE_URL__pt-suite/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="pt-suite">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="pytest-xdist, Coverage and Flaky Tests">
+<meta property="og:description" content="Run large pytest suites: xdist parallel runs, line and branch coverage, mutation testing, flaky test handling, CI reports and pytest hooks.">
+<meta property="og:url" content="__SITE_URL__pt-suite/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pytest-xdist, Coverage and Flaky Tests">
+<meta name="twitter:description" content="Run large pytest suites: xdist parallel runs, line and branch coverage, mutation testing, flaky test handling, CI reports and pytest hooks.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"pytest","item":"__SITE_URL__pytest/"},{"@type":"ListItem","position":4,"name":"Large suites: parallel runs, coverage, flaky tests and plugins","item":"__SITE_URL__pt-suite/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Large suites: parallel runs, coverage, flaky tests and plugins","description":"Run large pytest suites: xdist parallel runs, line and branch coverage, mutation testing, flaky test handling, CI reports and pytest hooks.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__pt-suite/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#5b7906">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../pytest/">pytest</a><span>/</span><span>Real projects</span></nav><h1>Large suites: parallel runs, coverage, flaky tests and plugins</h1><p class="lmeta"><span>Lesson 6 of 6</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Senior rounds move from "how do you write a test" to "your suite takes 40 minutes and fails randomly, what do you do?". You should know how to run tests in parallel, what coverage does and doesn't tell you, how to handle flaky tests, and how pytest can be extended.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>A test suite is a <b>kitchen during dinner service</b>. More cooks help only if they don't fight over the same pan. And one dish that sometimes comes out burnt makes the whole kitchen distrust its own food.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Parallel runs with pytest-xdist</h3>
+<pre><code>pytest -n auto                    # one worker per CPU core
+pytest -n 4 --dist loadscope      # tests of one module or class stay together</code></pre>
+<p>Each worker is a <b>separate process</b>. So:</p>
+<ul><li>A session fixture runs once <b>per worker</b>, not once in total.</li><li>Tests can't share files, ports or database rows. Give each worker its own database, using the <code>worker_id</code> fixture: <code>test_db_gw0</code>, <code>test_db_gw1</code>.</li><li>Order-dependent tests appear now. <code>pytest-randomly</code> finds them earlier, by shuffling the order.</li></ul>
+<h3>Coverage</h3>
+<pre><code>pytest --cov=shop --cov-branch --cov-report=term-missing --cov-fail-under=85</code></pre>
+<ul><li><b>Line coverage</b> says which lines ran. <b>Branch coverage</b> also checks that both sides of each <code>if</code> ran.</li><li>Coverage shows what's <b>not</b> tested. 100% can still mean weak tests, because a line can run without any assert checking its result.</li><li>A fixed minimum in CI stops coverage from dropping quietly. Mutation testing (<code>mutmut</code>, <code>cosmic-ray</code>) checks whether the tests would notice a changed line.</li></ul>
+<h3>Flaky tests</h3>
+<p>Common causes: shared state, order dependence, real time and dates, <code>sleep</code> instead of waiting for a condition, real network calls, unordered results compared as lists.</p>
+<p>A good process:</p>
+<ol><li>Find them: rerun the failing test many times (<code>pytest --count 50</code> with pytest-repeat), and run with a random order.</li><li>Quarantine with a marker and a ticket, so the main pipeline stays trusted.</li><li>Fix the cause. <code>pytest-rerunfailures</code> (<code>--reruns 2</code>) hides flakiness, so use it only while fixing, and count how often reruns happen.</li></ol>
+<h3>Faster feedback</h3>
+<ul><li><code>--durations=20</code> finds slow tests.</li><li>Separate fast unit tests from slower ones with markers, and run the fast ones on every push.</li><li><code>--lf</code> and <code>-x</code> locally. Cache dependencies in CI.</li></ul>
+<h3>Reports for CI</h3>
+<p><code>--junitxml=report.xml</code> gives a format every CI system can show. <code>allure-pytest</code> adds steps, attachments and history.</p>
+<h3>Extending pytest with hooks</h3>
+<p>A <code>conftest.py</code> or plugin can add hooks:</p>
+<pre><code>def pytest_addoption(parser):
+    parser.addoption("--env", default="staging")
+
+@pytest.fixture(scope="session")
+def base_url(request):
+    return {"staging": "https://staging.example.com", "local": "http://localhost:8000"}[request.config.getoption("--env")]
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        if "e2e" in item.nodeid:
+            item.add_marker(pytest.mark.slow)</code></pre>
+<p>Popular plugins: <code>pytest-xdist</code>, <code>pytest-cov</code>, <code>pytest-mock</code>, <code>pytest-django</code>, <code>pytest-asyncio</code>, <code>pytest-randomly</code>, <code>pytest-rerunfailures</code>, <code>pytest-timeout</code>.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Turning on <code>-n auto</code> without isolating data</b><p>Tests that shared rows start failing at random.</p></div><div class="pit"><b>Treating coverage as the goal</b><p>Tests without real asserts raise the number but find nothing.</p></div><div class="pit"><b>Reruns as a permanent fix</b><p>Real race conditions reach production hidden by green builds.</p></div><div class="pit"><b>One giant <code>conftest.py</code></b><p>Nobody knows which fixture a test gets. Keep fixtures close to their tests.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you speed up a slow pytest suite?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Measure with <code>--durations</code>, run in parallel with pytest-xdist, share expensive setup with wider fixture scopes plus rollbacks, fake slow outside services, and split fast and slow tests in CI.</p></div></details><details class="iq"><summary><span>What should you watch out for with pytest-xdist?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Each worker is its own process, so session fixtures run per worker, and tests must not share files, ports or rows. Use <code>worker_id</code> to separate resources.</p></div></details><details class="iq"><summary><span>What does code coverage tell you, and what doesn't it?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>It shows which lines or branches ran. It doesn't show whether the results were checked, so high coverage can still mean weak tests.</p></div></details><details class="iq"><summary><span>Line vs branch coverage?<span class="lv lv-j">Junior</span></span></summary><div class="prose"><p>Line coverage counts lines that ran. Branch coverage also requires each side of a condition to run, so an <code>if</code> without its <code>else</code> case is reported.</p></div></details><details class="iq"><summary><span>How do you handle a flaky test?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Reproduce it with repeated and random-order runs, quarantine it with a ticket, find the cause such as shared state, timing or real network, and fix it. Reruns only hide the problem.</p></div></details><details class="iq"><summary><span>How do you add a command-line option to pytest?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With the <code>pytest_addoption</code> hook in <code>conftest.py</code>, then read it with <code>request.config.getoption</code> in a fixture.</p></div></details><details class="iq"><summary><span>What is mutation testing?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>A tool changes the code slightly, for example <code>&gt;</code> to <code>&gt;=</code>, and checks that some test fails. Surviving changes show code that runs in tests but isn't really checked.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a pytest mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="pytest">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li><code>-n auto</code>, with separate data per worker.</li><li>Coverage finds gaps, not quality.</li><li>Quarantine flaky tests, then fix the cause.</li><li>Hooks in <code>conftest.py</code> add options and markers.</li><li>Report with JUnit XML in CI.</li></ol></div></div></section><nav class="pnav"><a href="../pt-integration/"><span>Previous lesson</span><b>Testing APIs, databases and async code with pytest</b></a><a href="../quiz-pytest/"><span>Last lesson done</span><b>Take the pytest quiz</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in pytest</h2><ul><li><a href="../pt-basics/">pytest basics: finding, running and choosing tests</a></li><li><a href="../pt-fixtures/">Fixtures in depth: scope, conftest and teardown</a></li><li><a href="../pt-param/">Parametrize, subtests and property-based tests</a></li><li><a href="../pt-mock/">Mocking in pytest: patch, monkeypatch and fakes</a></li><li><a href="../pt-integration/">Testing APIs, databases and async code with pytest</a></li><li><a href="../questions-pytest/">pytest interview questions</a></li><li><a href="../quiz-pytest/">pytest quiz</a></li><li><a href="../cards-pytest/">pytest flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

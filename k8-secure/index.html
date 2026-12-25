@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes RBAC and Pod Security Interview Questions</title>
+<meta name="description" content="Who may do what in a cluster: Roles and bindings, service accounts, a hardened pod, Pod Security Admission, policies and cloud roles.">
+<link rel="canonical" href="__SITE_URL__k8-secure/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="k8-secure">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Kubernetes RBAC and Pod Security Interview Questions">
+<meta property="og:description" content="Who may do what in a cluster: Roles and bindings, service accounts, a hardened pod, Pod Security Admission, policies and cloud roles.">
+<meta property="og:url" content="__SITE_URL__k8-secure/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes RBAC and Pod Security Interview Questions">
+<meta name="twitter:description" content="Who may do what in a cluster: Roles and bindings, service accounts, a hardened pod, Pod Security Admission, policies and cloud roles.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DevOps","item":"__SITE_URL__devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"__SITE_URL__kubernetes/"},{"@type":"ListItem","position":4,"name":"RBAC and pod security","item":"__SITE_URL__k8-secure/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"RBAC and pod security","description":"Who may do what in a cluster: Roles and bindings, service accounts, a hardened pod, Pod Security Admission, policies and cloud roles.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__k8-secure/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/" aria-current="true">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#685de6">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../devops/">DevOps</a><span>/</span><a href="../kubernetes/">Kubernetes</a><span>/</span><span>In production</span></nav><h1>RBAC and pod security</h1><p class="lmeta"><span>Lesson 8 of 13</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>Security questions come for every senior role: who may do what in the cluster, and what can a hacked container do?</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>RBAC is a <b>key cabinet</b>. A Role is a key ring, a RoleBinding gives the ring to a person. Nobody needs the master key for daily work.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>RBAC</h3>
+<pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: deployer, namespace: shop }
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: ci-deployer, namespace: shop }
+subjects:
+  - { kind: ServiceAccount, name: ci, namespace: shop }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: deployer }</code></pre>
+<div class="tbl"><table><thead><tr><th></th><th>One namespace</th><th>Whole cluster</th></tr></thead><tbody><tr><td>Rights</td><td><code>Role</code></td><td><code>ClusterRole</code></td></tr><tr><td>Who gets them</td><td><code>RoleBinding</code></td><td><code>ClusterRoleBinding</code></td></tr></tbody></table></div>
+<p><code>kubectl auth can-i delete pods --as system:serviceaccount:shop:ci -n shop</code> tests it.</p>
+<p>A <b>service account</b> is the identity of a pod. Most apps never talk to the Kubernetes API, so turn the token off with <code>automountServiceAccountToken: false</code>.</p>
+<h3>A hardened pod</h3>
+<pre><code>apiVersion: v1
+kind: Pod
+metadata: { name: safe }
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: { drop: [ALL] }</code></pre>
+<h3>Enforcing it</h3>
+<ul><li><b>Pod Security Admission</b>: the label <code>pod-security.kubernetes.io/enforce: restricted</code> on a namespace refuses unsafe pods.</li><li><b>Policies</b>: Kyverno, OPA Gatekeeper or the built-in ValidatingAdmissionPolicy, for example "only images from our registry".</li><li><b>NetworkPolicies</b>: nobody gets in by default.</li><li><b>Cloud rights</b>: each pod has its own role in the cloud (IRSA, EKS Pod Identity or Workload Identity) instead of keys in Secrets.</li></ul></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>cluster-admin</code> for the CI</b><p>Whoever controls a pipeline controls the cluster. Give rights for one namespace.</p></div><div class="pit"><b><code>verbs: ["*"]</code> and <code>resources: ["*"]</code></b><p>It includes Secrets and everything that will be added later.</p></div><div class="pit"><b>A namespace as a security border</b><p>Without RBAC, policies and quotas it's only a name.</p></div><div class="pit"><b>The right to create pods</b><p>It's powerful: with a pod you can mount every Secret of the namespace.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How does RBAC work?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A Role lists allowed actions on resources. A binding gives it to a user, a group or a service account. There are only permissions and no "deny".</p></div></details><details class="iq"><summary><span>Role vs ClusterRole?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>A Role is valid in one namespace. A ClusterRole is valid for the cluster or can be reused in several namespaces with RoleBindings.</p></div></details><details class="iq"><summary><span>What is a service account?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The identity of a pod towards the API server and, with the right setup, towards the cloud.</p></div></details><details class="iq"><summary><span>How do you harden a pod?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Not root, no privilege escalation, read-only file system, no capabilities, seccomp, limits, and no token if it isn't needed.</p></div></details><details class="iq"><summary><span>How do you keep unsafe pods out?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>With Pod Security Admission in the <code>restricted</code> level and policies for the rest.</p></div></details><details class="iq"><summary><span>How does a pod get access to S3 without keys?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Its service account is linked to an IAM role, through EKS Pod Identity or IRSA. The SDK gets short-lived credentials.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Kubernetes mock interview with your voice.</p><a class="cta" href="../kubernetes-mock-interview/" data-mock="kubernetes">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>As few rights as possible.</li><li>RBAC only allows.</li><li><code>restricted</code> as the standard for namespaces.</li><li>Short-lived identities instead of keys.</li></ol></div></div></section><nav class="pnav"><a href="../k8-scale/"><span>Previous lesson</span><b>Scaling and scheduling</b></a><a href="../k8-helm/"><span>Next lesson</span><b>Helm, Kustomize and GitOps</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Kubernetes</h2><ul><li><a href="../k8-arch/">How Kubernetes works</a></li><li><a href="../k8-kubectl/">Working fast with kubectl</a></li><li><a href="../k8-work/">Pods, Deployments and other workloads</a></li><li><a href="../k8-net/">Services, DNS and the Gateway API</a></li><li><a href="../k8-config/">Configuration, Secrets and storage</a></li><li><a href="../k8-health/">Probes, rollouts and resources</a></li><li><a href="../k8-scale/">Scaling and scheduling</a></li><li><a href="../k8-helm/">Helm, Kustomize and GitOps</a></li><li><a href="../k8-argo/">Argo CD in practice</a></li><li><a href="../k8-ops/">Custom resources, operators and service mesh</a></li><li><a href="../k8-upgrade/">Cluster upgrades, backup and etcd</a></li><li><a href="../k8-trouble/">Kubernetes troubleshooting</a></li><li><a href="../questions-kubernetes/">Kubernetes interview questions</a></li><li><a href="../quiz-kubernetes/">Kubernetes quiz</a></li><li><a href="../cards-kubernetes/">Kubernetes flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

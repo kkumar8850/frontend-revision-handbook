@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search on the Answer and Rotated Arrays</title>
+<meta name="description" content="Search a rotated sorted array and use binary search on the answer: smallest speed, ship capacity and how to recognise the pattern.">
+<link rel="canonical" href="__SITE_URL__al-bsanswer/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="al-bsanswer">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Binary Search on the Answer and Rotated Arrays">
+<meta property="og:description" content="Search a rotated sorted array and use binary search on the answer: smallest speed, ship capacity and how to recognise the pattern.">
+<meta property="og:url" content="__SITE_URL__al-bsanswer/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Search on the Answer and Rotated Arrays">
+<meta name="twitter:description" content="Search a rotated sorted array and use binary search on the answer: smallest speed, ship capacity and how to recognise the pattern.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"DSA","item":"__SITE_URL__dsa/"},{"@type":"ListItem","position":3,"name":"Searching and Sorting","item":"__SITE_URL__search-sort/"},{"@type":"ListItem","position":4,"name":"Binary search on rotated arrays and on the answer","item":"__SITE_URL__al-bsanswer/"}]},{"@context":"https://schema.org","@type":"LearningResource","name":"Binary search on rotated arrays and on the answer","description":"Search a rotated sorted array and use binary search on the answer: smallest speed, ship capacity and how to recognise the pattern.","learningResourceType":"Lesson","educationalLevel":"Intermediate to advanced","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"Interview Revision","url":"__SITE_URL__"},"url":"__SITE_URL__al-bsanswer/"}]</script>
+</head>
+<body data-page="lesson">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/" aria-current="true">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0a7a63">
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../dsa/">DSA</a><span>/</span><a href="../search-sort/">Searching and Sorting</a><span>/</span><span>Searching</span></nav><h1>Binary search on rotated arrays and on the answer</h1><p class="lmeta"><span>Lesson 2 of 5</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>These are the two binary search questions that separate candidates. The first hides the sorted order. The second has no array to search at all. Both become short once you know what to look for.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Searching on the answer is like <b>finding the right water pressure</b>. Too low, and the garden isn't watered in time. Above a certain level, it always is. You turn the tap to the middle, check, and halve the range.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>Rotated sorted array</h3>
+<p><code>[4,5,6,7,0,1,2]</code> was sorted, and then rotated. Cut it anywhere, and <b>at least one half is still sorted</b>. Find that half, check whether the target lies inside it, and choose a side.</p>
+<pre><code>function searchRotated(a, x) {              // no duplicates
+  let lo = 0, hi = a.length - 1;
+  while (lo &lt;= hi) {
+    const mid = (lo + hi) &gt;&gt; 1;
+    if (a[mid] === x) return mid;
+    if (a[lo] &lt;= a[mid]) {                  // the left half is sorted
+      if (a[lo] &lt;= x &amp;&amp; x &lt; a[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {                                // the right half is sorted
+      if (a[mid] &lt; x &amp;&amp; x &lt;= a[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}</code></pre>
+<p>With duplicates, <code>a[lo] === a[mid] === a[hi]</code> tells you nothing, and you can only drop one item from each end. The worst case becomes O(n).</p>
+<h3>Search on the answer</h3>
+<p>You have piles of pages, <code>[3, 6, 7, 11]</code>, and 8 hours. Each hour you read from one pile, at most <code>s</code> pages. What's the smallest <code>s</code> that finishes in time?</p>
+<ul><li>At speed 1 it takes 27 hours. Too slow.</li><li>At speed 11 it takes 4 hours. Fine.</li><li>If some speed works, every higher speed works too.</li></ul>
+<p>So the speeds form a row of no, no, no, yes, yes, and you want the first yes:</p>
+<pre><code>function minSpeed(piles, hours) {
+  const fits = s =&gt; piles.reduce((t, p) =&gt; t + Math.ceil(p / s), 0) &lt;= hours;
+  let lo = 1, hi = Math.max(...piles);
+  while (lo &lt; hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (fits(mid)) hi = mid; else lo = mid + 1;
+  }
+  return lo;                                // 4 for this example
+}</code></pre>
+<p>That's O(n log m), where m is the largest pile.</p>
+<h3>How to recognise it</h3>
+<ul><li>"The <b>smallest</b> speed, capacity or time that works", or "the <b>largest</b> distance that's still possible".</li><li>Checking one candidate is easy, but finding the best directly is hard.</li><li>If a value works, all larger (or all smaller) values work too.</li></ul>
+<p>Shipping packages within d days, splitting an array into k parts with the smallest largest sum, and placing routers as far apart as possible are all the same question.</p></div><p class="viz-s">This lesson includes an interactive visual and a live code playground. They load with JavaScript.</p><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b>Using &lt; instead of &lt;= for the sorted half</b><p>With two items, lo and mid are the same index. <code>a[lo] &lt;= a[mid]</code> handles that.</p></div><div class="pit"><b>Starting the range too narrow</b><p>The answer must lie between lo and hi. Work out both limits, and say why.</p></div><div class="pit"><b>Forgetting to check that the condition switches once</b><p>If a larger value can fail again, binary search gives wrong answers.</p></div><div class="pit"><b>Spreading a huge array into Math.max</b><p>Very long arrays can go over the argument limit. Use a loop for those.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you search in a rotated sorted array in O(log n)?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>At each step at least one half is sorted. I compare a[lo] with a[mid] to find which one, check whether the target lies within that half's limits, and continue there or in the other half.</p></div></details><details class="iq"><summary><span>What does "binary search on the answer" mean?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>Instead of searching an array, I search the range of possible answers. It works when I can test one candidate quickly and the results switch only once from "doesn't work" to "works". Then I find the first value that works.</p></div></details><details class="iq"><summary><span>How do you find the smallest ship capacity that delivers everything in d days?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>The capacity lies between the heaviest package and the total weight. For a candidate, I load in order and count the days. If it fits, I try smaller, otherwise larger. That's O(n log(total)).</p></div></details><details class="iq"><summary><span>What changes in a rotated array when there are duplicates?<span class="lv lv-s">Senior</span></span></summary><div class="prose"><p>If the values at lo, mid and hi are equal, I can't tell which half is sorted, so I can only move both ends in by one. The worst case becomes O(n), for example when almost all items are equal.</p></div></details><details class="iq"><summary><span>How do you find the smallest item in a rotated array?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>I compare a[mid] with a[hi]. If a[mid] is larger, the smallest is to the right, so lo = mid + 1. Otherwise it's at mid or to the left, so hi = mid. They meet at the smallest item.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Searching and Sorting mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="search-sort">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>In a rotated array, one half is always sorted.</li><li>"Smallest value that works" suggests a search on the answer.</li><li>Write the check first, then the usual boundary template.</li><li>Say the lower and upper limit of the answer.</li></ol></div><!--rel--><div class="cx-rel"><h2 class="lh">Practice this</h2><ul><li><a href="../practice-dsa-search-rotated/">Search in a rotated sorted array</a><span>JavaScript or Python · Medium</span></li><li><a href="../practice-dsa-min-reading-speed/">Smallest reading speed</a><span>JavaScript or Python · Medium</span></li></ul></div><!--/rel--></div></section><nav class="pnav"><a href="../al-bsearch/"><span>Previous lesson</span><b>Binary search and its boundaries</b></a><a href="../al-merge/"><span>Next lesson</span><b>Merge sort</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Searching and Sorting</h2><ul><li><a href="../al-bsearch/">Binary search and its boundaries</a></li><li><a href="../al-merge/">Merge sort</a></li><li><a href="../al-quick/">Quick sort and quickselect</a></li><li><a href="../al-sorting/">Sorting in practice: built-in sort, comparators and intervals</a></li><li><a href="../questions-search-sort/">Searching and Sorting interview questions</a></li><li><a href="../quiz-search-sort/">Searching and Sorting quiz</a></li><li><a href="../cards-search-sort/">Searching and Sorting flashcards</a></li></ul></nav><!--/rel-->
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>

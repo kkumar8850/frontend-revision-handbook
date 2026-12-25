@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Revision Notes for Backend Interviews</title>
+<meta name="description" content="Python revision notes in 17 lessons: objects, decorators, generators, the GIL, asyncio, FastAPI, Django, pytest and coding patterns you can run.">
+<link rel="canonical" href="__SITE_URL__python/">
+<meta name="robots" content="index, follow">
+<meta name="route" content="python">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Interview Revision">
+<meta property="og:title" content="Python Revision Notes for Backend Interviews">
+<meta property="og:description" content="Python revision notes in 17 lessons: objects, decorators, generators, the GIL, asyncio, FastAPI, Django, pytest and coding patterns you can run.">
+<meta property="og:url" content="__SITE_URL__python/">
+<meta property="og:image" content="__SITE_URL__og-image.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interview Revision: visual lessons and a voice mock interview for frontend, backend, DevOps and testing">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python Revision Notes for Backend Interviews">
+<meta name="twitter:description" content="Python revision notes in 17 lessons: objects, decorators, generators, the GIL, asyncio, FastAPI, Django, pytest and coding patterns you can run.">
+<meta name="twitter:image" content="__SITE_URL__og-image.png?v=4">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQ4LP96G"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<script>try{var t=localStorage.getItem('fe-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-ui',t);document.documentElement.style.colorScheme=t}}catch(e){}</script>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css?v=095fb4dc80">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__"},{"@type":"ListItem","position":2,"name":"Backend","item":"__SITE_URL__backend/"},{"@type":"ListItem","position":3,"name":"Python","item":"__SITE_URL__python/"}]}</script>
+</head>
+<body data-page="topic">
+<header class="topbar">
+<button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="Open contents"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+<a class="brand" href="../" aria-label="Interview Revision home"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M25 18 11.5 32 25 46" stroke="#fff"/><path d="M29 35.5 37.5 46 53 18" stroke="#fcd34d"/></g></svg><span class="bt">Interview Revision</span></a>
+<nav class="tnav" aria-label="Main"><a href="../frontend/">Frontend</a><a href="../backend/" aria-current="true">Backend</a><a href="../devops/">DevOps</a><a href="../software-testing/">Testing</a><a href="../dsa/">DSA</a><a href="../ai/">AI Engineering</a><a href="../network-engineering/">Network Engineering</a><a class="nv-c" href="../practice-problems/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice</a><a class="nv-m" href="../mock-interview/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a></nav>
+<button class="search-btn" id="search-btn" aria-label="Search lessons"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search lessons</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" id="theme-btn" aria-label="Switch theme"><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div class="app">
+<nav class="side" id="side" aria-label="Course contents">
+<ol class="route" id="route"></ol>
+<p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
+</nav>
+<main class="main" id="main" style="--mc:#0572cd">
+<header class="mhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><span>Python</span></nav><h1 style="--w:7">Python</h1><p class="lead">Python for backend interviews, from names and objects to decorators, generators, the GIL and asyncio, then FastAPI, Django, databases, pytest and production. Most lessons have code you can run in the page.</p>
+  <div class="mh-f"><a class="cta" href="../py-basics/">Start: Names, objects and mutability</a>
+  <a class="cta ghost" href="../python-mock-interview/" data-mock="python"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mock interview</a>
+  <ul class="mtools"><li><a href="../questions-python/">103 interview questions</a></li><li><a href="../quiz-python/">Quiz</a></li><li><a href="../cards-python/">51 flashcards</a></li></ul></div></header>
+  <div class="mparts"><div class="mp-h"><span class="lcells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>17 lessons in 5 parts</p></div>
+  <section class="mp"><h2>Language core</h2><ol start="1"><li><a href="../py-basics/"><i aria-hidden="true">1</i><b>Names, objects and mutability</b><span>Most Python surprises in interviews come from one idea: a variable is a name for an object, not a box with a value.</span></a></li><li><a href="../py-collections/"><i aria-hidden="true">2</i><b>Lists, dicts, sets and comprehensions</b><span>Choosing the right collection is half of every Python coding round.</span></a></li><li><a href="../py-functions/"><i aria-hidden="true">3</i><b>Functions, scope and closures</b><span>*args and **kwargs, scope rules and the late-binding closure are standard questions, and they prepare the ground for decorators.</span></a></li><li><a href="../py-errors/"><i aria-hidden="true">4</i><b>Exceptions and context managers</b><span>How you handle errors shows how you'd behave in production.</span></a></li></ol></section><section class="mp"><h2>Going deeper</h2><ol start="5"><li><a href="../py-oop/"><i aria-hidden="true">5</i><b>Classes, inheritance and dataclasses</b><span>Expect a design task (&quot;model a parking lot&quot;) and questions about self, dunder methods and the method resolution order.</span></a></li><li><a href="../py-decorators/"><i aria-hidden="true">6</i><b>Decorators</b><span>&quot;Write a decorator that measures time&quot; or &quot;that retries&quot; is asked in most Python interviews.</span></a></li><li><a href="../py-iter/"><i aria-hidden="true">7</i><b>Iterators and generators</b><span>&quot;Read a 50 GB log file on a laptop&quot; is a generator question.</span></a></li><li><a href="../py-typing/"><i aria-hidden="true">8</i><b>Type hints and Pydantic</b><span>Modern Python teams use type hints everywhere, and FastAPI is built on them.</span></a></li></ol></section><section class="mp"><h2>How Python runs</h2><ol start="9"><li><a href="../py-memory/"><i aria-hidden="true">9</i><b>How Python runs: bytecode, memory and speed</b><span>&quot;How does Python manage memory?&quot; and &quot;why is Python slow, and what do you do about it?&quot; are standard senior questions.</span></a></li><li><a href="../py-gil/"><i aria-hidden="true">10</i><b>The GIL, threads and processes</b><span>The GIL is the most famous Python interview topic, and since it became optional, many old answers are out of date.</span></a></li><li><a href="../py-async/"><i aria-hidden="true">11</i><b>asyncio</b><span>FastAPI made async Python normal, so you'll be asked how it works and what happens when somebody calls a blocking function inside it.</span></a></li></ol></section><section class="mp"><h2>Backend with Python</h2><ol start="12"><li><a href="../py-web/"><i aria-hidden="true">12</i><b>FastAPI, Django and Flask</b><span>&quot;Which framework would you choose?&quot; needs reasons, not taste.</span></a></li><li><a href="../py-db/"><i aria-hidden="true">13</i><b>Databases with SQLAlchemy and the Django ORM</b><span>ORM questions are really SQL questions: N+1 queries, transactions, and what happens when two people buy the last ticket.</span></a></li><li><a href="../py-testing/"><i aria-hidden="true">14</i><b>Testing with pytest</b><span>pytest is the standard, and its fixtures look like magic until you can explain them.</span></a></li><li><a href="../py-prod/"><i aria-hidden="true">15</i><b>Packaging, Celery and production</b><span>&quot;It works on my machine&quot; is a packaging problem, and many Python teams have had it.</span></a></li></ol></section><section class="mp"><h2>Interview practice</h2><ol start="16"><li><a href="../py-output/"><i aria-hidden="true">16</i><b>Predict the output: Python</b><span>Written tests for Python roles are full of these.</span></a></li><li><a href="../py-machine/"><i aria-hidden="true">17</i><b>Coding round: problems and patterns</b><span>Python is the favourite language for coding rounds because it's short.</span></a></li></ol></section></div>
+  <section class="mg" aria-label="Interview guide"><h2>What to expect in Python interviews</h2><p class="mg-a">Python rounds for backend roles have three parts: the language, how it runs, and the web and database layer on top. The language part is often a snippet with a surprise in it, such as a mutable default argument or a late-binding closure. Many companies add a short coding task.</p>
+  <h3>What’s expected at each level</h3><dl><div><dt>Junior</dt><dd>Choose the right collection, write clean functions and predict what a short snippet prints.</dd></div><div><dt>Mid-level</dt><dd>Write a decorator and a generator, test with pytest, and explain when asyncio helps.</dd></div><div><dt>Senior</dt><dd>Discuss the GIL, memory and profiling, and how you’d run workers and deployments in production.</dd></div></dl>
+  <h3>Short on time? Start with these</h3><ol><li><a href="../py-basics/">Names, objects and mutability</a>: names and mutability explain most trick questions.</li><li><a href="../py-decorators/">Decorators</a>: the most common “write this” request.</li><li><a href="../py-gil/">The GIL, threads and processes</a>: almost certain in senior rounds.</li><li><a href="../py-output/">Predict the output: Python</a>: a quick check of what you know.</li></ol>
+  <h3>A common mistake</h3><p>Reaching for threads to speed up heavy calculation. On the standard build the GIL prevents that, so talk about processes or native code first.</p></section>
+  <nav class="pnav" aria-label="Module navigation"><a href="../nestjs/"><span>Previous topic</span><b>NestJS</b></a><a href="../django/"><span>Next topic</span><b>Django</b></a></nav>
+<footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
+</main>
+</div>
+<script defer src="../app.js?v=409febc549"></script>
+</body>
+</html>
