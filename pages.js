@@ -34,7 +34,12 @@ const TRACKS=[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
 ['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
-['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]}];
+['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]},
+{id:'network-engineering',title:'Network Engineering',seo:'Network Engineer Interview Preparation: CCNA to Design',desc:'Prepare for a network engineer interview with {n} lessons and {q} questions on subnetting, VLANs, STP, OSPF, BGP, firewalls, VPNs, Wi-Fi and design.',lead:'For the people who build the network itself: switching, routing, security and Wi-Fi, up to designing a campus, an airport or a data center.',groups:[
+['Foundations','Models, addressing and core services',['net-basics']],
+['Switching and routing','How traffic moves through the network',['switching','routing']],
+['Security, WAN and wireless','Protecting and connecting sites',['net-security']],
+['Design and operations','Whole networks, and keeping them running',['net-design','net-ops']]]}];
 // Subjects that aren't written yet. Only the private preview sets this, so the live site never shows an empty subject.
 const SOON=typeof PREVIEW_SOON==='undefined'?[]:PREVIEW_SOON;
 const trackOf=id=>TRACKS.find(t=>t.groups.some(g=>g[2].includes(id)));
@@ -141,6 +146,14 @@ PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics
  ['Quality and models',['ae-evals','ae-halluc','ae-finetune','ae-data']],
  ['Production',['ae-inference','ae-serving','ae-safety','ae-responsible','ae-vision','ae-speech']],
  ['System design',['ae-sysrag','ae-sysagent']]]});
+PLANS.push({id:'ne1w',track:'network-engineering',tab:'1 week',link:'1-week plan',note:'One theme a day. Do the subnetting drills by hand first, then check yourself with the playground.',days:[
+ ['Models and packet flow',['nb-models','nb-flow']],
+ ['Subnetting and IPv6',['nb-subnet','nb-ipv6','nb-services']],
+ ['VLANs and Spanning Tree',['sw-vlan','sw-stp']],
+ ['Redundancy and layer 2 security',['sw-redund','sw-security']],
+ ['Routing, OSPF and BGP',['rt-basics','rt-ospf','rt-bgp']],
+ ['Security, WAN and Wi-Fi',['wn-acl','wn-vpn','wn-wan','wn-wifi']],
+ ['Design and troubleshooting',['dn-campus','dn-dc','dn-case','op-trouble','op-drills']]]});
 const planTrack=p=>p.track||TRACKS[0].id;
 const PUZZLES=[
 {q:'What does this log?',code:"console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve()\n  .then(() => console.log('C'));\nconsole.log('D');",o:['A B C D','A D B C','A D C B','A C D B'],a:2,e:'Synchronous code runs first (A, D). Then the microtask queue is emptied, so the promise logs C. The timer is a separate task and waits until after that.',l:'js-loop',t:'the event loop'},

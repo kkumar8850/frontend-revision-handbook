@@ -570,6 +570,28 @@ ae-vision mmsjjm
 ae-speech msjjsm
 ae-sysrag smmmsm
 ae-sysagent ssmmjm
+nb-models jjjjjmmm
+nb-flow mjmjjmms
+nb-subnet jmmmmjsjm
+nb-ipv6 jmmmjjsms
+nb-services jmmmjjmsms
+sw-vlan jjmjmjsss
+sw-stp jmjsmjjsss
+sw-redund jmmsjmmss
+sw-security jmmmjjsms
+rt-basics mjmmjjmms
+rt-ospf mmmsmmmmssms
+rt-bgp jmsjmsssmsss
+wn-acl jjjmjjmms
+wn-vpn mmmjsssmsj
+wn-wan jsmsjmjmsm
+wn-wifi jmmjmssms
+dn-campus jjmmjjsss
+dn-dc mmmmmssms
+dn-case mmsssm
+op-trouble jjjmjsmms
+op-auto jmmmjjjjs
+op-drills jmmss
 `;
 const LV=Object.fromEntries(LVS.trim().split('\n').map(l=>l.split(' ')));
 const lvOf=(sid,i)=>(LV[sid]||'')[i]||'m';
