@@ -1104,7 +1104,369 @@ sol:`SELECT day,
 FROM orders
 GROUP BY day
 ORDER BY day;
-`,ord:1,why:'<p>Window functions are calculated after <code>GROUP BY</code>, so the inner <code>SUM</code> is the daily total and the outer one adds those up. A CTE with the daily totals first is just as good and easier to read.</p>'}
+`,ord:1,why:'<p>Window functions are calculated after <code>GROUP BY</code>, so the inner <code>SUM</code> is the daily total and the outer one adds those up. A CTE with the daily totals first is just as good and easier to read.</p>'},
+// ---------- SQL for the Databases subject ----------
+{id:'sql-orders-per-customer',lang:'sql',g:'sql',lv:'e',les:['sx-joins','sx-group'],t:'Orders per customer, including zero',
+d:'Count orders per customer in SQL with a LEFT JOIN and GROUP BY, keeping customers who never ordered. Run the query on a real database in your browser.',
+q:`<p>Return every customer's <code>name</code> and their number of orders as <code>orders</code>, including customers with 0 orders. Sort by orders, highest first, then by name.</p>`,
+db:`CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, total INTEGER);
+INSERT INTO customers VALUES (1, 'Asha'), (2, 'Ravi'), (3, 'Meera');
+INSERT INTO orders VALUES (10, 1, 500), (11, 1, 150), (12, 3, 200);`,
+db2:`CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, total INTEGER);
+INSERT INTO customers VALUES (1, 'Zed'), (2, 'Amy');
+INSERT INTO orders VALUES (1, 9, 10);`,
+start:`SELECT c.name
+FROM customers c;
+`,
+hints:['Start from customers and LEFT JOIN orders, so customers without orders stay.','COUNT(*) would count the empty joined row as 1. Count a column from the orders side instead.'],
+sol:`SELECT c.name, COUNT(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name
+ORDER BY orders DESC, c.name;
+`,ord:1,why:'<p><code>COUNT(o.id)</code> skips the NULL that the left join adds for a customer with no orders, so they show 0. Order 1 in the hidden data points at a customer who doesn\'t exist and must not be counted.</p>'},
+
+{id:'sql-busy-departments',lang:'sql',g:'sql',lv:'e',les:['sx-group'],t:'Departments with several high earners',
+d:'Filter groups with HAVING in SQL: find departments with at least two employees earning over 50,000. Run the query on a real database in your browser.',
+q:`<p>Return <code>dept</code> and <code>high_earners</code>, the number of employees in that department with a salary above 50000, for departments with at least 2 of them. Sort by dept.</p>`,
+db:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'Asha', 'Eng', 90000), (2, 'Ravi', 'Eng', 60000), (3, 'Zoya', 'Eng', 40000), (4, 'Meera', 'Ops', 70000), (5, 'John', 'Ops', 30000), (6, 'Lina', 'Sales', 55000), (7, 'Omar', 'Sales', 52000);`,
+db2:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'A', 'X', 50000), (2, 'B', 'X', 50000), (3, 'C', 'Y', 50001), (4, 'D', 'Y', NULL), (5, 'E', 'Y', 99999);`,
+start:`SELECT dept
+FROM employees
+GROUP BY dept;
+`,
+hints:['Filter the rows with salary > 50000 in WHERE, before grouping.','Then keep only the groups with COUNT(*) >= 2 in HAVING.'],
+sol:`SELECT dept, COUNT(*) AS high_earners
+FROM employees
+WHERE salary > 50000
+GROUP BY dept
+HAVING COUNT(*) >= 2
+ORDER BY dept;
+`,ord:1,why:'<p><code>WHERE</code> removes rows before grouping and <code>HAVING</code> removes whole groups afterwards. A salary of exactly 50000 isn\'t above 50000, and a NULL salary never passes the comparison.</p>'},
+
+{id:'sql-status-pivot',lang:'sql',g:'sql',lv:'m',les:['sx-group','sx-drills'],t:'Orders by status per day (pivot)',
+d:'Pivot rows into columns in SQL with conditional aggregation: count paid and cancelled orders per day. Run the query on a real database in your browser.',
+q:`<p>Return one row per <code>day</code> with <code>total</code> (all orders), <code>paid</code> and <code>cancelled</code> counts. Sort by day.</p>`,
+db:`CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT, status TEXT);
+INSERT INTO orders VALUES (1, '2026-12-01', 'paid'), (2, '2026-12-01', 'cancelled'), (3, '2026-12-01', 'paid'), (4, '2026-12-02', 'new'), (5, '2026-12-02', 'paid');`,
+db2:`CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT, status TEXT);
+INSERT INTO orders VALUES (1, '2026-01-05', NULL), (2, '2026-01-04', 'cancelled'), (3, '2026-01-04', 'cancelled');`,
+start:`SELECT day, COUNT(*) AS total
+FROM orders
+GROUP BY day;
+`,
+hints:['One pass over the table is enough: count every order, then add up 1s and 0s for each status.','SUM(CASE WHEN status = \'paid\' THEN 1 ELSE 0 END) counts the paid orders in each group.'],
+sol:`SELECT day,
+       COUNT(*) AS total,
+       SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,
+       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+FROM orders
+GROUP BY day
+ORDER BY day;
+`,ord:1,why:'<p>Conditional aggregation pivots in a single scan. The <code>ELSE 0</code> matters: without it, a day with no paid orders would show NULL instead of 0. PostgreSQL can also write <code>COUNT(*) FILTER (WHERE status = \'paid\')</code>.</p>'},
+
+{id:'sql-third-salary-dept',lang:'sql',g:'sql',lv:'m',les:['sx-window'],t:'Third highest salary in each department',
+d:'Use DENSE_RANK with PARTITION BY in SQL to find the third highest distinct salary per department. Run the query on a real database in your browser.',
+q:`<p>For each department that has at least three distinct salaries, return <code>dept</code> and its third highest distinct salary as <code>salary</code>. Sort by dept.</p>`,
+db:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'Asha', 'Eng', 90), (2, 'Ravi', 'Eng', 90), (3, 'Zoya', 'Eng', 80), (4, 'Kiran', 'Eng', 70), (5, 'Meera', 'Ops', 70), (6, 'John', 'Ops', 60);`,
+db2:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'A', 'X', 5), (2, 'B', 'X', 4), (3, 'C', 'X', 3), (4, 'D', 'X', 3), (5, 'E', 'Y', 9), (6, 'F', 'Y', 8), (7, 'G', 'Y', 7), (8, 'H', 'Y', 6);`,
+start:`SELECT dept, salary
+FROM employees;
+`,
+hints:['Rank salaries inside each department: DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC).','Window functions can\'t go in WHERE, so rank in a CTE and filter rank = 3 outside. Two people can share the third salary, so return each department once.'],
+sol:`WITH r AS (
+  SELECT dept, salary,
+         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk
+  FROM employees
+)
+SELECT DISTINCT dept, salary
+FROM r
+WHERE rnk = 3
+ORDER BY dept;
+`,ord:1,why:'<p><code>DENSE_RANK</code> counts the two 90s as one place, so Eng\'s third salary is 70, not 80. <code>RANK</code> would skip to 3 for the 80 and give the wrong answer. <code>DISTINCT</code> handles two people sharing the third salary.</p>'},
+
+{id:'sql-dedupe-signups',lang:'sql',g:'sql',lv:'m',les:['sx-window'],t:'Keep the first signup for each email',
+d:'Find duplicate rows in SQL with ROW_NUMBER and keep only the earliest one per email. Run the query on a real database in your browser.',
+q:`<p>Some people signed up twice. Emails should be compared without case. Return the <code>id</code> of every row to <b>delete</b>: all but the earliest signup (by <code>created_at</code>, then lowest id) for each email. Sort by id.</p>`,
+db:`CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, created_at TEXT);
+INSERT INTO users VALUES (1, 'asha@x.com', '2026-01-03'), (2, 'ravi@x.com', '2026-01-01'), (3, 'Asha@x.com', '2026-01-02'), (4, 'ravi@x.com', '2026-01-05'), (5, 'meera@x.com', '2026-01-01');`,
+db2:`CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, created_at TEXT);
+INSERT INTO users VALUES (1, 'a@b.c', '2026-02-01'), (2, 'A@B.C', '2026-02-01'), (3, 'z@b.c', '2026-01-01');`,
+start:`SELECT id
+FROM users;
+`,
+hints:['Number each email\'s rows: ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY created_at, id).','Every row numbered 2 or more is a duplicate to delete.'],
+sol:`WITH n AS (
+  SELECT id,
+         ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY created_at, id) AS rn
+  FROM users
+)
+SELECT id FROM n
+WHERE rn > 1
+ORDER BY id;
+`,ord:1,why:'<p>Row 3 is Asha\'s earliest signup even though its id is higher, so row 1 is the one to delete. The tie-breaker on id makes the result the same every time when two signups share a timestamp. Use it in <code>DELETE FROM users WHERE id IN (...)</code>, then add a unique index on <code>LOWER(email)</code>.</p>'},
+
+{id:'sql-day-over-day',lang:'sql',g:'sql',lv:'m',les:['sx-window'],t:'Day-over-day revenue change',
+d:'Compare each day with the previous one in SQL using LAG over daily totals. Run the query on a real database in your browser.',
+q:`<p>Return <code>day</code>, the day\'s revenue as <code>revenue</code>, and <code>change</code>: revenue minus the previous day <b>in the data</b> (NULL for the first day). Sort by day.</p>`,
+db:`CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-12-01', 100), (2, '2026-12-01', 50), (3, '2026-12-02', 120), (4, '2026-12-03', 90), (5, '2026-12-03', 40);`,
+db2:`CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-05-02', 10), (2, '2026-05-01', 30);`,
+start:`SELECT day, SUM(total) AS revenue
+FROM orders
+GROUP BY day;
+`,
+hints:['Get daily totals first, in a CTE.','LAG(revenue) OVER (ORDER BY day) is the previous day\'s revenue, and NULL for the first row.'],
+sol:`WITH d AS (
+  SELECT day, SUM(total) AS revenue
+  FROM orders
+  GROUP BY day
+)
+SELECT day, revenue,
+       revenue - LAG(revenue) OVER (ORDER BY day) AS change
+FROM d
+ORDER BY day;
+`,ord:1,why:'<p><code>LAG</code> reads the row before in the window\'s order, so the result is right even when the rows were inserted out of order, as in the hidden data. For a percentage, divide by <code>NULLIF(LAG(revenue) OVER (ORDER BY day), 0)</code>.</p>'},
+
+{id:'sql-top-product-category',lang:'sql',g:'sql',lv:'m',les:['sx-window','sx-joins'],t:'Best-selling product in each category',
+d:'Join sales to products and use ROW_NUMBER per category in SQL to pick the top seller, breaking ties by name. Runs on a real database in your browser.',
+q:`<p>Return <code>category</code>, <code>product</code> (the name) and <code>units</code> for the product with the most units sold in each category. If two products tie, pick the name that comes first alphabetically. Sort by category.</p>`,
+db:`CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT);
+CREATE TABLE sales (id INTEGER PRIMARY KEY, product_id INTEGER, qty INTEGER);
+INSERT INTO products VALUES (1, 'Kettle', 'Home'), (2, 'Lamp', 'Home'), (3, 'Novel', 'Books'), (4, 'Atlas', 'Books');
+INSERT INTO sales VALUES (1, 1, 3), (2, 2, 5), (3, 1, 1), (4, 3, 4), (5, 4, 2), (6, 4, 2);`,
+db2:`CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT);
+CREATE TABLE sales (id INTEGER PRIMARY KEY, product_id INTEGER, qty INTEGER);
+INSERT INTO products VALUES (1, 'Zip', 'Toys'), (2, 'Yo-yo', 'Toys'), (3, 'Pen', 'Office');
+INSERT INTO sales VALUES (1, 1, 2), (2, 2, 2), (3, 3, 1);`,
+start:`SELECT p.category, p.name AS product
+FROM products p;
+`,
+hints:['Total the units per product first: join sales to products and GROUP BY the product.','Then ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, name) and keep row 1.'],
+sol:`WITH t AS (
+  SELECT p.category, p.name AS product, SUM(s.qty) AS units
+  FROM products p
+  JOIN sales s ON s.product_id = p.id
+  GROUP BY p.id, p.category, p.name
+),
+r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product) AS rn
+  FROM t
+)
+SELECT category, product, units
+FROM r
+WHERE rn = 1
+ORDER BY category;
+`,ord:1,why:'<p>In Books, Novel and Atlas both sold 4, so the tie-breaker picks Atlas. <code>ROW_NUMBER</code> guarantees exactly one row per category; <code>DENSE_RANK</code> would return both tied products.</p>'},
+
+{id:'sql-org-chart',lang:'sql',g:'sql',lv:'h',les:['sx-cte'],t:'Everyone under a manager (recursive CTE)',
+d:'Walk a reporting hierarchy with a recursive CTE in SQL and return each person\'s depth below the manager. Run the query on a real database in your browser.',
+q:`<p>Return <code>name</code> and <code>depth</code> for everyone who reports to employee 1 directly (depth 1) or indirectly (depth 2, 3, …). Don\'t include employee 1. Sort by depth, then name.</p>`,
+db:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER);
+INSERT INTO employees VALUES (1, 'Asha', NULL), (2, 'Ravi', 1), (3, 'Meera', 1), (4, 'John', 2), (5, 'Zoya', 4), (6, 'Omar', NULL), (7, 'Lina', 6);`,
+db2:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER);
+INSERT INTO employees VALUES (1, 'Boss', NULL), (2, 'B', 1), (3, 'C', 2), (4, 'D', 3), (5, 'E', 4), (6, 'A', 1);`,
+start:`WITH RECURSIVE reports AS (
+  SELECT id, name, 1 AS depth
+  FROM employees
+  WHERE manager_id = 1
+)
+SELECT name, depth FROM reports;
+`,
+hints:['The anchor selects the direct reports of employee 1 with depth 1.','Add UNION ALL and a recursive step: join employees to reports on employees.manager_id = reports.id, with depth + 1.'],
+sol:`WITH RECURSIVE reports AS (
+  SELECT id, name, 1 AS depth
+  FROM employees
+  WHERE manager_id = 1
+  UNION ALL
+  SELECT e.id, e.name, r.depth + 1
+  FROM employees e
+  JOIN reports r ON e.manager_id = r.id
+)
+SELECT name, depth
+FROM reports
+ORDER BY depth, name;
+`,ord:1,why:'<p>Each round adds the reports of the people found in the round before, and the query stops when a round adds nobody. Omar and Lina sit in another branch and never appear. With data that might contain a cycle, add a depth limit such as <code>WHERE r.depth < 20</code>.</p>'},
+
+{id:'sql-above-dept-average',lang:'sql',g:'sql',lv:'m',les:['sx-cte','sx-window'],t:'Employees paid above their department average',
+d:'Compare each employee with their own department\'s average salary in SQL, with a window function or a correlated subquery. Run it in your browser.',
+q:`<p>Return <code>name</code>, <code>dept</code> and <code>salary</code> of employees whose salary is above the average salary of their own department. Sort by name.</p>`,
+db:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'Asha', 'Eng', 100), (2, 'Ravi', 'Eng', 80), (3, 'Zoya', 'Eng', 60), (4, 'Meera', 'Ops', 70), (5, 'John', 'Ops', 50);`,
+db2:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO employees VALUES (1, 'Solo', 'X', 10), (2, 'Even', 'Y', 5), (3, 'Odd', 'Y', 5), (4, 'Hi', 'Z', 9), (5, 'Lo', 'Z', 1);`,
+start:`SELECT name, dept, salary
+FROM employees;
+`,
+hints:['AVG(salary) OVER (PARTITION BY dept) puts the department average on every row.','Compute it in a CTE, then keep rows where salary > that average.'],
+sol:`WITH e AS (
+  SELECT name, dept, salary,
+         AVG(salary) OVER (PARTITION BY dept) AS dept_avg
+  FROM employees
+)
+SELECT name, dept, salary
+FROM e
+WHERE salary > dept_avg
+ORDER BY name;
+`,ord:1,why:'<p>The window function reads the table once. A correlated subquery, <code>WHERE salary > (SELECT AVG(salary) FROM employees x WHERE x.dept = e.dept)</code>, gives the same result. Someone alone in a department, or a department where everyone earns the same, is never above the average.</p>'},
+
+{id:'sql-not-cancelled',lang:'sql',g:'sql',lv:'e',les:['sx-nulls'],t:'Orders that are not cancelled (watch the NULLs)',
+d:'Filter rows with != in SQL without losing NULL values: return every order that isn\'t cancelled. Run the query on a real database in your browser.',
+q:`<p>Return the <code>id</code> of every order whose status is not <code>'cancelled'</code>. Orders with no status (NULL) count as not cancelled. Sort by id.</p>`,
+db:`CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT);
+INSERT INTO orders VALUES (1, 'paid'), (2, 'cancelled'), (3, NULL), (4, 'new');`,
+db2:`CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT);
+INSERT INTO orders VALUES (1, NULL), (2, NULL), (3, 'cancelled');`,
+start:`SELECT id
+FROM orders
+WHERE status <> 'cancelled'
+ORDER BY id;
+`,
+hints:['Run the starting query: order 3 is missing. NULL <> \'cancelled\' is unknown, not true.','Add OR status IS NULL, or compare COALESCE(status, \'\') instead.'],
+sol:`SELECT id
+FROM orders
+WHERE status <> 'cancelled' OR status IS NULL
+ORDER BY id;
+`,ord:1,why:'<p><code>WHERE</code> keeps only rows where the condition is true, and any comparison with NULL is unknown. PostgreSQL can write <code>status IS DISTINCT FROM \'cancelled\'</code>, and SQLite <code>status IS NOT \'cancelled\'</code>.</p>'},
+
+{id:'sql-december-revenue',lang:'sql',g:'sql',lv:'e',les:['sx-nulls'],t:'Revenue for December, including the last evening',
+d:'Filter a timestamp column by month in SQL with a half-open range that includes the whole last day. Run the query on a real database in your browser.',
+q:`<p><code>created_at</code> holds timestamps like <code>'2026-12-31 21:15:00'</code>. Return the total of orders created in December 2026 as <code>revenue</code>.</p>`,
+db:`CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-11-30 23:59:59', 100), (2, '2026-12-01 00:00:00', 200), (3, '2026-12-15 10:00:00', 300), (4, '2026-12-31 21:15:00', 400), (5, '2027-01-01 00:00:00', 500);`,
+db2:`CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-12-31 23:59:59', 7), (2, '2026-12-31 00:00:00', 3);`,
+start:`SELECT SUM(total) AS revenue
+FROM orders
+WHERE created_at BETWEEN '2026-12-01' AND '2026-12-31';
+`,
+hints:['The starting query misses the order at 21:15 on the 31st: \'2026-12-31\' means the very start of that day.','Use a half-open range: created_at >= \'2026-12-01\' AND created_at < \'2027-01-01\'.'],
+sol:`SELECT SUM(total) AS revenue
+FROM orders
+WHERE created_at >= '2026-12-01'
+  AND created_at < '2027-01-01';
+`,why:'<p>A half-open range includes the whole of the last day and still uses an index on <code>created_at</code>. Wrapping the column, as in <code>strftime(\'%Y-%m\', created_at) = \'2026-12\'</code>, gives the right total but can\'t use the index.</p>'},
+
+{id:'sql-login-streaks',lang:'sql',g:'sql',lv:'h',les:['sx-drills','sx-window'],t:'Users with a three-day login streak',
+d:'Solve the gaps-and-islands problem in SQL: find users who logged in on at least three consecutive days. Run the query on a real database in your browser.',
+q:`<p><code>logins</code> has one row per login; a user can log in several times a day. Return the <code>user_id</code> of everyone who logged in on at least 3 consecutive calendar days. Sort by user_id.</p>`,
+db:`CREATE TABLE logins (user_id INTEGER, login_date TEXT);
+INSERT INTO logins VALUES (1, '2026-12-01'), (1, '2026-12-02'), (1, '2026-12-02'), (1, '2026-12-03'), (2, '2026-12-01'), (2, '2026-12-03'), (2, '2026-12-04'), (3, '2026-12-10'), (3, '2026-12-11');`,
+db2:`CREATE TABLE logins (user_id INTEGER, login_date TEXT);
+INSERT INTO logins VALUES (7, '2026-01-30'), (7, '2026-01-31'), (7, '2026-02-01'), (8, '2026-03-01'), (8, '2026-03-01'), (8, '2026-03-01');`,
+start:`SELECT DISTINCT user_id
+FROM logins;
+`,
+hints:['Remove duplicate logins on the same day first: SELECT DISTINCT user_id, login_date.','Consecutive dates minus their row number give the same value. In SQLite: julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date). Group by user and that value and keep groups of 3 or more.'],
+sol:`WITH d AS (
+  SELECT DISTINCT user_id, login_date FROM logins
+),
+g AS (
+  SELECT user_id,
+         julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp
+  FROM d
+)
+SELECT DISTINCT user_id
+FROM g
+GROUP BY user_id, grp
+HAVING COUNT(*) >= 3
+ORDER BY user_id;
+`,ord:1,why:'<p>For dates in a streak, the date and the row number both go up by one each step, so their difference stays the same and marks the island. Converting to a day number handles month ends, as in the hidden data. User 8 logged in three times on one day, which isn\'t a streak; that\'s why duplicates are removed first. In PostgreSQL use <code>login_date - CAST(ROW_NUMBER() ... AS int)</code>.</p>'},
+
+{id:'sql-day1-retention',lang:'sql',g:'sql',lv:'h',les:['sx-drills','sx-joins'],t:'Day-1 retention rate',
+d:'Calculate day-1 retention in SQL: the share of users who came back the day after signing up. Run the query on a real database in your browser.',
+q:`<p>Return <code>retention</code>: the percentage of users with activity on the day after their <code>signup_date</code>, rounded to 1 decimal place.</p>`,
+db:`CREATE TABLE users (id INTEGER PRIMARY KEY, signup_date TEXT);
+CREATE TABLE activity (user_id INTEGER, day TEXT);
+INSERT INTO users VALUES (1, '2026-12-01'), (2, '2026-12-01'), (3, '2026-12-02'), (4, '2026-12-03');
+INSERT INTO activity VALUES (1, '2026-12-02'), (1, '2026-12-02'), (2, '2026-12-05'), (3, '2026-12-03'), (4, '2026-12-03');`,
+db2:`CREATE TABLE users (id INTEGER PRIMARY KEY, signup_date TEXT);
+CREATE TABLE activity (user_id INTEGER, day TEXT);
+INSERT INTO users VALUES (1, '2026-01-31'), (2, '2026-02-01'), (3, '2026-02-01');
+INSERT INTO activity VALUES (1, '2026-02-01');`,
+start:`SELECT COUNT(*) AS retention
+FROM users;
+`,
+hints:['Start from users and LEFT JOIN activity on the same user and the next day: a.day = date(u.signup_date, \'+1 day\') in SQLite.','Divide COUNT(DISTINCT a.user_id) by COUNT(DISTINCT u.id), multiplying by 100.0 first so the division isn\'t integer division.'],
+sol:`SELECT ROUND(100.0 * COUNT(DISTINCT a.user_id) / COUNT(DISTINCT u.id), 1) AS retention
+FROM users u
+LEFT JOIN activity a
+  ON a.user_id = u.id
+ AND a.day = date(u.signup_date, '+1 day');
+`,why:'<p>The left join keeps users who never came back in the denominator, and <code>DISTINCT</code> stops user 1\'s two visits counting twice. Activity on the signup day itself, like user 4\'s, doesn\'t count. In PostgreSQL write <code>u.signup_date + 1</code>.</p>'},
+
+{id:'sql-monthly-growth',lang:'sql',g:'sql',lv:'h',les:['sx-drills','sx-window'],t:'Month-over-month revenue growth',
+d:'Group revenue by month and compare with the previous month in SQL using LAG and NULLIF. Run the query on a real database in your browser.',
+q:`<p>Return <code>month</code> (as <code>'YYYY-MM'</code>), <code>revenue</code> and <code>growth_pct</code>: the percentage change from the previous month in the data, rounded to 1 decimal place. It is NULL for the first month and when the previous month\'s revenue was 0. Sort by month.</p>`,
+db:`CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-10-03', 100), (2, '2026-10-20', 100), (3, '2026-11-11', 300), (4, '2026-12-01', 150), (5, '2026-12-24', 75);`,
+db2:`CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT, total INTEGER);
+INSERT INTO orders VALUES (1, '2026-01-05', 0), (2, '2026-02-05', 50), (3, '2026-03-05', 25);`,
+start:`SELECT strftime('%Y-%m', created_at) AS month, SUM(total) AS revenue
+FROM orders
+GROUP BY month;
+`,
+hints:['Monthly totals go in a CTE.','growth = (revenue - prev) * 100.0 / NULLIF(prev, 0), where prev is LAG(revenue) OVER (ORDER BY month).'],
+sol:`WITH m AS (
+  SELECT strftime('%Y-%m', created_at) AS month, SUM(total) AS revenue
+  FROM orders
+  GROUP BY month
+)
+SELECT month, revenue,
+       ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0
+             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS growth_pct
+FROM m
+ORDER BY month;
+`,ord:1,why:'<p>November grew 50% on October, and December fell 25%. <code>NULLIF</code> turns a zero previous month into NULL, so the division returns NULL instead of an error, as the hidden data checks. In PostgreSQL use <code>date_trunc(\'month\', created_at)</code>.</p>'},
+
+{id:'sql-double-booked-seats',lang:'sql',g:'sql',lv:'e',les:['sx-group','dd-case'],t:'Find seats booked twice for the same show',
+d:'Find duplicate bookings in SQL with GROUP BY and HAVING: seats sold twice for one show. Run the query on a real database in your browser.',
+q:`<p>A bug let some seats be sold twice. Return <code>show_id</code>, <code>seat</code> and <code>bookings</code> for every seat with more than one <b>confirmed</b> booking on the same show. Sort by show_id, then seat.</p>`,
+db:`CREATE TABLE bookings (id INTEGER PRIMARY KEY, show_id INTEGER, seat TEXT, status TEXT);
+INSERT INTO bookings VALUES (1, 7, 'C7', 'confirmed'), (2, 7, 'C7', 'confirmed'), (3, 7, 'C8', 'confirmed'), (4, 8, 'C7', 'confirmed'), (5, 7, 'D1', 'cancelled'), (6, 7, 'D1', 'confirmed');`,
+db2:`CREATE TABLE bookings (id INTEGER PRIMARY KEY, show_id INTEGER, seat TEXT, status TEXT);
+INSERT INTO bookings VALUES (1, 1, 'A1', 'confirmed'), (2, 1, 'A1', 'confirmed'), (3, 1, 'A1', 'confirmed'), (4, 2, 'A1', 'cancelled'), (5, 2, 'A1', 'cancelled');`,
+start:`SELECT show_id, seat
+FROM bookings;
+`,
+hints:['Only confirmed bookings count: filter them in WHERE.','GROUP BY show_id, seat and keep groups with COUNT(*) > 1.'],
+sol:`SELECT show_id, seat, COUNT(*) AS bookings
+FROM bookings
+WHERE status = 'confirmed'
+GROUP BY show_id, seat
+HAVING COUNT(*) > 1
+ORDER BY show_id, seat;
+`,ord:1,why:'<p>Seat C7 on show 8 is a different seat from C7 on show 7, so the group needs both columns. A cancelled booking plus a confirmed one is fine. The real fix is a unique index on <code>(show_id, seat)</code> for active bookings, such as a partial unique index <code>WHERE status = \'confirmed\'</code> in PostgreSQL.</p>'},
+
+{id:'sql-friend-suggestions',lang:'sql',g:'sql',lv:'m',les:['sx-joins','gx-graph'],t:'Friends of friends to suggest',
+d:'Suggest friends of friends in SQL with a self join and an anti join, ranked by mutual friends. Run the query on a real database in your browser.',
+q:`<p><code>friends(a, b)</code> stores each friendship in both directions. For user 1, return <code>user_id</code> and <code>mutual</code> (number of mutual friends) for every friend of a friend who isn\'t user 1 and isn\'t already their friend. Sort by mutual, highest first, then user_id.</p>`,
+db:`CREATE TABLE friends (a INTEGER, b INTEGER);
+INSERT INTO friends VALUES (1,2),(2,1),(1,3),(3,1),(2,4),(4,2),(3,4),(4,3),(2,5),(5,2),(3,2),(2,3);`,
+db2:`CREATE TABLE friends (a INTEGER, b INTEGER);
+INSERT INTO friends VALUES (1,2),(2,1),(2,3),(3,2),(3,4),(4,3);`,
+start:`SELECT f2.b AS user_id
+FROM friends f1
+JOIN friends f2 ON f2.a = f1.b
+WHERE f1.a = 1;
+`,
+hints:['f1 holds user 1\'s friends; f2 holds their friends. Remove user 1 with f2.b <> 1.','Remove existing friends with NOT EXISTS (SELECT 1 FROM friends x WHERE x.a = 1 AND x.b = f2.b), then GROUP BY f2.b and COUNT(*) for mutual friends.'],
+sol:`SELECT f2.b AS user_id, COUNT(*) AS mutual
+FROM friends f1
+JOIN friends f2 ON f2.a = f1.b
+WHERE f1.a = 1
+  AND f2.b <> 1
+  AND NOT EXISTS (SELECT 1 FROM friends x WHERE x.a = 1 AND x.b = f2.b)
+GROUP BY f2.b
+ORDER BY mutual DESC, user_id;
+`,ord:1,why:'<p>User 4 is reached through both 2 and 3, so they have 2 mutual friends; user 5 only through 2. Users 2 and 3 are friends of each other, but they\'re already user 1\'s friends, so the anti join drops them. Each extra hop is another self join, which is where graph databases start to win.</p>'}
 ];
 
 // ---------- DSA problems, each in JavaScript and Python ----------

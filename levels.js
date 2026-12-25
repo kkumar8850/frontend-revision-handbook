@@ -592,6 +592,32 @@ dn-case mmsssm
 op-trouble jjjmjsmms
 op-auto jmmmjjjjs
 op-drills jmmss
+dbf-model jjmjjmmm
+dbf-acid jmmjmmmsms
+dbf-index jmmmmjsmsm
+dbf-plan mjmssjmm
+sx-joins jmmjmmmm
+sx-group jmjmmmj
+sx-window jmmmmjmss
+sx-cte jmmsjjs
+sx-nulls jjjmjms
+sx-drills mmmssj
+rd-mvcc mmmmssss
+rd-repl mmmjsmsm
+rd-partition jmmmss
+rd-ops jmsssjm
+nq-cap jmmsjmjm
+nq-mongo mmmmssjm
+nq-redis jjmmmmmss
+nq-wide mmmmsssm
+nq-search jmjmsjm
+gx-graph jmsmmss
+gx-timeseries jmmmsss
+gx-vector jmsmmmsm
+dd-shard mjmmmmsm
+dd-consist msmsmsms
+dd-choose mjjjsm
+dd-case mmjmsms
 `;
 const LV=Object.fromEntries(LVS.trim().split('\n').map(l=>l.split(' ')));
 const lvOf=(sid,i)=>(LV[sid]||'')[i]||'m';
