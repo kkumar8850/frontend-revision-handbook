@@ -2,9 +2,10 @@
 #why
 Express questions start simple: "how do you read a query parameter?" Then they check two things juniors miss. First, **how Express finds a route**: it walks a list, so the order of routes and the number of routes both matter. Second, **what changed in Express 5**, because many teams are halfway through that upgrade and the defaults for `req.body` and `req.query` changed under them.
 #model
-An Express app is an **ordered list of layers**. Each layer has a method (or "any method" for `app.use`), a path pattern and a function. For every request Express starts at the top and tests each layer in turn. The first route that matches and sends a response ends the search. Nothing is indexed or sorted: a route added first is checked first, and a route at position 1,000 costs 999 failed tests on every request that reaches it.
+I describe an Express app as an ordered list of layers. Each layer has a method, or any method for `app.use`, a path pattern and a function, and for every request Express tests them from the top until one sends a response. Nothing is sorted or indexed, so order matters twice. First, a fixed path like `/users/me` has to come before `/users/:id`, or the parameter route catches it. Second, route count matters: in my test, 5,000 flat routes cut throughput from about 10,500 to 750 requests a second, and splitting them into routers by prefix brought it back. I also mention what changed in Express 5: `req.body` is `undefined` without a parser, and nested query objects are gone.
 
-Think of a receptionist with a printed list of rules, reading from the top every time someone walks in, and stopping at the first rule that fits.
+**If they ask for an analogy:** a receptionist with a printed list of rules, reading from the top every time someone walks in.
+
 #body
 ### Where the data comes from
 
@@ -124,9 +125,10 @@ Why split thousands of routes into routers :: Express tests each route in order;
 #why
 "Write a middleware that…" is the standard Express exercise: timing, a request id, an API key, a rate limit. A junior answer shows a function with `next()`. A strong answer also knows **when the code after** `next()` **runs**, what happens to an error in an `async` middleware, and why a counter in a variable breaks once you run more than one process.
 #model
-Express keeps an **ordered list of functions** for each app and router. For every request it walks that list from the top. Each function gets `req`, `res` and `next`, and must do exactly one of two things: **send a response**, or **call** `next()` to hand the request to the next matching function. If it does neither, the request hangs until the client times out.
+In Express, each app and router keeps an ordered list of functions, and every request walks that list from the top. Each middleware gets `req`, `res` and `next`, and it has to do exactly one of two things: send a response, or call `next()` to hand the request on. If it does neither, the request hangs until the client times out. One detail I always mention: `next()` returns as soon as the next function returns, which is often before an async handler has replied, so end-of-request work like logging the status goes in `res.on('finish')`. And in Express 5 a rejected promise goes to the error handler automatically; in Express 4 you need `.catch(next)`.
 
-Think of a relay race: each runner carries the baton (the request) one leg and hands it on. A runner who sits down with the baton stops the race.
+**If they ask for an analogy:** a relay race. Each runner carries the baton one leg and hands it on; a runner who sits down with it stops the race.
+
 #body
 ### The three shapes you'll write
 
@@ -290,9 +292,10 @@ for (const path of ['/hello', '/admin', '/boom', '/nothing'])
 #why
 Interviewers look at what your API says when things go wrong. A junior answer adds `try/catch` to each handler. A strong answer has **one error format, one error handler and validation at the door**, and also knows the cases that bypass the handler: Express's own default handler leaking stack traces, body-parser errors with their own status codes, an error after the response started, and a throw inside a timer that kills the whole process.
 #model
-An error in Express travels **down the same middleware list** as a request, but it skips every normal function and stops only at functions with four parameters `(err, req, res, next)`. You start that trip by throwing inside a handler (or, in Express 5, by rejecting a promise) or by calling `next(err)`. If no error handler of yours takes it, Express's built-in default handler answers. Your error handler is therefore the **single place** that decides the status code, what the client sees and what gets logged.
+In Express an error travels down the same middleware list as a request, but it skips every normal function and stops only at functions with four parameters, `(err, req, res, next)`. I start that trip by throwing in a handler, by rejecting a promise in Express 5, or by calling `next(err)` from a callback. So I put one error handler at the end, and it's the single place that decides the status code, what the client sees and what gets logged: a stable error code and a safe message for 4xx, a generic message and a log line for 5xx. Without it, Express's default handler answers in HTML, with the stack trace if `NODE_ENV` isn't `production`.
 
-Think of one complaints desk at the end of a corridor: anyone can send a complaint there, and only that desk decides what the customer is told and what goes into the files.
+**If they ask for an analogy:** one complaints desk at the end of a corridor. Anyone can send a complaint there, and only that desk decides what the customer is told.
+
 #body
 ### What happens without your own handler
 
@@ -416,9 +419,10 @@ Error `type` for a body over the limit :: `entity.too.large`, status 413
 #why
 "How would you make this Express app safe?" is a common end to a live coding round. A list of packages is a junior answer. A senior answer explains **what each setting stops**, and knows the traps that look safe but aren't: CORS doesn't protect your API, `trust proxy: true` lets clients choose their IP, and the Express 4 query parser turns a URL into a MongoDB operator.
 #model
-A new Express app sends **no security headers**, has **no rate limit** and **trusts nothing about proxies**. Once you add `express.json()`, it accepts any JSON up to 100 KB. It even announces itself with `X-Powered-By: Express`. Every protection is a middleware you add, and each answers one question: what may the **browser** do with my responses (headers, CORS, cookie flags), how much may a **client** send (body limit, rate limit), and who is the client really (`trust proxy`).
+I start from the fact that a new Express app has no security headers, no rate limit and no idea about proxies, and it even announces itself with `X-Powered-By: Express`. Every protection is middleware I add, and each one answers one question. What may the browser do with my responses? That's `helmet`, CORS and cookie flags. How much may a client send? That's the body limit and the rate limit. And who is the client really? That's `trust proxy`, set to the number of proxies, never `true`. I always add that CORS and cookie flags are instructions to browsers: curl and scripts ignore them, so authentication and validation on the server are what actually protect the API.
 
-A useful split: CORS and cookie flags are instructions **to browsers**. curl, scripts and attackers' servers ignore them. Only authentication, validation and limits on the server protect the API itself.
+**If they ask for an analogy:** a new house without locks. Nothing is broken, but every lock is your job.
+
 #body
 ### The baseline
 
@@ -533,9 +537,10 @@ Header plain Express adds that helmet removes :: `X-Powered-By: Express`
 #why
 "How do you organise an Express project?" has no official answer, and that's the point: Express gives you no structure, so the interviewer learns how **you** keep a codebase testable as it grows. Strong answers name three things: business rules that don't know about HTTP, dependencies passed in instead of imported, and an app you can build without opening a port.
 #model
-Split the code by **what it depends on**. The route layer depends on HTTP: it reads `req`, calls one service method and shapes the response. The service layer depends only on plain data and on interfaces you pass in: it holds the rules ("an order needs items", "total = price × quantity"). The repository layer depends on the database. Dependencies point inwards only, so the rules can run from an HTTP route, a queue worker, a CLI script or a test without change.
+I split the code by what it depends on. Routes depend on HTTP: they read `req`, call one service method and shape the response. Services hold the business rules, like "an order needs items", and depend only on plain data and on the repositories I pass in. Repositories depend on the database. Dependencies point inwards only, so the same rules run from an HTTP route, a queue worker, a script or a test. In practice that means feature folders, factory functions like `createOrderService({ repo, mail })` instead of imports, and an `app.js` that builds the app without listening, so tests can call it through supertest without opening a port.
 
-Think of a restaurant: the waiter (route) takes the order, the cook (service) knows the recipes, the store room (repository) holds the ingredients. A cook who also has to wait tables can't be replaced or tested alone.
+**If they ask for an analogy:** a restaurant. The waiter takes the order, the cook knows the recipes and the store room holds the ingredients; a cook who also waits tables can't be replaced or tested alone.
+
 #body
 ### By feature, not by type
 

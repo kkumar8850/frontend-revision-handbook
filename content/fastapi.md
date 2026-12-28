@@ -300,12 +300,10 @@ print(call(endpoint, {"token": "t1"}))
 #why
 "`def` or `async def`?" is where many FastAPI candidates fail. One blocking call inside `async def` freezes every request in that process, and it only shows up under load. A strong answer explains **where each kind of function runs**, what the thread pool limit is, why CPU work needs a process, and when `BackgroundTasks` stop being enough.
 #model
-Each Uvicorn worker process runs **one event loop on one thread**. FastAPI decides where your function runs from how you declared it:
+Each Uvicorn worker runs one event loop on one thread, and FastAPI decides where my function runs from how I declared it. An `async def` endpoint runs on the event loop itself: while it awaits, the loop serves other requests, but if it blocks without awaiting, say with `requests.get` or `time.sleep`, nothing else in that process runs. A plain `def` endpoint or dependency is sent to a thread pool, so blocking is fine there, up to the pool's size of 40 threads by default. So my rule is: `async def` only when everything inside is awaitable, `def` when I call blocking libraries, and CPU-heavy work goes to a process pool or a task queue.
 
-- `async def` is called **on the event loop**. While it `await`s, the loop serves other requests. If it blocks without awaiting, nothing else in that process runs.
-- `def` (endpoints and dependencies) is sent to a **thread pool** and awaited, so blocking is fine, up to the pool's size.
+**If they ask for an analogy:** the event loop is one waiter for every table. A blocking call in `async def` means he stands at one table while the whole restaurant waits.
 
-The event loop is one waiter for every table. `async def` means he takes your order and moves on. A blocking call in `async def` means he stands at one table while the whole restaurant waits. `def` hands the job to one of a limited number of helpers.
 #body
 ### What I measured
 

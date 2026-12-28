@@ -2,9 +2,10 @@
 #why
 "What happens between the request and the response in Django?" checks whether you know the parts and their order, and it's the base for every debugging question: why is `request.user` missing, why did this URL go to the wrong view, why does a 404 still pass through my logging middleware? Seniors are expected to know that middleware is an **onion of nested functions**, that an exception becomes a response inside each layer, and that the URL list is searched top to bottom.
 #model
-Django turns the `MIDDLEWARE` list into **nested function calls**. At startup it wraps the view handler with the last middleware, wraps that with the one before, and so on, so the first entry is the outermost layer. A request travels inwards through each layer's code before `get_response()`, reaches the URL resolver, which tries the patterns in `urlpatterns` **in order** and calls the first view that matches, and the response travels back outwards through each layer's code after `get_response()`. Any layer can return a response early, and then the inner layers and the view never run.
+Django turns the `MIDDLEWARE` list into nested function calls. At startup it wraps the view with the last middleware, then wraps that with the one before, so the first entry is the outermost layer. A request goes inwards through each layer's code before `get_response()`, then the URL resolver tries the patterns in order and calls the first view that matches, and the response comes back outwards through each layer in reverse. Any layer can answer early, and then the inner layers and the view never run. Exceptions are turned into 404 or 500 responses inside each layer, which is why a logging middleware still sees errors. And the order matters: sessions must come before authentication.
 
-Think of an onion, or of nested security doors: you pass every door on the way in and every door again, in reverse, on the way out.
+**If they ask for an analogy:** an onion, or nested security doors. You pass every door on the way in and every door again, in reverse, on the way out.
+
 #body
 ### The journey
 
@@ -130,9 +131,10 @@ print(handler({}))
 #why
 Models are the centre of a Django app. Expect questions about relations, `on_delete`, `null` and `blank`, and then the senior one: "how do you add a column to a big table without stopping the site?" Good answers know what Django checks in Python and what the **database** enforces, what each `on_delete` option costs on a large table, and which migrations lock or rewrite a table.
 #model
-A model class describes one table: each field is a column with a type and options, and `Meta` adds indexes, constraints and default ordering. Two layers check the data. **Django validation** (`full_clean()`, forms, serializers) runs in Python, but `save()` does **not** call it. The **database** enforces column types, `NOT NULL`, unique and check constraints and foreign keys on every write, from any code. Migrations are files that record each change to these tables as an ordered list of steps, so every environment can replay them and end up identical.
+A Django model describes one table: each field is a column with a type and options, and `Meta` adds indexes, constraints and default ordering. I always point out that there are two layers of checks. Django validation, meaning `full_clean()`, forms and serializers, runs in Python, but `save()` doesn't call it. The database enforces types, `NOT NULL`, unique and check constraints and foreign keys on every write, from any code, so important rules go into constraints too. Migrations record each change as ordered steps so every environment ends up identical, and before migrating a big table I read the SQL with `sqlmigrate`, because some changes rewrite or lock the table.
 
-The model is the plan of the house, migrations are the list of building steps, and the database is the inspector who checks every brick, whoever lays it.
+**If they ask for an analogy:** the model is the plan of the house, migrations are the building steps, and the database is the inspector who checks every brick, whoever lays it.
+
 #body
 ### A model with real rules
 
@@ -246,9 +248,10 @@ Does `save()` call `full_clean()`? :: No
 #why
 This is where Django interviews are decided. "How many queries does this code run?" separates people who have watched their SQL log from people who have only read the tutorial. Senior rounds go further: why two `Count`s give wrong numbers, how to stop two requests overwriting each other, and how you'd find the slow endpoint in production.
 #model
-A QuerySet is **a description of a SQL query, not its result**. Each `.filter()`, `.exclude()` or `.order_by()` returns a new QuerySet with one more clause. Nothing is sent to the database until you need the rows. After that, the QuerySet keeps the rows in its cache, so using the same object again is free, but building a new one is a new query.
+I think of a QuerySet as a description of a SQL query, not its result. Every `.filter()`, `.exclude()` or `.order_by()` returns a new QuerySet with one more clause, and nothing is sent to the database until I actually need the rows, for example when I loop over it, slice it with a step or call `list()`. After that it caches the rows, so reusing the same object is free, but building a new QuerySet is a new query. The trap the interviewer is usually after is N+1: touching a related object in a loop runs one query per row, and I fix it with `select_related` for foreign keys or `prefetch_related` for reverse and many-to-many relations.
 
-Like a shopping list: you can add and cross out items as long as you like, and you only go to the shop when you need the food.
+**If they ask for an analogy:** a shopping list. You can add and cross out items as long as you like, and you only go to the shop when you need the food.
+
 #body
 ### Lazy: when the query actually runs
 
@@ -390,9 +393,10 @@ Load one related object with a join :: `select_related`
 #why
 "Function or class-based views?" is asked for the reasoning, not the answer. Forms follow, because they show how Django validates input, and the security questions hide in the details: a `ModelForm` with `fields = "__all__"` lets a user make themselves an admin, a mixin in the wrong place switches off the login check, and a template loop can run a query per row without anyone seeing it in the view.
 #model
-A view is any callable that takes an `HttpRequest` and returns an `HttpResponse`. A function view does that directly. A class-based view is turned into a function by `as_view()`; on each request that function creates an instance and calls `dispatch()`, which picks `get()` or `post()`. Generic views like `ListView` are built from mixins, and Python's method resolution order decides whose `dispatch()` runs first, which is why mixins go on the **left**. A form is a validator: it takes raw strings, converts and checks each field, then runs your cross-field rules, and fills `cleaned_data` or `errors`.
+A Django view is any callable that takes an `HttpRequest` and returns an `HttpResponse`. A function view does that directly. A class-based view becomes a function through `as_view()`, which on each request creates an instance and calls `dispatch()`, which picks `get()` or `post()`. Generic views are built from mixins, and Python's method resolution order decides whose `dispatch()` runs first, so mixins like `LoginRequiredMixin` go on the left; on the right their check is silently skipped. A form is a validator: it converts and checks each field, runs `clean_<field>` for fields that passed, then `clean()` for cross-field rules, and fills `cleaned_data` or `errors`.
 
-A function view is a recipe you read from top to bottom. A class-based view is a ready meal: fast, if you want what's in it.
+**If they ask for an analogy:** a function view is a recipe you read top to bottom; a class-based view is a ready meal, fast if you want what's in it.
+
 #body
 ### The same view twice
 
@@ -523,9 +527,10 @@ Prevent a double submit on reload :: Redirect after POST
 #why
 Two questions come up nearly every time: "how do you add fields to the user?" and "what does Django protect you from?" Seniors are expected to go further: why a custom user model must exist from day one, what `login()` does to the session, how slow password hashing is on purpose, and which one-line shortcut switches each protection off.
 #model
-Django's auth has three parts. **Authentication** checks credentials: `authenticate()` asks each backend in `AUTHENTICATION_BACKENDS`, and `login()` stores the user's id in the session and gives the session a **new key**. On each request `AuthenticationMiddleware` reads that id and loads `request.user` lazily. **Authorization** is a set of permission strings per model (`add`, `change`, `delete`, `view`), given to users or groups. **Protection** is built into other layers: templates escape, the ORM sends parameters, middleware checks CSRF tokens and sets security headers. Almost every Django security hole is one of those defaults switched off.
+I split Django auth into three parts. Authentication checks credentials: `authenticate()` asks each backend, and `login()` stores the user's id in the session and gives the session a new key, which stops session fixation. On each request, the middleware loads `request.user` from that id. Authorisation is permission strings per model, add, change, delete and view, given to groups, while per-object rules like "only your own orders" go in the query. And protection is built into other layers: templates escape, the ORM sends parameters, the CSRF middleware checks tokens. So almost every Django security hole I've seen is one of those defaults switched off, like `|safe`, `raw()` with an f-string or `@csrf_exempt`.
 
-Django is a car with the airbags already built in. Most accidents happen because someone switched one off.
+**If they ask for an analogy:** Django is a car with the airbags built in. Most accidents happen because someone switched one off.
+
 #body
 ### The user model, from day one
 
@@ -605,9 +610,10 @@ What `login()` does to the session key :: Gives it a new one, against session fi
 #why
 Most Django jobs are API jobs. Django REST framework (DRF) questions start with "what is a serializer?" and end with "why is this endpoint slow?" and "how do you stop a user from editing someone else's order?". Seniors know that a serializer field can hide a query per row, that the owner must come from the server, and that DRF itself has a real cost on large lists.
 #model
-A serializer has two jobs. **Outwards**, it reads attributes from model instances, following `source` paths such as `customer.email`, and turns them into plain Python data for JSON. Each attribute access is ordinary Python, so a related object that wasn't loaded triggers a query, once per row. **Inwards**, it takes request data, runs field checks, `validate_<field>()` and `validate()`, and only then lets `save()` call `create()` or `update()`. A viewset wires that serializer to a queryset and to the standard actions (list, retrieve, create, update, destroy), and a router turns those actions into URLs.
+A serializer has two jobs. Outwards, it reads attributes from model instances, following `source` paths like `customer.email`, and turns them into plain data for JSON. Each attribute access is ordinary Python, so a related object that wasn't loaded triggers a query per row, which is why I load relations in `get_queryset`. Inwards, it validates request data with field checks, `validate_<field>` and `validate`, and only then does `save()` call `create()` or `update()`. A viewset wires the serializer to a queryset and the standard actions, and a router builds the URLs. I filter by owner in `get_queryset`, so another user's object is a 404, and set the owner in `perform_create`, never from the request body.
 
-A serializer is a translator at the border: outwards it turns objects into JSON, inwards it checks the papers before anyone gets in.
+**If they ask for an analogy:** a translator at the border. Outwards it turns objects into JSON; inwards it checks the papers before anyone gets in.
+
 #body
 ### A typical serializer and viewset
 
@@ -724,9 +730,10 @@ Set the owner when creating :: `perform_create`
 #why
 After serializers come the settings around them: who may call this, how many results, how often. Interviewers like to ask for a custom permission, then check the details that bite in production: DRF's default is to **allow everyone**, object permissions are never checked on lists, the same "not signed in" can be a 401 or a 403, and page-number pagination gets slower the deeper you go.
 #model
-Before a DRF view method runs, `APIView.initial()` does three checks in order. **Authentication**: each class in `authentication_classes` tries to identify the user from the request; the first that succeeds sets `request.user`. **Permissions**: each class's `has_permission()` must return true. **Throttling**: each throttle checks a request count in the cache. Only then does your `list()` or `retrieve()` run. Object-level checks are not part of this: `has_object_permission()` runs only when the view calls `self.get_object()`, which detail views do and list views don't.
+Before a DRF view method runs, `initial()` does three checks in order. Authentication: each authentication class tries to identify the user, and the first that succeeds sets `request.user`. Permissions: every class's `has_permission()` must return true. Throttling: each throttle checks a request count in the cache. Only then does my `list()` or `retrieve()` run. The detail people miss is that `has_object_permission()` only runs when the view calls `get_object()`, which detail views do and list views don't, so lists must be protected by the queryset. I also set `IsAuthenticated` as the default, because DRF's own default is `AllowAny`.
 
-A DRF endpoint has three doors in a row (Who are you? May you do this? Not too fast, please) and a fourth door, for one object, that only some rooms have.
+**If they ask for an analogy:** three doors in a row (who are you, may you do this, not too fast), plus a fourth door for one object that only some rooms have.
+
 #body
 ### The three doors
 
@@ -841,9 +848,10 @@ Pagination for an endless feed :: Cursor pagination
 #why
 These topics show whether you've run Django under load. Signals are a trap: they look asynchronous and decoupled, and they're neither. Background tasks bring the classic race where a worker can't find the row you just created. Seniors are expected to explain both with the transaction in mind, and to know what Django 6's new tasks framework does and doesn't do.
 #model
-A signal is a **synchronous function call through a registry**. When `Order.save()` finishes, it calls `post_save.send()`, which loops over the registered receivers and calls each one, in the same thread, inside the same database transaction, before `save()` returns. A background task is the opposite: `enqueue()` writes a message to a queue and returns at once, and a **separate worker process** with its **own database connection** runs it later. That separate connection can't see rows your transaction hasn't committed yet.
+I think of a signal as a normal function call that Django makes for me. When `save()` finishes, Django runs every `post_save` receiver one after another, in the same thread and the same transaction, before `save()` returns. So a slow receiver slows the request, an error in one rolls the save back, and bulk operations like `update()` don't send signals at all. A background task is the opposite: `enqueue()` puts a message on a queue and returns at once, and a separate worker with its own database connection runs it later. That worker can only see committed rows, which is why I queue tasks in `transaction.on_commit` and pass ids, not objects.
 
-A signal is a doorbell that rings in another house while you wait at the door. A task is a letter you post: it's read later, by someone who only sees what has already been delivered.
+**If they ask for an analogy:** a signal is a doorbell that rings while you wait at the door; a task is a letter you post, read later by someone who only sees what's already been delivered.
+
 #body
 ### Signals run in your request and your transaction
 
@@ -959,9 +967,10 @@ Async version of `get()` :: `aget()`
 #why
 "How do you test a Django API?" and "how do you handle settings for different environments?" are the practical end of the interview. Seniors are expected to know why most tests should use `TestCase`, why `on_commit` code silently doesn't run in them, how to prove there's no N+1, and what `DEBUG = True` really costs in production.
 #model
-Django's test runner creates a separate test database once per run. `TestCase` then wraps **each test in a transaction and rolls it back** at the end, and `setUpTestData` runs once per class inside an outer transaction, so data is created once and every test starts from the same clean state almost for free. Because nothing is ever committed, `transaction.on_commit` callbacks never fire unless you capture them. `TransactionTestCase` really commits and then **empties every table** after each test, which is correct for code that needs real commits or locks, and much slower.
+Django's test runner creates a separate test database once per run. `TestCase` wraps each test in a transaction and rolls it back at the end, and `setUpTestData` creates shared data once per class, so every test starts from the same clean state almost for free. The catch is that nothing is ever committed, so `transaction.on_commit` callbacks never fire unless I wrap the code in `captureOnCommitCallbacks(execute=True)`. `TransactionTestCase` really commits and then empties every table after each test, which I only use for code that needs real commits or locks, because it's much slower: about 40 times in my test. And on list endpoints I add `assertNumQueries` with several rows, so an N+1 fails the build.
 
-Each `TestCase` test writes on a sheet of tracing paper laid over the same printed page; afterwards the tracing paper is thrown away. A `TransactionTestCase` writes on the page itself and has to reprint it every time.
+**If they ask for an analogy:** each `TestCase` test writes on tracing paper laid over the same printed page, and the tracing paper is thrown away afterwards.
+
 #body
 ### A test class for an API
 

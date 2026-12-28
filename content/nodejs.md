@@ -74,11 +74,10 @@ Runs the event loop in Node :: libuv
 #why
 The most common Node.js question of all, usually as "what does this print?". A mid-level answer lists the phases. A senior answer also explains **why** the order is what it is, why `setTimeout(0)` vs `setImmediate` is sometimes random, what the thread pool has to do with it, and how you'd prove in production that the loop is blocked.
 #model
-Node runs your JavaScript on **one thread**. libuv, the C library under Node, keeps a loop that waits for events (a socket has data, a timer is due, a file read finished) and calls your callbacks one at a time. Some work that the operating system can't do asynchronously (file system, DNS lookup, `crypto.pbkdf2`, `zlib`) runs on a small **thread pool**, and its result comes back to the loop as a callback.
+Node runs my JavaScript on one thread. Underneath, libuv runs a loop that waits for events, like a socket with data, a timer that's due or a finished file read, and calls my callbacks one at a time, in phases: timers, then I/O callbacks, then `setImmediate`, then close handlers. Work the operating system can't do asynchronously, such as file system calls, DNS lookups, `crypto.pbkdf2` and `zlib`, runs on a thread pool of four threads by default. And after every single callback, Node empties two queues first: `process.nextTick`, then promise jobs. That's why a long synchronous loop, or a recursive `nextTick`, freezes every other request in the process.
 
-Two queues sit outside the loop and are emptied after **every** callback: first `process.nextTick`, then promise jobs (microtasks).
+**If they ask for an analogy:** a guard doing rounds through the same rooms in the same order, who clears two notes on his desk before leaving any room: nextTick first, then promises.
 
-Picture a security guard doing rounds through the same rooms in the same order. Before he leaves any room, he clears two notes on his own desk: nextTick first, then promises.
 #body
 ### The phases
 
@@ -269,9 +268,10 @@ Install exactly the lockfile :: `npm ci`
 #why
 Interviewers want to see three things: that errors in async code never disappear, that you can run many tasks at once without overloading anything, and that every call to another service can be stopped. "Write a function that runs promises with a limit" is a favourite live-coding task, and "why didn't my `catch` fire?" is a favourite follow-up.
 #model
-A promise is a value that isn't there yet. `async` functions always return one, and `await` pauses **only that function** until it settles, while the event loop serves everything else. So the two questions for any async code are: what runs **at the same time**, and **who handles the rejection** if one fails?
+A promise is a value that isn't there yet. An `async` function always returns one, and `await` pauses only that function until the promise settles, while the event loop keeps serving everything else. So for any async code I ask two questions: what runs at the same time, and who handles the rejection if something fails. Awaiting in a loop runs things one after another; `Promise.all` runs them together but rejects on the first failure without cancelling the others; `allSettled` waits for all and reports each result. And a rejection nobody handles crashes the process in current Node, so every promise needs an owner.
 
-Promise combinators are like orders in a café. `Promise.all` waits for the whole tray and gives up on the tray if one cup breaks. `allSettled` brings the tray with a note about the broken cup.
+**If they ask for an analogy:** café orders. `Promise.all` waits for the whole tray and gives up if one cup breaks; `allSettled` brings the tray with a note about the broken cup.
+
 #body
 ### Combining promises
 
@@ -441,9 +441,10 @@ Event as a promise :: `await once(emitter, 'name')`
 #why
 "How would you send a 5 GB file?" or "import a CSV with ten million rows?" separates people who've run Node in production from those who haven't. The answer is streams, the word interviewers wait for is **backpressure**, and the senior follow-up is what happens to memory and errors when one side is slower than the other.
 #model
-A stream moves data **in chunks** (64 KB by default for files) instead of loading it all, so memory depends on the chunk size, not the file size. Every stream has an internal buffer with a limit, the `highWaterMark`. **Backpressure** is the signal that travels backwards when a buffer is full: the writer says "stop", the reader pauses, and reading resumes when the writer has drained. Without it, a fast source fills memory with data the slow destination hasn't taken yet.
+A stream moves data in chunks instead of loading it all, so memory depends on the chunk size, not the file size. Every stream has an internal buffer with a limit called the `highWaterMark`. Backpressure is the signal that travels backwards when a buffer is full: `write()` returns `false`, the reader pauses, and it resumes on the `drain` event. If you ignore that and keep writing, a fast source fills memory with data the slow destination hasn't taken yet. That's why I connect streams with `pipeline()` from `node:stream/promises`: it handles backpressure, and it destroys every stream and gives one error if any of them fails, which plain `.pipe()` doesn't.
 
-It's emptying a pool with a hose instead of a bucket the size of the pool, with a hand on the tap that turns the water down when the drain is slow.
+**If they ask for an analogy:** emptying a pool with a hose instead of a bucket the size of the pool, with a hand on the tap that turns the water down when the drain is slow.
+
 #body
 ### What it saves: measured
 
@@ -590,13 +591,10 @@ Stream that changes data :: Transform
 #why
 After "Node is single-threaded" comes "so how do you use all eight cores?". There are three tools with similar names, and the real question is which problem each one solves: CPU work inside a request, more requests per machine, or running another program. Senior rounds add what breaks when you go from one process to many.
 #model
-Ask what you're short of:
+I start by asking what we're short of. If one request needs a lot of CPU, like resizing an image, I move that work off the event loop to a worker thread, which is a second V8 instance with its own event loop in the same process, so health checks and other requests keep answering. If we need more requests per machine, I run more processes, one per core, with `node:cluster`, a process manager or more containers behind a load balancer; they share nothing, so sessions and rate limits go to Redis. And if the job is another program, like `ffmpeg`, I start a child process with `execFile` or `spawn`, never a shell string built from user input.
 
-- **CPU inside one request** (resizing an image, parsing a big file): move the work off the event loop to a **worker thread**, a second V8 instance with its own event loop in the same process.
-- **More requests per machine**: run **more processes**, one per core, with `node:cluster`, a process manager, or more containers behind a load balancer.
-- **Another program** (`ffmpeg`, `git`): start a **child process**.
+**If they ask for an analogy:** worker threads are more hands in the same kitchen, cluster is more identical kitchens behind one door, and a child process is calling another company to do the job.
 
-Worker threads are more hands in the same kitchen. Cluster is more identical kitchens behind one door. A child process is calling another company to do the job.
 #body
 ### Why it matters: measured
 
@@ -885,12 +883,10 @@ Safe retry of a POST :: `Idempotency-Key`
 #why
 Auth comes up in every backend round because mistakes are expensive and public. Expect "how do you store passwords?", "sessions or JWT?" and "how do you sign someone out?". A senior answer gives the **reason** behind each choice: why a hash must be slow, why a JWT can't be taken back, and why most security holes are about authorisation, not login.
 #model
-Keep two questions apart:
+I keep two questions apart. Authentication is "who is this?": I check it once at login with a slow password hash, then remember it with a session id or a token. Authorisation is "may this person do this to this object?", and I check it on every request, including that the object belongs to them. The big design choice is how to remember the login. A server session is just a random id in an `HttpOnly` cookie, and I can revoke it any time by deleting it. A JWT carries the claims and a signature, so any service can verify it without a lookup, but I can't take it back before it expires, so I keep access tokens short and pair them with a refresh token.
 
-- **Authentication**: who is this? Checked once at login, then remembered by a session id or a token.
-- **Authorisation**: may this person do this to **this object**? Checked on every request.
+**If they ask for an analogy:** a session is a coat-check ticket, and the coat stays with us. A JWT is a passport: anyone can check the stamp, but you can't take it back once issued.
 
-How you remember the login is the big design choice. A session is a coat check ticket: the ticket is just a number, the coat stays with us, and we can refuse to hand it over any time. A JWT is a passport: everything is written inside and anyone can verify the stamp, but you can't take it back once issued.
 #body
 ### Passwords: slow on purpose
 
@@ -1005,13 +1001,10 @@ A JWT is signed, not… :: Encrypted
 #why
 Most slow or buggy APIs have a database problem behind them: too many connections, a race between two requests, 51 queries where 2 would do, or a missing index. Interviewers ask about pools, transactions, isolation, N+1 and indexes whichever ORM you use, and senior rounds expect you to explain **why** each one goes wrong, not just name the fix.
 #model
-Keep three ideas apart:
+I keep three ideas apart. A connection is an expensive session with the database, so I keep a small pool open and lend connections out, and the total across all app instances has to fit under the server's connection limit. A transaction groups statements so they all commit or all roll back, and its isolation level decides what concurrent transactions can see of each other, which is where lost updates and deadlocks come from. An index is a sorted copy of some columns that lets the database jump to the rows instead of reading the whole table, at the cost of slower writes. Most slow-database problems I've seen are one of these three: the pool, a transaction held too long, or a missing index.
 
-- A **connection** is an expensive, stateful session with the database. A pool keeps a few open and lends them out.
-- A **transaction** groups statements so they all commit or all roll back, and controls what concurrent transactions can see of each other.
-- An **index** is a sorted copy of some columns that lets the database jump to rows instead of reading the whole table.
+**If they ask for an analogy:** an index is the index at the back of a book, and a transaction is a sealed envelope: everything inside arrives, or nothing does.
 
-An index is the index at the back of a book. A transaction is a sealed envelope: everything inside arrives, or nothing does.
 #body
 ### Connection pools: why, and how big
 
@@ -1168,13 +1161,10 @@ Optimistic locking uses… :: A version column in the `WHERE`
 #why
 "What do you do when the database can't keep up?" is a typical senior question. Caching, queues and rate limits are the three answers, and each brings its own failure modes: stale data, a stampede when a hot key expires, jobs that run twice, limits that multiply with every new server. Interviewers want the trade-offs, not just the names.
 #model
-Each tool moves load in a different way:
+I pick the tool by how it moves load. A cache answers repeated reads from memory, usually Redis, so the database sees fewer of them; I trade freshness for speed, so I decide the expiry and how to invalidate on writes, and I protect hot keys against a stampede when they expire. A queue takes work the user doesn't need to wait for, like emails or reports, and runs it later at a steady pace in separate workers, with retries; I trade immediacy for smoothness, so tasks must be safe to run twice. A rate limit refuses excess requests at the door, so one client can't take everyone's capacity, and with several processes the counter has to live in Redis.
 
-- A **cache** answers repeated reads from memory (usually Redis), so the database sees fewer of them. You trade freshness for speed.
-- A **queue** takes work the user doesn't need to wait for and runs it later at a steady pace in separate workers. You trade immediacy for smoothness and retries.
-- A **rate limit** refuses excess requests at the door, so one client can't take everyone's capacity.
+**If they ask for an analogy:** a cache is the notes on your desk, a queue is a ticket machine, and a rate limit is the doorman.
 
-A cache is the notes on your desk, so you don't walk to the archive. A queue is a ticket machine. A rate limit is the doorman.
 #body
 ### Cache-aside
 
@@ -1322,9 +1312,10 @@ Allows bursts with a steady average :: Token bucket
 #why
 Security questions in Node rounds are concrete: what do you check before an API goes live, how does this particular attack work, and what can go wrong with npm packages? A short, ordered answer with the reason behind each item makes a better impression than a list of acronyms, and being able to show **how** a hole is exploited proves you'd spot it in review.
 #model
-Every security bug is the same shape: **data from outside is treated as something more trusted**. A file name becomes a path outside the folder, a JSON key becomes a property of every object, a string becomes part of a SQL or shell command, a URL makes your server call your own network. So the defence is also one idea applied everywhere: validate input against what you expect, keep data and code apart, and give each part only the access it needs.
+Almost every security bug I've seen has the same shape: data from outside gets treated as something more trusted. A file name becomes a path outside the folder, a JSON key like `__proto__` becomes a property of every object, a string becomes part of a SQL query or a shell command, or a URL makes my server call our own internal network. So my defence is one idea applied everywhere: validate every input against what I expect, keep data and code apart with parameterised queries and `execFile`, and give each part of the system only the access it needs. On top of that I keep dependencies patched and never leak stack traces to clients.
 
-Think of a house with many doors. Locking the front door is good, but burglars try the cellar window, the spare key under the mat, and the delivery person nobody checked.
+**If they ask for an analogy:** a house with many doors. Locking the front door is good, but burglars try the cellar window and the spare key under the mat.
+
 #body
 ### The common holes
 
@@ -1532,14 +1523,10 @@ What to mock :: Things you don't own: payment, email, time
 #why
 "Why does the service restart every few hours?" or "why do we get errors on every deploy?" are questions that test real experience. Interviewers ask about graceful shutdown, health checks, memory leaks and observability because each has a common wrong answer that looks fine on a laptop and fails under traffic.
 #model
-In production your process is one of many **replicas that come and go**: a deploy replaces them, autoscaling adds and removes them, and a crash gets them restarted. So each process must:
+In production I treat each process as one of many replicas that come and go: deploys replace them, autoscaling adds and removes them, and crashes get them restarted. So each process has to start safely, by validating its configuration and refusing to start if something is missing. It has to say whether it can take traffic, through health checks. It has to stop cleanly on `SIGTERM`: fail readiness, stop accepting new connections, finish the requests in flight, close pools, then exit, with a hard time limit. And it has to show what it's doing, through structured logs, metrics and traces, because I can't attach a debugger to a container that's already gone.
 
-- **start** safely: check its configuration and refuse to start if something is missing
-- **say** whether it can take traffic: health checks
-- **stop** cleanly when asked: finish what it started, then exit
-- **show** what it's doing: logs, metrics and traces that others can read
+**If they ask for an analogy:** closing a shop. Lock the door to new customers, serve those already inside, then switch off the lights.
 
-Closing a shop works the same way: lock the door to new customers, serve those already inside, then switch off the lights. Pulling the plug while someone is paying isn't closing; it's an outage.
 #body
 ### Graceful shutdown: measured
 

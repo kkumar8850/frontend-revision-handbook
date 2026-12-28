@@ -92,9 +92,10 @@ Default HTTP layer of NestJS :: Express
 #why
 Dependency injection is the heart of Nest, and interviewers probe it from three sides: **how** Nest knows what to inject (decorator metadata, and why interfaces and `import type` break it), **how many** instances exist (scopes, and why request scope quietly slows the app), and what to do when two services need each other. Seniors also explain the module boundary: a provider that isn't exported doesn't exist for other modules.
 #model
-At startup Nest builds a **graph**. Every provider is registered under a **token**: usually the class itself, or a string or symbol you choose. For each class it reads the constructor's parameter types from metadata that TypeScript writes when the class has a decorator and `emitDecoratorMetadata` is on. Each type becomes a token to look up, first in the same module, then in the providers exported by imported modules. Nest creates the dependencies first, then the class, and by default keeps **one instance** of each provider for the whole app.
+At startup Nest builds a graph of providers. Each provider is registered under a token, usually the class itself. For every class, Nest reads the constructor parameter types from the metadata TypeScript writes when the class has a decorator, and looks each one up, first in the same module and then in what imported modules export. It creates the dependencies first, then the class, and by default keeps one instance for the whole app. Two consequences interviewers like: interfaces and `import type` don't exist at runtime, so they need `@Inject(TOKEN)`; and request scope bubbles up to every class that injects it, so I use `AsyncLocalStorage` for per-request data instead.
 
-Think of a storekeeper with a labelled shelf: you ask for a label, you get the thing behind it, and what's behind the label can change (a fake in tests) without the asker knowing.
+**If they ask for an analogy:** a storekeeper with a labelled shelf. You ask for a label and get what's behind it, and that can be a fake in tests without you knowing.
+
 #body
 ### What the metadata really contains
 
@@ -252,9 +253,10 @@ try { new Container().add(Users, { useClass: Users, inject: [Mail] }).get(Users)
 #why
 "In which order do middleware, guards, interceptors, pipes and filters run?" is the most asked NestJS question. Reciting the list is the junior answer. The senior answer explains **why** each piece sits where it does, what each one can see, and the edge cases: parameter pipes run in reverse, only **one** exception filter handles an error, and an error thrown in middleware never reaches your route's filter.
 #model
-Nest wraps your controller method in layers, and each layer gets **more context** than the one before. Middleware runs first, as plain Express functions, before Nest has decided which handler will run, so it sees only `req` and `res`. Guards get an `ExecutionContext`, which names the controller class and the method, so they can read decorators on them and decide yes or no. Interceptors wrap the call itself as an RxJS stream, so they act before **and** after. Pipes run last before your code, once per parameter, to check and convert the values. If anything throws, exactly one exception filter turns it into the response.
+I explain the Nest pipeline by what each layer can see. Middleware runs first, before Nest has chosen a handler, so it only sees `req` and `res`. Guards get the `ExecutionContext`, so they know the controller and method and can read their decorators to decide yes or no. Interceptors wrap the call as an RxJS stream, so they act before and after the handler. Pipes run last, once per parameter, to validate and convert. Each level goes global, then controller, then route on the way in, and the reverse on the way out. If anything throws, only the closest matching exception filter handles it, and an error in middleware only reaches a global filter.
 
-Each step is cheaper than the next: there's no point validating the body of a request that isn't allowed in, so guards run before pipes.
+**If they ask why that order:** there's no point validating the body of a request that isn't allowed in, so guards run before pipes.
+
 #body
 ### The order, measured
 
@@ -461,9 +463,10 @@ Pipe for Zod schemas in NestJS 12 :: `StandardSchemaValidationPipe`
 #why
 "Protect this API so only admins can use this route" is the typical live exercise. It combines a guard, custom decorators, metadata and a JWT. Interviewers then push on the details that separate seniors: **401 vs 403**, which decorator wins when the class and the method disagree, why a role in the token can be stale, and why checking the role is not enough when user 1 asks for user 2's order.
 #model
-A decorator such as `@Roles(['admin'])` does nothing by itself: it **stores a value as metadata** on the method or class. A global guard runs before every handler, verifies the token, puts the user on the request, then **reads that metadata** through the `Reflector` and compares it with the user. Returning `true` lets the request on; returning `false` makes Nest answer 403; throwing `UnauthorizedException` gives 401. Checking that a specific record belongs to the user happens later, in the service, because the guard doesn't have the record.
+A decorator like `@Roles(['admin'])` does nothing by itself: it only stores metadata on the method or class. The work happens in a global guard, registered with `APP_GUARD`, that runs before every handler. It verifies the JWT, puts the user on the request, reads the metadata with the `Reflector` and compares it with the user's roles. If there's no valid token it throws `UnauthorizedException`, which is a 401; if the user is known but lacks the role it returns `false`, which Nest turns into a 403. Checking that a specific record belongs to the user happens later, in the service query, because the guard doesn't have the record yet.
 
-The decorator is a sign on the door ("admins only"); the guard is the person who reads the sign and checks your badge. A sign with nobody reading it stops no one.
+**If they ask for an analogy:** the decorator is a sign on the door saying "admins only", and the guard is the person who reads the sign and checks your badge.
+
 #body
 ### The decorators and the guard
 
@@ -679,9 +682,10 @@ Register a filter for the whole app with injection :: `APP_FILTER`
 #why
 After the theory comes "how do you connect a database and where do the settings come from?" That leads to `forRoot`, `forRootAsync`, transactions and shutdown. Seniors are expected to know three failure modes: an app that starts with a missing setting and fails at 3 a.m., a query inside a transaction that silently isn't part of it, and a container killed with open connections because shutdown hooks were never enabled.
 #model
-A normal module has a **fixed list of providers**. A dynamic module is a **static method that returns a module definition at startup**: `forRoot(options)` puts the options into a provider under a token and returns the module with its services, so the same module can be configured differently in each app. `forRootAsync` does the same, but gets the options from a factory that Nest runs after injecting other providers, such as `ConfigService`. Configuration itself is just another provider, filled from the environment and validated once while the app starts.
+A normal Nest module has a fixed list of providers. A dynamic module is a static method, like `forRoot(options)`, that returns a module definition at startup: it puts the options into a provider under a token, so the same module can be configured differently in each app. `forRootAsync` does the same, but gets the options from a factory that Nest runs after creating other providers, so it can read a validated `ConfigService`. For my own modules I use `ConfigurableModuleBuilder`, which generates both. And configuration itself is just a provider, filled from the environment and validated once at startup, so a missing setting stops the deploy instead of failing at night.
 
-A normal module is a finished kit; a dynamic module is a kit with a form to fill in, and it builds itself from what you wrote on the form.
+**If they ask for an analogy:** a normal module is a finished kit; a dynamic module is a kit with a form to fill in, and it builds itself from the form.
+
 #body
 ### Configuration that fails at startup
 
