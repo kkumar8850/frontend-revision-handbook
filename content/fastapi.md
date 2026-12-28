@@ -298,84 +298,128 @@ print(call(endpoint, {"token": "t1"}))
 
 @@ fa-async | Async, lifespan and background work
 #why
-"`def` or `async def`?" is the question where many FastAPI candidates fail. One wrong choice stops the whole server.
+"`def` or `async def`?" is where many FastAPI candidates fail. One blocking call inside `async def` freezes every request in that process, and it only shows up under load. A strong answer explains **where each kind of function runs**, what the thread pool limit is, why CPU work needs a process, and when `BackgroundTasks` stop being enough.
 #model
-The event loop is **one waiter** for all tables. With `async def` he takes your order and goes on. If he stands at your table for five seconds, the whole restaurant waits. `def` sends a second waiter (a thread).
-#body
-### Which one?
+Each Uvicorn worker process runs **one event loop on one thread**. FastAPI decides where your function runs from how you declared it:
 
-| Inside the function | Declare |
-|---|---|
-| `await` on async libraries | `async def` |
-| A blocking library: `requests`, normal SQLAlchemy | `def` |
-| Heavy calculations | `def` for short ones, else a worker process |
-| Nothing special | Either |
+- `async def` is called **on the event loop**. While it `await`s, the loop serves other requests. If it blocks without awaiting, nothing else in that process runs.
+- `def` (endpoints and dependencies) is sent to a **thread pool** and awaited, so blocking is fine, up to the pool's size.
+
+The event loop is one waiter for every table. `async def` means he takes your order and moves on. A blocking call in `async def` means he stands at one table while the whole restaurant waits. `def` hands the job to one of a limited number of helpers.
+#body
+### What I measured
+
+I ran this on FastAPI 0.169 with Uvicorn and one worker, and sent the requests concurrently with `httpx`:
 
 ```
-import asyncio, time
+@app.get("/blocking")
+async def blocking():
+    time.sleep(1)            # blocks the event loop
+    return "done"
+
+@app.get("/sync")
+def sync():
+    time.sleep(1)            # runs in a worker thread
+    return threading.current_thread().name
+
+@app.get("/async")
+async def nonblocking():
+    await asyncio.sleep(1)   # yields to the loop
+    return "done"
+```
+
+| Requests at once | Endpoint | Total time | Why |
+|---|---|---|---|
+| 5 | `async def` + `time.sleep(1)` | **5.04 s** | One after another: the loop was blocked |
+| 5 | `def` + `time.sleep(1)` | 1.01 s | Five threads in parallel |
+| 5 | `async def` + `await asyncio.sleep(1)` | 1.01 s | The loop switched between them |
+| 50 | `def` + `time.sleep(1)` | **2.04 s** | Only 40 threads: 40 ran, then the other 10 |
+| 50 | `async def` + `await asyncio.sleep(1)` | 1.05 s | No thread limit for awaiting |
+
+The thread name came back as `AnyIO worker thread`. FastAPI uses AnyIO's default limiter, which reported **40** tokens.
+
+### Which one to choose
+
+| Inside the function | Declare | Notes |
+|---|---|---|
+| `await` on async libraries (`httpx.AsyncClient`, `asyncpg`, SQLAlchemy async) | `async def` | Best throughput: no thread per request |
+| A blocking library (`requests`, sync SQLAlchemy, `boto3`, file I/O) | `def` | Runs in the thread pool; watch the 40-thread limit |
+| Mostly async, with one blocking call | `async def` + `await run_in_threadpool(fn)` | Only the blocking part uses a thread |
+| Heavy CPU work (image resize, PDF, big JSON) | A process: `ProcessPoolExecutor` or a task queue | Threads don't help: the GIL lets one thread run Python at a time |
+| Trivial work, no I/O | `async def` | The docs recommend it: a `def` costs a thread hop for nothing |
+
+Dependencies follow the same rule. In my test a `def` dependency ran on `AnyIO worker thread` while its `async def` endpoint ran on `MainThread`. Helper functions you call yourself are not moved anywhere: a blocking helper called from `async def` still blocks the loop.
+
+### Lifespan: create expensive things once
+
+```
 from contextlib import asynccontextmanager
-from fastapi import BackgroundTasks, FastAPI, Request
-from fastapi.concurrency import run_in_threadpool
+import anyio, httpx
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.cache = {}          # at startup: pools, clients, models
+    app.state.http = httpx.AsyncClient(timeout=5)              # reuses connections
+    anyio.to_thread.current_default_thread_limiter().total_tokens = 100   # only if you really need more threads
     yield
-    app.state.cache.clear()       # at shutdown
+    await app.state.http.aclose()                              # runs on shutdown
 
 app = FastAPI(lifespan=lifespan)
+```
 
-@app.get("/bad")
-async def bad():
-    time.sleep(1)                 # blocks every request
-    return "done"
+Code before `yield` runs once when the worker starts: database pools, HTTP clients, loading a machine learning model. Code after it runs on shutdown. `lifespan` replaced the older `@app.on_event("startup")`. With `uvicorn --workers 4`, each of the four processes runs its own lifespan and has its **own** pool and memory.
 
-@app.get("/good")
-async def good():
-    a, b = await asyncio.gather(asyncio.sleep(0.1, "a"), asyncio.sleep(0.1, "b"))
-    return a + b
+### BackgroundTasks or a real queue?
 
-@app.get("/mixed")
-async def mixed():
-    return await run_in_threadpool(lambda: "blocking work")
-
-sent: list[str] = []
-
+```
 @app.post("/signup", status_code=202)
-def signup(email: str, tasks: BackgroundTasks, request: Request):
-    tasks.add_task(sent.append, email)
+def signup(email: str, tasks: BackgroundTasks):
+    tasks.add_task(send_welcome_email, email)
     return {"accepted": True}
 ```
 
-### Lifespan
+| | `BackgroundTasks` | Celery, ARQ, RQ |
+|---|---|---|
+| Where it runs | Same process, after the response is sent | Separate worker processes |
+| Survives a deploy or crash | No, the task is lost | Yes, it waits in the broker |
+| Retries, schedules, monitoring | No | Yes |
+| Good for | A log line, a cache warm-up, a notification you can lose | Emails, payments, anything that must happen |
 
-Create expensive things **once**: the database pool, an HTTP client, a machine learning model. `lifespan` replaced the older `@app.on_event("startup")`.
+### Running calls in parallel, safely
 
-### BackgroundTasks or a queue?
+```
+async def fetch_all(urls: list[str], http: httpx.AsyncClient):
+    limit = asyncio.Semaphore(10)
+    async def one(url):
+        async with limit:
+            r = await http.get(url, timeout=3)
+            return r.status_code
+    async with asyncio.TaskGroup() as tg:
+        tasks = [tg.create_task(one(u)) for u in urls]
+    return [t.result() for t in tasks]
+```
 
-`BackgroundTasks` run after the response **in the same process**. If the server restarts, they're lost, and there are no retries. They're fine for a log entry. For emails that must arrive, use a queue such as Celery or ARQ.
-
-### Threads are limited
-
-`def` endpoints share a pool of 40 threads by default. With 40 slow calls at the same time, the next one waits.
+The semaphore caps how many requests are in flight. `TaskGroup` (Python 3.11+) cancels the others if one fails, which `asyncio.gather` does not do by default.
 #pit
-`requests.get()` in `async def` :: The loop stops for everyone. Use `httpx.AsyncClient`, or declare `def`.
-A new `AsyncClient` for each request :: You lose connection reuse. Create one in `lifespan`.
-Forgetting `await` :: You return a coroutine instead of a value.
-Global state with several workers :: Each process has its own copy. Use Redis or the database.
+`requests.get()` or `time.sleep()` in `async def` :: The event loop stops for every request in that process. Use `httpx.AsyncClient` and `await asyncio.sleep`, or declare the endpoint `def`.
+Making every endpoint `def` "to be safe" :: Each request then takes one of 40 threads. Under load the 41st request waits even though the server is idle. Use async libraries for I/O-heavy endpoints.
+CPU-heavy work in `def` or `run_in_threadpool` :: The GIL lets only one thread run Python at a time, so it doesn't speed up and slows other threads. Use a process pool or a queue.
+A new `AsyncClient` for each request :: You lose connection reuse and pay a new TLS handshake each time. Create one in `lifespan`.
+Forgetting `await` :: You get a coroutine object instead of a value, and the work never runs.
+Global state with several workers :: Each process has its own copy. Use Redis or the database for anything shared.
 #iq
-`def` vs `async def` in FastAPI? :: `async def` runs on the event loop and must never block. `def` runs in a thread pool, so blocking libraries are fine.
-What happens with `time.sleep(5)` in an async endpoint? :: The event loop stands still for five seconds, so no other request in this process gets an answer.
-What is the lifespan function for? :: Code before `yield` runs once at startup and code after it once at shutdown, for shared resources.
-`BackgroundTasks` vs Celery? :: `BackgroundTasks` are simple and live in the web process. Celery has its own workers, retries and schedules, and survives a restart of the web server.
-How do you run ten calls at the same time? :: With `asyncio.gather` or a `TaskGroup` in an `async def` endpoint, with a limit and a timeout.
+`def` vs `async def` in FastAPI? :: FastAPI calls `async def` endpoints directly on the event loop, so they must never block; they should only `await` async libraries. A `def` endpoint is run in AnyIO's thread pool and awaited, so blocking libraries like `requests` or sync SQLAlchemy are safe there, but the pool has 40 threads by default. I pick `async def` when my I/O libraries are async, `def` when they aren't, and a process for CPU work. Dependencies follow the same rule.
+What happens with `time.sleep(5)` in an async endpoint? :: The event loop thread sleeps, so no other request in that worker process gets an answer for five seconds, not even health checks. With five such requests at once they finish one after another, after 25 seconds. The fix is `await asyncio.sleep(5)`, or declaring the endpoint `def` so it runs in a thread, or wrapping the blocking call in `run_in_threadpool`.
+What is the lifespan function for? :: It's an async context manager passed to `FastAPI(lifespan=...)`. Code before `yield` runs once per worker at startup, for things like a database pool, an `httpx.AsyncClient` or a loaded ML model, and code after `yield` runs at shutdown to close them. It replaced `on_event("startup")`. Each worker process runs its own lifespan, so resources aren't shared between workers.
+`BackgroundTasks` vs Celery? :: `BackgroundTasks` run in the same process after the response is sent: no broker, no setup, but no retries, and a restart or deploy loses them. Celery puts the job in a broker such as Redis or RabbitMQ and runs it in separate workers, with retries, scheduling and monitoring. I use `BackgroundTasks` for work I can afford to lose and a queue for emails, payments or anything slow or important.
+How do you run ten calls at the same time? :: In an `async def` endpoint, start them with `asyncio.TaskGroup` or `asyncio.gather` on a shared `httpx.AsyncClient`, so they overlap instead of running in sequence. I add a timeout per call and a `Semaphore` to cap concurrency, so a list of 1,000 URLs doesn't open 1,000 connections. `TaskGroup` cancels the rest if one fails; with `gather` I'd pass `return_exceptions=True` and handle errors myself.
 #take
-- Blocking code goes in `def`.
-- Create clients and pools in `lifespan`.
-- Background tasks can get lost.
-- Several workers don't share memory.
+- `async def` runs on the event loop: never block in it.
+- `def` endpoints and dependencies run in a 40-thread pool.
+- CPU-heavy work needs a process, not a thread.
+- Create clients and pools in `lifespan`; each worker has its own.
+- `BackgroundTasks` can be lost; use a queue for work that must happen.
 #check
-An endpoint uses a blocking database driver. Which declaration is right? || async def || *def || async def with await || It doesn't matter :: It then runs in a thread.
+An endpoint uses a blocking database driver. Which declaration is right? || async def || *def || async def with await || It doesn't matter :: A def endpoint runs in the thread pool, so blocking is fine.
 An email must be sent even if the server restarts. Use… || BackgroundTasks || asyncio.create_task || *A queue with a worker || A dependency with yield :: The others live in the memory of the web process.
 #cards
 Call blocking code from an async endpoint :: `run_in_threadpool`

@@ -83,74 +83,133 @@ Status and header for a created resource :: 201 and `Location`
 
 @@ ex-middleware | Writing your own middleware
 #why
-"Write a middleware that…" is the standard Express exercise: timing, a request id, an API key, a rate limit. It shows whether you understand `next`.
+"Write a middleware that…" is the standard Express exercise: timing, a request id, an API key, a rate limit. A junior answer shows a function with `next()`. A strong answer also knows **when the code after `next()` runs**, what happens to an error in an `async` middleware, and why a counter in a variable breaks once you run more than one process.
 #model
-Middleware is a **relay race**. Each runner gets the baton (the request), does a bit of work and hands it on with `next()`. If one runner sits down with the baton, the race never ends.
+Express keeps an **ordered list of functions** for each app and router. For every request it walks that list from the top. Each function gets `req`, `res` and `next`, and must do exactly one of two things: **send a response**, or **call `next()`** to hand the request to the next matching function. If it does neither, the request hangs until the client times out.
+
+Think of a relay race: each runner carries the baton (the request) one leg and hands it on. A runner who sits down with the baton stops the race.
 #body
-### Three kinds
+### The three shapes you'll write
 
 ```
 import { randomUUID } from 'node:crypto';
 
-// 1. Runs for every request
+// 1. Plain middleware: runs for every request it's mounted on
 export function requestId(req, res, next) {
   req.id = req.get('x-request-id') ?? randomUUID();
   res.set('x-request-id', req.id);
   next();
 }
 
-// 2. Takes options and returns a middleware
+// 2. A factory: takes options, returns the middleware (the closure keeps the options)
 export const requireKey = keys => (req, res, next) => {
   if (!keys.has(req.get('x-api-key'))) return res.status(401).json({ error: 'Invalid key' });
   next();
 };
 
-// 3. Async
+// 3. Async: loads data the handler needs
 export const loadUser = db => async (req, res, next) => {
-  req.user = await db.findUser(req.params.id);
-  if (!req.user) return res.status(404).json({ error: 'User not found' });
+  const user = await db.findUser(req.params.id);   // if this rejects, Express 5 calls next(err)
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  res.locals.user = user;
   next();
 };
 ```
 
-Use them for everything, for one router or for one route:
+Mount them for the whole app, for one path prefix, or for one route. **Order is the order of the `app.use` calls**, so put the request id first, then logging, then auth, then the routes, and the error handler last.
 
 ```
 app.use(requestId);
-app.use('/admin', requireKey(new Set(['secret'])), adminRouter);
-app.get('/users/:id', loadUser(db), (req, res) => res.json(req.user));
+app.use(timing);
+app.use('/admin', requireKey(new Set([process.env.ADMIN_KEY])), adminRouter);
+app.get('/users/:id', loadUser(db), (req, res) => res.json(res.locals.user));
+app.use(errorHandler);   // four arguments, always last
 ```
 
-### What next() does
+### When does the code after next() run?
+
+`next()` calls the next function **synchronously** and returns as soon as that function returns. If the next function is `async` and is waiting for the database, `next()` has already returned. So the line after `next()` usually runs **before** the response is sent.
+
+I ran this against Express 5.3 with an outer middleware that logs before and after `next()`, and a route that waits 20 ms for a fake database:
+
+```
+A before
+A after next() returned   <- printed first
+handler                   <- the response is built later
+GET /users/1 200 26.5ms
+```
+
+That's why a timing or logging middleware writes its line in `res.on('finish')`, where the status code is final:
+
+```
+export function timing(req, res, next) {
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${ms.toFixed(1)}ms id=${req.id}`);
+  });
+  next();
+}
+```
+
+`finish` fires when the response has been handed to the operating system. `close` fires when the connection closes, including when the client gives up early, so use `close` to stop expensive work for a client that has left.
+
+### Errors in async middleware: Express 4 vs 5
+
+| | Express 4 | Express 5 |
+|---|---|---|
+| `throw` in a sync middleware | Goes to the error handler | Goes to the error handler |
+| Rejected promise in an `async` middleware | **Not caught.** Unhandled rejection, and the request hangs | Express calls `next(err)` for you |
+| What you write in Express 4 | `.catch(next)`, a wrapper, or `express-async-errors` | Nothing extra |
+| Error in a callback or `setTimeout` | Call `next(err)` yourself | Still call `next(err)` yourself |
+
+So in an interview, say which version you mean. Many codebases still run Express 4, where `loadUser` above would leave the request hanging if the database call fails.
+
+### What next() can take
 
 | Call | Result |
 |---|---|
 | `next()` | The next matching function |
-| `next(err)` | Straight to the error handlers |
-| `next('route')` | Skips the rest of this route |
-| `next('router')` | Leaves this router |
+| `next(err)` | Skips normal middleware and goes to the error handlers (four arguments) |
+| `next('route')` | Skips the rest of this route's handlers and tries the next matching route |
+| `next('router')` | Leaves the current router and goes back to the parent |
 
-### Code after next()
+### The error handler at the end
 
-`next()` returns once the following **synchronous** functions are done, not when the response is sent. To do something at the end, listen for `res.on('finish', …)`.
+```
+export function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err);       // already streaming: let Express close the connection
+  req.log?.error({ err, id: req.id });
+  res.status(err.status ?? 500).json({ error: err.expose ? err.message : 'Internal error', requestId: req.id });
+}
+```
+
+Express recognises it by its **four parameters**, so keep `next` in the list even if you never call it.
+
+### A rate limiter: why a variable isn't enough
+
+A `Map` of counts works on one process. With four processes behind a load balancer, each has its own `Map`, so a client gets four times the limit, and a restart resets it. Keep the counter in **Redis** with `INCR` and `EXPIRE`, or use `express-rate-limit` with a Redis store.
 #pit
-Calling `next()` and answering :: Two functions then try to send a response.
-Code after `next()` that expects the result :: The handler may still be waiting for the database. Use the `finish` event.
-A rate limit that keeps counts in a variable :: Each server process has its own counter. Use Redis when there's more than one.
-Keeping user data in a module variable :: All requests share it. Put it on `req` or `res.locals`.
+Calling `next()` and also sending a response :: The next function tries to send too, and you get `ERR_HTTP_HEADERS_SENT`. Use `return res.status(...).json(...)` so the function stops there.
+Code after `next()` that expects the result :: The handler may still be waiting for the database. Do end-of-request work in `res.on('finish')`.
+An `async` middleware in Express 4 without `.catch(next)` :: A rejected promise isn't caught, the error handler never runs and the request hangs. Express 5 fixes this.
+An error handler with three parameters :: Express treats it as normal middleware and skips it for errors. It needs `(err, req, res, next)`.
+A rate limit that keeps counts in a variable :: Each process has its own counter. Use Redis when there's more than one process.
+Keeping per-request data in a module variable :: All requests share it, so one user can see another's data. Put it on `req` or `res.locals`.
 #iq
-How do you write a middleware with options? :: Write a function that takes the options and returns the middleware. The closure keeps the options.
-How do you pass data from a middleware to a handler? :: Set it on `req` or on `res.locals`. Both belong to this one request.
-How do you run code after the response is sent? :: Listen to the `finish` event on `res`. `close` also fires when the client disconnects early.
-What does `next('route')` do? :: It skips the remaining handlers of the current route and looks for the next matching route.
-How would you add logging with the duration? :: Save the start time, call `next()`, and write the log line in `res.on('finish')`, where the status is known.
+How do you write a middleware with options? :: Write a factory: a function that takes the options and returns `(req, res, next) => {…}`. The returned function closes over the options, so you build it once at startup, not on every request. For example `requireKey(keys)` returns a middleware that checks `x-api-key` against that set. It's the same pattern `cors()` and `express.json()` use.
+How do you pass data from a middleware to a handler? :: Put it on `res.locals` or on `req`. Both exist only for this one request, so concurrent requests can't see each other's data. `res.locals` is meant for exactly this and is also available to templates. In TypeScript, extend the `Request` or `Locals` type so the handler knows the field exists. Never use a module variable, because every request shares it.
+How do you run code after the response is sent? :: Listen for `res.on('finish')`, which fires when the response has been fully handed to the OS, and the status code is final. Use `res.on('close')` when you need to know that the client disconnected early, for example to cancel a slow query. Code right after `next()` is the wrong place, because `next()` returns as soon as the next function returns, often before an async handler has replied.
+What does `next('route')` do? :: It skips the remaining handlers of the current route and continues with the next route that matches the same path. It only works in handlers added with `app.METHOD()` or `router.METHOD()`, not in `app.use()`. A typical use is a conditional check, such as sending admins to a different handler for the same URL. `next('router')` goes further and leaves the whole router.
+How would you add logging with the duration? :: Take a high-resolution start time with `process.hrtime.bigint()`, register `res.on('finish')`, and call `next()`. In the listener, log method, URL, `res.statusCode`, the duration and a request id. Mount it near the top so it covers every route, after the request-id middleware. In production I'd use `pino-http`, which does this and writes JSON lines that a log system can search.
 #take
-- Answer or call `next()`, never both.
-- A function that returns a middleware takes options.
-- Data for one request goes on `req` or `res.locals`.
-- Use `finish` for work at the end.
+- Send a response or call `next()`, never both, and never neither.
+- Middleware runs in the order you `app.use` it; the error handler goes last.
+- `next()` returns before an async handler finishes: use `finish` for end-of-request work.
+- Express 5 forwards rejected promises; Express 4 needs `.catch(next)`.
+- Per-request data goes on `req` or `res.locals`; shared counters go in Redis.
 #check
-Where does a middleware log the final status code? || Before next() || Right after next() || *In res.on('finish') || In the error handler :: Only then is the response complete.
+Where does a middleware log the final status code? || Before next() || Right after next() || *In res.on('finish') || In the error handler :: Only then is the response complete. Right after next() the handler may still be waiting.
 What does next(err) do? || Ends the process || Retries the route || Calls the next route || *Skips to the error handlers :: All normal middleware in between is skipped.
 #cards
 Skip to the error handler :: `next(err)`

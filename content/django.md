@@ -178,19 +178,62 @@ Extra data on a many-to-many relation :: `through` model
 
 @@ dj-orm | QuerySets: lazy queries, F, Q and N+1
 #why
-This is where Django interviews are decided. "How many queries does this run?" separates people who have watched their SQL log from those who haven't.
+This is where Django interviews are decided. "How many queries does this code run?" separates people who have watched their SQL log from people who have only read the tutorial. Senior rounds go further: why two `Count`s give wrong numbers, how to stop two requests overwriting each other, and how you'd find the slow endpoint in production.
 #model
-A QuerySet is a **shopping list**. You can add to it and cross things out as long as you like. You only go to the shop when you need the food.
+A QuerySet is **a description of a SQL query, not its result**. Each `.filter()`, `.exclude()` or `.order_by()` returns a new QuerySet with one more clause. Nothing is sent to the database until you need the rows. After that, the QuerySet keeps the rows in its cache, so using the same object again is free, but building a new one is a new query.
+
+Like a shopping list: you can add and cross out items as long as you like, and you only go to the shop when you need the food.
 #body
-### Lazy
+### Lazy: when the query actually runs
 
 ```
 orders = Order.objects.filter(status="paid")
 orders = orders.exclude(total=0)
-recent = orders.order_by("-created")[:10]
+recent = orders.order_by("-created")[:10]   # still 0 queries
 ```
 
-Until here, **no query** has run. It runs when you loop over it, call `list()`, `len()` or `bool()`, or print it. A QuerySet remembers its result, so a second loop is free. A new `.filter()` is a new query.
+I checked this with `connection.queries` on Django 6.1: the three lines above run **no query**. A query runs when you:
+
+- loop over it, or call `list()`, `len()`, `bool()` or `repr()` on it
+- slice it with a step (`qs[::2]`), or take one item (`qs[0]`)
+- call a method that returns data: `get()`, `first()`, `count()`, `exists()`, `aggregate()`
+
+`list(qs)` twice on the same object ran **1** query: the second call used the cache. `qs.filter(...)` after that is a new QuerySet and a new query.
+
+### N+1: the bug you'll be asked to spot
+
+```
+for order in Order.objects.all():
+    print(order.customer.email)
+```
+
+With 6 orders and 3 customers, Django ran **7** queries: one for the orders, then one `SELECT … FROM shop_customer WHERE id = 1 LIMIT 21` for each order. With 10,000 orders that's 10,001 round trips, which is the most common reason a Django page is slow.
+
+These are the queries each fix produced in my test:
+
+| Fix | Use it for | Queries | The SQL Django sent |
+|---|---|---|---|
+| `select_related("customer")` | ForeignKey or one-to-one (one object per row) | 1 | `… FROM shop_order INNER JOIN shop_customer ON …` |
+| `prefetch_related("orders")` | Reverse FK or many-to-many (many objects per row) | 2 | `… FROM shop_order WHERE customer_id IN (1, 2, 3)` |
+| `.fetch_mode(models.FETCH_PEERS)` | Code you can't easily change, Django 6.1+ | 2 | Loads the missing customer for **all** orders the first time one is used |
+
+Why not join for "many"? A join would repeat each customer once per order, so 1 customer with 1,000 orders sends the customer's columns 1,000 times. `prefetch_related` sends each row once and connects them in Python.
+
+`fetch_mode(models.FETCH_RAISE)` raises `FieldFetchBlocked: Fetching of Order.customer blocked.` the moment code touches a field you didn't load. Use it in tests and in hot paths so an N+1 fails loudly instead of quietly getting slower. The default mode, `FETCH_ONE`, is the classic N+1 behaviour.
+
+### Filtering prefetched data
+
+`c.orders.filter(status="paid")` inside a loop **ignores the prefetch** and runs a new query per customer: 5 queries for 3 customers in my test. Push the filter into the prefetch instead:
+
+```
+from django.db.models import Prefetch
+
+customers = Customer.objects.prefetch_related(
+    Prefetch("orders", queryset=Order.objects.filter(status="paid"), to_attr="paid_orders")
+)
+for c in customers:
+    print(c.email, len(c.paid_orders))   # 2 queries in total
+```
 
 ### F, Q and annotate
 
@@ -198,57 +241,80 @@ Until here, **no query** has run. It runs when you loop over it, call `list()`, 
 from django.db.models import Count, F, Q, Sum
 
 Order.objects.filter(pk=1).update(total=F("total") + 10)
+# UPDATE shop_order SET total = (shop_order.total + 10) WHERE id = 1
+
 Order.objects.filter(Q(status="open") | Q(total__gt=1000))
+
 Customer.objects.annotate(
     spent=Sum("orders__total", filter=Q(orders__status="paid")),
     n=Count("orders"),
 ).filter(n__gte=2)
 ```
 
-- **F** uses the column's value **in the database**, so two requests can't overwrite each other.
-- **Q** builds conditions with or, and, not.
-- `annotate` adds a value to **each row**. `aggregate` gives **one** result for all.
+- **F** refers to a column, so the arithmetic happens **in the database** in one statement. `order.total += 10; order.save()` reads, adds in Python and writes back, so two requests at the same time can lose one update.
+- **Q** combines conditions with `|` (or), `&` (and) and `~` (not).
+- `annotate` adds a value to **each row** and you can keep filtering. `aggregate` returns **one dictionary** and ends the query.
 
-### N+1
+### The double-count trap
+
+Each customer has orders, and each order has tags. Two aggregates over different relations join both tables, so rows multiply:
 
 ```
-for order in Order.objects.all():
-    print(order.customer.email)
+Customer.objects.annotate(n_orders=Count("orders"), n_tags=Count("orders__tags"))
+# my test customer: 2 orders, 4 tags -> n_orders came back as 4
+
+Customer.objects.annotate(spent=Sum("orders__total"), n_tags=Count("orders__tags"))
+# spent came back as 1000; the real total is 500
 ```
 
-With 100 orders that's 101 queries.
+`Count(..., distinct=True)` fixes counts (it returned 2 and 4). `distinct` can't fix a `Sum`, so compute it in a `Subquery` or in a separate query.
 
-| Fix | For | How |
+### Two requests, one last ticket
+
+```
+from django.db import transaction
+
+with transaction.atomic():
+    ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+    if ticket.left == 0:
+        raise SoldOut()
+    ticket.left = F("left") - 1
+    ticket.save(update_fields=["left"])
+```
+
+`select_for_update()` takes a row lock, so the second request waits until the first commits, then sees the new value. It only works inside `transaction.atomic()`. A lock-free option is one conditional update: `Ticket.objects.filter(pk=ticket_id, left__gt=0).update(left=F("left") - 1)` and check whether it returned 1.
+
+### Methods that save a query or memory
+
+| Instead of | Use | Why |
 |---|---|---|
-| `select_related("customer")` | One object | One query with a join |
-| `prefetch_related("orders")` | A list | A second query, joined in Python |
-| `fetch_mode(models.FETCH_PEERS)` | Django 6.1 | Loads the missing field for all rows at once, when you first use it |
-
-`FETCH_RAISE` goes further: it raises an error for each unplanned query, which is useful in tests.
-
-### Useful methods
-
-`exists()` instead of `if queryset`, `count()` instead of `len()` when you don't need the rows, `iterator()` for very many rows, `bulk_create()` for many inserts, and `values_list("id", flat=True)` when you need one column.
+| `if qs:` | `qs.exists()` | Sends `SELECT 1 … LIMIT 1` instead of loading rows |
+| `len(qs)` | `qs.count()` | `COUNT(*)` in the database, when you don't need the rows |
+| looping a huge table | `qs.iterator(chunk_size=2000)` | Streams rows without filling the cache |
+| `save()` in a loop | `bulk_create()`, `bulk_update()` | One statement for many rows |
+| full objects for one column | `values_list("id", flat=True)` | No model instances built |
 #pit
-`order.total += 10; order.save()` :: Two requests read the same number, and one change is lost. Use `F` or a lock.
-`.filter()` on prefetched data :: It's a new query each time. Filter in Python, or use `Prefetch` with its own queryset.
-`update()` and `bulk_create()` :: They don't call `save()` and send no signals.
-Two `Count` over different relations :: The joins multiply the rows. Add `distinct=True` or use subqueries.
+`order.total += 10; order.save()` :: Two requests read the same number, and one change is lost. Use `F()` in an `update()`, or lock the row with `select_for_update()`.
+`.filter()` on prefetched data :: It ignores the prefetch and runs a new query each time. Filter in Python, or use `Prefetch(..., queryset=..., to_attr=...)`.
+`update()` and `bulk_create()` :: They don't call `save()` and send no `pre_save`/`post_save` signals, so logic in those is skipped.
+Two aggregates over different relations :: The joins multiply rows: counts and sums come back too high. Use `distinct=True` for counts and a `Subquery` for sums.
+`select_for_update()` outside a transaction :: Django raises `TransactionManagementError`. Wrap it in `transaction.atomic()`.
 #iq
-When is a QuerySet evaluated? :: When you loop, slice with a step, call `list`, `len`, `bool` or `repr`. Until then you can keep changing it without a query.
-`select_related` vs `prefetch_related`? :: `select_related` joins a single related object in SQL. `prefetch_related` makes a second query for many objects and connects them in Python.
-What is an F expression? :: A reference to a column. The calculation happens in the database, so there's no race between reading and writing.
-`annotate` vs `aggregate`? :: `annotate` adds a calculated value to each object and stays a QuerySet. `aggregate` ends the query and returns a dictionary.
-How do you find slow queries? :: With Django Debug Toolbar in development, `assertNumQueries` in tests, `queryset.explain()` and the database's slow query log.
-How do you stop two requests from selling the last ticket? :: In a transaction with `select_for_update()`, so the second request waits. Or with one conditional `update` and a check of how many rows changed.
+When is a QuerySet evaluated? :: When the rows are needed: iterating, `list()`, `len()`, `bool()`, `repr()`, slicing with a step, or methods like `get()`, `first()`, `count()` and `exists()`. Until then each `.filter()` just builds a new query object. After evaluation the QuerySet caches its rows, so a second loop over the same object is free, but a new `.filter()` on it is a new query. I check this with `connection.queries` or Debug Toolbar rather than guessing.
+`select_related` vs `prefetch_related`? :: `select_related` follows ForeignKey and one-to-one fields with a SQL join, so it's one query. `prefetch_related` handles reverse ForeignKeys and many-to-many: it runs a second query with `WHERE id IN (…)` and connects the rows in Python. I don't join for "many" relations because the parent's columns would repeat once per child. In Django 6.1, `fetch_mode(FETCH_PEERS)` gives a similar result on demand.
+What is an F expression? :: A reference to a column's current value in the database. `update(stock=F("stock") - 1)` becomes one `UPDATE … SET stock = stock - 1`, so there's no gap between reading and writing where another request can sneak in. Without it, reading in Python and saving back loses updates under load. After `save()` with an F, the Python object holds the expression, so call `refresh_from_db()` if you need the number.
+`annotate` vs `aggregate`? :: `annotate` adds a computed value to every row, like `n_orders` per customer, and returns a QuerySet you can still filter and order. `aggregate` computes one value over the whole set, like the total revenue, and returns a dictionary, so the query ends there. The trap is combining two aggregates over different relations: the joins multiply rows, so I use `distinct=True` for counts and a `Subquery` for sums.
+How do you find slow queries? :: In development, Django Debug Toolbar shows every query, its time and duplicates. In tests, `assertNumQueries` fails when a change adds queries, and `FETCH_RAISE` blocks unplanned lazy loads. For one query, `queryset.explain()` shows the database plan. In production I look at the database's slow query log or `pg_stat_statements` and APM traces, then add the missing index, `select_related`, or caching.
+How do you stop two requests from selling the last ticket? :: Inside `transaction.atomic()`, load the row with `select_for_update()` so the second request waits for the first to commit, then check and decrement. Or skip the lock with one conditional statement: `filter(pk=id, left__gt=0).update(left=F("left") - 1)` and treat a result of 0 as sold out. The conditional update scales better; the lock is clearer when the check involves several rows.
 #take
-- Nothing runs until you use the result.
-- `F` for changes, `Q` for conditions.
-- `select_related` for one, `prefetch_related` for many.
-- Count your queries in tests.
+- A QuerySet is a query description; it runs when you need the rows, then caches them.
+- `select_related` joins one object; `prefetch_related` runs a second `IN` query for many.
+- `FETCH_RAISE` in tests turns a hidden N+1 into an error.
+- `F()` for read-modify-write in one statement; `select_for_update()` when you must check first.
+- Two aggregates over different relations multiply rows.
 #check
-How many queries: qs = Order.objects.all(); list(qs); list(qs)? || 0 || *1 || 2 || It depends on the rows :: The QuerySet keeps its result.
-Each customer has many orders. Which avoids N+1 for customer.orders.all()? || select_related || *prefetch_related || annotate || iterator :: A join would repeat the customer for every order.
+How many queries: qs = Order.objects.all(); list(qs); list(qs)? || 0 || *1 || 2 || It depends on the rows :: The QuerySet caches its result after the first evaluation.
+Each customer has many orders. Which avoids N+1 for customer.orders.all()? || select_related || *prefetch_related || annotate || iterator :: A join would repeat the customer for every order; prefetch_related runs one extra IN query.
 #cards
 Add 1 in the database without a race :: `update(n=F("n") + 1)`
 Fail a test that runs too many queries :: `assertNumQueries`

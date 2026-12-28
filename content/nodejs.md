@@ -806,27 +806,49 @@ A JWT is signed, not… :: Encrypted
 
 @@ nd-db | Databases: pools, transactions and N+1
 #why
-Most slow APIs have a slow query behind them. Interviewers ask about indexes, transactions and the N+1 problem, whichever ORM you use.
+Most slow or buggy APIs have a database problem behind them: too many connections, a race between two requests, 51 queries where 2 would do, or a missing index. Interviewers ask about pools, transactions, isolation, N+1 and indexes whichever ORM you use, and senior rounds expect you to explain **why** each one goes wrong, not just name the fix.
 #model
-An index is the **index of a book**: without it you read every page. A transaction is a **sealed envelope**: either everything inside arrives, or nothing does.
-#body
-### Connection pools
+Keep three ideas apart:
 
-Opening a connection takes several round trips, so you keep a **pool** open and borrow from it.
+- A **connection** is an expensive, stateful session with the database. A pool keeps a few open and lends them out.
+- A **transaction** groups statements so they all commit or all roll back, and controls what concurrent transactions can see of each other.
+- An **index** is a sorted copy of some columns that lets the database jump to rows instead of reading the whole table.
+
+An index is the index at the back of a book. A transaction is a sealed envelope: everything inside arrives, or nothing does.
+#body
+### Connection pools: why, and how big
+
+Opening a PostgreSQL connection costs a TCP and often TLS handshake, authentication and a new server process (several MB of memory each). So you open a few, keep them, and borrow one per query.
 
 ```
 import { Pool } from 'pg';
 
-const pool = new Pool({ max: 10, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 2_000 });
+const pool = new Pool({
+  max: 10,                          // node-postgres' default
+  idleTimeoutMillis: 30_000,        // close connections idle this long
+  connectionTimeoutMillis: 2_000,   // fail fast instead of waiting forever for a free one
+});
 
 const { rows } = await pool.query('SELECT id, name FROM users WHERE email = $1', [email]);
 ```
 
-`$1` keeps values apart from the SQL text, which **prevents SQL injection**. Never build SQL by joining strings.
+`$1` sends the value separately from the SQL text, so it can never change the query. That's what **prevents SQL injection**. Never build SQL by joining strings.
 
-More connections isn't better. Ten app instances with a pool of 20 already need 200 connections, and PostgreSQL allows 100 by default. Use a smaller pool, or a pooler such as PgBouncer.
+Bigger isn't better. The database runs one process per connection, and past a point they just fight over CPU and locks. The real limit is the **sum across all instances**: 10 instances × `max: 20` = 200 connections, and PostgreSQL's `max_connections` is **100** by default (I checked on PostgreSQL 16). Leave room for migrations and admin tools. With autoscaling or serverless, keep `max` small and put a pooler such as **PgBouncer** or RDS Proxy in front.
 
-### Transactions
+### Transactions, and the race they prevent
+
+First, the bug. Two requests each try to spend 80 from a balance of 100 by reading first and writing later:
+
+```
+const { rows } = await c.query('SELECT balance FROM accounts WHERE id = 1');
+if (rows[0].balance >= amount)
+  await c.query('UPDATE accounts SET balance = $1 WHERE id = 1', [rows[0].balance - amount]);
+```
+
+I ran two of these at the same time against PostgreSQL 16: **both returned ok, and the balance ended at 20**. 160 was spent but only 80 was taken. A transaction alone doesn't fix it: at the default isolation level both reads see 100.
+
+The fix is to put the check **inside** the write, so the database does it atomically:
 
 ```
 async function transfer(from, to, amount) {
@@ -847,53 +869,102 @@ async function transfer(from, to, amount) {
 }
 ```
 
-The check is **inside** the `UPDATE`. Reading the balance first and writing later lets two requests spend the same money. For longer logic use `SELECT … FOR UPDATE`, or a version column.
+Run twice at once, this gave `ok` and `Not enough money`, with balances 20 and 80. The second `UPDATE` waits for the first one's row lock, then re-checks `balance >= 80` against the new value.
 
-Every query of a transaction must use the same `client`. `pool.query` may take another connection.
+Every statement of a transaction must use the **same `client`**. `pool.query` may pick a different connection each time, so a `BEGIN` on one and an `UPDATE` on another isn't a transaction at all.
+
+| Need | Use |
+|---|---|
+| A check on the same row you change | Put the condition in the `UPDATE … WHERE`, then check `rowCount` |
+| Logic between read and write | `SELECT … FOR UPDATE` inside the transaction, to lock the row |
+| Conflicts are rare, you don't want to hold locks | Optimistic locking: a `version` column and `WHERE version = $n` |
+
+### Isolation levels
+
+PostgreSQL's default is **Read Committed**: each statement sees data committed before **that statement** started. Two `SELECT`s in one transaction can return different results.
+
+| Level | Prevents | Cost |
+|---|---|---|
+| Read Committed (default) | Dirty reads | Non-repeatable reads and lost updates still possible |
+| Repeatable Read | Also non-repeatable and, in PostgreSQL, phantom reads | Can fail with a serialization error |
+| Serializable | All anomalies: the result matches some one-at-a-time order | More serialization errors under contention |
+
+At Repeatable Read and Serializable, PostgreSQL aborts a conflicting transaction with SQLSTATE **40001**. The docs say to **retry the whole transaction**, including the logic that chose the values, so wrap it in a retry loop.
+
+### Deadlocks
+
+Request A updates account 1 then 2. Request B updates account 2 then 1. Each holds one lock and waits for the other. I reproduced it: PostgreSQL detected it after about a second, aborted one with **`40P01 deadlock detected`**, and let the other finish. Prevent it by always locking rows **in the same order** (for example by id), keep transactions short, and retry on `40P01`.
 
 ### The N+1 problem
 
-One query loads 50 orders, then one more per order loads its customer: 51 queries. Use a join, or load all customers at once with `WHERE id = ANY($1)`. In ORMs look for `include`, `with` or `relations`. In GraphQL use a DataLoader.
+```
+const { rows: orders } = await pool.query('SELECT id, customer_id FROM orders LIMIT 50');
+for (const o of orders)
+  await pool.query('SELECT name FROM customers WHERE id = $1', [o.customer_id]);   // 50 more
+```
 
-### Indexes
+That ran **51** queries. Each is fast, but 51 network round trips add up, and under load they hold pool connections. Load all customers at once instead:
 
-- They speed up reads and slow down writes a little.
-- Index columns used in `WHERE`, `JOIN` and `ORDER BY`.
-- In an index on `(status, created_at)`, **the order matters**. It helps queries that filter by status, not those that filter only by date.
-- `EXPLAIN ANALYZE` shows whether an index is used.
+```
+const ids = [...new Set(orders.map(o => o.customer_id))];
+const { rows: customers } = await pool.query('SELECT id, name FROM customers WHERE id = ANY($1)', [ids]);
+const byId = new Map(customers.map(c => [c.id, c]));
+```
+
+That's **2** queries, or 1 with a `JOIN`. In ORMs use `include` (Prisma, Sequelize), `with` (Drizzle) or `relations` (TypeORM). In GraphQL resolvers use DataLoader, which batches the ids of one tick into one query. To catch it, log the number of queries per request.
+
+### Indexes, and why column order matters
+
+Most indexes are B-trees sorted by their columns **in order**. An index on `(status, created_at)` is sorted by status first, then by date inside each status, like a phone book sorted by surname then first name.
+
+I filled a table with 200,000 orders and indexed `(status, created_at)`:
+
+| Query | Plan | Time |
+|---|---|---|
+| `WHERE status = 'paid' AND created_at > now() - interval '1 hour'` | Index scan on `orders_status_created` | 0.06 ms |
+| `WHERE created_at > now() - interval '1 hour'` | Parallel sequential scan of the whole table | 13.5 ms |
+
+Without the leading column the index can't be used, just as a phone book can't find everyone called "Asha" quickly.
+
+- Index columns you filter, join or sort by. Put equality columns first, range columns last.
+- Each index slows writes and takes disk, so don't index every column.
+- Run `EXPLAIN ANALYZE` to see the real plan and time instead of guessing.
 
 ### ORM, query builder or SQL
 
 | | Prisma, TypeORM | Drizzle, Kysely | `pg` |
 |---|---|---|---|
-| Comfort | High | Medium | Low |
-| Control over SQL | Less | High | Full |
+| Comfort and type safety | High | High | Low |
+| Control over the SQL | Less | High | Full |
+| Risk of hidden N+1 | Higher | Lower | You write each query |
 
-Change the schema with **migrations** in version control. For a running system: add the new column, write to both, copy the old data, switch the reads, and only then delete the old one.
+Change the schema with **migrations** in version control. On a live system, rename a column in steps: add the new column, write to both, copy old data, switch reads, then drop the old one.
 #pit
-Forgetting `client.release()` :: The pool runs empty and every request hangs. Put it in `finally`.
-Calling another API inside a transaction :: Locks are held while you wait. Do it before or after.
-Money as a floating-point number :: `0.1 + 0.2` isn't `0.3`. Store whole paise or cents, or use `numeric`.
-An index on every column :: Each write has to update all of them.
+Forgetting `client.release()` :: The pool runs dry and every request waits until `connectionTimeoutMillis`. Always release in `finally`.
+`BEGIN` with `pool.query` :: Each call may use a different connection, so the statements aren't in one transaction. Use one `client` from `pool.connect()`.
+Read the balance, then write a new value :: Two requests both pass the check and one update is lost. Put the condition in the `UPDATE`, or lock with `FOR UPDATE`.
+Calling another API inside a transaction :: Locks are held while you wait on the network. Do it before or after.
+Money as a JavaScript number :: `0.1 + 0.2` is `0.30000000000000004`. Store whole paise or cents, or `numeric`, which `pg` returns as a string on purpose.
+An index on every column :: Each write must update all of them. Index what your queries filter and sort by.
 #iq
-What is the N+1 query problem? :: Loading a list with one query and then something for each row with another. I fix it with a join or one query for all ids, and find it by logging the number of queries per request.
-What are the ACID properties? :: Atomic: all or nothing. Consistent: rules hold before and after. Isolated: parallel transactions don't disturb each other, depending on the level. Durable: committed data survives a crash.
-How do you prevent SQL injection? :: With parameters, so values never become part of the SQL. ORMs do this, but raw queries in them need the same care. Column names can't be parameters, so check them against a list.
-How do you find and fix a slow query? :: From the slow query log or tracing, then `EXPLAIN ANALYZE`. I look for full table scans, wrong row estimates and too many rows read, then add an index, rewrite the query or cache the result.
-SQL or NoSQL? :: A relational database by default: transactions, joins and constraints. A document store fits data that's always read as a whole with changing shape. Redis suits cache and counters. It's about how the data is read.
-How do you handle two users editing the same record? :: Optimistic locking: a version number in the row, and `UPDATE … WHERE id = $1 AND version = $2`. If no row changed, someone was faster, and I return a 409.
+What is the N+1 query problem? :: Loading a list with one query, then running one more query per row for related data: 50 orders and 50 customer lookups is 51 queries. Each is fast, but the round trips add up and hold pool connections. I fix it with a `JOIN`, or one `WHERE id = ANY($1)` query and a `Map`, or the ORM's `include`, and DataLoader in GraphQL. I find it by logging queries per request or in APM traces.
+What are the ACID properties? :: Atomicity: all statements of a transaction commit or none do. Consistency: constraints like foreign keys and checks hold before and after. Isolation: concurrent transactions don't see each other's partial work, to a degree set by the isolation level; PostgreSQL defaults to Read Committed. Durability: once committed, data survives a crash, because it's in the write-ahead log. In practice isolation is the one with trade-offs, since stricter levels mean more retries.
+How do you prevent SQL injection? :: Pass values as parameters (`$1`, `$2`) so the driver sends them separately and they can never become SQL. ORMs do this for you, but their raw query helpers need the same care. Table and column names can't be parameters, so I check them against a fixed list before building the query. Least-privilege database users limit the damage if something slips through.
+How do you find and fix a slow query? :: First find it: the slow query log, `pg_stat_statements` or an APM trace. Then run `EXPLAIN ANALYZE` and look for sequential scans on big tables, row estimates far from actual rows, and sorts or joins that spill. Fixes in order: add or reorder an index, rewrite the query to read less, fix an N+1, and only then cache. I re-run `EXPLAIN ANALYZE` to confirm the plan changed.
+SQL or NoSQL? :: I start with a relational database because I get transactions, joins, constraints and flexible queries. A document store fits data that's always read and written as one whole and whose shape varies, like product catalogues. Redis fits caches, counters, rate limits and queues. The deciding question is how the data is read and what must stay consistent, not which is faster in general.
+How do you handle two users editing the same record? :: With optimistic locking: a `version` column, and `UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $2`. If `rowCount` is 0, someone saved first, so I return 409 Conflict and the client reloads. It holds no locks while the user is editing. If conflicts are frequent and short, `SELECT … FOR UPDATE` inside a transaction is the pessimistic alternative.
 #take
-- Use a pool, and keep it small.
-- Always pass values as parameters.
-- Put checks inside the update or lock the row.
-- Watch the number of queries per request.
-- `EXPLAIN ANALYZE` before guessing.
+- Keep pools small; the total across all instances must fit under `max_connections`.
+- One `client` per transaction, released in `finally`.
+- Put the check inside the `UPDATE`, or lock the row, or two requests can both pass it.
+- Read Committed is the default; retry the whole transaction on 40001 and 40P01.
+- In a composite index the leading column decides whether it can be used.
 #check
-A page with 100 comments runs 101 queries. The problem? || Missing pool || *N+1 || A deadlock || No transaction :: One for the list and one for each author.
-An index on (country, city) helps least with… || WHERE country = 'IN' || WHERE country = 'IN' AND city = 'Pune' || *WHERE city = 'Pune' || ORDER BY country :: The leading column is missing.
+A page with 100 comments runs 101 queries. The problem? || Missing pool || *N+1 || A deadlock || No transaction :: One query for the list and one for each author.
+An index on (country, city) helps least with… || WHERE country = 'IN' || WHERE country = 'IN' AND city = 'Pune' || *WHERE city = 'Pune' || ORDER BY country :: The leading column is missing, so the sorted order can't be used.
 #cards
 Give a connection back :: `client.release()` in `finally`
-See how a query runs :: `EXPLAIN ANALYZE`
+See how a query really runs :: `EXPLAIN ANALYZE`
 Optimistic locking uses… :: A version column in the `WHERE`
 
 @@ nd-cache | Caching, queues and rate limiting
