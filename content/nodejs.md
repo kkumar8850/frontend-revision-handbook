@@ -116,7 +116,7 @@ I ran this on Node.js 22:
 
 Why the difference? An ES module is itself evaluated inside a promise job, so when its code finishes Node is already emptying the promise queue, and your `.then` runs before the nextTick queue gets a turn. The Node.js docs describe exactly this. In an interview, say which module type you assume.
 
-### setTimeout(0) vs setImmediate: random, then fixed
+### Random, then fixed: setTimeout(0) vs setImmediate
 
 From the main script the two race. `setTimeout(fn, 0)` really means at least 1 ms, and whether 1 ms has passed by the time the loop checks timers depends on how busy the machine is. I ran it 40 times: `immediate` came first 39 times and `timeout` once.
 
@@ -156,7 +156,7 @@ This printed `max delay 209 ms`. Export that number as a metric: if p99 loop del
 
 Fixes, from smallest to biggest: use the async API, split the work into chunks with `setImmediate` between them, stream instead of loading everything, move CPU work to a worker thread, or move it to a queue and another process.
 
-### nextTick can starve the loop
+### Recursive nextTick starves the loop
 
 ```
 let n = 0;
@@ -493,7 +493,7 @@ Then I ignored the signal, piping a fast source into a writable that takes 1 ms 
 
 The first version is how Node processes get killed for running out of memory. In my first attempt without the 1 ms delay, the process was killed by the system before it could print anything.
 
-### pipeline, not pipe
+### Use pipeline, not pipe
 
 ```
 import { createReadStream, createWriteStream } from 'node:fs';
