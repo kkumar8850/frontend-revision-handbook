@@ -124,20 +124,23 @@ for call in [("GET", "/"), ("GET", "/notes/41"), ("GET", "/notes/abc"), ("POST",
 
 @@ fl-context | Application and request context
 #why
-"Working outside of application context" is Flask's most famous error. Explaining it shows that you know how `request` can be a global and still be different for each user.
+"Working outside of application context" is Flask's most famous error. Explaining it shows you understand how `request` can look like a global and still be different for every user at the same moment. Interviewers follow up with threads, background jobs and what `g` is for.
 #model
-`request` is like the word **"today"**. Everyone uses the same word, but it means something else depending on when you say it. Say it outside of time, and it means nothing.
+Flask lets me use `request`, `session`, `g` and `current_app` as if they were globals, but they're proxies. When a request comes in, Flask pushes an application context and a request context, stored in context variables for the current thread or async task, and each proxy looks up the real object there on every access. So two requests in two threads each see their own `request`. When the request ends, both contexts are popped: `g` is thrown away and teardown functions run, even after an error. Outside a request nothing has been pushed, which is exactly what "Working outside of application context" means, and why scripts, tests and background threads have to push a context themselves or receive plain values.
+
+**If they ask for an analogy:** `request` is like the word "today". Everyone uses the same word, but it means something different depending on when you say it, and outside of time it means nothing.
+
 #body
 ### Two contexts
 
 | Context | Gives you | Lives |
 |---|---|---|
-| Application | `current_app`, `g` | During a request or a command |
+| Application | `current_app`, `g` | During a request, a CLI command, or `with app.app_context()` |
 | Request | `request`, `session` | During one request |
 
-These names aren't normal globals. They're **proxies** that look up the value for the current request, using Python's `contextvars`. Two requests at the same time see different objects.
+During a request both are active. `type(request).__name__` printed `LocalProxy`: an object that forwards every attribute to whatever is current.
 
-### g for one request
+### Using g for one request
 
 ```
 import sqlite3
@@ -160,13 +163,26 @@ def create_app():
 
     @app.get("/")
     def index():
-        same = get_db() is get_db()
-        return {"same_connection": same}
+        return {"same_connection": get_db() is get_db()}
 
     return app
 ```
 
-`g` is **empty again** for the next request. For data that stays, use the session or a database.
+### What I measured
+
+Flask 3.1 with Werkzeug 3.1, logging each hook:
+
+| Test | Result |
+|---|---|
+| `get_db()` twice in one request | The same connection. Order: `before_request`, connect, `after_request`, close |
+| `g.user = "asha"` in one request, read in the next | `None`: `g` starts empty for every request |
+| A view that raised `RuntimeError` | 500. `after_request` still ran, and the teardown got the error: `close (error=RuntimeError)` |
+| `request.args` read in a new `threading.Thread` | `RuntimeError: Working outside of request context` |
+| The same function wrapped in `@copy_current_request_context` | It read `hi` correctly |
+| `get_db()` at module level | `Working outside of application context` |
+| Inside `with app.app_context():` | Worked. But `request` there still raised: an app context has no request |
+
+To show the proxies are per request, I ran four requests at once on the threaded dev server. Each view read `request.args["name"]`, slept 0.5 s while the others ran, and read it again. Every request saw its own name both times, on four different threads, and all four finished in **0.59 s**.
 
 ### Outside a request
 
@@ -176,27 +192,29 @@ with app.app_context():
     print(get_db().execute("select 1").fetchone())
 ```
 
-Scripts, tests and background jobs must open the context themselves. Commands with `@app.cli.command` get one automatically.
+Scripts, tests and background jobs must push the context themselves. Commands registered with `@app.cli.command` get one automatically. For a thread started inside a request, pass the values it needs, or use `copy_current_request_context` for short work; a Celery task should receive ids and open its own app context.
 
 ### Hooks
 
-`before_request` can answer early, for example when someone isn't signed in. `after_request` can change the response. `teardown_request` always runs, also after an error.
+`before_request` can return a response to stop early, for example when someone isn't signed in. `after_request` must return the response, and it can change it. `teardown_request` and `teardown_appcontext` always run, also after an error, and get the exception, so they're the place to close connections.
 #pit
-`current_app` at import time :: No app exists yet. Use it inside functions.
-Using `request` in a thread or Celery task :: The context isn't there. Pass the values you need.
-Storing the user in `g` and expecting it in the next request :: `g` lasts for one request only.
+`current_app` at import time :: No app context exists yet. Use it inside functions.
+Using `request` in a thread or Celery task :: My thread got `Working outside of request context`. Pass the values you need, or use `copy_current_request_context` for short work.
+Storing the user in `g` and expecting it in the next request :: `g` started empty for the next request in my test. Use the session or the database.
+Pushing only an app context and reading `request` :: An app context has no request; it still raised.
 Forgetting to return the response in `after_request` :: Flask needs it and raises an error.
 #iq
-Application context vs request context? :: The application context has the app and `g`. The request context has the request and the session. During a request both are active.
-How can `request` be global and thread-safe? :: It's a proxy. Each access looks up the object of the current context, which is stored in a context variable per thread or task.
-What is `g`? :: A place for data during one request, such as a database connection or the current user.
-What causes "Working outside of application context"? :: Code uses `current_app`, `g` or an extension without an active app. Open one with `with app.app_context()`.
-`before_request` vs `teardown_request`? :: The first runs before the view and can answer itself. The second runs at the very end, even after an error, and is for cleaning up.
+Application context vs request context? :: The application context holds the app and `g`, so `current_app` and `g` work; the request context holds the request and the session. During a request Flask pushes both, an app context alone is enough for CLI commands and scripts, and in my test an app context without a request still couldn't read `request`. When the request ends both are popped and teardown functions run.
+How can `request` be global and thread-safe? :: It isn't the request itself; it's a `LocalProxy`. Flask stores the current request in a context variable, which is separate for each thread or async task, and every attribute access on the proxy looks it up. In my test four concurrent requests on four threads each saw their own query string, even after sleeping while the others ran.
+What is `g`? :: A namespace that lives in the application context, so it lasts for one request. It's for things you want to create once per request and reuse, like a database connection or the loaded current user, and it's empty again for the next request. Data that must survive between requests goes into the session or the database.
+What causes "Working outside of application context"? :: Code used `current_app`, `g` or an extension that needs the app, like Flask-SQLAlchemy's `db.session`, while no app context was pushed: at import time, in a script, a test or a background thread. The fix is `with app.app_context():`, a CLI command, or passing plain values instead of using the proxies.
+`before_request` vs `teardown_request`? :: `before_request` runs before the view and can return a response to stop the request, for example for authentication. `after_request` runs after a response exists, can modify it and must return it. `teardown_request` runs at the very end, even after an unhandled error, gets the exception, and is meant for cleanup like closing connections, not for changing the response.
 #take
-- `request` and `current_app` are proxies.
+- `request`, `session`, `g` and `current_app` are proxies.
+- Each thread or task sees its own request.
 - `g` lives for one request.
-- Scripts need `app.app_context()`.
-- Clean up in teardown.
+- Scripts and threads need a context pushed or plain values passed.
+- Clean up in teardown; it runs even after errors.
 #check
 A script calls db.create_all() and fails with "outside of application context". Fix? || Import request || *Wrap it in with app.app_context() || Use g || Start the server first :: The extension needs to know which app is meant.
 What happens to g.user at the end of the request? || It's saved in the cookie || It stays for the next request || *It's gone || It moves to the session :: Use session for data that must stay.
@@ -244,9 +262,12 @@ except RuntimeError as e:
 
 @@ fl-db | Databases, forms and login in Flask
 #why
-Flask has no ORM and no login, so interviewers ask which extensions you'd use and how they work with the app factory.
+Flask has no ORM, no login and no CSRF protection, so interviewers ask which extensions you'd use and how they fit the app factory. The question that separates answers is how Flask's default **session** works: what's in the cookie, who can read it, and what logging out really does.
 #model
-Extensions are **appliances with a plug**. You buy them without a house (`db = SQLAlchemy()`), and plug them in when the house is built (`db.init_app(app)`).
+Flask has no database layer or login of its own, so I add extensions. With an app factory each one is created without an app, `db = SQLAlchemy()`, and attached in `create_app` with `init_app`, so models can import `db` without importing the app. Flask-SQLAlchemy gives me `db.session`, which needs an app context and is cleaned up at the end of every request. For login, Flask's default session is a cookie: the data is JSON, base64-encoded and signed with `SECRET_KEY`, so the user can read it but not change it, and the server stores nothing. That's why I keep only a user id in it and protect the secret. And because the server keeps no record, logging out can't cancel a copy of the cookie someone saved.
+
+**If they ask for an analogy:** extensions are appliances you buy before the house is built and plug in later with `init_app`. The session cookie is a signed note the user carries: anyone can read it, nobody can forge it, and you can't take it back.
+
 #body
 ```
 from flask import Flask, abort, request, session
@@ -290,6 +311,11 @@ def create_app(config=None):
         session["user_id"] = user.id
         return {"ok": True}
 
+    @app.post("/logout")
+    def logout():
+        session.clear()
+        return {"ok": True}
+
     @app.get("/me")
     def me():
         user = db.session.get(User, session.get("user_id", 0)) or abort(401)
@@ -298,9 +324,26 @@ def create_app(config=None):
     return app
 ```
 
-### Flask's session is a signed cookie
+### What I measured
 
-The data itself is **in the cookie**. The user can read it but not change it, because it's signed with `SECRET_KEY`. Store only an id. For data on the server, use Flask-Session with Redis.
+Flask 3.1, Werkzeug 3.1, Flask-SQLAlchemy 3.1:
+
+| Test | Result |
+|---|---|
+| `db.session.execute(...)` at import time | `RuntimeError: Working outside of application context` |
+| The stored password hash | Started with `scrypt:32768:8:1`: Werkzeug's default is scrypt. Hashing plus checking took about 187 ms |
+| The session cookie after login | `eyJ1c2VyX2lkIjoxfQ.azKeWg.wka2…`: three parts, data, timestamp and signature |
+| Base64-decoding the first part, no key | `{"user_id":1}` |
+| The data changed to `{"user_id":2}`, signature kept | 401: the signature didn't match, so Flask treated the session as empty |
+| Logout, then the same browser calls `/me` | 401 |
+| Logout, then a **saved copy** of the old cookie calls `/me` | **200**: still signed in |
+| A form `POST` with the session cookie and `Origin: https://evil.example` | 200: Flask has no CSRF check of its own |
+
+### What the session can and can't do
+
+The cookie is signed, not encrypted, so never put secrets or permissions in it. Logout only tells the browser to drop the cookie; a copy keeps working until it expires or `SECRET_KEY` changes. If you need real server-side sign-out, use Flask-Session with Redis or a database, or keep a session version on the user and check it.
+
+Because the browser sends the cookie automatically, cross-site form posts are your problem. `SESSION_COOKIE_SAMESITE="Lax"` stops browsers sending it on cross-site POSTs, and Flask-WTF's `CSRFProtect` adds a token to forms.
 
 ### Common extensions
 
@@ -308,28 +351,29 @@ The data itself is **in the cookie**. The user can read it but not change it, be
 |---|---|
 | Database | Flask-SQLAlchemy |
 | Migrations | Flask-Migrate (Alembic) |
-| Login | Flask-Login |
+| Login with sessions | Flask-Login |
 | Forms and CSRF | Flask-WTF |
 | JSON validation | Pydantic or Marshmallow |
+| Server-side sessions | Flask-Session |
 | Rate limits | Flask-Limiter |
-
-Flask has **no CSRF protection of its own**. With forms and cookies you must add it.
 #pit
-Secrets in `session` :: The cookie can be decoded by the user. It's signed, not encrypted.
-A weak or public `SECRET_KEY` :: Anyone can create a valid session and become admin.
-`db = SQLAlchemy(app)` with a factory :: The app doesn't exist yet. Use `init_app`.
-Building SQL with f-strings :: SQL injection. Use the query builder or parameters.
+Secrets in `session` :: My base64 decode read `{"user_id":1}` without the key. It's signed, not encrypted.
+A weak or public `SECRET_KEY` :: Anyone with it can sign a session for any user, including an admin.
+Trusting logout to end a session :: A saved copy of the cookie still returned 200. Use server-side sessions if that matters.
+`db = SQLAlchemy(app)` with a factory :: The app doesn't exist yet. Create `db` without it and call `init_app`.
+Using `db.session` outside a request :: It needs an app context; push one in scripts and jobs.
+No CSRF protection with cookie logins :: Flask accepted my cross-site form post. Add `CSRFProtect` and `SameSite`.
 #iq
-How do Flask sessions work? :: The data is stored in a cookie and signed with the secret key. The server keeps nothing. Users can read it but can't change it without breaking the signature.
-Why `init_app`? :: The extension is created without an app and connected later in the factory. So models can import `db` without importing the app.
-How do you handle authentication in Flask? :: Flask-Login for pages with sessions: it loads the user and protects views. For APIs, tokens and a decorator that checks them.
-How do you protect a Flask app against CSRF? :: With `CSRFProtect` from Flask-WTF, which adds a token to forms, and with `SameSite` cookies.
-How do you validate JSON in Flask? :: With Pydantic or Marshmallow in the view. Flask itself doesn't check anything.
+How do Flask sessions work? :: By default the session is stored in a cookie. Flask serialises the dict to JSON, base64-encodes it, adds a timestamp, and signs it with `SECRET_KEY` using itsdangerous. The server stores nothing. The user can read the data, but changing it breaks the signature, and Flask then treats the session as empty. In my test a saved copy of the cookie still worked after logout, because there's nothing on the server to revoke.
+Why `init_app`? :: It separates creating the extension from configuring it. `db = SQLAlchemy()` lives in its own module, models import it, and `create_app` calls `db.init_app(app)` with that app's config. That avoids circular imports and lets tests create several apps with different settings. Any extension object then works through `current_app`, which is why it needs an app context.
+How do you handle authentication in Flask? :: For server-rendered pages, Flask-Login: it stores the user id in the session, loads the user on each request with a `user_loader`, and protects views with `@login_required`. Passwords are hashed with Werkzeug's scrypt or with Argon2. For APIs I use tokens and a decorator or `before_request` hook that verifies them, with server-side sessions if sign-out must be immediate.
+How do you protect a Flask app against CSRF? :: Flask has none built in; in my test it accepted a cross-site form post with the session cookie. I add `CSRFProtect` from Flask-WTF, which puts a token in each form and checks it on POST, and set `SESSION_COOKIE_SAMESITE="Lax"` and `Secure`. A JSON API that uses tokens in the `Authorization` header instead of cookies isn't exposed in the same way.
+How do you validate JSON in Flask? :: Flask doesn't validate anything; `request.get_json()` just gives a dict. I validate it in the view with a Pydantic model or a Marshmallow schema, return 400 or 422 with the errors, and only pass typed data to the service layer. Some teams use a library like Flask-Smorest or APIFlask to get FastAPI-style validation and docs.
 #take
-- `init_app` connects an extension.
-- The session cookie is readable.
+- `init_app` connects an extension; `db.session` needs an app context.
+- The session cookie is readable, signed and can't be revoked.
 - Protect `SECRET_KEY`.
-- CSRF and validation are your job.
+- CSRF protection and validation are your job.
 #check
 Where is the data of Flask's default session stored? || In Redis || In a file || *In the user's cookie || In g :: It's signed with SECRET_KEY.
 A Flask form uses a login cookie. What must you add yourself? || Routing || *CSRF protection || Escaping in templates || A session :: Django has it built in, Flask doesn't.
