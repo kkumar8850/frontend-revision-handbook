@@ -306,7 +306,7 @@ ex-middleware mmmmm
 ex-errors mmmjm
 ex-security mmmmm
 ex-structure mmmm
-fs-core jmmmm
+fs-core jmmmmmmm
 ex-output mmmj
 ns-modules jjmjj
 ns-di jmmms
@@ -359,7 +359,7 @@ lx-proc jmjjjm
 lx-disk mmmmmj
 lx-bash mmmjmm
 lx-ssh mjmmm
-lx-net jmmmjj
+lx-net jmmmjjjm
 lx-web mmmmmm
 lx-cmds mmmmm
 lx-trouble mmmmj

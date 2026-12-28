@@ -1,4 +1,4 @@
-// Short answers shown at the top of a lesson, plus optional text added before (pre) or after (post) its body, a repeated paragraph to remove from it (drop), text to swap (rep) and extra pitfalls (pit).
+// Short answers shown at the top of a lesson, plus optional text added before (pre) or after (post) its body, a repeated paragraph to remove from it (drop), text to swap (rep), extra pitfalls (pit) and extra interview questions (iq).
 // Keep each answer to two or three sentences that answer the lesson's main question directly.
 const SHORT_ANS={
 'js-loop':{
@@ -105,12 +105,60 @@ rep:[[`<div class="tbl"><table><thead><tr><th></th><th>Object</th><th>Map</th></
 <tr><td>JSON</td><td>native</td><td>needs conversion</td><td>needs conversion</td><td>can't be converted</td></tr>
 </tbody></table></div>`]],
 post:`<p>To group an array, <code>Object.groupBy(items, fn)</code> returns a plain object, and <code>Map.groupBy(items, fn)</code> returns a <code>Map</code>, which keeps keys of any type.</p>`},
+'lx-net':{
+post:`<h3>Downloading from the shell: wget and curl</h3>
+<p>Both fetch URLs from the command line. <b>wget</b> is built for downloading files: it saves to a file by default, follows redirects, retries and can download a whole site. <b>curl</b> is built for talking to servers and APIs: it prints to the terminal by default, supports many more protocols and can upload, and its library, libcurl, is used inside many other programs.</p>
+<div class="tbl"><table><thead><tr><th></th><th>wget</th><th>curl</th></tr></thead><tbody>
+<tr><td>Output</td><td>Saves to a file</td><td>Prints to the terminal; <code>-o file</code> or <code>-O</code> saves</td></tr>
+<tr><td>Redirects</td><td>Followed by default</td><td>Only with <code>-L</code></td></tr>
+<tr><td>Resume a broken download</td><td><code>-c</code></td><td><code>-C -</code></td></tr>
+<tr><td>Retries</td><td>20 by default; <code>--tries</code></td><td>None by default; <code>--retry</code></td></tr>
+<tr><td>Download a site</td><td><code>-r</code>, <code>--mirror</code></td><td>No</td></tr>
+<tr><td>HTTP error such as 404</td><td>Exit code 8</td><td>Exit code 0, unless you add <code>-f</code></td></tr>
+<tr><td>Typical use</td><td>Files, mirrors, unreliable connections</td><td>APIs, headers, uploads, debugging</td></tr>
+</tbody></table></div>
+<pre><code>wget -c https://example.com/big.iso                 # resume where it stopped
+wget --tries=5 --timeout=10 -O app.tar.gz https://example.com/app.tar.gz
+wget -r -np -l 2 https://example.com/docs/          # 2 levels, never above /docs/
+curl -fsSL -o install.sh https://example.com/install.sh
+curl -s -C - -o big.iso https://example.com/big.iso</code></pre>
+<p>In scripts, add <code>-f</code> to curl, or a 404 page is saved as if it were the file and the script carries on.</p>`,
+iq:[['wget vs curl?','<p>wget downloads files: it saves to disk, follows redirects, retries and can download recursively. curl talks to servers: it prints to the terminal by default, supports more protocols and uploads, and comes with a library, libcurl. I use wget for files and mirrors, and curl for APIs and debugging.</p>'],['A download over a bad connection keeps breaking. What do you do?','<p>Resume it instead of starting again: <code>wget -c URL</code> or <code>curl -C - -o file URL</code>. Both need the server to support range requests. Add retries and a timeout, for example <code>wget --tries=10 --timeout=30</code> or <code>curl --retry 5</code>.</p>']]},
+'fs-core':{
+ans:`<p>Fastify is a Node.js web framework built around three ideas: a <b>JSON schema</b> on each route checks the input and decides exactly what the output contains, <b>hooks</b> run at fixed steps of every request, and <b>plugins</b> keep what they register to themselves. Interviewers usually ask how it differs from Express and how schemas, hooks and plugins work.</p>`,
+pre:`<div class="tbl"><table><thead><tr><th></th><th>Express</th><th>Fastify</th></tr></thead><tbody>
+<tr><td>Sending the answer</td><td><code>res.json()</code></td><td>Return a value from the handler</td></tr>
+<tr><td>Validating input</td><td>A library you add</td><td>JSON schema on the route</td></tr>
+<tr><td>Writing JSON</td><td><code>JSON.stringify</code></td><td>Compiled from the response schema</td></tr>
+<tr><td>Shared code</td><td>Middleware for everything after it</td><td>Hooks and plugins with their own scope</td></tr>
+<tr><td>Logging</td><td>A library you add</td><td>Pino built in, off until <code>logger: true</code></td></tr>
+<tr><td>Testing</td><td>Usually supertest</td><td><code>app.inject()</code></td></tr>
+</tbody></table></div>`,
+post:`<h3>Request lifecycle</h3>
+<p>For each request the hooks run in this order: <code>onRequest</code>, <code>preParsing</code>, <code>preValidation</code>, <code>preHandler</code>, then your handler, then <code>preSerialization</code>, <code>onSend</code> and <code>onResponse</code>.</p>
+<h3>Decorators and errors</h3>
+<pre><code>const app = Fastify();
+app.decorateRequest('user', null);                // set the shape once
+app.addHook('onRequest', async (req) => {
+  req.user = req.headers['x-user'] ? { name: req.headers['x-user'] } : null;
+});
+app.setErrorHandler((err, req, reply) => {
+  const status = err.statusCode ?? 500;
+  reply.code(status).send({ error: status === 500 ? 'Something went wrong' : err.message });
+});
+app.get('/me', async (req) => {
+  if (!req.user) throw Object.assign(new Error('Sign in first'), { statusCode: 401 });
+  return { name: req.user.name };
+});</code></pre>
+<p>Give a request decorator a starting value of <code>null</code> or <code>''</code> and set the real value in a hook. Fastify refuses an object or array as the starting value, because every request would share it. For Express and Fastify interview questions together, see <a href="../questions-express/">the Express and Fastify questions</a>.</p>`,
+iq:[['In what order do Fastify hooks run?','<p><code>onRequest</code>, <code>preParsing</code>, <code>preValidation</code>, <code>preHandler</code>, the handler, <code>preSerialization</code>, <code>onSend</code>, <code>onResponse</code>. Authentication goes in <code>onRequest</code>, because the body hasn\u2019t been read yet, and checks that need the validated body go in <code>preHandler</code>.</p>'],['What are decorators in Fastify?','<p><code>decorate</code>, <code>decorateRequest</code> and <code>decorateReply</code> add properties or methods to the server, request or reply. Give a request decorator a starting value such as <code>null</code> and set it per request in a hook. Fastify throws if the starting value is an object, because all requests would share it.</p>'],['How do you handle errors in Fastify?','<p>Throw from an async handler, or return an error, and Fastify sends a response. <code>setErrorHandler</code> lets you shape it, for example to hide the details of a 500. A schema failure becomes a 400 before the handler runs.</p>']]},
 're-ts':{
 post:`<p>For when to use <code>interface</code> or <code>type</code> in general, see <a href="../ts-objects/">Interfaces, type aliases and object types</a>.</p>`}
 };
-M.forEach(m=>m.secs.forEach(s=>{const a=SHORT_ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.rep)a.rep.forEach(([o,n])=>{if(s.body.includes(o))s.body=s.body.replace(o,n);});if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);}));
+M.forEach(m=>m.secs.forEach(s=>{const a=SHORT_ANS[s.id];if(!a)return;if(a.ans)s.ans=a.ans;if(a.drop&&s.body.includes(a.drop))s.body=s.body.replace(a.drop,'');if(a.rep)a.rep.forEach(([o,n])=>{if(s.body.includes(o))s.body=s.body.replace(o,n);});if(a.pre||a.post)s.body=(a.pre||'')+s.body+(a.post||'');if(a.pit)s.pitfalls=s.pitfalls.concat(a.pit);if(a.iq)s.iq=s.iq.concat(a.iq);}));
 // A note shown under the heading of a module's interview questions page.
 const QNOTE={
+'express':`<p>Most of these questions are about Express. For Fastify's schemas, hooks, plugins and decorators, with an Express vs Fastify table, see <a href="../fs-core/">Fastify: schemas, hooks and plugins</a>.</p>`,
 'testing':`<p>These questions cover testing JavaScript and frontend code. For Vitest setup and Vitest vs Jest, see <a href="../te-unit/">Unit tests with Vitest and Jest</a>. Testing Python code? See <a href="../py-testing/">pytest interview questions</a>.</p>`
 };
 M.forEach(m=>{if(QNOTE[m.id])m.qnote=QNOTE[m.id];});
