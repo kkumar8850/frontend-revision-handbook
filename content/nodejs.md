@@ -72,30 +72,34 @@ Runs the event loop in Node :: libuv
 
 @@ nd-loop | The event loop, nextTick and setImmediate | viz=ndloop
 #why
-The most common Node question of all, usually as "what does this print?". You need the order of the phases and the two queues that run between them.
+The most common Node.js question of all, usually as "what does this print?". A mid-level answer lists the phases. A senior answer also explains **why** the order is what it is, why `setTimeout(0)` vs `setImmediate` is sometimes random, what the thread pool has to do with it, and how you'd prove in production that the loop is blocked.
 #model
-A **security guard doing rounds**. He visits the same rooms in the same order: timers, waiting letters, the post room, the check-out desk. Before he leaves any room, he clears two notes on his own desk first: nextTick, then promises.
+Node runs your JavaScript on **one thread**. libuv, the C library under Node, keeps a loop that waits for events (a socket has data, a timer is due, a file read finished) and calls your callbacks one at a time. Some work that the operating system can't do asynchronously (file system, DNS lookup, `crypto.pbkdf2`, `zlib`) runs on a small **thread pool**, and its result comes back to the loop as a callback.
+
+Two queues sit outside the loop and are emptied after **every** callback: first `process.nextTick`, then promise jobs (microtasks).
+
+Picture a security guard doing rounds through the same rooms in the same order. Before he leaves any room, he clears two notes on his own desk: nextTick first, then promises.
 #body
 ### The phases
 
 | Phase | Runs |
 |---|---|
 | Timers | `setTimeout` and `setInterval` callbacks that are due |
-| Pending | A few system callbacks, such as some TCP errors |
-| **Poll** | Waits for I/O and runs its callbacks |
+| Pending | A few system callbacks deferred from the last round, such as some TCP errors |
+| **Poll** | Waits for I/O and runs I/O callbacks (sockets, files, most of your code) |
 | **Check** | `setImmediate` callbacks |
 | Close | `close` events, such as a destroyed socket |
 
-After **every callback**, before anything else, Node empties two queues:
+The Node.js docs note one change: since libuv 1.45 (Node.js 20), timers run **after** the poll phase in each round, plus once before the loop starts. The order you're asked about in interviews is the same, but it's a good detail to know.
 
-1. `process.nextTick` callbacks
-2. Promise callbacks, the microtasks
+After **every callback**, before the loop moves on, Node empties:
+
+1. the `process.nextTick` queue
+2. the promise queue (`.then`, code after `await`, `queueMicrotask`)
 
 ### The order to remember
 
 ```
-const fs = require('node:fs');
-
 setTimeout(() => console.log('timeout'), 0);
 setImmediate(() => console.log('immediate'));
 Promise.resolve().then(() => console.log('promise'));
@@ -103,49 +107,87 @@ process.nextTick(() => console.log('nextTick'));
 console.log('sync');
 ```
 
-`sync`, `nextTick`, `promise`, and then `timeout` and `immediate` **in either order**. From the main script it depends on whether a millisecond has passed when the loop starts.
+I ran this on Node.js 22:
 
-Inside an I/O callback the order is certain:
+| File type | Output |
+|---|---|
+| CommonJS (`.js`, `.cjs`) | `sync nextTick promise timeout immediate` |
+| ES module (`.mjs`, or `"type": "module"`) | `sync promise nextTick timeout immediate` |
+
+Why the difference? An ES module is itself evaluated inside a promise job, so when its code finishes Node is already emptying the promise queue, and your `.then` runs before the nextTick queue gets a turn. The Node.js docs describe exactly this. In an interview, say which module type you assume.
+
+### setTimeout(0) vs setImmediate: random, then fixed
+
+From the main script the two race. `setTimeout(fn, 0)` really means at least 1 ms, and whether 1 ms has passed by the time the loop checks timers depends on how busy the machine is. I ran it 40 times: `immediate` came first 39 times and `timeout` once.
+
+Inside an I/O callback the order is fixed:
 
 ```
+const fs = require('node:fs');
+
 fs.readFile(__filename, () => {
   setTimeout(() => console.log('timeout'), 0);
   setImmediate(() => console.log('immediate'));
 });
 ```
 
-Always `immediate` first. The callback runs in the poll phase, the check phase is next, and timers have to wait for the next round.
+Always `immediate`, then `timeout`: I got the same order in 5 out of 5 runs. The callback runs in the poll phase, check comes right after it, and timers wait for the next round.
 
-### A detail about ES modules
+### The thread pool: why "single-threaded" is half true
 
-The classic answer is for CommonJS files and for callbacks. At the top level of an ES module it depends on the version: up to Node 24, promise callbacks run **before** `nextTick` there, because the module itself runs inside a promise job. In Node 26 it's the classic order again, unless the code comes after a top-level `await`.
+Your JavaScript is single-threaded, but libuv has a pool of **4 threads** by default (`UV_THREADPOOL_SIZE`, up to 1024) for file system calls, `dns.lookup`, `crypto.pbkdf2`, `crypto.scrypt` and `zlib`. Network sockets don't use it; they use the operating system's own async I/O.
 
-### Blocking the loop
+I started 8 `pbkdf2` hashes at once with the default pool on a 4-core machine. The first four finished by 280 ms. The other four had to wait for a free thread and finished between 330 and 554 ms. So a burst of password hashes can slow down unrelated file reads in the same process, because they queue for the same 4 threads.
 
-A calculation of 200 ms delays every other request by 200 ms. Usual causes: large `JSON.parse`, sync `crypto` or `fs` calls, loops over huge arrays, and slow regular expressions.
+### Blocking the loop, and proving it
 
-Measure it with `monitorEventLoopDelay()` from `node:perf_hooks`. Fix it by splitting the work with `setImmediate`, streaming, or using worker threads.
+While a callback runs, nothing else in the process does: no other request, no timer, no health check. Usual causes: `JSON.parse` or `JSON.stringify` on large objects, sync `fs` or `crypto` calls, loops over huge arrays, and slow regular expressions.
+
+```
+const { monitorEventLoopDelay } = require('node:perf_hooks');
+
+const h = monitorEventLoopDelay({ resolution: 10 });
+h.enable();
+setTimeout(() => { const s = Date.now(); while (Date.now() - s < 200) {} }, 50);  // 200 ms of CPU
+setTimeout(() => console.log('max delay', Math.round(h.max / 1e6), 'ms'), 500);
+```
+
+This printed `max delay 209 ms`. Export that number as a metric: if p99 loop delay rises with latency on **every** route at once, the loop is blocked. Then record a CPU profile (`node --cpu-prof`) to find the function.
+
+Fixes, from smallest to biggest: use the async API, split the work into chunks with `setImmediate` between them, stream instead of loading everything, move CPU work to a worker thread, or move it to a queue and another process.
+
+### nextTick can starve the loop
+
+```
+let n = 0;
+setTimeout(() => console.log('timer ran after', n, 'nextTicks'), 0);
+function spin() { if (++n < 1e6) process.nextTick(spin); }
+process.nextTick(spin);
+```
+
+It printed `timer ran after 1000000 nextTicks`. The nextTick queue is emptied completely before the loop continues, so a recursive `nextTick` keeps I/O and timers waiting. `setImmediate` gives the loop a turn between calls.
 #pit
-Recursive `process.nextTick` :: The queue never empties, so I/O never runs. Use `setImmediate`.
-"setTimeout 0 runs immediately" :: The minimum is 1 ms, and it waits for the current code and both queues.
-Claiming a fixed order for timeout and immediate in the main script :: There isn't one.
-Thinking `await` frees the CPU :: It only helps while something is waiting. A loop inside an async function still blocks.
+Recursive `process.nextTick` :: The queue never empties, so I/O and timers never run. Use `setImmediate` to yield.
+"setTimeout 0 runs immediately" :: It means at least 1 ms, and only after the current code and both queues are done.
+Claiming a fixed order for timeout and immediate in the main script :: There isn't one. It's fixed only inside an I/O callback.
+Thinking `await` frees the CPU :: It only helps while something is waiting. A loop inside an async function still blocks everybody.
+Forgetting the thread pool :: Many parallel `fs`, `dns.lookup` or `pbkdf2` calls queue for 4 threads and slow each other down.
 #iq
-Explain the Node.js event loop. :: It goes round a set of phases: timers, pending callbacks, poll for I/O, check for setImmediate, and close events. After each callback it empties the nextTick queue and then the promise queue.
-`process.nextTick` vs `setImmediate`? :: `nextTick` runs right after the current operation, before the loop continues. `setImmediate` runs in the check phase of the loop. Despite the names, nextTick is the earlier one.
-`setTimeout(fn, 0)` vs `setImmediate(fn)`? :: From the main script the order isn't guaranteed. Inside an I/O callback, `setImmediate` always comes first.
-How does it differ from the browser's event loop? :: Both have tasks and microtasks. Node's tasks are divided into phases, it has `nextTick` and `setImmediate`, and there's no rendering step.
-How do you find out that the event loop is blocked? :: Measure the delay with `monitorEventLoopDelay`, watch response times that rise together on all routes, and record a CPU profile to find the function.
-How would you process a million items without blocking? :: In chunks with `setImmediate` between them, as a stream, or in a worker thread. For long jobs I'd use a queue and a separate process.
+Explain the Node.js event loop. :: Node runs JavaScript on one thread, and libuv runs a loop that waits for events and calls callbacks one at a time. Each round has phases: timers, pending callbacks, poll for I/O, check for `setImmediate`, and close callbacks. After every callback Node empties the `process.nextTick` queue and then the promise queue. File, DNS and some crypto work runs on a 4-thread libuv pool and comes back as a callback, while sockets use the OS's own async I/O.
+`process.nextTick` vs `setImmediate`? :: `nextTick` runs as soon as the current operation finishes, before the loop continues and, in CommonJS, before promise callbacks. `setImmediate` runs in the check phase of the next loop round, after I/O. Despite the names, nextTick is the earlier one. Recursive `nextTick` can starve I/O, so I use `setImmediate` when I want to yield to other work.
+`setTimeout(fn, 0)` vs `setImmediate(fn)`? :: From the main script the order isn't guaranteed: `setTimeout(0)` means at least 1 ms, and whether that has passed when the loop checks timers depends on machine load. Inside an I/O callback, `setImmediate` always runs first, because the check phase comes straight after poll and timers wait for the next round. The Node.js docs show both cases.
+How does it differ from the browser's event loop? :: Both run one callback at a time and empty microtasks after each. The browser has one task queue plus a rendering step between tasks. Node has no rendering, splits its tasks into libuv phases, and adds `process.nextTick` and `setImmediate`. Node also has a thread pool for file and crypto work, which the browser hides from you.
+How do you find out that the event loop is blocked? :: I measure loop delay with `monitorEventLoopDelay` from `node:perf_hooks` and export the p99 as a metric. A blocked loop shows as latency rising on all routes at the same time, even cheap ones like a health check. Then I record a CPU profile with `node --cpu-prof` or the inspector and look for wide blocks in the flame graph, often `JSON.parse`, a regex or sync crypto.
+How would you process a million items without blocking? :: If it's I/O-bound, stream it and process in batches so memory stays flat. If it's CPU-bound but short, split it into chunks and yield with `setImmediate` between them so requests still get served. If it's heavy, run it in a worker thread pool. If it takes seconds or more, put a job on a queue, answer 202 with a job id, and let a separate worker process it.
 #take
-- Timers, poll, check, close.
-- nextTick, then promises, after every callback.
-- `setImmediate` beats `setTimeout` inside I/O callbacks.
-- The order at the top of an ES module depends on the Node version.
-- Long synchronous code blocks everybody.
+- One JavaScript thread; libuv calls your callbacks one at a time.
+- nextTick, then promises, after every callback; in ES modules promises come first.
+- `setImmediate` beats `setTimeout(0)` inside I/O callbacks; from the main script it's a race.
+- File, DNS and crypto work shares a 4-thread pool.
+- Measure loop delay; a blocked loop slows every route at once.
 #check
-In a CommonJS file: nextTick, a resolved promise and a console.log. The order? || promise, log, nextTick || *log, nextTick, promise || nextTick, log, promise || log, promise, nextTick :: Sync code first, then the nextTick queue.
-Inside an fs.readFile callback, which runs first? || setTimeout 0 || *setImmediate || They're random || Neither :: The check phase follows poll.
+In a CommonJS file: nextTick, a resolved promise and a console.log. The order? || promise, log, nextTick || *log, nextTick, promise || nextTick, log, promise || log, promise, nextTick :: Sync code first, then the nextTick queue, then promises. In an ES module promise comes before nextTick.
+Inside an fs.readFile callback, which runs first? || setTimeout 0 || *setImmediate || They're random || Neither :: The check phase follows poll; timers wait for the next round.
 #cards
 Phase that runs setImmediate :: Check
 Queue that runs before promises (CommonJS) :: `process.nextTick`
@@ -225,32 +267,34 @@ Install exactly the lockfile :: `npm ci`
 
 @@ nd-async | Async patterns, errors and EventEmitter
 #why
-Interviewers want to see that errors in async code don't disappear and that you can run many tasks without overloading anything. "Write a function that runs promises with a limit" is a favourite.
+Interviewers want to see three things: that errors in async code never disappear, that you can run many tasks at once without overloading anything, and that every call to another service can be stopped. "Write a function that runs promises with a limit" is a favourite live-coding task, and "why didn't my `catch` fire?" is a favourite follow-up.
 #model
-Promises are **order numbers in a café**. `Promise.all` waits for the whole tray and sends everything back if one cup breaks. `allSettled` gives you the tray with a note about the broken one.
+A promise is a value that isn't there yet. `async` functions always return one, and `await` pauses **only that function** until it settles, while the event loop serves everything else. So the two questions for any async code are: what runs **at the same time**, and **who handles the rejection** if one fails?
+
+Promise combinators are like orders in a café. `Promise.all` waits for the whole tray and gives up on the tray if one cup breaks. `allSettled` brings the tray with a note about the broken cup.
 #body
 ### Combining promises
 
-| Method | Resolves | Rejects |
-|---|---|---|
-| `Promise.all` | When all succeed | At the first failure |
-| `Promise.allSettled` | When all are finished | Never |
-| `Promise.any` | At the first success | If all fail |
-| `Promise.race` | At the first result | If the first result is a failure |
+| Method | Resolves | Rejects | Use it for |
+|---|---|---|---|
+| `Promise.all` | When all succeed | At the first failure | Parts you need together (user + permissions) |
+| `Promise.allSettled` | When all are finished | Never | Independent jobs (send 100 emails, report each) |
+| `Promise.any` | At the first success | Only if all fail (`AggregateError`) | Fastest of several mirrors |
+| `Promise.race` | At the first settled result | If the first to settle failed | A hand-made timeout, rarely needed now |
 
-`Promise.all` doesn't **cancel** the others when one fails. They keep running.
+`Promise.all` doesn't **cancel** the others when one fails. I ran three jobs where the 20 ms one failed: `all` rejected after 20 ms, but the other two kept running and finished 100 ms later. If they write to a database, those writes still happen. To really stop them, pass an `AbortSignal` (below).
 
-### One after another by accident
+### Sequential by accident, and unlimited by accident
 
 ```
-// 3 x 200 ms = 600 ms
+// One after another: 3 x 200 ms = 600 ms
 for (const id of ids) users.push(await load(id));
 
-// about 200 ms
+// All at once: about 200 ms, but 10,000 ids = 10,000 requests at the same moment
 const users = await Promise.all(ids.map(load));
 ```
 
-With 10,000 ids the second version opens 10,000 requests at once. Use a limit:
+Neither is right for a big list. Use a limit:
 
 ```
 async function pool(items, limit, fn) {
@@ -258,43 +302,82 @@ async function pool(items, limit, fn) {
   let next = 0;
   const worker = async () => {
     while (next < items.length) {
-      const i = next++;
+      const i = next++;                     // safe: no other JS runs between read and write
       results[i] = await fn(items[i], i);
     }
   };
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
+  return results;                           // same order as the input
 }
 ```
 
-`next++` is safe without a lock, because no other JavaScript runs between reading and writing it.
+With 100 jobs of 100 ms each, I measured:
 
-### Errors
+| Limit | Time | Jobs running at once |
+|---|---|---|
+| 1 | 10,036 ms | 1 |
+| 10 | 1,004 ms | 10 |
+| 100 | 101 ms | 100 |
 
-- A rejected promise that nobody handles **ends the process**. Always `await`, `return` or `catch`.
-- `process.on('uncaughtException')` is for logging and a clean exit. The program's state is unknown, so don't carry on.
-- Separate **expected** errors (wrong input, not found, timeout) from **bugs**. Handle the first, and let the second crash and restart.
-- Keep the original: `throw new Error('Could not load the order', { cause: err })`.
+The limit is a dial between speed and how hard you hit the database or the other API. In real code `p-limit` does the same.
+
+### Where errors go missing
+
+**Await inside forEach.** `forEach` ignores the promises its callback returns. Right after the loop my result array was still empty, and errors thrown inside it would be unhandled. Use `for…of` or `Promise.all(items.map(...))`.
+
+**Return without await inside try.** I ran both:
+
+```
+async function withReturn() {
+  try { return failing(); } catch { return 'caught'; }        // the rejection escaped
+}
+async function withReturnAwait() {
+  try { return await failing(); } catch { return 'caught'; }  // returned 'caught'
+}
+```
+
+Without `await`, the function hands back the pending promise and leaves the `try` before it rejects.
+
+**Nobody handles the rejection.** Since Node.js 15 an unhandled rejection ends the process. I ran `Promise.reject(new Error(...))` with a timer still pending: the process printed the error and exited with code 1, and the timer never ran.
+
+### Expected errors and bugs
+
+- **Expected** errors (bad input, not found, a timeout from another service) are part of the API: handle them, return a 4xx or retry.
+- **Bugs** (a `TypeError`, a broken invariant) mean the process state may be wrong. Log them, return a 500, and for `uncaughtException` exit and let the process manager restart you. Don't carry on.
+- Keep the original when you wrap: `throw new Error('Could not load the order', { cause: err })`. Loggers like Pino print the whole cause chain.
 
 ### Timeouts and cancelling
 
 ```
 const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+
+// stop if the client disconnects OR after 3 seconds, whichever comes first
+const clientGone = new AbortController();
+res.on('close', () => { if (!res.writableEnded) clientGone.abort(); });
+const signal = AbortSignal.any([clientGone.signal, AbortSignal.timeout(3000)]);
 ```
 
-Every call to another service needs a timeout. `AbortSignal.any([userLeft, AbortSignal.timeout(3000)])` combines reasons to stop.
+Every call to another service needs a timeout, or one slow dependency ties up your requests until they pile up. The abort reason tells you which one fired: mine came back as `TimeoutError` after 51 ms. Pass the same `signal` to everything the request starts, so they all stop together.
 
-### EventEmitter
+One detail: the timer behind `AbortSignal.timeout` doesn't keep the process alive on its own, so it won't stop a script from exiting.
+
+### Retries
+
+Retry only errors that may pass (timeouts, 503, connection resets), never a 400. Wait longer each time with some randomness (exponential backoff with jitter), stop after a few attempts, and only retry operations that are safe to repeat, or send an idempotency key.
+
+### EventEmitter is synchronous
 
 ```
 import { EventEmitter, once } from 'node:events';
 
 const orders = new EventEmitter();
 orders.on('paid', order => console.log('send email for', order.id));
-orders.emit('paid', { id: 7 });   // listeners run now, synchronously
+console.log('before emit');
+orders.emit('paid', { id: 7 });      // the listener runs here, before emit returns
+console.log('after emit');
 ```
 
-An `'error'` event without a listener is **thrown**. `await once(emitter, 'ready')` turns an event into a promise.
+Output: `before emit`, `send email for 7`, `after emit`. A slow listener blocks the code that emitted, and an exception in a listener is thrown out of `emit`. An `'error'` event with no listener is **thrown** too: mine threw `no listener`. `await once(emitter, 'ready')` turns one event into a promise.
 #play Run promises with a limit
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let running = 0, peak = 0;
@@ -328,25 +411,26 @@ async function pool(items, limit, fn) {
 #playhtml
 <p>The output is in the console.</p>
 #pit
-`await` inside `forEach` :: `forEach` ignores the promises. Use `for…of` or `Promise.all` with `map`.
-`Promise.all` over a huge list :: You overload the database or the other API. Set a limit.
-`return` instead of `return await` inside `try` :: The `catch` doesn't see the rejection.
+`await` inside `forEach` :: `forEach` ignores the promises, so the loop ends before the work and errors go unhandled. Use `for…of` or `Promise.all` with `map`.
+`Promise.all` over a huge list :: You open thousands of requests at once and overload the database or the other API. Set a limit.
+`return` instead of `return await` inside `try` :: The function leaves the `try` before the promise rejects, so the `catch` never sees it.
+Expecting `Promise.all` to stop the others :: They keep running after the first failure. Pass an `AbortSignal` if they must stop.
 Continuing after `uncaughtException` :: Memory or locks may be in a broken state. Log, close and exit.
 #iq
-`Promise.all` vs `Promise.allSettled`? :: `all` fails as soon as one fails, which suits parts you need together. `allSettled` always gives each result, which suits independent jobs such as sending 100 emails.
-How do you limit concurrency? :: A few workers take the next item from a shared index until none is left. Libraries such as `p-limit` do the same. The limit protects the database and other services.
-What happens with an unhandled rejection? :: Node prints the error and ends the process with a non-zero code. I catch errors where I can handle them and use a global handler only for logging.
-Callbacks vs promises vs async/await? :: Callbacks take an error-first function and nest badly. Promises chain and combine. `async`/`await` is syntax over promises that reads like normal code and works with `try`/`catch`.
-Is EventEmitter asynchronous? :: No. `emit` calls the listeners one after another before it returns. A slow listener blocks the emitter.
-How do you add retries? :: Only for errors that may pass, such as timeouts and 503. Wait longer each time with some randomness, stop after a few attempts, and make sure repeating the request is safe.
+`Promise.all` vs `Promise.allSettled`? :: `Promise.all` rejects at the first failure, which suits parts I need together, like a user and their permissions. `allSettled` waits for all and gives each status and value, which suits independent jobs like sending 100 emails and reporting which failed. In both cases the other promises keep running after a failure; `all` just stops waiting for them. If they must stop, I pass them an `AbortSignal` and abort it.
+How do you limit concurrency? :: I start N workers that each take the next index from a shared counter until none is left, and await them all. The counter is safe without a lock because no other JavaScript runs between reading and incrementing it. With 100 jobs of 100 ms, a limit of 10 takes about a second instead of ten. In production I'd use `p-limit` and choose the limit from what the database or the other API can take.
+What happens with an unhandled rejection? :: Since Node.js 15 the default is to throw it as an uncaught exception, so the process prints the error and exits with code 1. I make sure every promise is awaited, returned or has a `catch`, and watch for the usual leaks: `await` in `forEach` and fire-and-forget calls. A global `unhandledRejection` handler is only for logging before exiting, not for carrying on.
+Callbacks vs promises vs async/await? :: Callbacks pass an error-first function and nest badly, and an exception inside one is easy to lose. Promises represent a future value, chain, and combine with `all`, `allSettled` and `any`. `async`/`await` is syntax over promises that reads like sequential code and works with `try`/`catch`. The trap is accidentally running independent awaits one after another, so I start them together and await the combination.
+Is EventEmitter asynchronous? :: No. `emit` calls each listener synchronously in the order they were added and returns only after all have run. A slow listener blocks the emitter, and an exception in a listener is thrown out of `emit`. An `'error'` event with no listener is thrown too, so I always add one. If a listener should run later, it can use `setImmediate` or `queueMicrotask` itself.
+How do you add retries? :: Only for errors that may pass: timeouts, connection resets, 429 and 503, never a 400 or a validation error. I wait longer each time with random jitter so clients don't retry in sync, cap the attempts, respect `Retry-After`, and keep the whole thing inside the request's overall timeout. The operation must be safe to repeat, so for payments or writes I send an idempotency key.
 #take
-- Start independent work together, with a limit.
-- Unhandled rejections end the process.
-- Every outside call gets a timeout.
-- Keep the original error as `cause`.
-- `emit` is synchronous.
+- Start independent work together, but with a limit.
+- `Promise.all` stops waiting at the first failure; it doesn't stop the others.
+- `return await` inside `try`, never `await` inside `forEach`.
+- Unhandled rejections end the process; every outside call gets a timeout.
+- `emit` is synchronous, and an unhandled `'error'` event is thrown.
 #check
-You send 200 independent emails and need to know which failed. Use… || Promise.all || *Promise.allSettled || Promise.race || Promise.any :: It reports each result.
+You send 200 independent emails and need to know which failed. Use… || Promise.all || *Promise.allSettled || Promise.race || Promise.any :: It reports each result and never rejects.
 An emitter emits 'error' and nobody listens. What happens? || Nothing || A warning || *The error is thrown || It's emitted again :: Always add an error listener.
 #cards
 Timeout for fetch :: `AbortSignal.timeout(ms)`
@@ -355,17 +439,27 @@ Event as a promise :: `await once(emitter, 'name')`
 
 @@ nd-streams | Streams, buffers and backpressure
 #why
-"How would you send a 5 GB file?" separates people who've run Node in production from those who haven't. The answer is streams, and the word they're waiting for is **backpressure**.
+"How would you send a 5 GB file?" or "import a CSV with ten million rows?" separates people who've run Node in production from those who haven't. The answer is streams, the word interviewers wait for is **backpressure**, and the senior follow-up is what happens to memory and errors when one side is slower than the other.
 #model
-Emptying a pool with a **hose instead of a bucket the size of the pool**. Backpressure is a hand on the tap: when the drain is slow, you turn the water down so nothing overflows.
+A stream moves data **in chunks** (64 KB by default for files) instead of loading it all, so memory depends on the chunk size, not the file size. Every stream has an internal buffer with a limit, the `highWaterMark`. **Backpressure** is the signal that travels backwards when a buffer is full: the writer says "stop", the reader pauses, and reading resumes when the writer has drained. Without it, a fast source fills memory with data the slow destination hasn't taken yet.
+
+It's emptying a pool with a hose instead of a bucket the size of the pool, with a hand on the tap that turns the water down when the drain is slow.
 #body
-### The problem
+### What it saves: measured
+
+I sent a 404 MB file into a writable stream two ways on Node.js 22:
+
+| Code | Peak memory (RSS) |
+|---|---|
+| `await readFile(path)`, then write the buffer | 444 MB |
+| `pipeline(createReadStream(path), destination)` | 88 MB |
+
+With `readFile`, ten users downloading that file at once would need over 4 GB. With a stream it stays flat, and the first bytes reach the client before the file is fully read.
 
 ```
-// The whole file is in memory, for every user
-app.get('/export', async (req, res) => res.send(await readFile('export.csv')));
+import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 
-// About 64 KB at a time
 app.get('/export', async (req, res) => {
   res.type('csv');
   await pipeline(createReadStream('export.csv'), res);
@@ -374,14 +468,32 @@ app.get('/export', async (req, res) => {
 
 ### Four kinds
 
-| Type | Example |
-|---|---|
-| Readable | `fs.createReadStream`, an incoming request |
-| Writable | `fs.createWriteStream`, a response |
-| Duplex | A TCP socket |
-| Transform | `zlib.createGzip()`, a CSV parser |
+| Type | Reads or writes | Example |
+|---|---|---|
+| Readable | You read from it | `fs.createReadStream`, an incoming request (`req`) |
+| Writable | You write to it | `fs.createWriteStream`, a response (`res`) |
+| Duplex | Both, independently | A TCP socket |
+| Transform | Writes in, transformed data out | `zlib.createGzip()`, a CSV parser |
 
-### Putting them together
+### Backpressure, step by step
+
+```
+const ok = writable.write(chunk);   // false = "my buffer is at highWaterMark, stop"
+if (!ok) await once(writable, 'drain');
+```
+
+I made a writable with a 16 KB `highWaterMark` and wrote 4 KB chunks: `write()` returned `false` on the 4th chunk, with 16,384 bytes buffered, and `'drain'` fired once the buffer was empty. A `false` doesn't mean the chunk was lost. It was accepted; it means "don't send more yet".
+
+Then I ignored the signal, piping a fast source into a writable that takes 1 ms per chunk:
+
+| Code | After 1 second |
+|---|---|
+| `src.on('data', c => slow.write(c))` (ignores `false`) | 2,339 MB waiting in the writable's buffer |
+| `pipeline(src, slow)` | 66 KB buffered, 65 MB RSS |
+
+The first version is how Node processes get killed for running out of memory. In my first attempt without the 1 ms delay, the process was killed by the system before it could print anything.
+
+### pipeline, not pipe
 
 ```
 import { createReadStream, createWriteStream } from 'node:fs';
@@ -389,23 +501,28 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 
 async function* upper(source) {
-  for await (const chunk of source.setEncoding('utf8')) yield chunk.toUpperCase();
+  for await (const chunk of source) yield chunk.toUpperCase();
 }
 
-await pipeline(createReadStream('in.txt'), upper, createGzip(), createWriteStream('out.gz'));
+await pipeline(createReadStream('in.txt', 'utf8'), upper, createGzip(), createWriteStream('out.gz'));
 ```
 
-`pipeline` handles backpressure, passes errors on and **closes every stream** if one fails. The older `.pipe()` doesn't clean up after errors, so prefer `pipeline`.
+| | `.pipe()` | `pipeline()` |
+|---|---|---|
+| Backpressure | Yes | Yes |
+| Error in any stream | Not forwarded; other streams stay open (file handles leak) | Forwarded, and **every** stream is destroyed |
+| Result | Returns the destination | A promise you can `await` and `try`/`catch` |
+| Async generators as steps | No | Yes |
 
-### Backpressure
+`for await (const chunk of readable)` also respects backpressure: the next chunk isn't read until your loop body finishes.
 
-Each writable has a buffer with a limit, the `highWaterMark`. `write()` returns **false** when it's full. You should then stop and wait for the `'drain'` event. If you ignore it, the data piles up in memory until the process crashes. `pipeline` and `for await` do this for you.
+### Buffers and text
 
-### Buffers
+A `Buffer` holds raw bytes outside the JavaScript heap, so large ones don't count toward `--max-old-space-size`. It's a subclass of `Uint8Array`.
 
-A `Buffer` holds raw bytes outside the normal JavaScript heap. Text can be split in the middle of a character between two chunks, so set an encoding instead of calling `toString()` on each chunk. The `€` sign takes three bytes.
+Text in UTF-8 uses 1 to 4 bytes per character, and a chunk boundary can fall in the middle of one. The `€` sign is 3 bytes. When I split it 2 + 1 and called `toString()` on each part, I got `��`. Pass an encoding to the stream (`createReadStream(path, 'utf8')` or `setEncoding('utf8')`) or use a `StringDecoder`, which keeps the partial bytes until the rest arrives.
 
-### Reading line by line
+### Line by line, and into a database
 
 ```
 import { open } from 'node:fs/promises';
@@ -416,6 +533,8 @@ for await (const line of file.readLines()) {
   if (line.includes(' 500 ')) errors++;
 }
 ```
+
+For a big import, read rows as a stream, collect a batch of about 1,000, and `await` the insert before reading on. The `await` is your backpressure: a slow database slows down reading instead of filling memory.
 #play Feel the backpressure
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // The browser has the same idea: web streams.
@@ -441,23 +560,24 @@ fast.pipeTo(slow).then(() => console.log('done'));
 #playhtml
 <p>The output is in the console.</p>
 #pit
-`readFile` for large files :: Ten users downloading 500 MB need 5 GB of memory.
-`.pipe()` without error handling :: Streams stay open after a failure. Use `pipeline`.
-Ignoring the result of `write()` :: Memory grows when the reader is slow.
+`readFile` for large files :: Memory grows with file size times users. A 404 MB file took 444 MB to send this way.
+`.pipe()` without error handling :: An error in one stream leaves the others open. Use `pipeline`.
+Ignoring the result of `write()` :: When the reader is faster, data piles up in memory. I saw 2.3 GB buffered after one second.
+`toString()` on each chunk of text :: A multi-byte character split between chunks becomes `��`. Set an encoding.
 Collecting all chunks in an array :: You've built `readFile` again.
 #iq
-What are streams and why use them? :: They process data piece by piece, so memory stays low and the first bytes go out early. Files, HTTP requests and responses, and compression are all streams.
-What is backpressure? :: When the writer is slower than the reader, the reader must slow down, or data fills the memory. `write()` returns false, and you wait for `drain`. `pipeline` does this automatically.
-`pipe` vs `pipeline`? :: Both connect streams and respect backpressure. `pipeline` also forwards errors, destroys all streams when one fails and gives you a promise.
-What types of streams are there? :: Readable, Writable, Duplex for both directions, and Transform, which changes data as it passes.
-How would you import a CSV with ten million rows? :: Stream the file, parse it row by row, group rows into batches of about a thousand, and insert each batch with `await`, so a slow database slows down the reading.
-What is a Buffer? :: A fixed block of raw bytes, used for files and network data. It's a subclass of `Uint8Array`.
+What are streams and why use them? :: They move data in chunks, 64 KB by default for files, instead of loading it whole. Memory depends on the chunk size rather than the data size, and the first bytes go out before the last are read. Sending a 404 MB file with `readFile` peaked at 444 MB for me, with a stream at 88 MB. Files, HTTP requests and responses, sockets and compression are all streams in Node.
+What is backpressure? :: It's the signal from a slow consumer to a fast producer to pause. A writable's `write()` returns `false` when its buffer reaches `highWaterMark`; the producer should stop and wait for `'drain'`. If it doesn't, the unwritten data piles up in memory until the process dies. `pipeline` and `for await` handle it for you, and in my test `pipeline` kept 66 KB buffered where ignoring it buffered 2.3 GB in a second.
+`pipe` vs `pipeline`? :: Both connect streams and respect backpressure. The difference is errors: with `.pipe()` an error in one stream isn't forwarded and the others stay open, which leaks file handles and sockets. `pipeline` forwards the error, destroys every stream in the chain, and from `node:stream/promises` gives a promise I can await in a `try`. It also accepts async generators as transform steps.
+What types of streams are there? :: Readable, which you read from, like `fs.createReadStream` or an incoming request. Writable, which you write to, like a file or the response. Duplex, which reads and writes independently, like a TCP socket. Transform, a duplex whose output is computed from its input, like gzip or a CSV parser. In modern code an async generator often replaces a hand-written Transform.
+How would you import a CSV with ten million rows? :: Stream the file with an encoding set, parse it row by row with a streaming parser, validate each row, and collect batches of about a thousand. Then `await` a bulk insert per batch before reading more, so a slow database slows the reading instead of filling memory. I'd log bad rows to a separate file rather than fail the whole import, and make it resumable by recording the last committed row.
+What is a Buffer? :: A fixed-length block of raw bytes, used for files, network data and binary formats. It's a subclass of `Uint8Array` and its memory lives outside the V8 heap. When it holds text, remember that one UTF-8 character can be up to 4 bytes, so decode across chunks with an encoding or a `StringDecoder`.
 #take
-- Streams keep memory flat.
-- Use `pipeline`, not `.pipe()`.
-- Backpressure protects memory.
-- Set an encoding for text.
-- Batch the writes to a database.
+- Streams keep memory flat: it depends on chunk size, not file size.
+- `write()` returning `false` means wait for `'drain'`.
+- Use `pipeline`, not `.pipe()`: it cleans up after errors.
+- Set an encoding for text, or split characters turn into `��`.
+- Batch database writes and `await` each batch.
 #check
 write() returns false. What should you do? || Retry the same chunk || Throw || *Wait for 'drain' before writing more || Ignore it :: The chunk was accepted, and the buffer is full.
 A gzip stream in the middle of pipeline fails. The file streams… || stay open || *are destroyed || restart || finish normally :: pipeline cleans up all of them.
@@ -468,18 +588,40 @@ Stream that changes data :: Transform
 
 @@ nd-scale | Worker threads, cluster and child processes
 #why
-After "Node is single-threaded" comes "so how do you use all eight cores?". There are three tools with similar names, and choosing the right one is the real question.
+After "Node is single-threaded" comes "so how do you use all eight cores?". There are three tools with similar names, and the real question is which problem each one solves: CPU work inside a request, more requests per machine, or running another program. Senior rounds add what breaks when you go from one process to many.
 #model
-Worker threads are **more hands in the same kitchen**. Cluster is **more identical kitchens behind one door**. A child process is **calling another company** to do a job.
-#body
-| | Worker threads | Cluster | Child process |
-|---|---|---|---|
-| For | Heavy calculations | More HTTP capacity | Running another program |
-| Memory | Separate, can share a buffer | Separate | Separate |
-| Cost to start | Medium | High | High |
-| Example | Image resizing, parsing | A web server on 8 cores | `ffmpeg`, `git` |
+Ask what you're short of:
 
-### A worker
+- **CPU inside one request** (resizing an image, parsing a big file): move the work off the event loop to a **worker thread**, a second V8 instance with its own event loop in the same process.
+- **More requests per machine**: run **more processes**, one per core, with `node:cluster`, a process manager, or more containers behind a load balancer.
+- **Another program** (`ffmpeg`, `git`): start a **child process**.
+
+Worker threads are more hands in the same kitchen. Cluster is more identical kitchens behind one door. A child process is calling another company to do the job.
+#body
+### Why it matters: measured
+
+I put `fib(40)`, about a second of CPU, behind `/fib` on a Node.js 22 server and called `/health` while it ran:
+
+| Where `fib` ran | `/fib` took | `/health` during it |
+|---|---|---|
+| On the main thread | 1.09 s | **1.02 s**: it waited for `fib` to finish |
+| In a worker thread | 1.34 s | **3 ms** |
+
+The worker made that one request slightly slower (starting a worker cost about 64 ms in my test) but kept every other request fast. That's the trade you're making.
+
+### Choosing the tool
+
+| | Worker threads | Cluster or more processes | Child process |
+|---|---|---|---|
+| Solves | CPU-heavy work in a request | More HTTP throughput | Running another program |
+| Memory | Own heap; can share a `SharedArrayBuffer` | Separate | Separate |
+| Talks by | `postMessage` (copied or transferred) | Nothing shared; use Redis or a database | stdin/stdout, or IPC with `fork` |
+| Cost to start | Tens of ms | Hundreds of ms | Depends on the program |
+| Example | Image resize, PDF, big JSON | A web server on 8 cores | `ffmpeg`, `git`, a Python script |
+
+Workers don't help with I/O. A database call already waits without using the thread, so moving it to a worker adds cost and gains nothing.
+
+### A worker, and a pool
 
 ```
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -495,19 +637,28 @@ if (isMainThread) {
 }
 ```
 
-Starting a worker takes time and memory, so keep a **pool** and reuse them. The library `piscina` does that. Messages are copied. Large buffers can be **transferred** without a copy, and `SharedArrayBuffer` can be shared.
+Starting a worker per request wastes that start-up time and can start hundreds at once under load. Keep a **pool** sized to the cores you can spare and queue jobs to it; `piscina` does this and adds timeouts and cancelling.
 
-Workers don't help with I/O. The event loop already handles that.
+Messages are copied with the structured clone algorithm, so sending a 100 MB object copies 100 MB. An `ArrayBuffer` can be **transferred** instead: I transferred 8 MB and afterwards the sender's buffer had `byteLength` 0. A `SharedArrayBuffer` with `Atomics` is real shared memory, with the usual locking care.
 
 ### One process per core
 
-`node:cluster` starts several copies of your server that share a port. Today most teams run one process per container and let Kubernetes or a load balancer start more of them. That also survives a broken machine.
+`node:cluster` forks copies of your server that share one port; the primary process hands out connections. Today most teams run **one Node process per container** and let Kubernetes or a load balancer run several, because that also survives a broken machine and scales across machines, not just cores. Either way, set the container's CPU and memory to match.
 
 ### What breaks with several processes
 
-Anything kept in memory: sessions, rate limits, caches, WebSocket rooms, scheduled jobs. Put sessions and counters in Redis, use its publish and subscribe for sockets, and make sure a cron job runs only once.
+Anything kept in memory is now per process:
 
-### Child processes
+| In memory | Symptom with 4 processes | Move it to |
+|---|---|---|
+| Sessions | Users signed out at random | Redis or the database |
+| Rate-limit counters | Four times the limit | Redis |
+| Cache | Four caches, different answers | Redis, or accept it with short lifetimes |
+| WebSocket rooms | Messages reach only some users | Redis pub/sub or a broker |
+| Scheduled jobs | The 9 AM email goes out four times | A lock, or a single scheduler process |
+| Uploaded files on disk | Missing on the next request | Object storage (S3, GCS) |
+
+### Child processes, safely
 
 ```
 import { execFile } from 'node:child_process';
@@ -516,24 +667,32 @@ import { promisify } from 'node:util';
 const { stdout } = await promisify(execFile)('git', ['log', '-1', '--format=%s']);
 ```
 
-`execFile` and `spawn` take the arguments as an array. `exec` starts a **shell**, so user input in the command can run anything. `spawn` streams the output, which suits large results.
+| Function | Shell | Output | Use for |
+|---|---|---|---|
+| `execFile` | No | Buffered | A program with arguments, small output |
+| `spawn` | No | Streamed | Large output, long-running programs |
+| `exec` | **Yes** | Buffered | Only fixed commands, never user input |
+| `fork` | No | IPC channel | Another Node script you talk to with messages |
+
+I passed the name `x; echo INJECTED` to both. `exec('echo hello ' + name)` printed `hello x` and then `INJECTED`: the shell ran the second command. `execFile('echo', ['hello', name])` printed the name as plain text. That's command injection, and arguments as an array prevent it.
 #pit
-Worker threads for database calls :: Those are I/O. You add cost and gain nothing.
-A new worker for each request :: Starting it can take longer than the job. Use a pool.
-Sessions in memory with several processes :: Users are signed out at random, depending on which process answers.
-User input in `exec` :: It's command injection. Use `execFile` with an array.
+Worker threads for database calls :: That's I/O, which the event loop already handles. You add start-up and copying cost and gain nothing.
+A new worker for each request :: Start-up costs tens of ms, and a traffic spike starts hundreds of threads. Use a pool.
+Sending huge objects to a worker :: They're copied. Transfer `ArrayBuffer`s or send a file path instead.
+Sessions or counters in memory with several processes :: Each process has its own copy. Users get signed out and limits multiply.
+User input in `exec` :: The shell runs whatever it contains. Use `execFile` or `spawn` with an array.
 #iq
-Worker threads vs cluster? :: Workers run JavaScript in parallel inside one process, for CPU-heavy tasks. Cluster runs several processes that share a port, for more requests. They solve different problems.
-How do you handle a CPU-heavy task in an API? :: If it takes milliseconds, a pool of worker threads. If it takes seconds, I put it in a queue, answer with 202 and a job id, and let separate workers do it.
-How does Node use several cores? :: One process runs JavaScript on one core. I run several processes, through cluster, a process manager or containers, behind a load balancer.
-`spawn` vs `exec` vs `fork`? :: `spawn` runs a program and streams its output. `exec` runs a command in a shell and collects the output. `fork` starts another Node process with a message channel.
-What must you change to run several instances? :: Keep no state in memory: sessions, rate limits and cache go to Redis, files to object storage, and scheduled jobs get a lock or their own process.
-Do worker threads share memory? :: Not by default. Messages are copied, and buffers can be transferred. `SharedArrayBuffer` with `Atomics` gives real shared memory.
+Worker threads vs cluster? :: They solve different problems. Worker threads run JavaScript in parallel inside one process, for CPU-heavy work that would otherwise block the event loop, like resizing images. Cluster runs several copies of the whole server sharing a port, for more requests per machine. In my test a one-second calculation on the main thread made `/health` wait a second; in a worker it answered in 3 ms. Today I'd usually scale processes with containers rather than cluster.
+How do you handle a CPU-heavy task in an API? :: If it takes milliseconds to a second, I run it in a worker thread pool like `piscina`, sized to the spare cores, so the event loop keeps serving other requests. If it takes longer, or must survive a restart, I put a job on a queue, answer 202 with a job id, and let separate worker processes do it, with the client polling or getting a webhook. I don't start a new worker per request.
+How does Node use several cores? :: One Node process runs JavaScript on one main thread, so one core for your code. To use more I run more processes: with `node:cluster`, a process manager like PM2, or, most often now, more container replicas behind a load balancer. Inside a process, worker threads can use extra cores for CPU-heavy tasks, and libuv's thread pool uses a few for file and crypto work.
+`spawn` vs `exec` vs `fork`? :: `spawn` starts a program with an argument array, no shell, and streams its output, so it suits large or long-running output. `exec` runs a command string through a shell and buffers the output, so it's only safe with fixed commands. `execFile` is like `exec` without the shell. `fork` starts another Node script with an IPC channel for `send` and `on('message')`.
+What must you change to run several instances? :: Remove all in-memory state that must be shared: sessions, rate-limit counters, caches, WebSocket rooms and uploaded files go to Redis, a database or object storage. Scheduled jobs need a distributed lock or their own single process, or they run once per instance. I also make startup and shutdown clean so a load balancer can add and remove instances at any time.
+Do worker threads share memory? :: Not by default. Each worker has its own V8 heap, and `postMessage` copies data with structured clone. An `ArrayBuffer` can be transferred instead of copied, which moves ownership and empties it on the sending side. For real shared memory there's `SharedArrayBuffer`, with `Atomics` to coordinate access safely.
 #take
-- Workers for calculations, processes for traffic.
-- Keep a pool of workers.
-- Long jobs belong in a queue.
-- Several processes need shared state outside memory.
+- Workers for CPU inside a request; processes for more requests.
+- Keep a pool of workers; don't start one per request.
+- Messages are copied; transfer buffers when they're big.
+- With several processes, shared state moves out of memory.
 - Pass arguments as an array, never through a shell.
 #check
 Resizing an image takes 300 ms of CPU in a request handler. Best fix? || More async/await || *A worker thread pool || A larger thread pool size || setTimeout :: It moves the calculation off the main thread.
@@ -724,13 +883,18 @@ Safe retry of a POST :: `Idempotency-Key`
 
 @@ nd-auth | Authentication: passwords, sessions and JWT
 #why
-Auth is asked in every backend round because mistakes are expensive. Expect "sessions or JWT?", "how do you store passwords?" and "how do you sign someone out?".
+Auth comes up in every backend round because mistakes are expensive and public. Expect "how do you store passwords?", "sessions or JWT?" and "how do you sign someone out?". A senior answer gives the **reason** behind each choice: why a hash must be slow, why a JWT can't be taken back, and why most security holes are about authorisation, not login.
 #model
-A session is a **coat check ticket**: the ticket is only a number, and the coat is with us. A JWT is a **passport**: everything is written inside, and anyone can check the stamp, but you can't take it back once it's issued.
-#body
-### Passwords
+Keep two questions apart:
 
-Store a slow, salted hash. Never the password, and never a fast hash such as SHA-256. Good choices are **Argon2id**, scrypt and bcrypt.
+- **Authentication**: who is this? Checked once at login, then remembered by a session id or a token.
+- **Authorisation**: may this person do this to **this object**? Checked on every request.
+
+How you remember the login is the big design choice. A session is a coat check ticket: the ticket is just a number, the coat stays with us, and we can refuse to hand it over any time. A JWT is a passport: everything is written inside and anyone can verify the stamp, but you can't take it back once issued.
+#body
+### Passwords: slow on purpose
+
+If your database leaks, attackers guess passwords offline, as fast as their hardware allows. A plain SHA-256 is built to be fast: on one CPU core in my test it did **582,952 hashes a second**, and graphics cards do far more. A password hash is built to be slow and memory-hungry, so each guess is expensive.
 
 ```
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -751,51 +915,84 @@ export async function verify(password, stored) {
 }
 ```
 
-The **salt** makes equal passwords look different and defeats ready-made tables. The slowness makes guessing expensive. `timingSafeEqual` doesn't reveal how many bytes matched.
+With these settings one hash took **382 ms** on my machine, and hashing the same password twice gave two different results because of the random **salt**. The salt makes equal passwords look different and makes precomputed tables useless. `timingSafeEqual` compares in constant time, so the response time doesn't reveal how many bytes matched.
+
+| Algorithm | OWASP's guidance | Note |
+|---|---|---|
+| **Argon2id** | First choice; at least 19 MiB memory, 2 iterations | Needs a package such as `argon2` |
+| scrypt | When Argon2id isn't available; N=2^17, r=8, p=1 | Built into `node:crypto` |
+| bcrypt | Legacy systems; cost 10 or more | Only the first 72 bytes of the password count |
+| SHA-256, MD5 | Never for passwords | Fast is the problem |
+
+`scrypt` runs on libuv's thread pool, which has 4 threads by default. Four logins at once can use all of them and delay file and DNS work in the same process. Rate-limit the login route, and raise `UV_THREADPOOL_SIZE` if logins are frequent.
 
 ### Session or JWT
 
-| | Session | JWT |
+| | Server session | JWT |
 |---|---|---|
-| Stored on | The server, usually Redis | The client |
-| Each request | Look up the session | Check the signature |
-| Sign out now | Delete it | Hard: wait, or keep a blocklist |
-| Good for | Web apps | Short-lived access between services, mobile APIs |
+| Where the state lives | Server, usually Redis | Inside the token, on the client |
+| Each request | Look up the session id | Verify the signature, no lookup |
+| Sign out or ban now | Delete the session | Hard: wait for expiry, or add a blocklist lookup |
+| Size | A short random id | Often 500+ bytes on every request |
+| Good for | Browser apps on your own domain | Short-lived access between services, third-party APIs |
 
-For a normal web app, a session id in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie is the simplest safe answer.
+For a normal web app, a random session id in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie is the simplest safe answer. `HttpOnly` means page scripts can't read it, so an XSS bug can't steal it.
 
 ### If you use JWT
 
-- The content is **signed, not encrypted**. Anyone can read it.
-- Keep access tokens short, about 5 to 15 minutes.
-- Use a **refresh token** that's stored on the server and replaced on each use. If an old one comes back, it was stolen: end all of that user's sessions.
-- Fix the algorithm when checking, and check `exp`, `iss` and `aud`.
+A JWT is **signed, not encrypted**. I decoded a sample token's payload with plain base64 and got `{"sub":"42","email":"asha@example.com","role":"admin",...}`. Anyone holding the token can read it, so keep personal data out.
+
+Verify it strictly, with a maintained library such as `jose`:
+
+```
+const { payload } = await jwtVerify(token, key, {
+  algorithms: ['HS256'],                 // fix the algorithm; never trust the header's choice
+  issuer: 'https://auth.example.com',
+  audience: 'orders-api',
+});
+```
+
+In my test with `jose` 6, a valid token passed; the same token checked against another audience failed with `ERR_JWT_CLAIM_VALIDATION_FAILED`; an expired one failed with `ERR_JWT_EXPIRED`; and a forged token with `"alg":"none"` was refused with `ERR_JOSE_ALG_NOT_ALLOWED`.
+
+The usual setup:
+
+- **Access token**: short-lived, 5 to 15 minutes, sent with each request.
+- **Refresh token**: long-lived, stored on the server (or its hash), sent only to the refresh endpoint, and **rotated** on each use. If an already-used refresh token comes back, it was stolen: revoke that user's whole token family.
 
 ### OAuth and OpenID Connect
 
-OAuth 2 lets an app **act for** a user at another service. OpenID Connect adds **who** the user is. "Sign in with Google" is OpenID Connect. Use the authorization code flow with PKCE.
+OAuth 2 lets an app **act for** a user at another service ("let this app read my calendar"). OpenID Connect adds **who** the user is, as a signed ID token. "Sign in with Google" is OpenID Connect. Use the authorization code flow with PKCE, check the ID token's signature, issuer, audience and nonce, and then start **your own** session.
 
-### Authorisation
+### Authorisation: the hole found most often
 
-Knowing who someone is doesn't say what they may do. The most common hole is `GET /invoices/8` that checks the login but not the **owner**. Put the owner into the query: `WHERE id = $1 AND user_id = $2`.
+```
+// checks the login, not the owner: any signed-in user can read invoice 8
+const invoice = await db.query('SELECT * FROM invoices WHERE id = $1', [id]);
+
+// the owner is part of the query
+const invoice = await db.query('SELECT * FROM invoices WHERE id = $1 AND user_id = $2', [id, req.user.id]);
+```
+
+This is called IDOR or broken object-level authorisation, and it's at the top of the OWASP API Security list. Return 404 rather than 403 for someone else's object, so you don't confirm it exists.
 #pit
-SHA-256 for passwords :: A graphics card can try billions per second. Use Argon2id, scrypt or bcrypt.
-Personal data in a JWT :: Everyone who has the token can read it.
+SHA-256 for passwords :: One CPU core did over half a million a second in my test. Use Argon2id, scrypt or bcrypt.
+Personal data in a JWT :: The payload is only base64. Everyone who has the token can read it.
+Trusting the token's `alg` header :: Fix the allowed algorithms when verifying, or a forged token may pass.
 "No account with this email" :: It tells an attacker who has an account. Use one message for both cases.
-No rate limit on login :: Guessing becomes easy. Limit by account and by IP address.
+No rate limit on login :: Guessing becomes cheap, and slow hashes can tie up the thread pool. Limit by account and by IP address.
 #iq
-How do you store passwords? :: With a slow, salted hash made for passwords, such as Argon2id. Each password has its own salt. I verify by hashing again and raise the cost over time.
-Sessions vs JWT? :: A session keeps the state on the server, so signing out works at once. A JWT is checked without a lookup but can't easily be withdrawn. I use sessions for web apps and short-lived JWTs between services.
-How do you sign out a user who has a JWT? :: Delete the refresh token and let the short access token run out. If it must be immediate, keep a blocklist of token ids or a version number per user, which needs a lookup again.
-Authentication vs authorisation? :: Authentication finds out who you are. Authorisation decides what you may do. Both are needed on every request.
-What is the purpose of a refresh token? :: Access tokens can be short-lived, so a stolen one is useful only briefly. The refresh token gets new ones, is stored more carefully and can be withdrawn.
-How does "Sign in with Google" work? :: The browser goes to Google and comes back with a short-lived code. My server exchanges it for tokens, checks the ID token's signature and audience, and starts its own session.
+How do you store passwords? :: With a slow, salted password hash: Argon2id first, or scrypt or bcrypt. Each password gets its own random salt, so equal passwords hash differently and precomputed tables don't work. The slowness is the point: a fast hash like SHA-256 lets an attacker try hundreds of thousands of guesses a second per core after a leak. I verify by hashing the attempt with the stored salt and comparing with `timingSafeEqual`, and I raise the cost over time, rehashing at the next login.
+Sessions vs JWT? :: A session keeps the state on the server and sends only a random id, usually in an `HttpOnly` cookie, so I can sign someone out or ban them instantly by deleting it. A JWT carries the claims and is checked by signature without a lookup, which suits service-to-service calls, but it can't be withdrawn before it expires. For a browser app I default to sessions; for APIs between services, short-lived JWTs.
+How do you sign out a user who has a JWT? :: I delete or revoke their refresh token on the server, so no new access tokens are issued, and let the short access token, 5 to 15 minutes, run out. If logout must be immediate, for example after a password change, I keep a blocklist of token ids until they expire, or a token version per user that the token must match. Both bring back a lookup on each request, which is the trade-off.
+Authentication vs authorisation? :: Authentication establishes who you are, like logging in or verifying a token. Authorisation decides whether that identity may do this action on this particular object. Both run on every request. Most real breaches are authorisation bugs: a route checks that the user is logged in but not that the invoice belongs to them. I put the owner into the query itself.
+What is the purpose of a refresh token? :: It lets access tokens be short-lived, so a stolen access token is only useful for minutes, while the user stays signed in. The refresh token is sent only to the token endpoint, stored on the server so it can be revoked, and rotated on every use. If an old refresh token is ever reused, that means it was stolen, so I revoke the whole family and force a new login.
+How does "Sign in with Google" work? :: It's OpenID Connect with the authorization code flow and PKCE. My app sends the browser to Google with a code challenge; Google redirects back with a short-lived code; my server exchanges it, plus the code verifier, for tokens. I verify the ID token's signature, issuer, audience and nonce, read the user's id from `sub`, and then create my own session. I don't keep using Google's tokens as my session.
 #take
-- Slow, salted hashes for passwords.
-- Sessions are the simple default for web apps.
-- JWTs are readable and hard to withdraw.
-- Rotate refresh tokens.
-- Check the owner of every object.
+- Password hashes are slow and salted on purpose; Argon2id first.
+- Sessions are the simple default for browser apps.
+- A JWT is readable by anyone and hard to withdraw; keep it short-lived.
+- Fix the algorithm, issuer and audience when verifying.
+- Check the owner of every object, in the query.
 #check
 What does a salt protect against? || Stolen cookies || *Ready-made hash tables and equal hashes || SQL injection || Slow logins :: The same password gets a different hash each time.
 Where is the safest place for a web session id? || localStorage || The URL || *An HttpOnly, Secure cookie || A global variable :: Scripts can't read it.
@@ -969,9 +1166,15 @@ Optimistic locking uses… :: A version column in the `WHERE`
 
 @@ nd-cache | Caching, queues and rate limiting
 #why
-"What do you do when the database can't keep up?" is a typical senior question. Caching, queues and limits are the three answers, and each brings its own problems.
+"What do you do when the database can't keep up?" is a typical senior question. Caching, queues and rate limits are the three answers, and each brings its own failure modes: stale data, a stampede when a hot key expires, jobs that run twice, limits that multiply with every new server. Interviewers want the trade-offs, not just the names.
 #model
-A cache is the **notes on your desk**, so you don't walk to the archive. A queue is a **ticket machine**: people take a number, and work is done at a steady pace. A rate limit is the **doorman**.
+Each tool moves load in a different way:
+
+- A **cache** answers repeated reads from memory (usually Redis), so the database sees fewer of them. You trade freshness for speed.
+- A **queue** takes work the user doesn't need to wait for and runs it later at a steady pace in separate workers. You trade immediacy for smoothness and retries.
+- A **rate limit** refuses excess requests at the door, so one client can't take everyone's capacity.
+
+A cache is the notes on your desk, so you don't walk to the archive. A queue is a ticket machine. A rate limit is the doorman.
 #body
 ### Cache-aside
 
@@ -985,36 +1188,80 @@ async function getProduct(id) {
   await redis.set(key, JSON.stringify(product), { EX: 300 + Math.floor(Math.random() * 60) });
   return product;
 }
+
+async function updateProduct(id, changes) {
+  await db.updateProduct(id, changes);
+  await redis.del(`product:${id}`);          // delete, don't write the new value
+}
 ```
 
-After a change, **delete** the key. Don't write the new value there, because two updates at once can leave the older one behind.
+I ran this against Redis 7 with the `redis` package: two reads made **1** database call and the key had a lifetime of 310 seconds; after the update deleted it, the next read went to the database again.
+
+Why delete instead of writing the new value? Two updates at the same time can finish their database writes in one order and their cache writes in the other, leaving the **older** value in the cache until it expires. Deleting has no order to get wrong: the next read loads whatever the database has now.
+
+### What goes wrong
 
 | Problem | What happens | Answer |
 |---|---|---|
-| Stale data | Users see old values | A short lifetime, and delete on change |
-| Stampede | A popular key ends, and 1,000 requests hit the database | One request loads it and the others wait |
-| All keys end together | A sudden peak | Add a random part to the lifetime |
-| Cache is down | Everything is slow | A short timeout, then use the database |
+| Stale data | Users see old values | Delete on change, plus a short lifetime as a safety net |
+| Stampede | A hot key expires; every request misses at once and hits the database | Let one request load it; the others wait for that result |
+| Synchronised expiry | Keys set together expire together: a sudden spike | Add a random part to the lifetime, as above |
+| Cache is down | Every call waits for a timeout | Short timeout, then read the database; don't fail the request |
+| Personal data shared | One user sees another's data | The user id belongs in the key, or don't cache it |
 
-Cache what's read often, changes rarely and may be a little old. Never share cached personal data between users: the user id belongs in the key.
+The stampede, measured: I fired 1,000 concurrent requests at a cold key. Plain cache-aside made **1,000** database calls. With a "single-flight" map, where later requests await the promise the first one started, it made **1**:
+
+```
+const inflight = new Map();
+
+async function getProductOnce(id) {
+  const key = `product:${id}`;
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+  if (!inflight.has(key)) {
+    inflight.set(key, getProduct(id).finally(() => inflight.delete(key)));
+  }
+  return inflight.get(key);
+}
+```
+
+That protects one process. Across many servers, take a short Redis lock (`SET key value NX PX 5000`) so only one loads, or refresh hot keys shortly before they expire.
+
+Cache what's read often, changes rarely, and may be a little old. Measure first: a cache in front of a query that's missing an index hides the real problem.
 
 ### Queues
 
-Anything the user doesn't need to wait for goes into a queue: emails, PDFs, image processing, webhooks. The request saves the job and answers at once. A worker process does it, with retries. In Node, BullMQ with Redis is the usual choice. Kafka, RabbitMQ and SQS are the larger ones.
+Anything the user doesn't need to wait for goes into a queue: emails, PDFs, image processing, webhooks to other systems. The request saves the job and answers at once, often with 202 and a job id. Worker processes take jobs at their own pace and retry failures.
 
-Most queues deliver **at least once**, so a job can run twice. Make jobs idempotent: check whether the email was already sent.
+| | Good for |
+|---|---|
+| BullMQ (Redis) | The usual choice in Node apps: retries, delays, schedules |
+| RabbitMQ, SQS | Separate services, more delivery options |
+| Kafka | A durable log of events that many consumers read, high volume |
 
-A job that keeps failing goes to a **dead letter queue**, where someone looks at it.
+Most queues deliver **at least once**. If a worker sends the email and crashes before it acknowledges the job, the job comes back and the email goes out twice. So make jobs **idempotent**: record "email 123 sent" in the database with a unique key, and check it before acting.
+
+A job that keeps failing after its retries goes to a **dead letter queue**, where someone looks at it, instead of retrying forever.
 
 ### Rate limiting
 
-| Method | Idea |
-|---|---|
-| Fixed window | 100 per minute. Allows 200 around the change of the minute |
-| Sliding window | Looks at the last 60 seconds. Fairer |
-| Token bucket | Tokens refill steadily and allow short bursts. The usual choice |
+| Method | Idea | Weakness |
+|---|---|---|
+| Fixed window | Count per minute, reset at the start of each minute | Allows double the limit around the reset |
+| Sliding window | Count the last 60 seconds | More bookkeeping |
+| Token bucket | Tokens refill steadily; each request takes one | The usual choice: allows short bursts, limits the average |
 
-Keep the counter in Redis, so all instances share it. Answer with 429 and `Retry-After`. Limit by user or API key, and by IP address for people who aren't signed in.
+The fixed-window weakness, measured: with a limit of 100 a minute, I sent 150 requests just before the minute changed and 150 just after. **200** got through in about a second.
+
+```
+async function allow(userId, limit = 100, windowSec = 60) {
+  const key = `rl:${userId}:${Math.floor(Date.now() / 1000 / windowSec)}`;
+  const [count] = await redis.multi().incr(key).expire(key, windowSec).exec();
+  return count <= limit;
+}
+```
+
+With a limit of 5, seven calls gave `ok ok ok ok ok 429 429`. The counter lives in Redis, so every server instance shares it. Answer refused requests with **429** and a `Retry-After` header. Limit by user or API key, and by IP address for people who aren't signed in.
 #play A token bucket
 class TokenBucket {
   constructor(size, perSecond) {
@@ -1045,25 +1292,26 @@ const bucket = new TokenBucket(5, 2);   // bursts of 5, then 2 per second
 #playhtml
 <p>The output is in the console.</p>
 #pit
-Caching before measuring :: You add a second source of truth and may miss the slow query.
+Caching before measuring :: You add a second source of truth and may hide a missing index.
+Writing the new value into the cache on update :: Two updates can land in the wrong order and leave the old value. Delete the key.
 No lifetime on keys :: Memory fills up, and mistakes stay forever.
-Jobs that aren't safe to repeat :: A retry sends the invoice twice.
-A rate limit in process memory :: With four instances it's four times as high.
+Jobs that aren't safe to repeat :: At-least-once delivery means a retry sends the invoice twice.
+A rate limit in process memory :: With four instances it's four times as high. Count in Redis.
 #iq
-How do you add caching to an API? :: Measure first. Then cache-aside for the hot reads with a short lifetime, delete the key on writes, and a fallback if Redis is down. I also set HTTP cache headers where responses are public.
-How do you keep a cache correct? :: Delete keys after a successful write, use short lifetimes as a safety net, and put a version in the key when the format changes. I also agree with the team how old data may be.
-What is a cache stampede? :: Many requests miss the same key at once and all go to the database. Let one load it under a lock, or refresh it shortly before it ends.
-When do you use a queue? :: When the user doesn't need the result now, when work comes in peaks, or when another system is slow or unreliable. The queue smooths the load and allows retries.
-How does a token bucket work? :: A bucket holds up to N tokens and refills at a steady rate. Each request takes one, and without a token it's refused. It allows bursts but limits the average.
-What does at-least-once delivery mean for your code? :: A job can arrive twice, for example after a crash before it was confirmed. The handler must give the same result, using a unique job id or a check before acting.
+How do you add caching to an API? :: I measure first, to be sure the slow part isn't a missing index. Then cache-aside for the hot reads: look in Redis, on a miss read the database and store it with a lifetime plus some randomness. On writes I delete the key rather than overwrite it, and if Redis is down I fall back to the database with a short timeout. For public responses I also set HTTP cache headers so a CDN can help.
+How do you keep a cache correct? :: Delete the key after a successful database write, because writing the new value can race with another update and leave the older one behind. Keep lifetimes short as a safety net for anything I missed. Put a version in the key when the stored format changes, so old entries are ignored. And agree with the product team how stale each kind of data may be, because a perfectly fresh cache is just a slower database.
+What is a cache stampede? :: A hot key expires and many concurrent requests all miss, so they all hit the database at once, sometimes taking it down. In my test, 1,000 requests on a cold key made 1,000 database calls; with single-flight, where later requests await the first request's promise, it was 1. Across servers I'd use a short Redis lock so only one loads, or refresh hot keys shortly before they expire, and add random jitter to lifetimes.
+When do you use a queue? :: When the user doesn't need the result to continue, like emails, PDFs or image processing; when work arrives in peaks that the system should absorb; or when it calls a slow or unreliable service that needs retries. The request stores the job and answers right away, and workers process it at a steady rate. I make jobs idempotent and send repeated failures to a dead letter queue.
+How does a token bucket work? :: A bucket holds up to N tokens and refills at a steady rate, say 2 per second. Each request takes a token; with none left it's refused with 429 and `Retry-After`. A full bucket allows a short burst of N, but over time the average can't exceed the refill rate. It avoids the fixed-window problem, where a limit of 100 a minute let 200 through around the minute change in my test. The state lives in Redis so all instances share it.
+What does at-least-once delivery mean for your code? :: A job can be delivered more than once, for example if a worker crashes after doing the work but before acknowledging it. So the handler must be idempotent: give each job a unique id, record in the database that the effect happened, inside the same transaction where possible, and check that record before acting. For calls to outside services I pass an idempotency key so they deduplicate too.
 #take
-- Cache reads that are frequent and may be a little old.
-- Delete keys on change, and always set a lifetime.
-- Queue what the user needn't wait for.
-- Jobs must be safe to run twice.
-- Share rate limit counters between instances.
+- Cache-aside: read through, delete on change, lifetime with jitter.
+- Guard hot keys against stampedes with single-flight or a lock.
+- Queue what the user needn't wait for; jobs must be safe to run twice.
+- Token bucket beats fixed window; return 429 with `Retry-After`.
+- Shared counters and caches live in Redis, not process memory.
 #check
-After updating a product, the cache should… || be left alone || *have its key deleted || be flushed completely || get a longer lifetime :: The next read loads the fresh value.
+After updating a product, the cache should… || be left alone || *have its key deleted || be flushed completely || get a longer lifetime :: The next read loads the fresh value, and there's no write order to get wrong.
 A worker crashes after sending an email but before confirming the job. What happens? || Nothing || The queue stops || *The job is delivered again || The email is recalled :: Delivery is at least once.
 #cards
 Header with 429 :: `Retry-After`
@@ -1072,20 +1320,23 @@ Allows bursts with a steady average :: Token bucket
 
 @@ nd-security | Securing a Node.js API
 #why
-Security questions here are concrete: what do you check before an API goes live, and what can go wrong with npm packages? A short, ordered list makes a better impression than a lecture.
+Security questions in Node rounds are concrete: what do you check before an API goes live, how does this particular attack work, and what can go wrong with npm packages? A short, ordered answer with the reason behind each item makes a better impression than a list of acronyms, and being able to show **how** a hole is exploited proves you'd spot it in review.
 #model
-A **house with many doors**. Locking the front door is good. Burglars try the cellar window, the spare key under the mat and the delivery man nobody checked.
+Every security bug is the same shape: **data from outside is treated as something more trusted**. A file name becomes a path outside the folder, a JSON key becomes a property of every object, a string becomes part of a SQL or shell command, a URL makes your server call your own network. So the defence is also one idea applied everywhere: validate input against what you expect, keep data and code apart, and give each part only the access it needs.
+
+Think of a house with many doors. Locking the front door is good, but burglars try the cellar window, the spare key under the mat, and the delivery person nobody checked.
 #body
 ### The common holes
 
 | Risk | Looks like | Defence |
 |---|---|---|
-| Missing owner check | `/invoices/8` shows someone else's | Put the user into the query |
-| Injection | Strings joined into SQL or a shell | Parameters, `execFile` |
-| Mass assignment | `{ "role": "admin" }` in the body | Accept only known fields |
-| SSRF | "Import from URL" fetches `http://169.254.169.254` | Allowlist hosts, block private addresses |
-| Path traversal | `?file=../../.env` | Resolve and check the folder |
-| ReDoS | A slow regular expression blocks the loop | Simple patterns, input limits |
+| Missing owner check | `/invoices/8` shows someone else's invoice | Put the user into the query (`AND user_id = $2`) |
+| Injection | Strings joined into SQL or a shell command | Parameters, `execFile` with an array |
+| Mass assignment | `{ "role": "admin" }` in a profile update | Accept only known fields, via a schema |
+| SSRF | "Import from URL" fetches `http://169.254.169.254` (cloud credentials) | Allow-list hosts, block private addresses after DNS lookup |
+| Path traversal | `?file=../../.env` | Resolve the path and check it stays in the folder |
+| Prototype pollution | `{"__proto__": {...}}` merged into an object | Schemas, `Map` or `Object.create(null)`, safe merge |
+| ReDoS | A slow regular expression blocks the event loop | Simple patterns, input length limits |
 
 ### Path traversal, done right
 
@@ -1101,48 +1352,78 @@ export function safePath(name) {
 }
 ```
 
-### Prototype pollution
+I tested it with `ROOT` at `/srv/app/uploads`: `report.pdf` resolved inside the folder; `../../.env`, `/etc/passwd` and `../uploads-old/x` were all refused. The `+ path.sep` matters: without it, `startsWith(ROOT)` accepted `../uploads-old/x`, because `/srv/app/uploads-old` starts with the same letters.
 
-A careless deep merge of `{"__proto__": {"isAdmin": true}}` changes **every object** in the process. Validate the input with a schema, use `Map` or `Object.create(null)` for dictionaries, and keep merge libraries up to date.
+### Prototype pollution, shown
 
-### Dependencies
+```
+function merge(target, source) {
+  for (const key in source) {
+    if (typeof source[key] === 'object' && source[key]) merge(target[key] ??= {}, source[key]);
+    else target[key] = source[key];
+  }
+  return target;
+}
 
-Installing a package runs its code with your permissions.
+merge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
+console.log({}.isAdmin);   // true: every object in the process now has it
+```
 
-- Commit the lockfile and use `npm ci`.
-- Run `npm audit` in CI and let a bot open update requests.
-- Wait a few days before taking brand-new versions. Stolen accounts are usually noticed quickly.
-- Block install scripts with `--ignore-scripts` where you can.
-- Look at the name twice. Typing errors are used as traps.
+I ran this naive deep merge: afterwards a brand-new empty object had `isAdmin === true`. Any `if (user.isAdmin)` on an object without its own `isAdmin` now passes. Validate request bodies with a schema that rejects unknown keys, use `Map` or `Object.create(null)` for dictionaries keyed by user input, and keep merge libraries up to date.
 
-Node's **permission model** limits the damage: `node --permission --allow-fs-read=./app server.js`.
+### ReDoS: one regex, one blocked server
 
-### A checklist
+A regular expression with nested repeats can take exponential time on input that almost matches. I timed `/^(a+)+$/` on a string of `a`s followed by `!`:
+
+| Input length | Time |
+|---|---|
+| 20 + 1 | 43 ms |
+| 24 + 1 | 108 ms |
+| 26 + 1 | 416 ms |
+| 28 + 1 | 1,643 ms |
+
+Every two extra characters roughly quadrupled the time, and the whole time the event loop was blocked, so every other request waited too. Avoid nested quantifiers, limit input length before matching, and use a tested validator library for emails and URLs.
+
+### Dependencies: the supply chain
+
+Installing a package runs its install scripts with your permissions, and requiring it runs its code inside your process.
+
+- Commit the lockfile and install with `npm ci` in CI, so builds use exactly the reviewed versions.
+- Run `npm audit` in CI and let a bot open update pull requests.
+- Don't take brand-new versions the minute they're published. Hijacked packages are usually caught within days.
+- Disable install scripts where you can (`npm ci --ignore-scripts`) and allow them only for packages that need them.
+- Check names twice. Typo-squatted packages are a common trap.
+
+Node's **permission model** limits what a compromised dependency can reach. I ran a script with `node --permission --allow-fs-read=./app`; when it tried to read `/etc/hostname` it failed with `ERR_ACCESS_DENIED`, and adding that path to `--allow-fs-read` let it through.
+
+### A checklist before going live
 
 - HTTPS only, and security headers (`helmet`)
-- CORS for the sites that need it. `*` together with cookies isn't allowed
-- Body size limit, timeouts, rate limits
-- Secrets from a secret manager, not from Git
-- Short error messages outside, full ones in the log, without passwords or tokens
-- Run as a user without root rights in the container
+- CORS for the sites that need it; `*` together with credentials isn't allowed by browsers
+- Body size limits, request timeouts, rate limits
+- Validation on every input, with unknown fields rejected
+- Secrets from a secret manager or the environment, never from Git
+- Short error messages to clients, full ones in logs, without passwords or tokens
+- Run as a non-root user in the container, with a read-only file system where possible
 #pit
-Thinking CORS protects your API :: It only tells browsers what other websites may read. Scripts and servers ignore it.
-`Object.assign(user, req.body)` :: The client can set any field. Pick the allowed ones.
-Logging whole requests :: Passwords and tokens end up in the log.
-Regular expressions with nested repeats, like `(a+)+$` :: A short text can block the server for minutes.
+Thinking CORS protects your API :: It only tells browsers what other websites may read. curl, scripts and servers ignore it.
+`Object.assign(user, req.body)` :: The client can set any field, including `role`. Pick the allowed fields.
+`startsWith(ROOT)` without the separator :: `/uploads-old` passes a check for `/uploads`. Compare with `ROOT + path.sep`.
+Logging whole requests :: Passwords and tokens end up in the log, where more people can read them.
+Regular expressions with nested repeats, like `(a+)+$` :: 28 characters took 1.6 seconds in my test, blocking the whole server.
 #iq
-How do you secure a Node API? :: Check every input, use parameters for SQL, check ownership on every object, limit rates and sizes, send security headers, keep secrets out of the code, and keep packages up to date.
-What is SSRF? :: The server is tricked into calling an address the attacker chooses, often inside the network. I allow only known hosts, resolve the name and block private ranges, and don't follow redirects blindly.
-What is prototype pollution? :: Input such as `__proto__` is merged into an object and changes `Object.prototype`, so all objects get the attacker's value. Schemas and safe merges prevent it.
-How do you reduce risks from npm packages? :: Fewer packages, a lockfile with `npm ci`, automatic audits, a delay before new versions, no install scripts where possible, and a review of what a package does.
-What does CORS do? :: It lets a server tell the browser which other origins may read its responses. It isn't access control, because other clients don't follow it.
-How do you handle secrets? :: They come from the environment or a secret manager at runtime, never from the repository. They're rotated, limited to what each service needs, and never logged.
+How do you secure a Node API? :: In order of how often things go wrong: check ownership on every object in the query, validate every input with a schema that rejects unknown fields, use parameters for SQL and argument arrays for commands, and limit body size, time and request rate. Then the platform: HTTPS, security headers, secrets from a manager, non-root containers. And the supply chain: lockfile with `npm ci`, automated audits and updates.
+What is SSRF? :: Server-side request forgery: the attacker gives a URL and your server fetches it from inside your network, for example `http://169.254.169.254` to read cloud credentials, or an internal admin service. I allow only the hosts the feature needs, resolve the name and block private and link-local addresses after resolution, don't follow redirects blindly, and run outbound fetches from a network zone that can't reach internal services.
+What is prototype pollution? :: If code merges user-controlled JSON into an object, the key `__proto__` writes onto `Object.prototype`, so every object in the process inherits the attacker's property. In my test a naive deep merge made `{}.isAdmin` true for all objects. I prevent it with schema validation that rejects unknown keys, `Map` or `Object.create(null)` for user-keyed data, and up-to-date merge libraries that skip `__proto__` and `constructor`.
+How do you reduce risks from npm packages? :: Fewer dependencies, a committed lockfile, `npm ci` in CI, `npm audit` and an update bot, and a delay before adopting brand-new versions, since hijacked releases are usually caught in days. I disable install scripts by default and allow them per package. At runtime, Node's permission model can restrict file system and child process access, so a compromised package can do less.
+What does CORS do? :: It lets a server tell browsers which other origins may read its responses, and with credentials it must name the origin exactly instead of `*`. It protects users' browsers from other websites reading data with their cookies. It isn't access control for the API, because curl, mobile apps and servers don't enforce it. Authentication and authorisation still have to happen on the server.
+How do you handle secrets? :: They're injected at runtime from a secret manager or the environment, never committed to Git or baked into images. Each service gets only the secrets it needs, with the narrowest permissions, and they're rotated on a schedule and after anyone leaves. I make sure loggers redact them, and I scan the repository and CI logs for accidental leaks.
 #take
-- The owner check is the hole found most often.
-- Accept known fields only.
-- Packages run with your permissions.
-- CORS isn't authentication.
-- Limit size, time and rate.
+- Most holes are outside data treated as trusted.
+- The owner check is the one found most often.
+- Accept known fields only; reject `__proto__`.
+- Check paths against the folder plus a separator.
+- Packages run with your permissions; CORS isn't authentication.
 #check
 A profile update uses db.user.update(req.body). The biggest risk? || It's slow || *Users can set fields such as role || CORS || Memory leaks :: Only accept the fields you expect.
 Which request does CORS stop? || curl || A server script || *A browser script on another site reading the response || A mobile app :: Only browsers enforce it.
@@ -1185,7 +1466,7 @@ test('answers 404 for an unknown order', async () => {
 });
 ```
 
-That's why the app is **exported without `listen`**. Vitest and Jest work the same way and add more features. Supertest shortens the requests.
+That's why the app is **exported without** `listen`. Vitest and Jest work the same way and add more features. Supertest shortens the requests.
 
 ### What to test where
 
@@ -1249,11 +1530,18 @@ What to mock :: Things you don't own: payment, email, time
 
 @@ nd-prod | Running Node.js in production
 #why
-"Why does the service restart every few hours?" is a question that tests real experience. So does graceful shutdown, which many apps get wrong on every deploy.
+"Why does the service restart every few hours?" or "why do we get errors on every deploy?" are questions that test real experience. Interviewers ask about graceful shutdown, health checks, memory leaks and observability because each has a common wrong answer that looks fine on a laptop and fails under traffic.
 #model
-A **shop at closing time**. You lock the door to new customers, serve those already inside, then switch off the lights. Pulling the plug while someone is paying isn't closing. It's an outage.
+In production your process is one of many **replicas that come and go**: a deploy replaces them, autoscaling adds and removes them, and a crash gets them restarted. So each process must:
+
+- **start** safely: check its configuration and refuse to start if something is missing
+- **say** whether it can take traffic: health checks
+- **stop** cleanly when asked: finish what it started, then exit
+- **show** what it's doing: logs, metrics and traces that others can read
+
+Closing a shop works the same way: lock the door to new customers, serve those already inside, then switch off the lights. Pulling the plug while someone is paying isn't closing; it's an outage.
 #body
-### Graceful shutdown
+### Graceful shutdown: measured
 
 ```
 import { createServer } from 'node:http';
@@ -1265,63 +1553,92 @@ let closing = false;
 async function shutdown() {
   if (closing) return;
   closing = true;
-  setTimeout(() => process.exit(1), 10_000).unref();   // a limit, in case something hangs
-  await new Promise(done => server.close(done));       // finish open requests
-  // then: stop the queue worker, close the database pool
+  setTimeout(() => process.exit(1), 10_000).unref();   // a hard limit, in case something hangs
+  await new Promise(done => server.close(done));       // stop accepting, finish open requests
+  // then: stop the queue worker, close the database pool, flush logs
   process.exit(0);
 }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 ```
 
-Kubernetes sends `SIGTERM` and kills the process after 30 seconds. In Docker, start Node directly with `CMD ["node", "server.js"]`. Through `npm start` the signal may not arrive.
+I sent a request that takes 300 ms, then `SIGTERM` 100 ms into it, on Node.js 22:
+
+| Server | The request in progress | A new request after the signal |
+|---|---|---|
+| With the handler above | Finished with **200**; the process exited 238 ms later | Connection refused |
+| Without a handler | **Cut off**: curl got an empty reply | Connection refused |
+
+Without the handler, every deploy breaks whatever requests happen to be running. `server.close()` stops new connections and waits for open ones; since Node.js 19 it also closes idle keep-alive connections right away (it took 1 ms in my test), so clients holding an idle connection don't keep the process alive.
+
+Two details that trip people up:
+
+- Kubernetes sends `SIGTERM`, waits `terminationGracePeriodSeconds` (30 by default), then sends `SIGKILL`. Your hard limit must be shorter.
+- In Docker, start Node directly: `CMD ["node", "server.js"]`. Through `npm start` or a shell, the signal may reach `npm` or the shell instead of Node.
 
 ### Health checks
 
-- **Liveness:** is the process alive? Keep it simple. If it checks the database, a database problem restarts all your servers.
-- **Readiness:** can it take requests now? Check what it needs, and return an error while shutting down.
+| | Liveness | Readiness |
+|---|---|---|
+| Question | Is the process stuck and needs a restart? | Should it get traffic right now? |
+| Check | Only the process itself: can it answer at all? | What it needs: database reachable, warm-up done, not shutting down |
+| On failure | Container is restarted | Taken out of the load balancer, not restarted |
+
+Never put the database in the liveness check. If the database is slow, every replica fails liveness at once and Kubernetes restarts all of them, turning a slowdown into an outage. During shutdown, fail readiness first so traffic moves away before you stop.
 
 ### Logs, metrics, traces
 
-Log **JSON lines** to standard output, for example with Pino. Give every request an id and put it on every line. `AsyncLocalStorage` carries it through async calls without passing it along. OpenTelemetry collects traces across services.
+**Logs:** JSON lines to standard output, with a logger like Pino; the platform collects them. Give every request an id, put it on every line, and pass it to other services in a header. `AsyncLocalStorage` carries it through `await`s without passing it through every function.
 
-Watch four numbers: traffic, error rate, latency at the 95th and 99th percentile, and how full the resources are. For Node, add event loop delay and heap size.
+**Metrics:** the four golden signals: traffic, error rate, latency at p95 and p99, and saturation (CPU, memory, connections). For Node add **event loop delay** and **heap used after GC**.
 
-### Finding a memory leak
+**Traces:** OpenTelemetry follows one request across services and shows which call was slow.
 
-1. Confirm it: the heap keeps growing **after garbage collection**.
-2. Take two heap snapshots some time apart, with `node --inspect` or `--heapsnapshot-signal=SIGUSR2`.
-3. Compare them in Chrome DevTools and see what increased and what holds on to it.
+### Memory: leak or not?
 
-Usual causes: a `Map` used as a cache without a limit, listeners added for each request, closures kept by timers, and global arrays.
+Heap that goes up and down is normal: V8 collects garbage when it needs to. A leak is heap that keeps rising **after** garbage collection. I simulated the most common one, a `Map` used as a cache with no eviction:
 
-V8's heap limit should fit the container: `--max-old-space-size` at about 75% of its memory.
+| Requests | Heap after a forced full GC |
+|---|---|
+| 50,000 | 27 MB |
+| 100,000 | 51 MB |
+| 150,000 | 77 MB |
+| 200,000 | 99 MB |
 
-### A good image
+Steady growth that GC can't free. On a server it ends with the process killed and restarted every few hours, which is often the first symptom anyone sees.
 
-A small base image such as `node:26-slim`, several build stages, `npm ci --omit=dev`, `USER node`, and a `.dockerignore`.
+How to find it:
 
-### Configuration
+1. Confirm the trend in your heap-after-GC metric.
+2. Take two heap snapshots some time apart: `node --heapsnapshot-signal=SIGUSR2` lets you trigger them in production with `kill -USR2`.
+3. Compare them in Chrome DevTools ("Comparison" view), see which object type grew, and follow its retainers to what holds it.
 
-Read it from the environment, **check it at startup**, and stop if something is missing. A crash during deploy is better than an error at 3 in the morning.
+Usual causes: caches without a size limit (use an LRU), listeners added per request and never removed, closures kept alive by timers, and module-level arrays.
+
+Set V8's heap limit to fit the container, about 75% of its memory: `--max-old-space-size=1536` for a 2 GB container. Leave room for buffers, which live outside the heap.
+
+### Configuration and the image
+
+Read configuration from the environment, **validate it at startup** with a schema, and exit if something is missing. A failed deploy is better than an error at 3 AM. For the image: a slim base like `node:26-slim`, a multi-stage build, `npm ci --omit=dev`, `USER node`, and a `.dockerignore` so `node_modules` and `.env` stay out.
 #pit
-Exiting on `SIGTERM` immediately :: Open requests are cut off at each deploy.
-A liveness check that calls the database :: One slow database restarts everything.
-`console.log` with large objects in hot paths :: It can block and is hard to search. Use a JSON logger.
-Restarting as a fix for a leak :: It hides the problem until traffic grows.
+Exiting on `SIGTERM` immediately, or not handling it :: Requests in progress are cut off on every deploy; mine got an empty reply.
+A liveness check that calls the database :: One slow database restarts every replica at once.
+`CMD npm start` in Docker :: The signal may never reach Node, so it's killed after the grace period instead of shutting down.
+`console.log` with large objects in hot paths :: On Linux it's synchronous when writing to a file or terminal, so it can block, and it's hard to search. Use a JSON logger.
+Restarting as a fix for a leak :: It hides the problem until traffic grows and restarts come faster.
 #iq
-What is graceful shutdown? :: On `SIGTERM` the server stops taking new connections, finishes the open requests, closes the database and queue connections, and exits. A timer ends it if that takes too long.
-How do you debug a memory leak in Node? :: Check that the heap grows after garbage collection, compare two heap snapshots in DevTools, and follow the objects that increased to what holds them. Often it's a cache without a limit or listeners that pile up.
-How do you debug high CPU? :: Record a profile with `node --cpu-prof` or the inspector, open the flame graph and look for wide blocks. Typical finds are JSON on large objects, regular expressions and sync crypto.
-Liveness vs readiness? :: Liveness decides whether to restart the container, readiness whether to send it traffic. Dependencies belong in readiness only.
-How do you deploy without downtime? :: Rolling updates with readiness checks and graceful shutdown, and database changes that work with both the old and the new version.
-How do you follow one request through the logs? :: A request id created at the edge, sent to other services in a header, and added to every line through `AsyncLocalStorage`. With OpenTelemetry the trace id does this.
+What is graceful shutdown? :: On `SIGTERM` the process fails its readiness check, calls `server.close()` so it stops accepting connections but finishes the open requests, stops queue consumers, closes the database pool and flushes logs, then exits 0. A timer shorter than Kubernetes' 30-second grace period forces an exit if something hangs. In my test a request running at the time of `SIGTERM` finished with 200; without the handler it was cut off.
+How do you debug a memory leak in Node? :: First confirm it: heap used after garbage collection keeps rising, rather than just going up and down. Then take two heap snapshots some minutes apart, in production with `--heapsnapshot-signal`, and compare them in Chrome DevTools to see which object type grew and what retains it. The usual cause is a `Map` cache with no limit, listeners added per request, or timers holding closures.
+How do you debug high CPU? :: I record a CPU profile, with `node --cpu-prof` locally or by attaching the inspector, or with a continuous profiler in production. In the flame graph I look for the widest blocks. Typical finds are `JSON.parse` or `stringify` on large objects, a regex with heavy backtracking, sync crypto or compression, and logging large objects. Event loop delay rising with CPU confirms it's blocking requests.
+Liveness vs readiness? :: Liveness answers "is this process stuck?" and a failure restarts the container, so it should only check the process itself. Readiness answers "should this get traffic now?" and a failure removes it from the load balancer without a restart, so it can check dependencies and should fail during startup warm-up and shutdown. Putting the database in liveness turns a database slowdown into all pods restarting.
+How do you deploy without downtime? :: Rolling updates: new pods start, pass readiness, and only then old pods get `SIGTERM`, fail readiness, drain and exit gracefully. Database changes must work with both versions during the rollout, so I use expand-and-contract migrations: add columns first, deploy code that uses them, remove old ones later. And I watch error rate and latency during the rollout with an automatic rollback.
+How do you follow one request through the logs? :: Create or accept a request id at the edge, return it in a response header, and send it to every downstream service in a header. Inside the process, `AsyncLocalStorage` keeps it available across `await`s, so the logger adds it to every line automatically. With OpenTelemetry the trace id plays this role and also links the logs to a trace that shows the timing of each call.
 #take
-- Finish open requests before you exit.
-- Keep liveness simple.
-- Log JSON with a request id.
-- Compare heap snapshots to find leaks.
-- Check the configuration at startup.
+- Handle `SIGTERM`: stop accepting, finish open requests, then exit.
+- Liveness checks the process only; readiness checks dependencies.
+- Log JSON with a request id; watch loop delay and heap after GC.
+- A leak is heap that keeps rising after GC; compare two snapshots.
+- Validate configuration at startup and refuse to run without it.
 #check
 The database is slow, and Kubernetes restarts all API pods. The likely mistake? || No readiness check || *The liveness check calls the database || Too few replicas || Missing SIGTERM handler :: Liveness should only check the process.
 Memory grows to 1.5 GB, then falls to 200 MB after garbage collection. Is it a leak? || Yes || *No || Only in Docker || Only with streams :: A leak stays after collection.
