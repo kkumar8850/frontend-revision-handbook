@@ -83,9 +83,9 @@ Status and header for a created resource :: 201 and `Location`
 
 @@ ex-middleware | Writing your own middleware
 #why
-"Write a middleware that…" is the standard Express exercise: timing, a request id, an API key, a rate limit. A junior answer shows a function with `next()`. A strong answer also knows **when the code after `next()` runs**, what happens to an error in an `async` middleware, and why a counter in a variable breaks once you run more than one process.
+"Write a middleware that…" is the standard Express exercise: timing, a request id, an API key, a rate limit. A junior answer shows a function with `next()`. A strong answer also knows **when the code after** `next()` **runs**, what happens to an error in an `async` middleware, and why a counter in a variable breaks once you run more than one process.
 #model
-Express keeps an **ordered list of functions** for each app and router. For every request it walks that list from the top. Each function gets `req`, `res` and `next`, and must do exactly one of two things: **send a response**, or **call `next()`** to hand the request to the next matching function. If it does neither, the request hangs until the client times out.
+Express keeps an **ordered list of functions** for each app and router. For every request it walks that list from the top. Each function gets `req`, `res` and `next`, and must do exactly one of two things: **send a response**, or **call** `next()` to hand the request to the next matching function. If it does neither, the request hangs until the client times out.
 
 Think of a relay race: each runner carries the baton (the request) one leg and hands it on. A runner who sits down with the baton stops the race.
 #body
@@ -116,7 +116,7 @@ export const loadUser = db => async (req, res, next) => {
 };
 ```
 
-Mount them for the whole app, for one path prefix, or for one route. **Order is the order of the `app.use` calls**, so put the request id first, then logging, then auth, then the routes, and the error handler last.
+Mount them for the whole app, for one path prefix, or for one route. **Order is the order of the** `app.use` **calls**, so put the request id first, then logging, then auth, then the routes, and the error handler last.
 
 ```
 app.use(requestId);

@@ -871,7 +871,7 @@ async function transfer(from, to, amount) {
 
 Run twice at once, this gave `ok` and `Not enough money`, with balances 20 and 80. The second `UPDATE` waits for the first one's row lock, then re-checks `balance >= 80` against the new value.
 
-Every statement of a transaction must use the **same `client`**. `pool.query` may pick a different connection each time, so a `BEGIN` on one and an `UPDATE` on another isn't a transaction at all.
+Every statement of a transaction must use the **same** `client`. `pool.query` may pick a different connection each time, so a `BEGIN` on one and an `UPDATE` on another isn't a transaction at all.
 
 | Need | Use |
 |---|---|
@@ -893,7 +893,7 @@ At Repeatable Read and Serializable, PostgreSQL aborts a conflicting transaction
 
 ### Deadlocks
 
-Request A updates account 1 then 2. Request B updates account 2 then 1. Each holds one lock and waits for the other. I reproduced it: PostgreSQL detected it after about a second, aborted one with **`40P01 deadlock detected`**, and let the other finish. Prevent it by always locking rows **in the same order** (for example by id), keep transactions short, and retry on `40P01`.
+Request A updates account 1 then 2. Request B updates account 2 then 1. Each holds one lock and waits for the other. I reproduced it: PostgreSQL detected it after about a second, aborted one with `40P01 deadlock detected`, and let the other finish. Prevent it by always locking rows **in the same order** (for example by id), keep transactions short, and retry on `40P01`.
 
 ### The N+1 problem
 
