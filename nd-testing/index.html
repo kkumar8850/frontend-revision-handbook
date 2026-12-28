@@ -72,7 +72,7 @@ test('answers 404 for an unknown order', async () =&gt; {
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'Order not found' });
 });</code></pre>
-<p>That's why the app is <b>exported without</b> <code>listen</code>. Vitest and Jest work the same way and add more features. Supertest shortens the requests.</p>
+<p>That's why the app is **exported without <code>listen</code>**. Vitest and Jest work the same way and add more features. Supertest shortens the requests.</p>
 <h3>What to test where</h3>
 <div class="tbl"><table><thead><tr><th>Level</th><th>Example</th><th>How many</th></tr></thead><tbody><tr><td>Unit</td><td>A discount calculation</td><td>Many</td></tr><tr><td>Integration</td><td>A request through the app to a test database</td><td>The most valuable</td></tr><tr><td>Contract</td><td>Our client and the payment service agree</td><td>A few per partner</td></tr><tr><td>End-to-end</td><td>A complete purchase</td><td>Very few</td></tr></tbody></table></div>
 <h3>The database</h3>
@@ -94,6 +94,6 @@ test('a code runs out after ten minutes', () =&gt; {
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=a6969e844b"></script>
+<script defer src="../app.js?v=90af69dd39"></script>
 </body>
 </html>
