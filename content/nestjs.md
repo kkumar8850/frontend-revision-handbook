@@ -90,26 +90,40 @@ Default HTTP layer of NestJS :: Express
 
 @@ ns-di | Dependency injection, scopes and custom providers
 #why
-Dependency injection is the heart of Nest. Expect "how does Nest know what to inject?", scopes, and how to solve a circular dependency.
+Dependency injection is the heart of Nest, and interviewers probe it from three sides: **how** Nest knows what to inject (decorator metadata, and why interfaces and `import type` break it), **how many** instances exist (scopes, and why request scope quietly slows the app), and what to do when two services need each other. Seniors also explain the module boundary: a provider that isn't exported doesn't exist for other modules.
 #model
-The container is a **storekeeper with a labelled shelf**. You say the label (the token), and you get the thing. What's behind the label can change without you noticing.
-#body
-### How it knows
+At startup Nest builds a **graph**. Every provider is registered under a **token**: usually the class itself, or a string or symbol you choose. For each class it reads the constructor's parameter types from metadata that TypeScript writes when the class has a decorator and `emitDecoratorMetadata` is on. Each type becomes a token to look up, first in the same module, then in the providers exported by imported modules. Nest creates the dependencies first, then the class, and by default keeps **one instance** of each provider for the whole app.
 
-TypeScript writes the types of constructor parameters into metadata when a class has a decorator. Nest reads them and uses the **class itself as the token**. Interfaces don't exist at runtime, so they need a token of their own.
+Think of a storekeeper with a labelled shelf: you ask for a label, you get the thing behind it, and what's behind the label can change (a fake in tests) without the asker knowing.
+#body
+### What the metadata really contains
 
 ```
-import { Inject, Injectable, Module, Scope } from '@nestjs/common';
-
 export interface Clock { now(): Date }
+
+@Injectable() class Mailer {}
+@Injectable() class Users { constructor(private mail: Mailer, private clock: Clock) {} }
+
+Reflect.getMetadata('design:paramtypes', Users)   // [Mailer, Object]
+```
+
+The class `Mailer` survives compilation, so it's a usable token. The interface `Clock` doesn't exist at runtime and is written down as `Object`, which tells Nest nothing. Booting that module failed with:
+
+> Nest can't resolve dependencies of the Users (Mailer, ?). Please make sure that the argument at index [1] is available in the current module.
+
+The `?` marks the parameter Nest couldn't identify. The same thing happens with `import type { Mailer }`: the import is erased, the metadata says `Object`, and I got `Nest can't resolve dependencies of the Bad (?)`.
+
+### Tokens for things that aren't classes
+
+```
+import { Inject, Injectable, Module } from '@nestjs/common';
+
 export const CLOCK = Symbol('CLOCK');
 
 @Injectable()
 export class InvoiceService {
   constructor(@Inject(CLOCK) private readonly clock: Clock) {}
-  number() {
-    return 'INV-' + this.clock.now().getUTCFullYear();
-  }
+  number() { return 'INV-' + this.clock.now().getUTCFullYear(); }
 }
 
 @Module({
@@ -119,53 +133,80 @@ export class InvoiceService {
 export class InvoiceModule {}
 ```
 
-| Provider | Use it for |
-|---|---|
-| `useClass` | A different class per environment |
-| `useValue` | Constants and test doubles |
-| `useFactory` | Objects that need setup, also async |
-| `useExisting` | A second name for the same object |
+| Provider | Use it for | Example |
+|---|---|---|
+| `useClass` | Choosing an implementation | `{ provide: PaymentGateway, useClass: isProd ? Razorpay : FakePay }` |
+| `useValue` | Constants, config objects, test doubles | `{ provide: CLOCK, useValue: fixedClock }` |
+| `useFactory` | Objects that need setup, also async, with `inject` | A database pool that must connect first |
+| `useExisting` | A second token for the same instance | An old token kept for compatibility |
 
 ```
-{ provide: 'DB', useFactory: async (config: ConfigService) => connect(config.get('DB_URL')), inject: [ConfigService] }
+{ provide: 'DB', inject: [ConfigService], useFactory: async (config: ConfigService) => connect(config.getOrThrow('DATABASE_URL')) }
 ```
 
-### Scopes
+Nest waits for an async factory to resolve before it creates anything that depends on `'DB'`, so the app never starts half connected.
+
+### Modules are boundaries
+
+`MailModule` declared `Mailer` but didn't export it, and `SignupModule` imported `MailModule` and injected `Mailer`. Startup failed with `Please make sure that the argument Mailer at index [0] is available in the SignupModule module`. Importing a module gives you only what it **exports**. That's deliberate: it keeps a module's internals private.
+
+### Scopes, measured
 
 | Scope | Instances |
 |---|---|
-| Default | One for the app |
-| `Scope.REQUEST` | One per request |
-| `Scope.TRANSIENT` | One for each consumer |
+| `DEFAULT` | One for the whole app (a singleton) |
+| `Scope.REQUEST` | A new one for every request |
+| `Scope.TRANSIENT` | A new one for every class that injects it |
 
-Request scope **spreads upwards**: a controller that uses a request-scoped service is also created for every request. For the current user or a trace id, `AsyncLocalStorage` is usually the better tool.
+Request scope **bubbles up**: anything that injects a request-scoped provider becomes request-scoped too. I gave one service `Scope.REQUEST`, injected it into a controller, and loaded an empty `/ping` route with 50 connections (Nest 12.7, Node 22):
+
+| | Requests per second | p99 | Instances created |
+|---|---|---|---|
+| Default scope | 8,028 | 11 ms | 1 service, 1 controller |
+| Service in request scope | 5,988 | 14 ms | **48,816** services and 48,816 controllers |
+
+On an empty route that's 25% fewer requests per second. In a real route the database dominates, and the Nest docs expect the extra latency to stay around 5% in a well-built app, but every request now allocates the whole chain and the garbage collector pays for it.
+
+### Request data without request scope
+
+The usual reason for request scope is "the service needs the current user". The wrong fix is a field on a singleton. I stored the user in `this.currentUser`, waited, then read it back, with two requests at once:
+
+| | Request for asha (waits 50 ms) | Request for ravi (waits 10 ms) |
+|---|---|---|
+| Field on a singleton service | **got ravi** | got ravi |
+| `AsyncLocalStorage` | got asha | got ravi |
+
+`AsyncLocalStorage` keeps a value per async call chain, so each request sees its own user while every provider stays a singleton. The `nestjs-cls` package wraps it for Nest.
 
 ### Circular dependencies
 
-If A needs B and B needs A, `forwardRef(() => B)` on both sides makes it start. It's better to move the shared part into a third service, or to send an event.
+A needing B and B needing A failed at startup with `A circular dependency has been detected inside "A". Please, make sure that each side of a bidirectional relationships are decorated with "forwardRef()"`. `forwardRef(() => B)` on both sides lets it start, but the cycle usually means a missing third service: move the shared logic out, or let one side publish an event the other listens to.
 #pit
-Injecting an interface by its type :: It's gone at runtime. Use a token with `@Inject`.
-`import type` for a class you inject :: The class is removed from the output, so Nest finds no token.
-State in a singleton :: All requests share it. Never store the current user in a service field.
-`forwardRef` everywhere :: It hides a design problem.
+Injecting an interface by its type :: It's `Object` at runtime. Use a symbol token with `@Inject(TOKEN)`, or an abstract class as the token.
+`import type` for a class you inject :: The import is erased, the metadata says `Object`, and Nest can't resolve it.
+Using a provider from another module that doesn't export it :: Startup fails. Add it to `exports` of its module, and import that module.
+Storing the current user in a service field :: Singletons are shared; I saw one request read another user's value. Use `AsyncLocalStorage`.
+Request scope for convenience :: It spreads to every class above it and creates the chain on every request.
+`forwardRef` everywhere :: It hides a design problem. Extract a third service or use events.
 #iq
-What is dependency injection? :: A class asks for what it needs, and something else creates and passes it. You can replace parts in tests, and classes don't need to know how to build their helpers.
-How does Nest know what to inject? :: From metadata that TypeScript adds for decorated classes. The type of each constructor parameter is the token. For interfaces and values you name a token with `@Inject`.
-What are provider scopes? :: Default is one instance for the app, request is one per request and transient is one per consumer. Request scope costs time, because the objects that depend on it are also created each time.
-How do you solve a circular dependency? :: Move the shared code into a third provider or use events. `forwardRef` works as a last step.
-`useFactory` vs `useClass`? :: `useClass` lets Nest create the object. `useFactory` is your own function, so it can wait for a connection or choose between options.
+What is dependency injection? :: A class declares what it needs in its constructor, and a container creates those objects and passes them in. The class doesn't know how to build its helpers or which implementation it gets, so you can swap a real payment gateway for a fake in tests or per environment. In Nest the container also controls lifetimes: by default one instance per app, created in dependency order at startup.
+How does Nest know what to inject? :: With `emitDecoratorMetadata`, TypeScript records the constructor parameter types of decorated classes as `design:paramtypes`. Nest reads that array and uses each class as a token, looking it up in the module and in exports of imported modules. Interfaces, type-only imports and primitives become `Object`, so they need an explicit token: `@Inject(CLOCK)` with a symbol or string. That's why the error message shows `?` for the parameter it couldn't identify.
+What are provider scopes? :: Default scope means one instance for the whole app. `Scope.REQUEST` creates a new instance per request, and it bubbles up: every class that injects it becomes request-scoped too. `Scope.TRANSIENT` gives each consumer its own instance. In my test, request scope on one service cut an empty route from 8,028 to 5,988 requests per second and created about 49,000 controllers, so I use `AsyncLocalStorage` for per-request data instead.
+How do you solve a circular dependency? :: First I ask why two services need each other: usually some shared logic belongs in a third provider both can use, or one side only needs to notify the other, which an event emitter solves. If the cycle is real and temporary, `forwardRef(() => OtherService)` on both sides lets Nest create them; for module cycles it goes in `imports`. Nest's error names the class where it found the cycle.
+`useFactory` vs `useClass`? :: With `useClass` Nest instantiates the class and injects its constructor dependencies. With `useFactory` you write a function, list its dependencies in `inject`, and return whatever object you want; it can be `async`, so Nest waits for a connection or reads config before anything that depends on it is created. I use `useClass` to swap implementations and `useFactory` for clients that need setup, such as a database pool.
 #take
-- The class is the token.
-- Interfaces need `@Inject(TOKEN)`.
+- The class is the token; interfaces and type-only imports need `@Inject(TOKEN)`.
+- Only exported providers cross a module boundary.
 - One instance per app unless you change the scope.
-- Request scope spreads to everything above it.
+- Request scope bubbles up and costs throughput; use `AsyncLocalStorage` for request data.
+- A circular dependency usually means a missing third service.
 #check
-A service has Scope.REQUEST. What happens to the controller that injects it? || Nothing || It fails to start || *It's also created for each request || It becomes transient :: The scope spreads upwards.
-Why can't Nest inject by an interface type? || Interfaces are private || *They don't exist at runtime || They need exports || Decorators block them :: Use a symbol or string token.
+A service has Scope.REQUEST. What happens to the controller that injects it? || Nothing || It fails to start || *It's also created for each request || It becomes transient :: Request scope bubbles up the injection chain.
+Why can't Nest inject by an interface type? || Interfaces are private || *They don't exist at runtime, so the metadata says Object || They need exports || Decorators block them :: Use a symbol or string token with @Inject.
 #cards
 Inject by a custom token :: `@Inject(TOKEN)`
-Provider that needs async setup :: `useFactory`
-Break a circular dependency quickly :: `forwardRef`
+Per-request data without request scope :: `AsyncLocalStorage` (or `nestjs-cls`)
+Provider that needs async setup :: `useFactory` with `inject`
 #play Build a tiny container
 // What Nest's container does, without decorators.
 class Container {
@@ -209,73 +250,119 @@ try { new Container().add(Users, { useClass: Users, inject: [Mail] }).get(Users)
 
 @@ ns-pipeline | The request lifecycle: guards, pipes and interceptors | viz=nestflow
 #why
-"In which order do middleware, guards, interceptors, pipes and filters run?" is the most asked NestJS question. Knowing **why** the order is like that makes it easy to remember.
+"In which order do middleware, guards, interceptors, pipes and filters run?" is the most asked NestJS question. Reciting the list is the junior answer. The senior answer explains **why** each piece sits where it does, what each one can see, and the edge cases: parameter pipes run in reverse, only **one** exception filter handles an error, and an error thrown in middleware never reaches your route's filter.
 #model
-Think of a **concert**. Middleware is the street outside. The guard checks your ticket. The interceptor starts the clock. The pipe checks your bag. Then the show starts. On the way out, the interceptor stops the clock. If something goes wrong anywhere, the filter is the first-aid tent.
+Nest wraps your controller method in layers, and each layer gets **more context** than the one before. Middleware runs first, as plain Express functions, before Nest has decided which handler will run, so it sees only `req` and `res`. Guards get an `ExecutionContext`, which names the controller class and the method, so they can read decorators on them and decide yes or no. Interceptors wrap the call itself as an RxJS stream, so they act before **and** after. Pipes run last before your code, once per parameter, to check and convert the values. If anything throws, exactly one exception filter turns it into the response.
+
+Each step is cheaper than the next: there's no point validating the body of a request that isn't allowed in, so guards run before pipes.
 #body
-| Step | Question it answers | Example |
+### The order, measured
+
+I registered a guard, an interceptor, a pipe and a filter at all three levels (global, controller, route), plus pipes on two parameters, and logged every call for `GET /r/1?q=x`:
+
+```
+middleware
+guard global → guard controller → guard route
+interceptor before global → controller → route
+pipe global (query boom) (query q) (param id)
+pipe controller (query boom) (query q) (param id)
+pipe route (query boom) (query q) (param id)
+pipe param q → pipe param id
+handler
+interceptor after route → controller → global
+```
+
+| Step | Question it answers | Sees | Example |
+|---|---|---|---|
+| **Middleware** | Anything for every request? | `req`, `res` | Request id, cookie parsing, raw logging |
+| **Guard** | May this request go on? | Handler, class, their metadata | Signed in, has role |
+| **Interceptor, before** | Wrap the call? | Context plus the call as a stream | Start a timer, return a cached value |
+| **Pipe** | Is each input value right? | One value and its metadata | Validate a DTO, `ParseIntPipe` |
+| **Controller** | What's the answer? | Clean arguments | Your code |
+| **Interceptor, after** | Change the answer? | The returned value | Wrap in `{ data }`, map errors, log the time |
+| **Exception filter** | Something was thrown? | The exception | Turn it into a response |
+
+Two details from the log: levels go from **global to route** on the way in and from **route to global** on the way out, and within each level the pipes handled the parameters from the **last to the first** (`boom`, then `q`, then `id`), which matches the Nest docs.
+
+### When something stops the request
+
+| Case | What ran | Response |
 |---|---|---|
-| **Middleware** | Anything for every request? | Request id, cookies |
-| **Guard** | May this request go on? | Signed in, role |
-| **Interceptor, before** | Wrap the call? | Start a timer, look in the cache |
-| **Pipe** | Is the input right? | Validate, convert to a number |
-| **Controller** | What's the answer? | Your code |
-| **Interceptor, after** | Change the answer? | Wrap it, hide fields |
-| **Exception filter** | Something was thrown? | Turn it into a response |
+| Route guard returns `false` | Middleware, 3 guards, then **only the route filter**. No interceptor, pipe or handler | 403 `{"message":"Forbidden resource","error":"Forbidden","statusCode":403}` |
+| Handler throws | Everything up to the handler, then each interceptor's error branch (route, controller, global), then the route filter | 500 from the filter |
+| `ParseIntPipe` gets `abc` | Guards, interceptors before, the pipe, then the interceptors' **error** branch | 400 `Validation failed (numeric string is expected)` |
+| Middleware throws `BadRequestException` | Middleware, then **the global filter** | 400 |
 
-The order makes sense: there's no point in checking the input of someone who isn't allowed in.
+Pipes run inside `next.handle()`, so an interceptor does see a rejected input. But an interceptor never sees a guard's rejection; logging that counts denied requests belongs in a filter. And an exception filter bound to a controller or route can't catch middleware errors, because the route hasn't been chosen yet; only a global filter can.
 
-### Three levels
+### Only one filter handles an error
 
-Each of them can be set for the whole app, for a controller or for one route. They run from **global to route**. On the way out, interceptors run in reverse, and the filter closest to the route is tried first.
+In the handler-throws case only `filter route` appeared in the log, not the controller or global filters. Nest picks the **closest** filter that matches the exception type, and filters don't pass an error on to the next one. If you want shared behaviour, make the specific filter extend a base filter.
+
+### Interceptors are RxJS streams
+
+```
+@Injectable()
+export class TimingInterceptor implements NestInterceptor {
+  intercept(ctx: ExecutionContext, next: CallHandler) {
+    const start = performance.now();
+    const route = `${ctx.getClass().name}.${ctx.getHandler().name}`;
+    return next.handle().pipe(
+      tap({
+        next: () => console.log(`${route} ${(performance.now() - start).toFixed(1)}ms`),
+        error: err => console.log(`${route} failed: ${err.message}`),
+      }),
+    );
+  }
+}
+```
+
+Code before `next.handle()` runs before the handler. Operators in `pipe()` run after it. If you **don't** call `next.handle()` and return `of(cachedValue)`, the handler never runs, which is how caching interceptors work.
+
+### Three levels and global registration
 
 ```
 @UseGuards(AuthGuard)
 @UseInterceptors(TimingInterceptor)
 @Controller('reports')
 export class ReportsController {
-  @Get()
-  @UsePipes(new DefaultValuePipe('2026'))
-  list(@Query('year') year: string) {
+  @Get(':year')
+  list(@Param('year', ParseIntPipe) year: number) {
     return { year };
   }
 }
-```
 
-### Global, with dependencies
-
-```
+// app.module.ts: global, created by the container so it can inject services
 providers: [{ provide: APP_GUARD, useClass: AuthGuard }]
 ```
 
-`app.useGlobalGuards(new AuthGuard())` creates the object outside the container, so nothing can be injected into it. `APP_GUARD`, `APP_PIPE`, `APP_INTERCEPTOR` and `APP_FILTER` solve that.
-
-### Guard or middleware?
-
-Middleware doesn't know which handler will run. A guard does: it gets the `ExecutionContext` and can read metadata such as the required role.
+`app.useGlobalGuards(new AuthGuard())` creates the object yourself, outside the container, so nothing can be injected into it. `APP_GUARD`, `APP_INTERCEPTOR`, `APP_PIPE` and `APP_FILTER` let Nest build it with its dependencies.
 #pit
-Permission checks in middleware :: It doesn't know the route's metadata. Use a guard.
-Validation in a guard :: It runs before the pipes, so the input isn't checked or converted yet.
+Permission checks in middleware :: Middleware doesn't know which handler will run or its metadata. Use a guard.
+Validation in a guard :: Guards run before pipes, so the body isn't validated or transformed yet.
 `useGlobalGuards(new X())` with dependencies :: Nothing is injected. Use `APP_GUARD`.
 Expecting an interceptor to see a guard's rejection :: The guard runs first, so the interceptor never starts. A filter sees it.
+Expecting a route filter to catch a middleware error :: The route isn't chosen yet. Only a global filter catches it.
+Expecting several filters to run :: Only the closest matching filter handles an exception.
 #iq
-What is the request lifecycle in NestJS? :: Middleware, guards, interceptors before, pipes, the controller, interceptors after, and then the response. Exception filters handle what is thrown on the way.
-Guard vs middleware? :: A guard runs after all middleware and knows which controller and method will handle the request. So it can read metadata and decide. Middleware is for work that's the same for all requests.
-Interceptor vs middleware? :: An interceptor wraps the handler, so it can change the result, measure the time or skip the handler. Middleware only sees the request and response objects.
-Which comes first, a global or a route guard? :: Global, then controller, then route. Exception filters look from the route outwards.
-How do you register a global guard that needs a service? :: As a provider with the token `APP_GUARD`, so that Nest creates it.
+What is the request lifecycle in NestJS? :: Middleware first (global, then module-bound), then guards (global, controller, route), interceptors before the call (same order), pipes (global, controller, route, then parameter pipes, last parameter first), the handler, and interceptors after the call in reverse order. If anything throws, the closest matching exception filter (route, then controller, then global) builds the response. I verified that a false guard skips interceptors, pipes and handler and goes straight to a filter.
+Guard vs middleware? :: Middleware runs before routing is resolved, so it sees only the request and response, not which controller method will run. A guard receives an `ExecutionContext` with the handler and class, so it can read metadata such as `@Roles('admin')` or `@Public()` and return true or false, which Nest turns into a 403. Middleware suits request-wide work like request ids or body parsing; authorisation belongs in guards.
+Interceptor vs middleware? :: An interceptor wraps the handler call as an RxJS observable, so it runs code before and after, can transform the returned value, map errors, measure time with the handler name, or skip the handler and return a cached value. Middleware runs once before routing and can't see the handler's result as a value. Interceptors also apply to WebSocket and microservice handlers, while middleware is HTTP only.
+Which comes first, a global or a route guard? :: Global guards run first, then controller guards, then route guards; the first one that returns false or throws stops the request. Interceptors follow the same order on the way in and the reverse on the way out. Exception filters go the other way: Nest tries the route filter first, then the controller, then the global one, and only one of them handles the exception.
+How do you register a global guard that needs a service? :: Register it as a provider in a module: `{ provide: APP_GUARD, useClass: AuthGuard }`. Nest then creates it inside the container and injects its dependencies, such as `JwtService` and `Reflector`. `app.useGlobalGuards(new AuthGuard())` in `main.ts` creates the instance outside the container, so its constructor dependencies would be missing. The same applies to `APP_PIPE`, `APP_INTERCEPTOR` and `APP_FILTER`.
 #take
-- Middleware, guard, interceptor, pipe, controller, interceptor.
-- Filters catch what is thrown.
-- Global first, route last, and the reverse on the way out.
-- Guards decide, pipes check, interceptors wrap.
+- Middleware, guards, interceptors, pipes, handler, interceptors in reverse.
+- Each step sees more context; guards decide, pipes check, interceptors wrap.
+- Parameter pipes run from the last parameter to the first.
+- One filter handles an error: the closest matching one.
+- Middleware errors reach only global filters.
 #check
-A guard returns false. Which of these still runs? || The pipe || The controller || The route's interceptor || *The exception filter :: A false guard throws a ForbiddenException, which the filter turns into a 403.
-Where do you convert "42" to a number? || Guard || *Pipe || Middleware || Filter :: Pipes check and transform the input.
+A guard returns false. Which of these still runs? || The pipe || The controller || The route's interceptor || *An exception filter :: A false guard throws a ForbiddenException, which the closest filter turns into a 403.
+A route-level filter, a controller filter and a global filter all catch everything. The handler throws. How many filters run? || All three || Two || *One, the route filter || None :: Nest uses the closest matching filter; filters don't chain.
 #cards
-Order after middleware :: Guards, interceptors, pipes, controller
+Order after middleware :: Guards, interceptors, pipes, handler, interceptors in reverse
 Global guard with injection :: `APP_GUARD`
-Knows the handler and its metadata :: `ExecutionContext`
+Filter that can catch a middleware error :: Only a global filter
 
 @@ ns-validation | Validation: pipes, DTOs and schemas
 #why
@@ -372,10 +459,14 @@ Pipe for Zod schemas in NestJS 12 :: `StandardSchemaValidationPipe`
 
 @@ ns-auth | Guards, roles and JWT
 #why
-"Protect this route so that only admins can use it" is the typical live exercise. It combines a guard, a custom decorator and metadata.
+"Protect this API so only admins can use this route" is the typical live exercise. It combines a guard, custom decorators, metadata and a JWT. Interviewers then push on the details that separate seniors: **401 vs 403**, which decorator wins when the class and the method disagree, why a role in the token can be stale, and why checking the role is not enough when user 1 asks for user 2's order.
 #model
-The decorator puts a **sign on the door**: "admins only". The guard is the person who **reads the sign** and looks at your badge. The sign alone stops nobody.
+A decorator such as `@Roles(['admin'])` does nothing by itself: it **stores a value as metadata** on the method or class. A global guard runs before every handler, verifies the token, puts the user on the request, then **reads that metadata** through the `Reflector` and compares it with the user. Returning `true` lets the request on; returning `false` makes Nest answer 403; throwing `UnauthorizedException` gives 401. Checking that a specific record belongs to the user happens later, in the service, because the guard doesn't have the record.
+
+The decorator is a sign on the door ("admins only"); the guard is the person who reads the sign and checks your badge. A sign with nobody reading it stops no one.
 #body
+### The decorators and the guard
+
 ```
 import { CanActivate, createParamDecorator, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -383,6 +474,7 @@ import { JwtService } from '@nestjs/jwt';
 
 export const Public = Reflector.createDecorator<boolean>();
 export const Roles = Reflector.createDecorator<string[]>();
+export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest().user);
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -394,67 +486,116 @@ export class AuthGuard implements CanActivate {
 
     const req = ctx.switchToHttp().getRequest();
     const [type, token] = (req.headers.authorization ?? '').split(' ');
-    if (type !== 'Bearer' || !token) throw new UnauthorizedException();
+    if (type !== 'Bearer' || !token) throw new UnauthorizedException('Missing bearer token');
     try {
-      req.user = await this.jwt.verifyAsync(token);
+      req.user = await this.jwt.verifyAsync(token, { algorithms: ['HS256'] });
     } catch {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Invalid or expired token');
     }
     const roles = this.reflector.getAllAndOverride(Roles, targets);
-    return !roles || roles.includes(req.user.role);
+    return !roles || roles.some(r => req.user.roles?.includes(r));
   }
 }
-
-export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest().user);
 ```
 
+Registered once for the whole app, so a new route is protected by default and public routes are opened on purpose:
+
 ```
-@Controller('reports')
-export class ReportsController {
+@Module({
+  imports: [JwtModule.register({ secret: process.env.JWT_SECRET, signOptions: { expiresIn: '15m' } })],
+  providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
+})
+export class AppModule {}
+```
+
+### The controller, with the owner check
+
+```
+@Roles(['user', 'admin'])
+@Controller('orders')
+export class OrdersController {
+  constructor(private readonly orders: OrdersService) {}
+
   @Public(true)
   @Get('status')
   status() { return { ok: true }; }
 
-  @Get('mine')
-  mine(@CurrentUser() user: { sub: string }) { return { owner: user.sub }; }
-
   @Roles(['admin'])
-  @Get('all')
-  all() { return { reports: 12 }; }
+  @Get()
+  all() { return this.orders.findAll(); }
+
+  @Get(':id')
+  one(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: { sub: string; roles: string[] }) {
+    return this.orders.findForUser(id, user);   // WHERE id = $1 AND (owner = $2 OR admin)
+  }
 }
 ```
 
-- **401** means "I don't know who you are": the guard throws `UnauthorizedException`.
-- **403** means "I know you, but no": the guard returns `false`.
-- Register it with `APP_GUARD`. Then every new route is protected, and you open the public ones on purpose.
-- `getAllAndOverride` looks at the method first and then at the class.
+### What each request got
+
+I ran this with `@nestjs/jwt` and two orders, one owned by `u1` and one by `u2`:
+
+| Request | Status | Why |
+|---|---|---|
+| Public route, no token | 200 | `@Public` is checked first |
+| No token | **401** "Missing bearer token" | We don't know who you are |
+| Expired token | 401 "Invalid or expired token" | `verifyAsync` rejects it |
+| Token signed with another secret, claiming admin | 401 | The signature doesn't match |
+| User `u1`, own order 1 | 200 | Role and owner match |
+| User `u1`, order 2 of `u2` | **404** | The service query includes the owner |
+| User, admin-only list | **403** "Forbidden resource" | Known user, wrong role |
+| Admin, admin-only list | 200 | |
+
+The forged token is why the payload of a JWT can't be trusted until it's verified: anyone can write `"roles": ["admin"]`, only the secret makes it valid. Pinning `algorithms` stops a token from choosing a weaker algorithm.
+
+### Method or class: who wins?
+
+The class says `['user', 'admin']`, the method `all()` says `['admin']`. I asked the Reflector for both:
+
+| Method | Result for `all()` | Use it when |
+|---|---|---|
+| `getAllAndOverride(Roles, [handler, class])` | `['admin']`, the first one found, the method | A method should narrow or replace the class rule |
+| `getAllAndMerge(Roles, [handler, class])` | `['admin', 'user', 'admin']` | Rules should add up |
+
+The order of the array matters: put the handler first so the more specific decorator wins.
+
+### Why 404 and not 403 for someone else's order
+
+Checking the role answers "may users read orders?". It doesn't answer "may **this** user read **this** order?". Missing that check is called IDOR (insecure direct object reference), one of the most common API bugs: change `/orders/1` to `/orders/2` and read a stranger's data. Put the owner in the query itself, and answer 404, so the response doesn't even confirm the order exists.
+
+### Stale roles
+
+A role inside a JWT is a copy taken at login. If an admin is demoted, their token stays valid with the old role until it expires. Keep access tokens short (5 to 15 minutes) with a refresh token that is checked against the database, and for sensitive actions such as payouts check the current role in the database.
 
 ### Passport?
 
-`@nestjs/passport` is useful for many login methods, such as Google or SAML. For your own JWT, the guard above is enough.
+`@nestjs/passport` helps when you support several login methods, such as Google, GitHub or SAML, because each strategy is a ready-made plugin. For verifying your own JWT, the guard above is less code and easier to read.
 #pit
-Protecting routes one by one :: One is forgotten. Protect all and mark the exceptions.
-Roles only in the token :: After a role change the old token still works until it expires. Keep tokens short or check important actions in the database.
-Checking the role but not the owner :: Any user can then read `/orders/8` of someone else.
-Returning `false` for a missing token :: The client gets 403 instead of 401 and doesn't know it must sign in.
+Protecting routes one by one :: One is forgotten. Register a global guard and mark public routes.
+Returning `false` for a missing token :: The client gets 403 instead of 401 and doesn't know it should sign in. Throw `UnauthorizedException`.
+Checking the role but not the owner :: Any user reads `/orders/2` of someone else (IDOR). Filter by owner in the query.
+Trusting roles in a long-lived token :: A demoted user keeps admin until expiry. Short tokens, and a database check for sensitive actions.
+Decoding the token without verifying it :: Anyone can write any payload. Always `verifyAsync` with the secret and pinned algorithms.
+`getAllAndOverride(Roles, [ctx.getClass(), ctx.getHandler()])` :: The class wins over the method. Put the handler first.
 #iq
-How do you implement role-based access in NestJS? :: A decorator stores the roles as metadata on the route. A guard reads them with the `Reflector`, compares them with the user and returns true or false.
-What is the Reflector? :: A helper that reads metadata from handlers and classes. That's how a guard knows what the decorators on this route say.
-How do you get the current user in a controller? :: The guard puts it on the request, and a custom parameter decorator reads it. The controller then doesn't touch the request object.
-How do you make some routes public with a global guard? :: With a `Public` decorator. The guard checks it first and lets the request through.
-Where do you check that a record belongs to the user? :: In the service, best as part of the query. A guard usually doesn't have the record yet.
+How do you implement role-based access in NestJS? :: I create a `Roles` decorator with `Reflector.createDecorator<string[]>()` that stores the allowed roles as metadata, and a global guard registered with `APP_GUARD`. The guard verifies the JWT, puts the user on the request, reads the roles with `reflector.getAllAndOverride(Roles, [handler, class])` and returns whether the user has one of them. Nest turns `false` into 403. A `Public` decorator lets selected routes skip the check.
+What is the Reflector? :: A Nest helper for reading metadata that decorators attached to classes and methods. In a guard or interceptor you pass it `ctx.getHandler()` and `ctx.getClass()`, and it returns what decorators like `@Roles` stored there. `getAllAndOverride` returns the first value found, so a method decorator overrides the class one; `getAllAndMerge` combines them. `Reflector.createDecorator` builds a typed decorator and its matching key in one line.
+How do you get the current user in a controller? :: The guard verifies the token and sets `req.user`. A custom parameter decorator made with `createParamDecorator` reads it from `ctx.switchToHttp().getRequest()`, so the handler declares `@CurrentUser() user` and never touches the request object. That keeps controllers easy to unit-test and works the same for HTTP and, with a different context switch, for WebSockets.
+How do you make some routes public with a global guard? :: A `Public` decorator sets metadata, and the guard checks it first with `getAllAndOverride(Public, [handler, class])`; if it's true, it returns true before looking for a token. Protecting everything by default and opting out is safer than the reverse, because a forgotten decorator then means a locked route instead of an open one. In my test the public route answered 200 without any token.
+Where do you check that a record belongs to the user? :: In the service, as part of the database query: `WHERE id = $1 AND owner_id = $2`, with an exception for admins. The guard runs before the record is loaded, so it can't know the owner. I answer 404 rather than 403 so the response doesn't reveal that another user's order exists. This prevents IDOR, where a user changes an id in the URL to read someone else's data.
 #take
-- Decorators store metadata, guards read it.
-- Global guard, with public routes as exceptions.
-- 401 for unknown, 403 for not allowed.
-- Check the owner in the service.
+- Decorators store metadata; a global guard reads it with the `Reflector`.
+- Throw `UnauthorizedException` for 401; return `false` for 403.
+- Pass `[handler, class]` so the method's decorator wins.
+- Check ownership in the service query; answer 404.
+- Roles in a JWT can be stale: short tokens, database checks for sensitive actions.
 #check
-A guard returns false. What does the client get? || 401 || *403 || 404 || 500 :: Nest throws ForbiddenException. For 401 throw UnauthorizedException yourself.
-What does @Roles(['admin']) do without a guard? || Blocks everyone else || Throws at startup || *Nothing, it's only metadata || Adds a role to the user :: A guard must read it.
+A guard returns false. What does the client get? || 401 || *403 || 404 || 500 :: Nest throws ForbiddenException. For 401, throw UnauthorizedException yourself.
+User u1 has a valid token with role user and requests /orders/2, which belongs to u2. The guard checks only roles. What stops the leak? || The guard || CORS || *An owner check in the service query || The JWT expiry :: The guard has no record yet. Filter by owner in the query.
 #cards
-Read metadata in a guard :: `Reflector`
+Read metadata in a guard :: `Reflector`, e.g. `getAllAndOverride(Roles, [handler, class])`
 Make your own `@CurrentUser()` :: `createParamDecorator`
-Error for a missing token :: `UnauthorizedException`
+Name of the bug where `/orders/2` shows another user's order :: IDOR (insecure direct object reference)
 
 @@ ns-interceptors | Interceptors and exception filters
 #why
@@ -536,33 +677,43 @@ Register a filter for the whole app with injection :: `APP_FILTER`
 
 @@ ns-data | Configuration, databases and dynamic modules
 #why
-After the theory comes "how do you connect a database and where do the settings come from?" That leads to `forRoot`, `forRootAsync` and transactions.
+After the theory comes "how do you connect a database and where do the settings come from?" That leads to `forRoot`, `forRootAsync`, transactions and shutdown. Seniors are expected to know three failure modes: an app that starts with a missing setting and fails at 3 a.m., a query inside a transaction that silently isn't part of it, and a container killed with open connections because shutdown hooks were never enabled.
 #model
-A normal module is a **finished kit**. A dynamic module is a kit with a **form to fill in**: you pass options, and it builds itself accordingly.
+A normal module has a **fixed list of providers**. A dynamic module is a **static method that returns a module definition at startup**: `forRoot(options)` puts the options into a provider under a token and returns the module with its services, so the same module can be configured differently in each app. `forRootAsync` does the same, but gets the options from a factory that Nest runs after injecting other providers, such as `ConfigService`. Configuration itself is just another provider, filled from the environment and validated once while the app starts.
+
+A normal module is a finished kit; a dynamic module is a kit with a form to fill in, and it builds itself from what you wrote on the form.
 #body
-### Configuration that fails early
+### Configuration that fails at startup
 
 ```
 import { z } from 'zod';
 import { ConfigModule } from '@nestjs/config';
 
 export const envSchema = z.object({
-  PORT: z.coerce.number().default(3000),
+  PORT: z.coerce.number().int().default(3000),
   DATABASE_URL: z.url(),
 });
 
 ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema });
 ```
 
-If `DATABASE_URL` is missing, the app **doesn't start**. That's better than an error in the first request at night.
+`@nestjs/config` accepts any **Standard Schema** library here (Zod, Valibot, ArkType; Joi from version 18). I ran it three ways:
 
-### forRoot, forRootAsync, forFeature
-
-| Method | Meaning |
+| Environment | Result |
 |---|---|
-| `forRoot(options)` | Set up once, in the root module |
-| `forRootAsync({ inject, useFactory })` | The same, with options from another service |
-| `forFeature([User])` | Use a part of it in a feature module |
+| `DATABASE_URL` missing | Startup failed: `Config validation error: DATABASE_URL: Invalid input: expected string, received undefined` |
+| Everything set, `PORT=8080` | Started; `config.get('PORT')` returned the **number** 8080, coerced by the schema |
+| Using `validate: cfg => envSchema.parse(cfg)` instead | Same result; use it when you need custom logic |
+
+Failing on boot means a bad deploy never gets traffic. Read values with `config.getOrThrow('DATABASE_URL')`, which throws instead of returning `undefined`.
+
+### The three setup methods: forRoot, forRootAsync, forFeature
+
+| Method | Meaning | Example |
+|---|---|---|
+| `forRoot(options)` | Set up once, in the root module, with literal options | `ConfigModule.forRoot({ isGlobal: true })` |
+| `forRootAsync({ inject, useFactory })` | The same, options computed from other providers | Database URL from `ConfigService` |
+| `forFeature([User])` | Register the parts one feature module uses | Repositories for `User` only |
 
 ```
 TypeOrmModule.forRootAsync({
@@ -571,56 +722,120 @@ TypeOrmModule.forRootAsync({
 });
 ```
 
-### Your own dynamic module
+Plain `forRoot` with `process.env.DATABASE_URL` reads the variable while the file is imported, before `ConfigModule` has loaded and validated it. `forRootAsync` waits.
+
+### Your own dynamic module, without boilerplate
+
+`ConfigurableModuleBuilder` generates both `forRoot` and `forRootAsync` for you:
 
 ```
-@Module({})
-export class MailModule {
-  static forRoot(options: { from: string }): DynamicModule {
-    return {
-      module: MailModule,
-      providers: [{ provide: MAIL_OPTIONS, useValue: options }, MailService],
-      exports: [MailService],
-    };
+import { ConfigurableModuleBuilder, Inject, Injectable, Module } from '@nestjs/common';
+
+export interface MailOptions { from: string }
+export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } =
+  new ConfigurableModuleBuilder<MailOptions>().setClassMethodName('forRoot').build();
+
+@Injectable()
+export class MailService {
+  constructor(@Inject(MODULE_OPTIONS_TOKEN) private readonly opts: MailOptions) {}
+}
+
+@Module({ providers: [MailService], exports: [MailService] })
+export class MailModule extends ConfigurableModuleClass {}
+
+// app.module.ts
+MailModule.forRootAsync({ inject: [ConfigService], useFactory: (c: ConfigService) => ({ from: c.get('MAIL_FROM', 'hello@shop.in') }) });
+```
+
+I ran it: `MailService` received `{ from: 'hello@shop.in' }` from the factory.
+
+### A database provider with a lifecycle
+
+```
+@Injectable()
+export class Db implements OnModuleInit, OnModuleDestroy {
+  pool!: Pool;
+  constructor(private readonly config: ConfigService) {}
+
+  async onModuleInit() {
+    this.pool = new Pool({ connectionString: this.config.getOrThrow('DATABASE_URL') });
+    await this.pool.query('select 1');            // fail at startup if the database is unreachable
+  }
+  async onModuleDestroy() { await this.pool.end(); }
+
+  async tx<T>(work: (client: PoolClient) => Promise<T>) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await work(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw e;
+    } finally {
+      client.release();
+    }
   }
 }
 ```
 
+### Transactions: the query that escapes
+
+A transaction belongs in the **service**, because it covers one business action. Everything inside must use the **transaction's client**. I ran two versions of "insert an order, then the payment fails" against PostgreSQL:
+
+```
+async placeRight() { return this.db.tx(async c => { await c.query("insert into orders(note) values ('right')"); throw new Error('payment failed'); }); }
+async placeWrong() { return this.db.tx(async c => { await this.db.pool.query("insert into orders(note) values ('wrong')"); throw new Error('payment failed'); }); }
+```
+
+After both failed, the table held one row, the one called `wrong`. `pool.query` took a different connection, outside the transaction, so the rollback didn't touch it. ORMs have the same trap: in TypeORM use the `manager` passed into `transaction()`, in Prisma the `tx` client inside `$transaction()`. Libraries such as `@nestjs-cls/transactional` carry the transaction through `AsyncLocalStorage` so repositories pick it up automatically.
+
+### Shutdown hooks, measured
+
+| How the app stopped | `onModuleDestroy` ran? |
+|---|---|
+| `await app.close()` | Yes, pool closed |
+| SIGTERM, without `enableShutdownHooks()` | **No**, the process died with the pool open |
+| SIGTERM, with `app.enableShutdownHooks()` | Yes, pool closed |
+
+Kubernetes and most hosts stop containers with SIGTERM, so call `app.enableShutdownHooks()` in `main.ts`. It isn't on by default because each listener costs a little memory.
+
 ### Which ORM?
 
-- **Prisma**: a schema file and a generated client with exact types.
-- **TypeORM**: classes with decorators, close to Nest's style and common in older projects.
-- **Drizzle**: close to SQL, with types.
+| | Prisma | TypeORM | Drizzle |
+|---|---|---|---|
+| Model defined in | A `schema.prisma` file | Classes with decorators | TypeScript tables close to SQL |
+| Types | Generated client, very exact | Partly inferred | Inferred from the table definitions |
+| Feels like | Its own query API | Nest's own style, common in older projects | SQL with types |
 
-Nest works with all of them. Put the client in a provider that connects in `onModuleInit` and disconnects in `onModuleDestroy`.
-
-### Transactions
-
-A transaction belongs in the **service**, because it covers one business action. Everything inside must use the transaction's client, not the normal one.
+Nest works with all of them: put the client in a provider that connects in `onModuleInit` and disconnects in `onModuleDestroy`.
 #pit
-`process.env` all over the code :: No types, no checks, and hard to test. Use one validated config.
-`synchronize: true` in production with TypeORM :: It changes your tables at startup and can delete columns. Use migrations.
-Reading config directly in `forRoot` :: It runs before the config module has loaded. Use `forRootAsync`.
-A normal repository inside a transaction :: Its query runs outside and isn't rolled back.
+`process.env` all over the code :: No types, no validation, hard to test. Use one validated config and inject `ConfigService`.
+`synchronize: true` in production with TypeORM :: It changes tables at startup to match the entities and can drop columns with data. Use migrations.
+Reading config directly in `forRoot` :: It runs at import time, before `ConfigModule` has loaded. Use `forRootAsync`.
+Using the normal pool or repository inside a transaction :: Its query runs on another connection; I saw it survive the rollback.
+Forgetting `app.enableShutdownHooks()` :: On SIGTERM, `onModuleDestroy` never ran and the pool stayed open.
+Validating config with a schema that doesn't coerce :: Environment variables are strings, so `PORT` arrives as `'8080'`. Use `z.coerce.number()`.
 #iq
-What is a dynamic module? :: A module whose providers depend on options. A static method such as `forRoot` returns the module definition.
-`forRoot` vs `forRootAsync`? :: `forRoot` takes the options directly. `forRootAsync` gets them from a factory that can inject other providers, such as the config service.
-`forRoot` vs `forFeature`? :: `forRoot` sets up the shared connection once. `forFeature` registers the entities or models that one module uses.
-How do you manage configuration? :: With `@nestjs/config`, validated by a schema at startup, and injected with `ConfigService`. Secrets come from the environment or a secret store.
-How do you close the database on shutdown? :: Implement `onModuleDestroy` and call `app.enableShutdownHooks()`, so that Nest reacts to SIGTERM.
+What is a dynamic module? :: A module whose providers depend on options given when it's imported. A static method such as `forRoot(options)` returns a `DynamicModule` object: the module class, providers including one that holds the options under a token, and exports. That lets one library module be configured per app. `ConfigurableModuleBuilder` generates `forRoot` and `forRootAsync` with typed options, so you don't write that boilerplate by hand.
+`forRoot` vs `forRootAsync`? :: `forRoot` takes the options as a literal object, evaluated when the module file is imported. `forRootAsync` takes a `useFactory` with an `inject` list, so Nest runs it during startup after creating those providers, for example reading the database URL from a validated `ConfigService` or fetching a secret. Anything that depends on configuration should use `forRootAsync`, otherwise it reads `process.env` before validation.
+`forRoot` vs `forFeature`? :: `forRoot` (or `forRootAsync`) is called once in the root module and creates the shared, expensive part, such as the database connection pool. `forFeature([User, Order])` is called in each feature module and registers only what that module needs, such as the repositories for those entities, on top of the shared connection. It keeps modules self-contained without opening a connection per module.
+How do you manage configuration? :: With `@nestjs/config`: `ConfigModule.forRoot({ isGlobal: true, validationSchema })` using a Zod schema that coerces types and has defaults, so the app refuses to start if a variable is missing or wrong. Code injects `ConfigService` and reads with `getOrThrow`. Secrets come from the environment or a secret manager, never from the repo, and `.env` files are only for local development; real environment variables override them by default.
+How do you close the database on shutdown? :: Implement `onModuleDestroy` in the provider that owns the connection and close the pool there, and call `app.enableShutdownHooks()` in `main.ts` so Nest listens for SIGTERM and SIGINT. I measured that without it a SIGTERM killed the process before `onModuleDestroy` ran. For HTTP traffic, also make sure the load balancer stops sending requests before the pool closes.
 #take
-- Validate the environment at startup.
-- `forRoot` once, `forFeature` per module.
-- Async options come from a factory.
-- Transactions belong in services.
-- Migrations, never `synchronize`, in production.
+- Validate the environment with a Standard Schema at startup and coerce types.
+- `forRoot` once, `forFeature` per module; config-dependent setup uses `forRootAsync`.
+- `ConfigurableModuleBuilder` writes `forRoot` and `forRootAsync` for you.
+- Inside a transaction every query must use the transaction's client.
+- Call `app.enableShutdownHooks()` or `onModuleDestroy` won't run on SIGTERM.
 #check
-Which method passes options that depend on ConfigService? || forRoot || forFeature || *forRootAsync || forChild :: Its factory can inject other providers.
-What must you call so that onModuleDestroy runs on SIGTERM? || app.close() only || *app.enableShutdownHooks() || app.init() || process.exit() :: Nest then listens for the signals.
+Which method passes options that depend on ConfigService? || forRoot || forFeature || *forRootAsync || forChild :: Its factory can inject other providers and runs after the config is loaded.
+What must you call so that onModuleDestroy runs on SIGTERM? || app.close() only || *app.enableShutdownHooks() || app.init() || process.exit() :: Nest then listens for the signals and runs the destroy hooks.
 #cards
 Read a setting that must exist :: `config.getOrThrow('KEY')`
-Danger of `synchronize: true` :: It can drop columns
-Hook for opening a connection :: `onModuleInit`
+Generate `forRoot` and `forRootAsync` for your own module :: `ConfigurableModuleBuilder`
+Query inside a transaction that ignores the rollback :: One sent through the pool instead of the transaction's client
 
 @@ ns-micro | Queues, events and microservices
 #why

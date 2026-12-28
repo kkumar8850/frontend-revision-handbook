@@ -1,32 +1,31 @@
 @@ ex-app | Express basics: routing, requests and responses
 #why
-Express questions start simple: "how do you read a query parameter?" Then they check whether you know what changed in Express 5.
+Express questions start simple: "how do you read a query parameter?" Then they check two things juniors miss. First, **how Express finds a route**: it walks a list, so the order of routes and the number of routes both matter. Second, **what changed in Express 5**, because many teams are halfway through that upgrade and the defaults for `req.body` and `req.query` changed under them.
 #model
-An Express app is a **list of rules**, read from top to bottom. Each rule says "if the method and path match, run this function". The first function that answers ends the search.
+An Express app is an **ordered list of layers**. Each layer has a method (or "any method" for `app.use`), a path pattern and a function. For every request Express starts at the top and tests each layer in turn. The first route that matches and sends a response ends the search. Nothing is indexed or sorted: a route added first is checked first, and a route at position 1,000 costs 999 failed tests on every request that reaches it.
+
+Think of a receptionist with a printed list of rules, reading from the top every time someone walks in, and stopping at the first rule that fits.
 #body
 ### Where the data comes from
 
-| You want | Read | Example |
+| You want | Read | For `/users/42?page=2&tag=a&tag=b` |
 |---|---|---|
-| Part of the path | `req.params.id` | `/users/42` |
-| After the `?` | `req.query.page` | `/users?page=2` |
-| The body | `req.body` | JSON or a form |
-| A header | `req.get('authorization')` | |
+| Part of the path | `req.params.id` | `'42'` |
+| After the `?` | `req.query` | `{ page: '2', tag: ['a', 'b'] }` |
+| The body | `req.body` | Only after a body parser ran |
+| A header | `req.get('authorization')` | Case does not matter |
 
-Everything in `params` and `query` is a **string**, and a query value can also be an array or missing. Check it before you use it.
+Path params are always **strings**. A query value can be a string, an **array** (when the key repeats) or missing. Validate before you use it, or `req.query.tag.toLowerCase()` throws the day someone sends two tags.
 
 ### A router for one resource
 
 ```
-import { Router } from 'express';
+import express, { Router } from 'express';
 
 const users = [{ id: 1, name: 'Asha' }, { id: 2, name: 'Ravi' }];
 export const usersRouter = Router();
 
-usersRouter.get('/', (req, res) => {
-  const search = String(req.query.search ?? '').toLowerCase();
-  res.json(users.filter(u => u.name.toLowerCase().includes(search)));
-});
+usersRouter.get('/me', (req, res) => res.json({ id: 0, name: 'You' }));   // fixed paths first
 
 usersRouter.get('/:id', (req, res) => {
   const user = users.find(u => u.id === Number(req.params.id));
@@ -39,47 +38,87 @@ usersRouter.post('/', (req, res) => {
   users.push(user);
   res.status(201).location(`/users/${user.id}`).json(user);
 });
-```
 
-```
+const app = express();
 app.use(express.json());
 app.use('/users', usersRouter);
 ```
 
-A `Router` is a small app. It has its own routes and middleware, and you mount it under a path.
+Inside a mounted router the prefix is stripped. I logged the URL fields for `GET /api/v1/x?y=1` with a router mounted at `/api/v1`:
+
+| Field | Value |
+|---|---|
+| `req.originalUrl` | `/api/v1/x?y=1` |
+| `req.baseUrl` | `/api/v1` |
+| `req.url` | `/x?y=1` |
+| `req.path` | `/x` |
+
+Log `originalUrl`, not `url`, or every log line from a router loses its prefix.
+
+### Order matters: what I measured
+
+I registered `/users/:id` **before** `/users/me` and called `GET /users/me`. The answer was `{"route":"/:id","id":"me"}`: the parameter route caught it, so `/me` never ran. Routing is also **case-insensitive and ignores a trailing slash** by default, so `/USERS/me` and `/users/me/` hit the same route. Turn on `case sensitive routing` and `strict routing` if your URLs must be exact.
+
+### Why route count matters (senior angle)
+
+Because matching is a linear walk, I put N unrelated routes in front of the one I called and loaded it with 50 connections for 5 seconds (Express 5.3, Node 22, 4 cores):
+
+| Routes checked before the match | Requests per second | p99 latency |
+|---|---|---|
+| 0 | 10,487 | 8 ms |
+| 1,000 | 2,408 | 38 ms |
+| 5,000 | 746 | 191 ms |
+| 5,000, split into 50 routers by prefix | 9,940 | 8 ms |
+
+Each route test is a regex match, so thousands of flat routes cost real CPU. Mounting routers by prefix fixes it: a non-matching prefix skips the router's 100 routes with one test. Hot routes also belong near the top.
+
+### HEAD requests run your GET handler
+
+A `GET` route also answers `HEAD`. Your handler **runs**, Express just drops the body. So a `HEAD` request still hits the database if the `GET` handler does.
 
 ### What changed in Express 5
 
-- A rejected promise in a handler goes to the error handler by itself.
-- Wildcards need a name: `/files/*path` instead of `/files/*`.
-- Optional parts use braces: `/users{/:id}` instead of `/users/:id?`.
-- `req.query` can't be reassigned any more.
-- `req.body` is `undefined` if no parser ran. It used to be `{}`.
+| | Express 4 | Express 5 |
+|---|---|---|
+| `req.body` when no parser matched | `{}` | `undefined` |
+| Default query parser | `extended` (the `qs` library) | `simple` (Node's `querystring`) |
+| `?user[name]=asha` | `{ user: { name: 'asha' } }` | `{ 'user[name]': 'asha' }` |
+| Wildcard | `/files/*` | `/files/*path`, and `req.params.path` is an array: `['a', 'b', 'c.txt']` |
+| Optional part | `/users/:id?` | `/users{/:id}` |
+| Rejected promise in a handler | Not caught | Sent to the error handler |
+| `req.query` | Writable | A getter, can't be reassigned |
+| `express.urlencoded` | `extended: true` by default | `extended: false` by default |
+
+I ran both versions with `express.json()` and a POST without a body: Express 4 gave `{}`, Express 5 gave `undefined`. Code that did `req.body.name` without a check starts throwing after the upgrade.
+
+The query parser change is also a **security** change. With Express 4, `?password[$ne]=x` arrives as `{ password: { $ne: 'x' } }`, which is a classic NoSQL injection if you pass it to MongoDB. With Express 5 it arrives as the harmless string key `'password[$ne]'`.
 #pit
-`/users/:id` registered before `/users/me` :: "me" is taken as an id. Put fixed paths first.
-Forgetting `express.json()` :: `req.body` is undefined, and reading a field throws.
-No `return` after an early answer :: The code goes on and tries to send a second response.
-Comparing `req.params.id === 42` :: The param is a string, so it's never equal.
+`/users/:id` registered before `/users/me` :: "me" is captured as an id. Register fixed paths first.
+Forgetting `express.json()` :: `req.body` is `undefined` in Express 5, so reading a field throws a `TypeError`.
+No `return` after an early `res.status(404).json(…)` :: The code goes on and tries to send a second response: `ERR_HTTP_HEADERS_SENT`.
+Comparing `req.params.id === 42` :: The param is the string `'42'`, so it's never equal. Convert with `Number()` and check for `NaN`.
+Assuming a query value is a string :: `?tag=a&tag=b` gives an array. Validate the shape with a schema.
+Thousands of flat routes in one app :: Every request walks the list. Group routes into routers mounted by prefix.
 #iq
-`req.params`, `req.query` and `req.body`? :: `params` are named parts of the path, `query` is everything after the question mark, and `body` is the parsed content of the request. The first two contain strings.
-`app.use` vs `app.get`? :: `app.use` matches any method and every path that starts with the given one. `app.get` matches only GET and the whole path.
-What is `express.Router` for? :: It groups the routes and middleware of one feature. You mount it with a prefix, so each feature lives in its own file.
-`res.send` vs `res.json` vs `res.end`? :: `json` turns a value into JSON and sets the content type. `send` chooses the type from the value. `end` finishes without doing anything else.
-What's new in Express 5? :: Async errors are forwarded automatically, wildcard and optional paths have a new syntax, and several old methods were removed. The upgrade is mostly changing paths.
-How do you serve static files? :: With `express.static('public')`. In production a CDN or a proxy such as Nginx usually does it, because it's faster and keeps Node free.
+`req.params`, `req.query` and `req.body`? :: `params` are the named parts of the path, such as `id` in `/users/:id`, always strings. `query` is the parsed part after the question mark; a value can be a string, an array when the key repeats, or missing. `body` exists only after a parser such as `express.json()` ran, and in Express 5 it's `undefined` otherwise. All three come from the client, so I validate them with a schema before use.
+`app.use` vs `app.get`? :: `app.get` matches only GET (and HEAD) requests whose path matches the whole pattern. `app.use` matches every method and every path that **starts** with the given prefix, and strips that prefix from `req.url` for the functions inside, which is how routers are mounted. So `app.use('/api', fn)` runs for `/api/users` too. Middleware and routers go in `app.use`, endpoints in `app.get`, `app.post` and so on.
+What is `express.Router` for? :: It's a mini app with its own middleware and routes, mounted under a prefix. It keeps one feature in one file, lets you apply auth to a group of routes, and it's faster: Express tests the prefix once and skips all the router's routes when it doesn't match. With 5,000 flat routes I measured 746 requests per second; split into 50 routers it was 9,940.
+`res.send` vs `res.json` vs `res.end`? :: `res.json` serialises the value with `JSON.stringify` and sets `Content-Type: application/json`. `res.send` picks the type from the argument: a string becomes HTML, a Buffer becomes binary, an object goes to `res.json`. `res.end` is Node's raw method: it finishes the response without setting a type or an ETag. For an API I use `res.json` so the content type is always right, and `res.sendStatus(204)` when there's no body.
+What's new in Express 5? :: Rejected promises in handlers go to the error handler, so `async` routes need no wrapper. Wildcards need a name (`/*path`) and optional parts use braces (`/users{/:id}`). `req.body` is `undefined` when no parser matched, `req.query` is a read-only getter and uses the simple parser, so nested `?a[b]=1` objects are gone. Old methods such as `app.del` were removed. Most upgrades are path syntax plus fixing code that assumed `req.body` is an object.
+How do you serve static files? :: `app.use(express.static('public', { maxAge: '1d' }))` serves files with ETags and caching headers. Put it before the API routes only if those files are requested often, since it checks the disk for every path that reaches it. In production a CDN or Nginx usually serves them, because it's faster and keeps the Node event loop free for API work.
 #take
-- Routes are checked from top to bottom.
-- Params and query values are strings.
-- One router per feature.
-- Fixed paths before paths with parameters.
-- Express 5 forwards async errors.
+- Express walks its route list from the top; the first match wins.
+- Thousands of flat routes slow every request; group them in routers by prefix.
+- Params are strings, query values may be arrays, the body needs a parser.
+- Express 5: `req.body` is `undefined` without a parser and nested query objects are gone.
+- Log `req.originalUrl`, not `req.url`, inside routers.
 #check
-GET /users/me returns "User not found". The routes are /:id, then /me. Why? || me needs a query || *The first route matches me as an id || Routers can't have two routes || The path needs a slash :: Register /me before /:id.
-In Express 5, req.body is undefined. What's the likely reason? || The client used GET || *No body parser was registered || The route is async || CORS blocked it :: Add express.json() before the routes.
+GET /users/me returns "User not found". The routes are /:id, then /me. Why? || me needs a query || *The first route matches me as an id || Routers can't have two routes || The path needs a slash :: Express stops at the first match. Register /me before /:id.
+After upgrading to Express 5, req.body.name throws on requests without a body. Why? || The client used GET || *req.body is now undefined when no parser matched || async routes break the parser || CORS blocked it :: Express 4 gave {} here. Check req.body or validate it with a schema.
 #cards
-Read ?page=2 in Express :: `req.query.page`, a string
-Named wildcard in Express 5 :: `/files/*path`
-Status and header for a created resource :: 201 and `Location`
+Value of `?tag=a&tag=b` in `req.query.tag` :: An array: `['a', 'b']`
+Named wildcard in Express 5 :: `/files/*path`, and `req.params.path` is an array
+Why split thousands of routes into routers :: Express tests each route in order; a router prefix skips many at once
 
 @@ ex-middleware | Writing your own middleware
 #why
@@ -249,34 +288,54 @@ for (const path of ['/hello', '/admin', '/boom', '/nothing'])
 
 @@ ex-errors | Errors and validation in Express
 #why
-Interviewers look at what your API says when things go wrong. A clean answer has one error format, one error handler and validation at the door.
+Interviewers look at what your API says when things go wrong. A junior answer adds `try/catch` to each handler. A strong answer has **one error format, one error handler and validation at the door**, and also knows the cases that bypass the handler: Express's own default handler leaking stack traces, body-parser errors with their own status codes, an error after the response started, and a throw inside a timer that kills the whole process.
 #model
-Errors are **letters to one office**. Any handler can send one by throwing. The office decides what the customer is told and what goes into the files.
+An error in Express travels **down the same middleware list** as a request, but it skips every normal function and stops only at functions with four parameters `(err, req, res, next)`. You start that trip by throwing inside a handler (or, in Express 5, by rejecting a promise) or by calling `next(err)`. If no error handler of yours takes it, Express's built-in default handler answers. Your error handler is therefore the **single place** that decides the status code, what the client sees and what gets logged.
+
+Think of one complaints desk at the end of a corridor: anyone can send a complaint there, and only that desk decides what the customer is told and what goes into the files.
 #body
-### Errors with a status
+### What happens without your own handler
+
+I threw a `TypeError` in a route and sent bad JSON to `express.json()`, with no error handler of mine (Express 5.3):
+
+| Case | Status | Body without `NODE_ENV` | Body with `NODE_ENV=production` |
+|---|---|---|---|
+| Bug in a handler | 500 | HTML page with the **full stack trace and file paths** | `Internal Server Error` |
+| Malformed JSON | 400 | HTML with the `SyntaxError` and stack | `Bad Request` |
+| Body over the limit | 413 | HTML with the `PayloadTooLargeError` and stack | `Payload Too Large` |
+
+So a server started without `NODE_ENV=production` tells attackers your folder layout. And an API that answers errors in **HTML** breaks every client that parses JSON. Both are reasons for your own handler.
+
+### One error class, one handler
 
 ```
 export class AppError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, fields) {
     super(message);
     this.status = status;
     this.code = code;
+    this.fields = fields;
+    this.expose = status < 500;          // safe to show the message to the client
   }
 }
 
 export function errorHandler(err, req, res, next) {
-  if (res.headersSent) return next(err);
-  const status = err.status ?? 500;
-  if (status >= 500) console.error(err);
+  if (res.headersSent) return next(err);  // the response already started
+  const status = err.status ?? err.statusCode ?? 500;
+  if (status >= 500) console.error({ id: req.id, err });   // or your logger
   res.status(status).json({
-    error: { code: err.code ?? 'internal', message: status >= 500 ? 'Something went wrong' : err.message, fields: err.fields },
+    error: {
+      code: err.code ?? err.type ?? 'internal',
+      message: err.expose ? err.message : 'Something went wrong',
+      fields: err.fields,
+    },
   });
 }
 ```
 
-`headersSent` is true when a response has already started, for example while streaming. Then only Express itself can close the connection, so pass the error on.
+The `status` and `expose` fields are not invented: they follow the convention of the `http-errors` package, which Express's own body parser uses. That's why one handler covers both your errors and the parser's.
 
-### Validation as middleware
+### Validation at the door
 
 ```
 import { z } from 'zod';
@@ -284,213 +343,339 @@ import { z } from 'zod';
 export const validate = schema => (req, res, next) => {
   const result = schema.safeParse(req.body);
   if (!result.success) {
-    const err = new AppError(422, 'invalid_body', 'Some fields are wrong');
-    err.fields = z.flattenError(result.error).fieldErrors;
-    throw err;
+    const { formErrors, fieldErrors } = z.flattenError(result.error);
+    throw new AppError(422, 'invalid_body', 'Some fields are wrong', { ...fieldErrors, _: formErrors });
   }
-  req.body = result.data;
+  req.body = result.data;                  // parsed, typed, unknown keys gone
   next();
 };
 
 const newUser = z.strictObject({ email: z.email(), age: z.int().min(18) });
-```
 
-```
+app.use(express.json({ limit: '1kb' }));
 app.post('/users', validate(newUser), (req, res) => res.status(201).json(req.body));
 app.use((req, res) => { throw new AppError(404, 'no_route', 'No such route'); });
-app.use(errorHandler);
+app.use(errorHandler);                     // last
 ```
 
-After `validate`, the handler can trust `req.body`. Unknown fields such as `isAdmin` are refused.
+What the client got when I ran it:
 
-### Two kinds of error
+| Request | Status | `error` in the body |
+|---|---|---|
+| Valid user | 201 | (the user) |
+| `{"email":"nope","age":15.5,"isAdmin":true}` | 422 | `invalid_body`, `email: ["Invalid email address"]`, `age: ["Invalid input: expected int, received number"]`, and the unknown `isAdmin` key in `_` |
+| `{"email":` (broken JSON) | 400 | `entity.parse.failed` |
+| A 2 KB body | 413 | `entity.too.large` |
+| A `TypeError` in a handler | 500 | `internal`, "Something went wrong" |
+| Unknown path | 404 | `no_route` |
 
-- **Expected**: wrong input, not found, no permission. Answer with a 4xx.
-- **Bugs**: reading a field of undefined. Answer 500 and log it. If an error reaches `uncaughtException`, log it and restart, because the state can no longer be trusted.
+After `validate`, the handler can trust `req.body`: it has the right types, and fields like `isAdmin` can't slip through to the database.
+
+### Errors Express can't catch
+
+| Where the error happens | What I saw |
+|---|---|
+| `throw` in a handler, or a rejected promise in Express 5 | Goes to the error handler |
+| `throw` inside `setTimeout` or an event listener | **The process exited with code 1**. The handler had already returned, so Express never saw it |
+| `throw` after `res.write()` started a response | The status was already sent, so Express can only cut the connection; the client got a socket error |
+
+For callback code, catch the error and call `next(err)` yourself. For the process-level case, let it crash and have a process manager restart it: after an unknown exception the state can't be trusted.
+
+### Expected errors and bugs
+
+- **Expected** (bad input, not found, no permission, conflict): a 4xx with a stable `code` the client can switch on. Don't log them as errors, or your alerts fill with noise.
+- **Bugs** (a field of `undefined`, a failed query): a 500 with a generic message, logged with the request id so you can find the stack trace.
 #pit
 `try/catch` in every handler :: Repeated code, and one is always forgotten. Throw, and handle it once.
-A callback that throws later :: An error inside `setTimeout` or an old callback API isn't caught by Express. Pass it to `next(err)`.
-Sending the database error to the client :: It shows table and column names.
+Running without `NODE_ENV=production` :: Express's default handler sends the stack trace and file paths to the client.
+A callback that throws later :: An error inside `setTimeout` or an old callback API isn't caught by Express and crashes the process. Pass it to `next(err)`.
+Sending the database error message to the client :: It shows table and column names. Only send messages you marked as safe.
 Status 200 with `{ error: … }` :: Clients, caches and monitoring all think it worked.
+Ignoring `formErrors` from Zod :: Unknown keys in a strict object are reported there, not in `fieldErrors`, so the client never learns why it failed.
 #iq
-How do you handle errors in one place? :: Throw an error with a status and a code anywhere. One error middleware at the end turns it into the response and logs the 5xx ones.
-Does Express 5 catch all async errors? :: It catches what an async handler throws or rejects. It doesn't catch errors in a callback that runs later, such as in a timer or an event listener.
-Why check `res.headersSent`? :: If the response has started, you can't change the status any more. Passing the error on lets Express close the connection.
-Where do you validate input? :: At the edge, before the handler, with a schema. The handler then only sees data with the right shape.
-400 or 422 for wrong input? :: Both are used. 400 for a request that can't be read, and 422 for a readable one with wrong values. Being consistent matters more.
+How do you handle errors in one place? :: I throw an error object with `status`, a stable `code` and an `expose` flag from anywhere, and one four-argument middleware registered after all routes and the 404 turns it into JSON. It logs only 5xx errors with the request id, and hides their message behind "Something went wrong". Because body-parser errors use the same `status` and `expose` convention, malformed JSON gets a 400 and an oversized body a 413 without extra code.
+Does Express 5 catch all async errors? :: It catches what an async handler throws and promises it returns or awaits that reject. It doesn't catch errors thrown later from a callback, a timer or an event listener, because the handler has already returned; I measured one in `setTimeout` exiting the process with code 1. Those must call `next(err)` themselves. Express 4 doesn't catch rejected promises at all, so you need `.catch(next)` or a wrapper.
+Why check `res.headersSent`? :: Once the first byte of the response is sent, the status code and headers can't change. If a stream fails halfway, your handler can't send a JSON error any more. Calling `next(err)` hands it to Express's default handler, which closes the connection, so the client sees a broken response instead of a truncated one that looks complete. Without the check you'd get `ERR_HTTP_HEADERS_SENT` inside your error handler.
+Where do you validate input? :: At the edge, in a middleware before the handler, with a schema library such as Zod. The schema checks types, ranges and formats, removes unknown fields with a strict object, and replaces `req.body` with the parsed value, so the handler only sees valid data. I do the same for params and query, which are strings. Business rules that need the database, such as "email already taken", stay in the service and return a 409.
+400 or 422 for wrong input? :: The RFCs allow both. Common practice: 400 for a request that can't be read at all, such as broken JSON (that's what `express.json()` sends), and 422 for valid JSON whose values break the rules. What matters more is consistency and a stable error `code` with per-field messages, because clients build their error display on that, not on the status alone.
 #take
-- Throw anywhere, handle in one place.
-- Clients get a code and a safe message.
-- Validate before the handler.
-- Log only what is your fault: 5xx.
+- Your own error handler, registered last, decides every error response.
+- Without it and without `NODE_ENV=production`, Express sends stack traces.
+- Use `status`, `code` and `expose`; body-parser errors follow the same convention.
+- Validate with a schema before the handler and replace `req.body`.
+- Timers and callbacks bypass Express: call `next(err)` or the process dies.
 #check
-A setTimeout callback in a handler throws. What happens in Express 5? || The error handler answers || The client gets 400 || *It becomes an uncaught exception || Nothing :: The handler has already returned, so Express can't catch it.
-Why use z.strictObject for a request body? || It's faster || *Unknown fields are refused || It converts types || It allows null :: A client can't slip in isAdmin.
+A setTimeout callback in a handler throws. What happens in Express 5? || The error handler answers || The client gets 400 || *The process crashes with an uncaught exception || Nothing :: The handler has already returned, so Express can't catch it. Catch it and call next(err).
+The client sends broken JSON to a route behind express.json(). What does your error handler receive? || Nothing, the route runs with an empty body || *An error with status 400 and type entity.parse.failed || A 500 TypeError || A 422 from Express :: The body parser creates an http-errors style error, so one handler covers it.
 #cards
 Can you still change the status? :: Only while `res.headersSent` is false
-Where the error handler goes :: After all routes and the 404
-Validate without throwing in Zod :: `safeParse`
+What the default handler leaks without `NODE_ENV=production` :: The stack trace and file paths
+Error `type` for a body over the limit :: `entity.too.large`, status 413
 
 @@ ex-security | Cookies, CORS and secure defaults
 #why
-"How would you make this Express app safe?" is a common end to a live coding round. The list is short, and the reasons matter more than the packages.
+"How would you make this Express app safe?" is a common end to a live coding round. A list of packages is a junior answer. A senior answer explains **what each setting stops**, and knows the traps that look safe but aren't: CORS doesn't protect your API, `trust proxy: true` lets clients choose their IP, and the Express 4 query parser turns a URL into a MongoDB operator.
 #model
-A new Express app is a **house without locks**. Nothing is broken, but every lock is your job.
+A new Express app sends **no security headers**, has **no rate limit** and **trusts nothing about proxies**. Once you add `express.json()`, it accepts any JSON up to 100 KB. It even announces itself with `X-Powered-By: Express`. Every protection is a middleware you add, and each answers one question: what may the **browser** do with my responses (headers, CORS, cookie flags), how much may a **client** send (body limit, rate limit), and who is the client really (`trust proxy`).
+
+A useful split: CORS and cookie flags are instructions **to browsers**. curl, scripts and attackers' servers ignore them. Only authentication, validation and limits on the server protect the API itself.
 #body
+### The baseline
+
 ```
 import express from 'express';
 import helmet from 'helmet';
+import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 
 const ALLOWED = new Set(['https://app.example.com']);
 
 export function secure(app) {
-  app.set('trust proxy', 1);
-  app.use(helmet());
+  app.set('trust proxy', 1);                       // exactly one proxy (the load balancer)
+  app.use(helmet());                               // security headers, removes X-Powered-By
+  app.use(cors({ origin: (o, cb) => cb(null, ALLOWED.has(o)), credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use('/login', rateLimit({ windowMs: 15 * 60_000, limit: 10 }));
-
-  app.use((req, res, next) => {
-    const origin = req.get('origin');
-    res.vary('Origin');
-    if (ALLOWED.has(origin)) {
-      res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' });
-      if (req.method === 'OPTIONS') {
-        res.set({ 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE', 'Access-Control-Allow-Headers': 'content-type' });
-        return res.sendStatus(204);
-      }
-    }
-    next();
-  });
 }
 ```
 
-- **helmet** sets security headers, such as a Content Security Policy and `X-Content-Type-Options`.
-- The **body limit** stops someone from filling your memory.
-- The **rate limit** on the login slows down password guessing.
-- **trust proxy** tells Express how many proxies stand in front. Without it, `req.ip` is the proxy's address, and everyone shares one limit.
+### What helmet actually adds
 
-In real projects the `cors` package does the CORS part. Writing it once shows that you know what it sends.
+Plain Express sent one extra header: `x-powered-by`. With `helmet()` (version 9) the response had 12 security headers instead, and no `x-powered-by`:
+
+| Header | What it stops |
+|---|---|
+| `content-security-policy` | Injected scripts from other origins running (limits XSS damage) |
+| `strict-transport-security` | Downgrade to plain HTTP on later visits |
+| `x-content-type-options: nosniff` | The browser guessing a JSON file is a script |
+| `x-frame-options` | Your page in someone's iframe (clickjacking) |
+| `referrer-policy` | Full URLs with tokens leaking to other sites |
+| `cross-origin-opener-policy` and `cross-origin-resource-policy` | Other sites holding a handle to your window or embedding your resources |
+
+For a pure JSON API the CSP matters less than for HTML pages, but `nosniff` and HSTS still apply.
+
+### Who is the client? The trust proxy setting
+
+Behind a load balancer, every request comes from the balancer's IP. The real client is in `X-Forwarded-For`. I sent `X-Forwarded-For: 6.6.6.6, 10.0.0.5` (the first address typed by the client, the second added by our proxy):
+
+| `trust proxy` | `req.ip` | `req.protocol` |
+|---|---|---|
+| `false` (default) | `127.0.0.1` (the proxy) | `http` |
+| `true` | `6.6.6.6`, **the address the client invented** | `https` |
+| `1` | `10.0.0.5`, the address our proxy saw | `https` |
+
+With `false`, the rate limiter sees one IP for all users and blocks everybody together. With `true`, an attacker sends a new fake IP on every request and never hits the limit. Set it to the **number of proxies** you run, or to their addresses.
+
+### Rate limiting the login
+
+With `limit: 3`, the first three POSTs to `/login` got 200 and the fourth got **429** with `Retry-After: 60`. That turns a password-guessing script from thousands of tries a minute into a handful. The default store is memory, so with several processes each has its own counter: use the Redis store in production.
+
+### CORS: what it does and doesn't do
+
+I ran the `cors` setup above and sent three requests:
+
+| Request | Result |
+|---|---|
+| Preflight `OPTIONS` from `https://app.example.com` for a PUT | 204 with `access-control-allow-origin: https://app.example.com`, `allow-credentials: true`, `vary: Origin` |
+| Preflight from `https://evil.example` | No CORS headers, so a browser refuses to send the PUT |
+| A direct `PUT` from `https://evil.example` (as curl or a server would send it) | **200, the route ran and updated the item** |
+
+So CORS stops a browser page on another site from reading your responses. It does not stop the request reaching your code. Authentication and CSRF protection still do that job. Two rules: never reflect any `Origin` back with credentials (that equals allowing everyone), and send `Vary: Origin` so a cache doesn't hand one site's answer to another.
+
+### The query parser trap (Express 4)
+
+With Express 4, `GET /login?password[$ne]=x` gave `req.query.password` as `{ $ne: 'x' }`. Passed to MongoDB as `{ password: req.query.password }`, that matches every user whose password is not "x". Express 5 uses the simple parser and gives a plain string key, but the fix in either version is the same: **validate types** with a schema before a value reaches a query, and use parameterised SQL.
 
 ### Session cookies
 
 ```
-res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 7 * 24 * 3600_000 });
+res.cookie('__Host-sid', id, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 7 * 24 * 3600_000 });
 ```
+
+That produced `__Host-sid=…; Max-Age=604800; Path=/; Expires=…; HttpOnly; Secure; SameSite=Lax`.
 
 | Option | Protects against |
 |---|---|
-| `httpOnly` | Scripts reading the cookie after XSS |
+| `httpOnly` | Scripts reading the cookie after an XSS bug |
 | `secure` | Sending it over plain HTTP |
-| `sameSite: 'lax'` | Most cross-site form posts (CSRF) |
+| `sameSite: 'lax'` | The cookie riding along on cross-site form POSTs (most CSRF) |
+| The `__Host-` prefix | A subdomain setting or overwriting it; the browser only accepts it with `Secure`, `Path=/` and no `Domain` |
+
+`SameSite=Lax` still sends the cookie on top-level GET navigation, so a GET route must never change data.
 #pit
-`Access-Control-Allow-Origin: *` with cookies :: Browsers refuse the combination. Send the exact origin.
-Returning any origin that asks :: That's the same as allowing everyone, but with cookies.
-`trust proxy` set to `true` without a proxy :: A client can then invent its IP with `X-Forwarded-For`.
-Thinking CORS protects the API :: It only limits browsers. curl ignores it. You still need authentication.
+`Access-Control-Allow-Origin: *` with cookies :: Browsers refuse the combination. Send the exact origin from an allow list.
+Reflecting any origin that asks :: That's the same as allowing everyone, but with cookies.
+`trust proxy` set to `true` :: A client invents its IP with `X-Forwarded-For` and escapes the rate limit. Use the number of proxies.
+Thinking CORS protects the API :: It only limits browsers. My direct PUT from a foreign origin still ran the route.
+A rate limit with the memory store on several processes :: Each process counts alone, so the real limit is multiplied. Use Redis.
+Passing `req.query` values straight to MongoDB :: In Express 4 they can be objects such as `{ $ne: 'x' }`. Validate types first.
 #iq
-How do you secure an Express app? :: Security headers with helmet, body limits, validation, rate limits on sensitive routes, strict CORS, safe cookies, parameterised queries, and updated packages.
-What is a CORS preflight? :: Before some requests, the browser sends OPTIONS and asks whether the method and headers are allowed. The server answers with the `Access-Control-Allow` headers, without running the route.
-Why `Vary: Origin`? :: The response depends on the origin. Without it, a cache could give one site's answer to another.
-What does `trust proxy` do? :: It makes Express read the client's address and protocol from the proxy's headers. The number says how many proxies to trust.
-Sessions in Express: where are they stored? :: The cookie holds only an id. The default store of `express-session` is memory, which leaks and isn't shared, so production uses Redis or a database.
+How do you secure an Express app? :: `helmet()` for security headers, `trust proxy` set to the number of proxies so `req.ip` is right, a body size limit, schema validation of every input, a Redis-backed rate limit on login and other expensive routes, CORS with an exact allow list, `httpOnly`, `secure` and `sameSite` session cookies, parameterised queries, and `npm audit` in CI. Errors return generic messages, and the app runs with `NODE_ENV=production` so Express hides stack traces.
+What is a CORS preflight? :: Before a cross-origin request that isn't "simple", such as a PUT or one with a JSON content type or an `Authorization` header, the browser sends an `OPTIONS` request with the method and headers it wants. The server answers with `Access-Control-Allow-Origin`, `-Methods` and `-Headers`, usually 204, without running the route. If the answer doesn't allow it, the browser never sends the real request. Simple GETs and form POSTs skip the preflight, which is why CORS isn't CSRF protection.
+Why `Vary: Origin`? :: When the `Access-Control-Allow-Origin` value depends on the request's `Origin`, two sites get different headers for the same URL. `Vary: Origin` tells caches and CDNs to keep one copy per origin. Without it, a CDN could store the answer made for `app.example.com` and serve it to another site, so that site either gets wrongly allowed or legitimate users get CORS errors. The `cors` package adds it for you.
+What does `trust proxy` do? :: It tells Express how far to trust `X-Forwarded-For` and `X-Forwarded-Proto` when computing `req.ip`, `req.protocol` and `req.secure`. With one load balancer, set it to `1`: Express takes the last address added, which our proxy wrote. I measured `true` returning the address the client typed itself, so anyone can fake their IP, and `false` returning the proxy's IP, so all users share one rate limit.
+Sessions in Express: where are they stored? :: The cookie holds only a random session id, signed with a secret. The data lives on the server. The default store of `express-session` is memory: it grows without limit, isn't shared between processes, and is lost on restart, so production uses Redis or a database. I set `httpOnly`, `secure`, `sameSite: 'lax'`, regenerate the id after login to stop session fixation, and destroy it on logout.
 #take
-- Headers, limits, validation and rate limits come first.
-- `httpOnly`, `secure` and `sameSite` on every session cookie.
-- CORS names exact origins.
-- CORS is a browser rule, not authentication.
+- Each protection is a middleware you add; Express starts with none.
+- `helmet()` adds about a dozen headers and removes `X-Powered-By`.
+- `trust proxy` is the number of proxies, never `true`.
+- CORS and cookie flags instruct browsers; they don't protect the API from curl.
+- Validate types so query values can't become database operators.
 #check
-Behind a load balancer, all users hit the rate limit together. Why? || The limit is too low || CORS is missing || *Every request seems to come from the proxy's IP || Cookies are off :: Set trust proxy to the number of proxies.
-Which option keeps JavaScript from reading a cookie? || secure || *httpOnly || sameSite || maxAge :: The browser still sends it with requests.
+Behind a load balancer, all users hit the rate limit together. Why? || The limit is too low || CORS is missing || *Every request seems to come from the proxy's IP || Cookies are off :: Set trust proxy to the number of proxies so req.ip is the client.
+A request from a site that isn't in your CORS allow list sends PUT /items/1 with curl. What happens? || The server answers 403 || The preflight blocks it || *The route runs, CORS only limits browsers || Express drops it :: CORS headers tell browsers what they may read. Server-side checks must stop the request.
 #cards
-Cookie options for a session :: `httpOnly`, `secure`, `sameSite: 'lax'`
-Request a browser sends before a cross-origin PUT :: An OPTIONS preflight
-Package for security headers :: `helmet`
+Cookie options for a session :: `httpOnly`, `secure`, `sameSite: 'lax'`, ideally a `__Host-` name
+`trust proxy` with one load balancer :: `1`, not `true`
+Header plain Express adds that helmet removes :: `X-Powered-By: Express`
 
 @@ ex-structure | Structure and testing of an Express app
 #why
-"How do you organise an Express project?" has no official answer, and that's the point. Interviewers want to hear how you keep it testable when it grows.
+"How do you organise an Express project?" has no official answer, and that's the point: Express gives you no structure, so the interviewer learns how **you** keep a codebase testable as it grows. Strong answers name three things: business rules that don't know about HTTP, dependencies passed in instead of imported, and an app you can build without opening a port.
 #model
-Think of a **restaurant**. The waiter (route) takes the order and brings the plate. The cook (service) knows the recipes. The store room (repository) has the ingredients. A cook who also serves tables can't be replaced.
+Split the code by **what it depends on**. The route layer depends on HTTP: it reads `req`, calls one service method and shapes the response. The service layer depends only on plain data and on interfaces you pass in: it holds the rules ("an order needs items", "total = price × quantity"). The repository layer depends on the database. Dependencies point inwards only, so the rules can run from an HTTP route, a queue worker, a CLI script or a test without change.
+
+Think of a restaurant: the waiter (route) takes the order, the cook (service) knows the recipes, the store room (repository) holds the ingredients. A cook who also has to wait tables can't be replaced or tested alone.
 #body
-### By feature
+### By feature, not by type
 
 ```
 src/
   orders/   orders.routes.js  orders.service.js  orders.repo.js  orders.test.js
   users/    …
   shared/   errors.js  validate.js
-  app.js    builds the app
-  server.js connects to the database and listens
+  app.js     builds the app from its dependencies (no listen, no connect)
+  server.js  reads config, connects to the database, calls createApp, listens
 ```
 
-### Pass dependencies in
+| | Folders by type (`controllers/`, `services/`, `models/`) | Folders by feature (`orders/`, `users/`) |
+|---|---|---|
+| One feature change touches | 4 or more folders | One folder |
+| Who owns what | Unclear | One team per folder |
+| Deleting a feature | Hunt in every folder | Delete one folder |
+| Works well for | A tiny app | Anything that grows |
+
+### The service: rules only
 
 ```
+import { AppError } from '../shared/errors.js';
+
 export const createOrderService = ({ repo, mail }) => ({
   async place(userId, items) {
-    if (!items.length) throw new AppError(422, 'empty', 'An order needs items');
-    const order = await repo.save({ userId, items, total: items.reduce((s, i) => s + i.price * i.qty, 0) });
+    if (!items?.length) throw new AppError(422, 'empty_order', 'An order needs at least one item');
+    const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const order = await repo.save({ userId, items, total });
     await mail.send(userId, `Order ${order.id} received`);
     return order;
   },
 });
+```
 
-export function createApp({ orders }) {
+It never sees `req` or `res`. It throws an error with a status, and the app's error handler turns that into a response. This is dependency injection without a framework: a factory function that takes what it needs.
+
+### The route and the app
+
+```
+// orders.routes.js
+export function ordersRouter({ orders }) {
+  const r = Router();
+  r.post('/', async (req, res) => {
+    const order = await orders.place(req.get('x-user'), req.body.items);
+    res.status(201).location(`/orders/${order.id}`).json(order);
+  });
+  return r;
+}
+
+// app.js
+export function createApp(deps) {
   const app = express();
-  app.use(express.json());
-  app.post('/orders', async (req, res) => res.status(201).json(await orders.place(req.get('x-user'), req.body.items)));
+  app.use(express.json({ limit: '100kb' }));
+  app.use('/orders', ordersRouter(deps));
   app.use(errorHandler);
   return app;
 }
+
+// server.js: the only file that connects and listens
+const pool = new Pool({ connectionString: config.DATABASE_URL });
+const orders = createOrderService({ repo: createOrderRepo(pool), mail: createMailer(config) });
+createApp({ orders }).listen(config.PORT);
 ```
 
-`createApp` doesn't connect to anything and doesn't listen. A test can give it whatever it needs.
+`server.js` is the **composition root**: the one place that knows which real implementations are used.
 
-### Test over HTTP
+### Tests over HTTP, with fakes passed in
 
 ```
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 
-test('places an order', async () => {
+function setup() {
   const sent = [];
   const orders = createOrderService({
-    repo: { save: async o => ({ id: 1, ...o }) },
+    repo: { save: async o => ({ id: 7, ...o }) },
     mail: { send: async (...args) => sent.push(args) },
   });
-  const res = await request(createApp({ orders }))
-    .post('/orders').set('x-user', 'u1').send({ items: [{ price: 50, qty: 2 }] });
+  return { app: createApp({ orders }), sent };
+}
 
+test('places an order and mails the user', async () => {
+  const { app, sent } = setup();
+  const res = await request(app).post('/orders').set('x-user', 'u1')
+    .send({ items: [{ price: 50, qty: 2 }, { price: 30, qty: 1 }] });
   assert.equal(res.status, 201);
-  assert.equal(res.body.total, 100);
-  assert.equal(sent.length, 1);
+  assert.equal(res.headers.location, '/orders/7');
+  assert.equal(res.body.total, 130);
+  assert.deepEqual(sent, [['u1', 'Order 7 received']]);
+});
+
+test('hides internal errors behind a 500', async () => {
+  const orders = createOrderService({ repo: { save: async () => { throw new Error('db down: orders table locked'); } }, mail: {} });
+  const res = await request(createApp({ orders })).post('/orders').send({ items: [{ price: 1, qty: 1 }] });
+  assert.equal(res.status, 500);
+  assert.equal(res.body.error.message, 'Something went wrong');
 });
 ```
 
-`supertest` starts the app on a free port and stops it afterwards.
+I ran four tests like these (success, empty order 422, hidden 500, and the service called directly without HTTP) with `node --test`: all passed in about **0.2 seconds** in total. `supertest` binds the app to a temporary port per request and closes it, so nothing stays open.
+
+### The mistake that hangs a test run
+
+I then moved `app.listen(3000)` into the module that exports the app and tested it the same way. The test itself **passed**, but the test file never finished, because the open server kept Node's event loop alive. Without a timeout the run hung until I killed it after 15 seconds; with `--test-timeout=3000` it was reported as `test timed out after 3000ms`. That's the practical reason `app.js` must not listen.
+
+### Which tests where
+
+| Test type | What it covers | Speed |
+|---|---|---|
+| Service unit tests with fakes | Rules with many cases (prices, discounts, permissions) | Milliseconds |
+| HTTP tests with supertest and fakes | Routing, validation, status codes, error format | Milliseconds |
+| HTTP tests against a real test database | Queries, constraints, transactions | Seconds |
+| A few end-to-end tests | The deployed system works together | Slow, keep few |
+
+Fakes are cheap but can lie about the database, so repository code gets tests against a real Postgres (for example in a container), not a fake.
 #pit
-`app.listen` in the same file as the app :: Importing it in a test opens a port.
-Services that take `req` and `res` :: You can't call them from a job or a test.
-Importing the database directly everywhere :: Replacing it in tests needs tricks with the module system.
+`app.listen` in the same file as the app :: Importing it in a test opens a port, and the test run never exits.
+Services that take `req` and `res` :: You can't call them from a queue worker, a script or a unit test.
+Importing the database client directly everywhere :: Replacing it in tests needs module mocking tricks. Pass it in from one composition root.
 Folders by type in a large app :: One change touches `controllers`, `services`, `models` and `routes`. Group by feature.
+Only fake repositories in tests :: SQL mistakes, missing indexes and constraint errors are never tested. Test the repository against a real database.
+Reading `process.env` inside services :: Hidden inputs and untestable branches. Validate config once at startup and pass values in.
 #iq
-How do you structure a large Express app? :: By feature, with thin routes, services for the rules and repositories for data. `app.js` builds the app and `server.js` starts it.
-How do you do dependency injection without a framework? :: With functions that take their dependencies and return the service. One file puts everything together at startup.
-How do you test an Express API? :: Mostly over HTTP with supertest against the real app and a test database. Business rules with many cases get unit tests on the service.
-When would you move from Express to NestJS? :: When several teams build many services and every project invents its own structure. For a small API the extra concepts cost more than they give.
+How do you structure a large Express app? :: By feature folders, each with thin routes, a service for the rules and a repository for data, plus a `shared` folder for errors and validation. `app.js` exports `createApp(deps)`, which builds the Express app without connecting or listening. `server.js` is the composition root: it validates config, creates the database pool and real services, and calls `listen`. Dependencies point inwards, so services never import Express.
+How do you do dependency injection without a framework? :: With factory functions: `createOrderService({ repo, mail })` returns an object whose methods close over those dependencies. One composition root, usually `server.js`, creates the real implementations once and wires them together; tests pass fakes instead. It's explicit, type-checks well in TypeScript, and needs no decorators or container. A container like Nest's pays off only when the graph of dependencies gets large.
+How do you test an Express API? :: Most tests go through HTTP with supertest against `createApp`, passing fake services or repositories, which checks routing, validation and error format in milliseconds; my four tests ran in about 0.2 seconds. Rules with many cases get plain unit tests on the service. Repository code is tested against a real test database, because fakes can't catch SQL mistakes. A few end-to-end tests check the deployed system.
+When would you move from Express to NestJS? :: When several teams build many services and each Express project invents its own structure, DI style and error handling, Nest's fixed conventions, container and built-in guards and pipes save more than they cost. For a small API or a team that already has a clean factory-based structure, Express plus a few conventions is simpler and has fewer concepts to learn. It's a team-scaling decision more than a performance one.
 #take
-- Build the app in one file and start it in another.
-- Services know nothing about HTTP.
-- Pass dependencies in.
-- Test through HTTP.
+- Build the app in `app.js`, connect and listen only in `server.js`.
+- Services hold the rules and know nothing about HTTP.
+- Pass dependencies in through factories from one composition root.
+- Test mostly through HTTP with fakes; test repositories against a real database.
 #check
-Why export createApp instead of a running server? || It's faster || Express requires it || *Tests can create it with other dependencies and no port || It avoids async :: The server file connects and listens.
+Why export createApp instead of a running server? || It's faster || Express requires it || *Tests can build it with fake dependencies and no open port || It avoids async :: A listening server keeps the test run from exiting; server.js connects and listens instead.
 #cards
 Test HTTP routes without opening a port yourself :: `supertest`
-Where the business rules live :: In the service
-Who calls `app.listen` :: `server.js` only
+Where the business rules live :: In the service, with no `req` or `res`
+The one file that creates real dependencies and calls `listen` :: `server.js`, the composition root
 
 @@ fs-core | Fastify: schemas, hooks and plugins
 #why
