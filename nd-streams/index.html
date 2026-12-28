@@ -69,7 +69,7 @@ if (!ok) await once(writable, 'drain');</code></pre>
 <p>Then I ignored the signal, piping a fast source into a writable that takes 1 ms per chunk:</p>
 <div class="tbl"><table><thead><tr><th>Code</th><th>After 1 second</th></tr></thead><tbody><tr><td><code>src.on('data', c =&gt; slow.write(c))</code> (ignores <code>false</code>)</td><td>2,339 MB waiting in the writable's buffer</td></tr><tr><td><code>pipeline(src, slow)</code></td><td>66 KB buffered, 65 MB RSS</td></tr></tbody></table></div>
 <p>The first version is how Node processes get killed for running out of memory. In my first attempt without the 1 ms delay, the process was killed by the system before it could print anything.</p>
-<h3>pipeline, not pipe</h3>
+<h3>Use pipeline, not pipe</h3>
 <pre><code>import { createReadStream, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
@@ -96,6 +96,6 @@ for await (const line of file.readLines()) {
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=a5a593b4b6"></script>
+<script defer src="../app.js?v=a6969e844b"></script>
 </body>
 </html>

@@ -64,7 +64,7 @@ console.log('sync');</code></pre>
 <p>I ran this on Node.js 22:</p>
 <div class="tbl"><table><thead><tr><th>File type</th><th>Output</th></tr></thead><tbody><tr><td>CommonJS (<code>.js</code>, <code>.cjs</code>)</td><td><code>sync nextTick promise timeout immediate</code></td></tr><tr><td>ES module (<code>.mjs</code>, or <code>"type": "module"</code>)</td><td><code>sync promise nextTick timeout immediate</code></td></tr></tbody></table></div>
 <p>Why the difference? An ES module is itself evaluated inside a promise job, so when its code finishes Node is already emptying the promise queue, and your <code>.then</code> runs before the nextTick queue gets a turn. The Node.js docs describe exactly this. In an interview, say which module type you assume.</p>
-<h3>setTimeout(0) vs setImmediate: random, then fixed</h3>
+<h3>Random, then fixed: setTimeout(0) vs setImmediate</h3>
 <p>From the main script the two race. <code>setTimeout(fn, 0)</code> really means at least 1 ms, and whether 1 ms has passed by the time the loop checks timers depends on how busy the machine is. I ran it 40 times: <code>immediate</code> came first 39 times and <code>timeout</code> once.</p>
 <p>Inside an I/O callback the order is fixed:</p>
 <pre><code>const fs = require('node:fs');
@@ -87,7 +87,7 @@ setTimeout(() =&gt; { const s = Date.now(); while (Date.now() - s &lt; 200) {} }
 setTimeout(() =&gt; console.log('max delay', Math.round(h.max / 1e6), 'ms'), 500);</code></pre>
 <p>This printed <code>max delay 209 ms</code>. Export that number as a metric: if p99 loop delay rises with latency on <b>every</b> route at once, the loop is blocked. Then record a CPU profile (<code>node --cpu-prof</code>) to find the function.</p>
 <p>Fixes, from smallest to biggest: use the async API, split the work into chunks with <code>setImmediate</code> between them, stream instead of loading everything, move CPU work to a worker thread, or move it to a queue and another process.</p>
-<h3>nextTick can starve the loop</h3>
+<h3>Recursive nextTick starves the loop</h3>
 <pre><code>let n = 0;
 setTimeout(() =&gt; console.log('timer ran after', n, 'nextTicks'), 0);
 function spin() { if (++n &lt; 1e6) process.nextTick(spin); }
@@ -96,6 +96,6 @@ process.nextTick(spin);</code></pre>
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=a5a593b4b6"></script>
+<script defer src="../app.js?v=a6969e844b"></script>
 </body>
 </html>
