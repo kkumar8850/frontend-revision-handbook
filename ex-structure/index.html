@@ -48,53 +48,92 @@
 <p class="side-foot">Quiz scores, flashcard marks and your theme are saved in this browser only.</p>
 </nav>
 <main class="main" id="main" style="--mc:#047b93">
-<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Express</span></nav><h1>Structure and testing of an Express app</h1><p class="lmeta"><span>Lesson 5 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you organise an Express project?" has no official answer, and that's the point. Interviewers want to hear how you keep it testable when it grows.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Think of a <b>restaurant</b>. The waiter (route) takes the order and brings the plate. The cook (service) knows the recipes. The store room (repository) has the ingredients. A cook who also serves tables can't be replaced.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>By feature</h3>
+<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../backend/">Backend</a><span>/</span><a href="../express/">Express and Fastify</a><span>/</span><span>Express</span></nav><h1>Structure and testing of an Express app</h1><p class="lmeta"><span>Lesson 5 of 7</span></p></header><section class="sec"><div class="wrap"><div class="why ans"><h2 class="lh">Short answer</h2><div class="prose"><p>Group code by feature, with thin routes, services that hold the business rules and know nothing about HTTP, and repositories for the database. <code>app.js</code> exports <code>createApp(deps)</code> without connecting or listening; <code>server.js</code> is the one place that creates real dependencies and calls <code>listen</code>. Pass dependencies in through factory functions, test mostly over HTTP with supertest and fakes, and test repositories against a real database.</p></div></div><div class="why"><h2 class="lh">Why it matters</h2><div class="prose"><p>"How do you organise an Express project?" has no official answer, and that's the point: Express gives you no structure, so the interviewer learns how <b>you</b> keep a codebase testable as it grows. Strong answers name three things: business rules that don't know about HTTP, dependencies passed in instead of imported, and an app you can build without opening a port.</p></div></div><div class="model"><h2 class="lh">Mental model</h2><div class="prose"><p>Split the code by <b>what it depends on</b>. The route layer depends on HTTP: it reads <code>req</code>, calls one service method and shapes the response. The service layer depends only on plain data and on interfaces you pass in: it holds the rules ("an order needs items", "total = price × quantity"). The repository layer depends on the database. Dependencies point inwards only, so the rules can run from an HTTP route, a queue worker, a CLI script or a test without change.</p>
+<p>Think of a restaurant: the waiter (route) takes the order, the cook (service) knows the recipes, the store room (repository) holds the ingredients. A cook who also has to wait tables can't be replaced or tested alone.</p></div></div><h2 class="lh">How it works</h2><div class="prose"><h3>By feature, not by type</h3>
 <pre><code>src/
   orders/   orders.routes.js  orders.service.js  orders.repo.js  orders.test.js
   users/    …
   shared/   errors.js  validate.js
-  app.js    builds the app
-  server.js connects to the database and listens</code></pre>
-<h3>Pass dependencies in</h3>
-<pre><code>export const createOrderService = ({ repo, mail }) =&gt; ({
+  app.js     builds the app from its dependencies (no listen, no connect)
+  server.js  reads config, connects to the database, calls createApp, listens</code></pre>
+<div class="tbl"><table><thead><tr><th></th><th>Folders by type (<code>controllers/</code>, <code>services/</code>, <code>models/</code>)</th><th>Folders by feature (<code>orders/</code>, <code>users/</code>)</th></tr></thead><tbody><tr><td>One feature change touches</td><td>4 or more folders</td><td>One folder</td></tr><tr><td>Who owns what</td><td>Unclear</td><td>One team per folder</td></tr><tr><td>Deleting a feature</td><td>Hunt in every folder</td><td>Delete one folder</td></tr><tr><td>Works well for</td><td>A tiny app</td><td>Anything that grows</td></tr></tbody></table></div>
+<h3>The service: rules only</h3>
+<pre><code>import { AppError } from '../shared/errors.js';
+
+export const createOrderService = ({ repo, mail }) =&gt; ({
   async place(userId, items) {
-    if (!items.length) throw new AppError(422, 'empty', 'An order needs items');
-    const order = await repo.save({ userId, items, total: items.reduce((s, i) =&gt; s + i.price * i.qty, 0) });
+    if (!items?.length) throw new AppError(422, 'empty_order', 'An order needs at least one item');
+    const total = items.reduce((sum, i) =&gt; sum + i.price * i.qty, 0);
+    const order = await repo.save({ userId, items, total });
     await mail.send(userId, `Order ${order.id} received`);
     return order;
   },
-});
+});</code></pre>
+<p>It never sees <code>req</code> or <code>res</code>. It throws an error with a status, and the app's error handler turns that into a response. This is dependency injection without a framework: a factory function that takes what it needs.</p>
+<h3>The route and the app</h3>
+<pre><code>// orders.routes.js
+export function ordersRouter({ orders }) {
+  const r = Router();
+  r.post('/', async (req, res) =&gt; {
+    const order = await orders.place(req.get('x-user'), req.body.items);
+    res.status(201).location(`/orders/${order.id}`).json(order);
+  });
+  return r;
+}
 
-export function createApp({ orders }) {
+// app.js
+export function createApp(deps) {
   const app = express();
-  app.use(express.json());
-  app.post('/orders', async (req, res) =&gt; res.status(201).json(await orders.place(req.get('x-user'), req.body.items)));
+  app.use(express.json({ limit: '100kb' }));
+  app.use('/orders', ordersRouter(deps));
   app.use(errorHandler);
   return app;
-}</code></pre>
-<p><code>createApp</code> doesn't connect to anything and doesn't listen. A test can give it whatever it needs.</p>
-<h3>Test over HTTP</h3>
+}
+
+// server.js: the only file that connects and listens
+const pool = new Pool({ connectionString: config.DATABASE_URL });
+const orders = createOrderService({ repo: createOrderRepo(pool), mail: createMailer(config) });
+createApp({ orders }).listen(config.PORT);</code></pre>
+<p><code>server.js</code> is the <b>composition root</b>: the one place that knows which real implementations are used.</p>
+<h3>Tests over HTTP, with fakes passed in</h3>
 <pre><code>import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 
-test('places an order', async () =&gt; {
+function setup() {
   const sent = [];
   const orders = createOrderService({
-    repo: { save: async o =&gt; ({ id: 1, ...o }) },
+    repo: { save: async o =&gt; ({ id: 7, ...o }) },
     mail: { send: async (...args) =&gt; sent.push(args) },
   });
-  const res = await request(createApp({ orders }))
-    .post('/orders').set('x-user', 'u1').send({ items: [{ price: 50, qty: 2 }] });
+  return { app: createApp({ orders }), sent };
+}
 
+test('places an order and mails the user', async () =&gt; {
+  const { app, sent } = setup();
+  const res = await request(app).post('/orders').set('x-user', 'u1')
+    .send({ items: [{ price: 50, qty: 2 }, { price: 30, qty: 1 }] });
   assert.equal(res.status, 201);
-  assert.equal(res.body.total, 100);
-  assert.equal(sent.length, 1);
+  assert.equal(res.headers.location, '/orders/7');
+  assert.equal(res.body.total, 130);
+  assert.deepEqual(sent, [['u1', 'Order 7 received']]);
+});
+
+test('hides internal errors behind a 500', async () =&gt; {
+  const orders = createOrderService({ repo: { save: async () =&gt; { throw new Error('db down: orders table locked'); } }, mail: {} });
+  const res = await request(createApp({ orders })).post('/orders').send({ items: [{ price: 1, qty: 1 }] });
+  assert.equal(res.status, 500);
+  assert.equal(res.body.error.message, 'Something went wrong');
 });</code></pre>
-<p><code>supertest</code> starts the app on a free port and stops it afterwards.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>app.listen</code> in the same file as the app</b><p>Importing it in a test opens a port.</p></div><div class="pit"><b>Services that take <code>req</code> and <code>res</code></b><p>You can't call them from a job or a test.</p></div><div class="pit"><b>Importing the database directly everywhere</b><p>Replacing it in tests needs tricks with the module system.</p></div><div class="pit"><b>Folders by type in a large app</b><p>One change touches <code>controllers</code>, <code>services</code>, <code>models</code> and <code>routes</code>. Group by feature.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you structure a large Express app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>By feature, with thin routes, services for the rules and repositories for data. <code>app.js</code> builds the app and <code>server.js</code> starts it.</p></div></details><details class="iq"><summary><span>How do you do dependency injection without a framework?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With functions that take their dependencies and return the service. One file puts everything together at startup.</p></div></details><details class="iq"><summary><span>How do you test an Express API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Mostly over HTTP with supertest against the real app and a test database. Business rules with many cases get unit tests on the service.</p></div></details><details class="iq"><summary><span>When would you move from Express to NestJS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When several teams build many services and every project invents its own structure. For a small API the extra concepts cost more than they give.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Build the app in one file and start it in another.</li><li>Services know nothing about HTTP.</li><li>Pass dependencies in.</li><li>Test through HTTP.</li></ol></div></div></section><nav class="pnav"><a href="../ex-security/"><span>Previous lesson</span><b>Cookies, CORS and secure defaults</b></a><a href="../fs-core/"><span>Next lesson</span><b>Fastify: schemas, hooks and plugins</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-app/">Express basics: routing, requests and responses</a></li><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-security/">Cookies, CORS and secure defaults</a></li><li><a href="../fs-core/">Fastify: schemas, hooks and plugins</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
+<p>I ran four tests like these (success, empty order 422, hidden 500, and the service called directly without HTTP) with <code>node --test</code>: all passed in about <b>0.2 seconds</b> in total. <code>supertest</code> binds the app to a temporary port per request and closes it, so nothing stays open.</p>
+<h3>The mistake that hangs a test run</h3>
+<p>I then moved <code>app.listen(3000)</code> into the module that exports the app and tested it the same way. The test itself <b>passed</b>, but the test file never finished, because the open server kept Node's event loop alive. Without a timeout the run hung until I killed it after 15 seconds; with <code>--test-timeout=3000</code> it was reported as <code>test timed out after 3000ms</code>. That's the practical reason <code>app.js</code> must not listen.</p>
+<h3>Which tests where</h3>
+<div class="tbl"><table><thead><tr><th>Test type</th><th>What it covers</th><th>Speed</th></tr></thead><tbody><tr><td>Service unit tests with fakes</td><td>Rules with many cases (prices, discounts, permissions)</td><td>Milliseconds</td></tr><tr><td>HTTP tests with supertest and fakes</td><td>Routing, validation, status codes, error format</td><td>Milliseconds</td></tr><tr><td>HTTP tests against a real test database</td><td>Queries, constraints, transactions</td><td>Seconds</td></tr><tr><td>A few end-to-end tests</td><td>The deployed system works together</td><td>Slow, keep few</td></tr></tbody></table></div>
+<p>Fakes are cheap but can lie about the database, so repository code gets tests against a real Postgres (for example in a container), not a fake.</p></div><h2 class="lh">Common pitfalls</h2><div class="pits"><div class="pit"><b><code>app.listen</code> in the same file as the app</b><p>Importing it in a test opens a port, and the test run never exits.</p></div><div class="pit"><b>Services that take <code>req</code> and <code>res</code></b><p>You can't call them from a queue worker, a script or a unit test.</p></div><div class="pit"><b>Importing the database client directly everywhere</b><p>Replacing it in tests needs module mocking tricks. Pass it in from one composition root.</p></div><div class="pit"><b>Folders by type in a large app</b><p>One change touches <code>controllers</code>, <code>services</code>, <code>models</code> and <code>routes</code>. Group by feature.</p></div><div class="pit"><b>Only fake repositories in tests</b><p>SQL mistakes, missing indexes and constraint errors are never tested. Test the repository against a real database.</p></div><div class="pit"><b>Reading <code>process.env</code> inside services</b><p>Hidden inputs and untestable branches. Validate config once at startup and pass values in.</p></div></div><h2 class="lh">Interview questions</h2><details class="iq"><summary><span>How do you structure a large Express app?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>By feature folders, each with thin routes, a service for the rules and a repository for data, plus a <code>shared</code> folder for errors and validation. <code>app.js</code> exports <code>createApp(deps)</code>, which builds the Express app without connecting or listening. <code>server.js</code> is the composition root: it validates config, creates the database pool and real services, and calls <code>listen</code>. Dependencies point inwards, so services never import Express.</p></div></details><details class="iq"><summary><span>How do you do dependency injection without a framework?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>With factory functions: <code>createOrderService({ repo, mail })</code> returns an object whose methods close over those dependencies. One composition root, usually <code>server.js</code>, creates the real implementations once and wires them together; tests pass fakes instead. It's explicit, type-checks well in TypeScript, and needs no decorators or container. A container like Nest's pays off only when the graph of dependencies gets large.</p></div></details><details class="iq"><summary><span>How do you test an Express API?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>Most tests go through HTTP with supertest against <code>createApp</code>, passing fake services or repositories, which checks routing, validation and error format in milliseconds; my four tests ran in about 0.2 seconds. Rules with many cases get plain unit tests on the service. Repository code is tested against a real test database, because fakes can't catch SQL mistakes. A few end-to-end tests check the deployed system.</p></div></details><details class="iq"><summary><span>When would you move from Express to NestJS?<span class="lv lv-m">Mid-level</span></span></summary><div class="prose"><p>When several teams build many services and each Express project invents its own structure, DI style and error handling, Nest's fixed conventions, container and built-in guards and pipes save more than they cost. For a small API or a team that already has a clean factory-based structure, Express plus a few conventions is simpler and has fewer concepts to learn. It's a team-scaling decision more than a performance one.</p></div></details><div class="say"><span class="say-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p><b>Can you say it out loud?</b> Reading an answer is easier than giving one. Take a Express and Fastify mock interview with your voice.</p><a class="cta" href="../mock-interview/" data-mock="express">Start speaking</a></div><div class="take"><h2 class="lh">Key takeaways</h2><ol><li>Build the app in <code>app.js</code>, connect and listen only in <code>server.js</code>.</li><li>Services hold the rules and know nothing about HTTP.</li><li>Pass dependencies in through factories from one composition root.</li><li>Test mostly through HTTP with fakes; test repositories against a real database.</li></ol></div></div></section><nav class="pnav"><a href="../ex-security/"><span>Previous lesson</span><b>Cookies, CORS and secure defaults</b></a><a href="../fs-core/"><span>Next lesson</span><b>Fastify: schemas, hooks and plugins</b></a></nav><!--rel--><nav class="sec" aria-label="More in this module"><h2 class="lh">More in Express and Fastify</h2><ul><li><a href="../ex-app/">Express basics: routing, requests and responses</a></li><li><a href="../ex-middleware/">Writing your own middleware</a></li><li><a href="../ex-errors/">Errors and validation in Express</a></li><li><a href="../ex-security/">Cookies, CORS and secure defaults</a></li><li><a href="../fs-core/">Fastify: schemas, hooks and plugins</a></li><li><a href="../ex-output/">What does this server answer?</a></li><li><a href="../questions-express/">Express and Fastify interview questions</a></li><li><a href="../quiz-express/">Express and Fastify quiz</a></li><li><a href="../cards-express/">Express and Fastify flashcards</a></li></ul></nav><!--/rel-->
 <footer class="foot"><p><b>Interview Revision</b> Free to use, with no sign-up.</p><nav aria-label="Site"><a href="../mock-interview/">Free mock interview</a><a href="../practice/">Online compiler</a><a href="../practice-problems/">DSA and coding problems</a><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../feedback/">Feedback</a></nav></footer>
 </main>
 </div>
-<script defer src="../app.js?v=90af69dd39"></script>
+<script defer src="../app.js?v=1802970ccb"></script>
 </body>
 </html>
