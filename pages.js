@@ -201,7 +201,7 @@ feedback:{h:'Send feedback',title:'Feedback · Interview Revision',desc:'Found a
 </form>
 <p class="fb-note">Your message is sent by email to the person who runs this site. Your name and email are used only to reply to you. See the <a href="../privacy/">privacy page</a>.</p>`},
 privacy:{h:'Privacy',title:'Privacy · Interview Revision',desc:'What Interview Revision stores in your browser, what Google Analytics collects, and how to opt out.',html:`
-<p>You can use this site without an account. It asks for your name or email only on the feedback form, and only if you want a reply. Last updated on 23 December 2026.</p>
+<p>You can use this site without an account. It asks for your name or email only on the feedback form, and only if you want a reply. Last updated on 30 December 2026.</p>
 <h3>What stays in your browser</h3>
 <p>Your quiz scores, flashcard marks, theme, chosen plan, preparation preferences, completed tasks, the lessons you’ve opened and the mock interview questions you want to review are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
 <h3>Your voice in the mock interview</h3>

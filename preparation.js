@@ -29,11 +29,24 @@ function prepToday() {
 // Interleave topics so a short plan doesn't spend every session on the first one.
 function prepTasks(p, modules, today) {
   const days = p.date ? Math.round((Date.parse(p.date)-Date.parse(today))/86400000) : null;
-  const short = days !== null && days <= 3;
-  const focus = new Set(PLANS.filter(plan => planTrack(plan) === p.track && plan.days.length <= 3)
-    .flatMap(plan => plan.days.flatMap(day => day[1])));
+  const focus = new Map();
+  if (days !== null && days >= 0 && days <= 3) {
+    const plans = PLANS.filter(plan => planTrack(plan) === p.track);
+    const shortest = Math.min(...plans.map(plan => plan.days.length));
+    for (const plan of plans.filter(plan => plan.days.length <= Math.max(3,shortest))) {
+      // Keep the early days of week-long fallback plans ahead of the later ones.
+      plan.days.forEach(([,ids],i) => {
+        const boost = shortest <= 3 ? 2 : 2 * (shortest-i);
+        for (const id of ids) focus.set(id, Math.max(boost,focus.get(id) || 0));
+      });
+    }
+  }
   const queues = modules.map(m => {
-    const matches = s => Number((LV[s.id] || '').includes(p.level)) + (short && focus.has(s.id) ? 2 : 0);
+    const matches = s => {
+      const levels = LV[s.id] || '';
+      const share = levels ? [...levels].filter(k => k === p.level).length / levels.length : 0;
+      return share + (focus.get(s.id) || 0);
+    };
     return [...m.secs].sort((a,b) => matches(b)-matches(a)).map(s => ({m,s}));
   });
   const tasks = [];
@@ -45,6 +58,7 @@ function prepTasks(p, modules, today) {
   const limit = p.minutes / 15;
   const selected = new Set([...finished,...remaining.slice(0,Math.max(0,limit-finished.length))]);
   return {days, total:tasks.length, remaining:remaining.length,
+    previous:tasks.filter(t => p.done.includes(t.s.id) && !finished.includes(t)),
     session:tasks.filter(task => selected.has(task))};
 }
 
@@ -103,9 +117,14 @@ function mountPreparation() {
         $('fieldset input',form).focus();
         return;
       }
+      const latest = prepStore.read();
+      if (profile && !latest) {
+        error.textContent = 'This plan is no longer available. Close the editor and reload the page.';
+        return;
+      }
       const next = {track:track.value,level:data.get('level'),date:data.get('date'),
-        minutes:Number(data.get('minutes')),topics:selected,done:profile?.done || [],
-        day:profile?.day,checked:profile?.checked || []};
+        minutes:Number(data.get('minutes')),topics:selected,done:latest?.done || [],
+        day:latest?.day,checked:latest?.checked || []};
       if (!prepStore.save(next)) { error.textContent = warning; return; }
       profile = next;
       dialog.close();
@@ -121,16 +140,20 @@ function mountPreparation() {
     panel.hidden = !p;
     if (!p) { panel.replaceChildren(); return; }
     const mods = p.topics.map(id=>M.find(m=>m.id===id));
-    const {days,total,remaining,session} = prepTasks(p,mods,prepToday());
+    const expanded = $('details',panel)?.open;
+    const {days,total,remaining,session,previous} = prepTasks(p,mods,prepToday());
     const deadline = days===null ? '' : days<0 ? ' · Update your interview date' :
       days===0 ? ' · Interview today' : ' · '+days+' day'+(days===1?'':'s')+' until interview';
+    const row = ({s,m}) => `<div class="prep-row"><input type="checkbox" aria-label="Reviewed ${esc(s.h)}" value="${s.id}" ${p.done.includes(s.id)?'checked':''}>
+        <a href="${H(s.id)}"><small>${esc(m.title)}</small>${esc(s.h)}</a></div>`;
     panel.innerHTML = `<header><div><p>${LEVELS[p.level]} · ${p.minutes} min/day${deadline}</p>
       <h2>Today’s preparation</h2></div><button class="cta ghost" data-edit>Edit plan</button></header>
       <div class="prep-grid"><div>
       <h3>${total-remaining} of ${total} lessons reviewed</h3>
       <p>Allow about 15 minutes per lesson. Try the interview questions before marking it done.</p>
-      ${session.map(({s,m})=>`<div class="prep-row"><input type="checkbox" aria-label="Reviewed ${esc(s.h)}" value="${s.id}" ${p.done.includes(s.id)?'checked':''}>
-        <a href="${H(s.id)}"><small>${esc(m.title)}</small>${esc(s.h)}</a></div>`).join('')}
+      ${session.map(row).join('')}
+      ${previous.length ? `<details ${expanded?'open':''}><summary>Previously reviewed (${previous.length})</summary>
+        <p>Uncheck a lesson to return it to your study plan.</p>${previous.map(row).join('')}</details>` : ''}
       <p role="status">${!remaining?'All lessons reviewed. Test yourself with a quiz.':session.every(({s})=>p.done.includes(s.id))?'Today’s session is complete. Come back tomorrow for the next set.':''}</p>
       ${days!==null && days>=0 && remaining>Math.max(1,days)*p.minutes/15?'<p>At this pace some lessons may be left over. Narrow your topics or add study time.</p>':''}
       </div><div><h3>Readiness by topic</h3><p>Best quiz scores across all levels. Lesson checkmarks don’t affect scores.</p>
@@ -153,9 +176,17 @@ function mountPreparation() {
   }
   panel.onchange = event => {
     const input = event.target, today = prepToday();
+    // A different tab may have checked a lesson, edited the plan or removed it.
+    const latest = prepStore.read();
+    if (!latest || !latest.topics.some(id => M.find(m=>m.id===id).secs.some(s=>s.id===input.value))) {
+      profile = latest;
+      render();
+      open.focus();
+      return;
+    }
     const update = list => input.checked ? [...new Set([...list,input.value])] : list.filter(id=>id!==input.value);
-    const next = {...profile,done:update(profile.done),day:today,
-      checked:update(profile.day===today?profile.checked:[])};
+    const next = {...latest,done:update(latest.done),day:today,
+      checked:update(latest.day===today?latest.checked:[])};
     if (!prepStore.save(next)) {
       input.checked = !input.checked;
       $('[role=alert]',panel).textContent = warning;
@@ -163,7 +194,8 @@ function mountPreparation() {
     }
     profile = next;
     render();
-    Array.from(panel.querySelectorAll('input')).find(i=>i.value===input.value)?.focus({preventScroll:true});
+    const same = Array.from(panel.querySelectorAll('input')).find(i=>i.value===input.value);
+    (same || $('summary',panel) || $('[data-edit]',panel)).focus({preventScroll:true});
   };
   render();
 }

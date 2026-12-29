@@ -1,0 +1,38 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+const source = ['pages.js','levels.js','preparation.js','interview-score.js'].map(read).join('\n');
+const {prepTasks,ivResultLabel} = new Function(source + '\nreturn {prepTasks,ivResultLabel};')();
+
+function order(ids,track,level,date) {
+  const plan = {track,level,date,minutes:120,done:[]};
+  return prepTasks(plan,[{secs:ids.map(id=>({id}))}],'2026-12-30').session.map(t=>t.s.id);
+}
+
+test('rank by question share even when both lessons contain mid-level questions',()=>{
+  const ids = ['re-jsx','re-effects'];
+  assert.deepEqual(order(ids,'frontend','m'),[...ids].reverse());
+  assert.deepEqual(order(ids,'frontend','j'),ids);
+});
+
+for (const [track,first,later] of [
+  ['dsa','al-approach','al-inplace'],
+  ['databases','dbf-model','dbf-index'],
+  ['network-engineering','nb-models','nb-subnet']
+]) {
+  test(track+' uses the shortest plan only near the interview',()=>{
+    const ids = [later,first];
+    const normal = order(ids,track,'m');
+    assert.deepEqual(order(ids,track,'m','2027-01-03'),normal);
+    assert.deepEqual(order(ids,track,'m','2026-12-29'),normal);
+    assert.deepEqual(order(ids,track,'m','2027-01-01'),[first,later]);
+    assert.notDeepEqual(normal,[first,later]);
+  });
+}
+
+test('partial mocks keep completion separate from answer quality',()=>{
+  assert.deepEqual(ivResultLabel(2,10,91),{headline:'Partial interview · 2 of 10 answered',feedback:''});
+  assert.deepEqual(ivResultLabel(9,10,91),{headline:'Partial interview · 9 of 10 answered',feedback:'Strong answers'});
+  assert.equal(ivResultLabel(10,10,91).headline,'Strong interview');
+});

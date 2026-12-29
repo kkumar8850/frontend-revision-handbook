@@ -229,3 +229,13 @@ function ivVoiceNotes(r){const o=[];
     o.push(['Volume',r.db<-42?'Quiet':r.fade>6?'Gets quieter':'Clear and steady',r.db<-42||r.fade>6?'part':'good',r.db<-42?'Come closer to the microphone or speak up a little.':r.fade>6?'You get quieter towards the end. Finish your last sentence as clearly as the first.':'Loud enough from start to end.']);
     o.push(['First words after',r.start.toFixed(1)+' s',r.start>8?'part':'good',r.start>8?'Repeat the question in your own words while you think.':'A moment to think is fine.']);}
   return o;}
+
+// Keep completion visible even when most of a round was answered.
+function ivResultLabel(answered,total,score) {
+  const assessment = score>=70?'Strong interview':score>=40?'A good base, with gaps':'More revision needed';
+  if (answered === total) return {headline:assessment,feedback:''};
+  return {
+    headline:'Partial interview · '+answered+' of '+total+' answered',
+    feedback:answered < total*.8 ? '' : score>=70?'Strong answers':assessment
+  };
+}
