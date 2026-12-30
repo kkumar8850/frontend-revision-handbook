@@ -184,7 +184,10 @@ function ivScore(x,said,freq){
   const sides=ivSides(x.q);
   // An answer about one side of a comparison is half an answer.
   if(sides&&!own){const mt=ivText(x.model),need=sides.filter(r=>r.test(mt)),h=need.filter(r=>r.test(said)).length;if(h<need.length)score=Math.min(score,h?.55:.75);}
-  // The question said back isn't an answer.
+  // A verbatim question can contain all the keywords of a short numerical answer.
+  if(words.length && words.join(' ')===ivWords(ivText(x.q)).join(' ')){
+    return {score:0,own,notes:['You repeated the question. Explain your answer in your own words.'],points:pts.map(p=>({s:p.t,got:false,part:false}))};
+  }
   if(!own&&n){const qk=new Set(ivContent(ivText(x.q)).map(ivKey));if([...new Set(ivContent(said).map(ivKey))].filter(k=>!qk.has(k)).length<2&&ivContent(ivText(x.model)).filter(k=>!qk.has(ivKey(k))).length>3)score=Math.min(score,.2);}
   if(sides){const m=ivBySide(ivText(x.model),sides),s=ivBySide(said,sides),keysOf=l=>new Set(l.map(ivKey)),S=s.map(keysOf);
     const only=m.map((l,i)=>[...keysOf(l)].filter(k=>!m.some((o,j)=>j!==i&&keysOf(o).has(k)))),fit=(l,K)=>l.reduce((a,k)=>a+(K.has(k)?ivIdf(k,freq):0),0);

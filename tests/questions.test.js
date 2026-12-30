@@ -1,7 +1,7 @@
 // node --test tests/      The questions of the mock interview: wording, topics, levels, repeats and recordings.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
 const { M, F, level, all, find, R, D } = require('./load.js');
-const MIX = { j: { j: .8, m: .2, s: 0 }, m: { j: .2, m: .6, s: .2 }, s: { j: 0, m: .5, s: .5 } }, sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIX = { j: { j: .8, m: .2, s: 0 }, m: { j: .2, m: .6, s: .2 }, s: { j: 0, m: .5, s: .5 }, l: { l: .6, s: .4 }, a: { a: .6, s: .4 } }, sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (ids, lvl, n, recent = []) => { const pool = F.ivPool(M.filter(m => ids.includes(m.id)), M, level); return F.ivPick(pool, { n, lvl, mix: MIX[lvl], freq: F.ivFreq(pool.map(x => x.q[1])), recent, mixUp: sh }); };
 
 test('every question makes sense on its own', () => {
@@ -41,7 +41,7 @@ test('each question has an explicit level and repeated prompts agree across less
   const seen = new Map();
   for (const m of M) for (const s of m.secs) {
     const labels = levels[s.id];
-    assert.match(labels, /^[jms]+$/, s.id);
+    assert.match(labels, /^[jmsla]+$/, s.id);
     assert.equal(labels.length, s.iq.length, s.id);
     s.iq.forEach(([question], i) => {
       const prompt = F.ivText(question).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -61,4 +61,25 @@ test('senior scenario topics can fill a one-hour mock without repeating a prompt
     assert.equal(round.filter(x => x.l === 's').length, 10, id);
     assert.equal(round.filter(x => x.l === 'm').length, 10, id);
   }
+});
+
+test('role scenarios cover every topic and lead off their own interviews', () => {
+  const ids = M.map(m => m.id);
+  for (const role of 'la') {
+    const scenarios = all.filter(x => x.l === role);
+    assert.ok(scenarios.length >= 100);
+    assert.deepEqual(new Set(scenarios.map(x => x.m.id)), new Set(ids));
+    const full = pick(ids, role, 10);
+    assert.equal(full[0].l, role);
+    assert.equal(full.filter(x => x.l === role).length, 6);
+    assert.equal(full.filter(x => x.l === 's').length, 4);
+    const pool = all.filter(x => x.m.id === 'react').map(x => ({...x,k:x.a.text}));
+    const recent = pool.filter(x => x.l === role).map(x => x.k);
+    assert.equal(F.ivPick(pool,{n:10,lvl:role,mix:MIX[role],freq:F.ivFreq(pool.map(x=>x.q[1])),recent})[0].l, role);
+    const narrow = pick(['react'], role, 10);
+    assert.equal(narrow.length, 10);
+    assert.equal(narrow[0].l, role);
+    assert.ok(narrow.every(x => [role,'s','m'].includes(x.l)));
+  }
+  for (const level of 'jms') assert.ok(pick(ids,level,10).every(x => 'jms'.includes(x.l)));
 });

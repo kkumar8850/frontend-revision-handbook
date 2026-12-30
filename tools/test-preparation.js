@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {JSDOM} = require('jsdom');
 const fs = require('node:fs');
 const read = path => fs.readFileSync('_site/'+path,'utf8');
-function start(saved) {
+function start(saved, hist) {
   const {window:w} = new JSDOM(read('index.html'),{url:'https://example.org/',runScripts:'outside-only'});
   w.matchMedia = () => ({matches:false,addEventListener(){}});
   w.scrollTo = w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -12,6 +12,7 @@ function start(saved) {
   w.confirm = () => true;
   w.localStorage.setItem('fe-rev-scores-v1','{"react":1}');
   if (saved) w.localStorage.setItem('ir-preparation-v1',saved);
+  if (hist) w.localStorage.setItem('fe-mock-v1', JSON.stringify({hist}));
   w.eval(read('app.js'));
   return {w, get:s=>w.document.querySelector(s), all:s=>[...w.document.querySelectorAll(s)]};
 }
@@ -95,4 +96,20 @@ editor.get('#prep-editor form').requestSubmit();
 const edited = JSON.parse(editor.w.localStorage.getItem(key));
 assert.equal(edited.level,'s');
 assert.equal(edited.minutes,90);
+for (const level of ['l','a']) {
+  const role = level === 'l' ? 'Lead' : 'Architect';
+  const plan = {...old,level,topics:['react'],done:[],checked:[]};
+  const view = start(JSON.stringify(plan), [
+    {evidence:{['react:'+level]:{count:2,sum:150},'react:s':{count:8,sum:0}}},
+    {s:100}, {evidence:{['react:'+level]:{count:1,sum:30}}}
+  ]);
+  assert.ok(view.get('#prep').textContent.includes(role+' mock · 60% automatic match · 3 answers'));
+  const first = view.get('#prep input').value;
+  assert.ok(read(first+'/index.html').includes('lv-'+level+'">'+role));
+  view.get('[data-prep-mock]').click();
+  const mock = JSON.parse(view.w.localStorage.getItem('fe-mock-v1'));
+  assert.equal(mock.lvl,level);
+  assert.deepEqual(mock.mods,['react']);
+  view.w.close();
+}
 console.log('Guest preparation checks passed');

@@ -2,9 +2,9 @@
 const ivLoad=ids=>Promise.resolve();
 const IVKEY='fe-mock-v1';let IVP={};try{IVP=JSON.parse(localStorage.getItem(IVKEY)||'{}')||{}}catch(e){IVP={}}
 const ivSave=()=>{try{localStorage.setItem(IVKEY,JSON.stringify(IVP))}catch(e){}};
-const IV_LEVELS=[['j','0 to 2 years','Core ideas, definitions and simple tasks.'],['m','2 to 5 years','How things work, trade-offs and common problems.'],['s','5 years or more','Design, scale, and situations without one right answer.']];
+const IV_LEVELS=[['j','0 to 2 years','Core ideas, definitions and simple tasks.'],['m','2 to 5 years','How things work, trade-offs and common problems.'],['s','5 years or more','Design, scale, and situations without one right answer.'],['l','Team delivery','Lead a rollout, coach engineers and resolve competing priorities.'],['a','System design','Define boundaries, manage failure and plan migrations.']];
 const IV_ACCENTS=[['en-IN','English (India)'],['en-US','English (US)'],['en-GB','English (UK)'],['en-AU','English (Australia)']];
-const IV_MIX={j:{j:.8,m:.2,s:0},m:{j:.2,m:.6,s:.2},s:{j:0,m:.5,s:.5}};
+const IV_MIX={j:{j:.8,m:.2,s:0},m:{j:.2,m:.6,s:.2},s:{j:0,m:.5,s:.5},l:{l:.6,s:.4},a:{a:.6,s:.4}};
 const IV_PER=3;   // minutes for one question, on average
 const IV_PHONE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
 
@@ -80,12 +80,12 @@ function mountMock(page0={}){
   const clock=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.floor(Math.max(0,s)%60)).padStart(2,'0');
   const focusH=()=>{const h=box.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}box.getBoundingClientRect().top<0&&box.scrollIntoView({block:'start'});};
   const need=()=>Math.round(mins/IV_PER);
-  const have=()=>{const c={j:0,m:0,s:0};M.filter(m=>mods.has(m.id)).forEach(m=>{const k=lvCount(m);for(const x in c)c[x]+=k[x];});return c;};
+  const have=()=>{const c={j:0,m:0,s:0,l:0,a:0};M.filter(m=>mods.has(m.id)).forEach(m=>{const k=lvCount(m);for(const x in c)c[x]+=k[x];});return c;};
   const saved=()=>Object.keys(QM).filter(k=>QM[k]==='again'&&M.some(m=>m.secs.some(s=>k.startsWith(s.id+':'))));
 
   function setup(focus){
     close();S=null;page(true);IVP.lvl=lvl;IVP.min=mins;IVP.mods=[...mods];IVP.voice=voice;IVP.lang=lang;IVP.vox=vox;ivSave();
-    const c=have(),again=saved().length,hist=IVP.hist||[],mix=IV_MIX[lvl||'m'],own=lvl?c[lvl]:0,few=lvl&&!missed&&own<need()*mix[lvl]*.8,ready=lvl&&(missed?again:mods.size);
+    const c=have(),again=saved().length,hist=IVP.hist||[],mix=IV_MIX[lvl||'m'],own=lvl?c[lvl]:0,few=lvl&&!missed&&own<Math.round(need()*mix[lvl]),ready=lvl&&(missed?again:mods.size);
     endTest();look('setup');const T=TRACKS.find(t=>t.id===sub),ids=t=>t.groups.flatMap(g=>g[2]),picked=M.filter(m=>mods.has(m.id)),len=mins===60?'1 hour':mins+' minutes',canTest=voice&&!window.IV_NOMIC&&navigator.mediaDevices?.getUserMedia;
     box.innerHTML=`<div class="iv-set${lvl?'':' first'}"><div class="iv-ps">
     <section class="gl iv-lvp"><h2>${lvl?'Your level':'First, pick your level'}</h2><div class="iv-lv" role="group" aria-label="Level">${IV_LEVELS.map(([k,y,t])=>`<button data-lvl="${k}" aria-pressed="${k===lvl}"><b>${LEVELS[k]}</b><span>${y}</span><small>${t}</small></button>`).join('')}</div></section>
@@ -98,7 +98,7 @@ function mountMock(page0={}){
     <p class="lbl iv-look" id="iv-look">Look through the subjects, and tick the topics you want.</p><div class="iv-subs" role="group" aria-labelledby="iv-look">${TRACKS.map(t=>{const n=ids(t).filter(id=>mods.has(id)).length;return `<button data-sub="${t.id}" aria-pressed="${t.id===sub}">${esc(t.title)}${n?`<i aria-label="${n} selected">${n}</i>`:''}</button>`;}).join('')}</div>
     <p class="iv-seen">Showing ${esc(T.title)}: ${ids(T).filter(id=>mods.has(id)).length} of ${ids(T).length} selected</p>
     <div class="mk-mods" role="group" aria-label="${esc(T.title)} topics">${ids(T).map(id=>M.find(m=>m.id===id)).map(m=>`<button data-m="${m.id}" aria-pressed="${mods.has(m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)}</button>`).join('')}</div>
-    ${few&&mods.size?`<p class="iv-note">These topics have only ${own} ${LEVELS[lvl].toLowerCase()} ${own===1?'question':'questions'}. The rest will come from the level next to it. Add topics to get more.</p>`:''}
+    ${!missed&&mods.size&&(lvl==='l'||lvl==='a')?`<p class="iv-note">We aim for ${Math.round(need()*mix[lvl])} ${LEVELS[lvl]} questions and ${need()-Math.round(need()*mix[lvl])} Senior questions.${few?` Your selection has ${own} ${LEVELS[lvl]} ${own===1?'question':'questions'}. Add topics to avoid a shorter interview or extra Senior and Mid-level questions.`:''}</p>` : few&&mods.size?`<p class="iv-note">These topics have only ${own} ${LEVELS[lvl].toLowerCase()} ${own===1?'question':'questions'}. Other levels will fill the remaining slots. Add topics for more questions at your level.</p>`:''}
     ${again||missed?`<label class="mk-again"><input type="checkbox" id="mk-missed"${missed?' checked':''}> Only questions I missed before (${again}), from any topic</label>`:''}</section>`}</div>
     ${!lvl?'':`<aside class="gl iv-sum" aria-label="Your interview"><h2>Your interview</h2><dl><div><dt>Level</dt><dd>${LEVELS[lvl]}</dd></div><div><dt>Length</dt><dd>${len}</dd></div><div><dt>Answers</dt><dd>${voice?'Spoken':'Typed'}</dd></div></dl>
     <div class="iv-sumt">${missed?`<p>${again} missed ${again===1?'question':'questions'}</p>`:picked.length?`<p class="iv-sumh"><b>${picked.length} ${picked.length===1?'topic':'topics'} selected</b>${picked.length>6?`<button class="lk" data-more aria-expanded="${sumOpen}" aria-controls="iv-chips">${sumOpen?'Show fewer':'Show all'}</button>`:''}</p><ul id="iv-chips">${(sumOpen?picked:picked.slice(0,6)).map(m=>`<li style="--mc:${MC(m.id)}">${esc(m.title)}<button data-drop="${m.id}" aria-label="Remove ${esc(m.title)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>`).join('')}${!sumOpen&&picked.length>6?`<li class="more">and ${picked.length-6} more</li>`:''}</ul>`:'<p>No topics selected yet</p>'}</div>
@@ -239,6 +239,13 @@ function mountMock(page0={}){
   const topics=()=>[...new Set(done().map(r=>r.x.m))].map(m=>[m,Math.round(avg(done().filter(r=>r.x.m===m).map(pct))),done().filter(r=>r.x.m===m).length]).sort((a,b)=>a[1]-b[1]);
   function summary(){
     const res=done(),log=S.log,skip=log.length-res.length,left=S.list.length-log.length,score=Math.round(avg(res.map(pct))),auto=Math.round(avg(res.map(r=>r.sc.score))),adj=res.filter(r=>r.ok).length,vs=res.filter(r=>r.v&&r.v.words>=8).map(r=>r.v),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+    // Retain counts and automatic scores by actual question level, even in mixed sessions.
+    const evidence={};
+    for(const {x,sc} of res){
+      const group=evidence[x.m.id+':'+x.l]||={count:0,sum:0};
+      group.count++;group.sum+=sc.score;
+    }
+    IVP.hist[0].evidence=evidence;
     IVP.hist[0].s=score;ivSave();const r0=IVP.hist[1]&&IVP.hist[1].l===lvl?IVP.hist[1].s:null;
     const cnt={};vs.flatMap(v=>ivVoiceNotes(v)).forEach(([a,,k,t])=>{if(k==='part'){(cnt[a]=cnt[a]||{n:0,t}).n++;}});const work=Object.entries(cnt).filter(([,c])=>c.n>=Math.max(1,vs.length*.4)).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
     const weak=log.filter(r=>r.skip||pct(r)<60),wpm=vs.length?Math.round(avg(vs.map(v=>v.wpm))):0,fill=vs.reduce((t,v)=>t+v.fill.n,0);S.weak=weak.map(r=>r.x);

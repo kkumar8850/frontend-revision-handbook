@@ -5,7 +5,7 @@ const prepStore = {
     try {
       const p = JSON.parse(localStorage.getItem(this.key));
       const track = TRACKS.find(t => t.id === p?.track);
-      if (!track || !['j','m','s'].includes(p.level) || ![15,30,60,90,120].includes(p.minutes)
+      if (!track || !Object.keys(LEVELS).includes(p.level) || ![15,30,60,90,120].includes(p.minutes)
           || !Array.isArray(p.topics) || !Array.isArray(p.done)
           || typeof p.date !== 'string' || (p.date && !/^\d{4}-\d\d-\d\d$/.test(p.date))) return null;
       // Date.parse normalises some impossible dates, including February 30.
@@ -28,6 +28,18 @@ function prepToday() {
   return new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 
+function prepEvidence(topic, level) {
+  let count = 0, sum = 0;
+  for (const session of Array.isArray(IVP.hist) ? IVP.hist.slice(0,10) : []) {
+    const group = session?.evidence?.[topic+':'+level];
+    if (!Number.isInteger(group?.count) || group.count <= 0 || !Number.isFinite(group.sum)
+        || group.sum < 0 || group.sum > 100*group.count) continue;
+    count += group.count;
+    sum += group.sum;
+  }
+  return count ? Math.round(sum/count)+'% automatic match · '+count+(count===1?' answer':' answers') : 'Not assessed';
+}
+
 // Interleave topics so a short plan doesn't spend every session on the first one.
 function prepTasks(p, modules, today) {
   const days = p.date ? Math.round((Date.parse(p.date)-Date.parse(today))/86400000) : null;
@@ -45,7 +57,10 @@ function prepTasks(p, modules, today) {
   }
   const queues = modules.map(m => {
     const matches = s => {
-      const levels = LV[s.id] || '';
+      const labels = LV[s.id] || '';
+      // A role scenario may be the only one in an entire topic.
+      if (p.level === 'l' || p.level === 'a') return Number(labels.includes(p.level))*100 + (focus.get(s.id) || 0);
+      const levels = labels.replace(/[la]/g,'');
       const share = levels ? [...levels].filter(k => k === p.level).length / levels.length : 0;
       // Stable sort keeps the curriculum order within each priority group.
       return Number(share >= .5) + (focus.get(s.id) || 0);
@@ -182,15 +197,23 @@ function mountPreparation() {
         <p>Uncheck a lesson to return it to your study plan.</p>${previous.map(row).join('')}</details>` : ''}
       <p role="status">${!remaining?'All lessons reviewed. Test yourself with a quiz.':session.every(({s})=>p.done.includes(s.id))?'Today’s session is complete. Come back tomorrow for the next set.':''}</p>
       ${days!==null && days>=0 && remaining>Math.max(1,days)*p.minutes/15?'<p>At this pace some lessons may be left over. Narrow your topics or add study time.</p>':''}
-      </div><div><h3>Readiness by topic</h3><p>Best quiz scores across all levels. Lesson checkmarks don’t affect scores.</p>
+      </div><div><h3>Readiness by topic</h3><p>Quiz results show your best score across levels. Mock results use only ${LEVELS[p.level]} questions from your last 10 interviews. Automatic matching can miss valid answers.</p>
+      <button class="btn" data-prep-mock>Start ${LEVELS[p.level]} mock interview</button>
       ${mods.map(m=>{
         const n = m.quiz.length, score = SC[m.id];
         const tested = Number.isInteger(score) && score>=0 && score<=n;
         return `<div class="prep-row"><div><strong>${esc(m.title)}</strong>
-          <small>${!n?'No quiz available':tested?score+' / '+n+' correct'+(score/n<0.7?' · Review recommended':''):'Not assessed'}</small></div>
+          <small>${LEVELS[p.level]} mock · ${prepEvidence(m.id,p.level)}</small>
+          <small>Quiz · ${!n?'No quiz available':tested?score+' / '+n+' correct'+(score/n<0.7?' · Review recommended':''):'Not assessed'}</small></div>
           <a href="${H(n?'quiz-'+m.id:m.id)}">${!n?'Study':tested?'Retry quiz':'Take quiz'}</a></div>`;
       }).join('')}</div></div>
       <button class="btn" data-remove>Remove plan</button><p role="alert"></p>`;
+    $('[data-prep-mock]',panel).onclick = () => {
+      IVP.lvl = p.level;
+      IVP.mods = [...p.topics];
+      ivSave();
+      goTo('mock-interview');
+    };
     $('[data-edit]',panel).onclick = edit;
     $('[data-remove]',panel).onclick = () => {
       if (!confirm('Remove your plan and lesson checkmarks? Your quiz scores and reading history will stay.')) return;

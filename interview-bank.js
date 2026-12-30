@@ -204,12 +204,20 @@ const ivAlike=(x,y,freq)=>{if(ivIdeas(x).some(i=>ivIdeas(y).includes(i)))return 
 function ivPool(ms,all,lv,only){const ids=new Set(ms.map(m=>m.id));return (only||ms).flatMap(m=>m.secs.flatMap(s=>(s.iq||[]).map((q,i)=>{const x={m,s,q,l:lv(s.id,i)};x.a=ivAsk(x);if(x.fix.mod){x.m=all.find(y=>y.id===x.fix.mod)||m;}x.X={q:x.a.html,model:q[1],pts:x.fix.pts,impl:x.fix.impl,js:/^(js|ca|nd|ir)-/.test(s.id)};return x;}))).filter(x=>!x.fix.off&&ids.has(x.m.id));}
 // Exactly n questions when there are enough: the level's mix, the topics in turn, a new lesson each time while possible, never the same idea twice.
 function ivPick(pool,{n,lvl,mix,freq,recent=[],code=2,mixUp=a=>a}){
-  const near={j:['j','m','s'],m:['m','s','j'],s:['s','m','j']}[lvl],old=new Set(recent),out=[],count={};let impl=0;
-  const by={j:[],m:[],s:[]};mixUp([...pool]).forEach(x=>by[x.l].push(x));
+  const near={j:['j','m','s'],m:['m','s','j'],s:['s','m','j'],l:['l','s','m'],a:['a','s','m']}[lvl],old=new Set(recent),out=[],count={};let impl=0;
+  const by={j:[],m:[],s:[],l:[],a:[]};mixUp([...pool]).forEach(x=>by[x.l].push(x));
   const ok=(x,strict)=>!out.includes(x)&&!(strict&&(old.has(x.k)||out.some(y=>y.s===x.s)))&&!(x.fix.impl&&impl>=code)&&!out.some(y=>ivAlike(x,y,freq)>.36);
   const add=(l,max,strict)=>{let got=0;while(got<max){const c=by[l].filter(x=>ok(x,strict));if(!c.length)break;const low=Math.min(...c.map(x=>count[x.m.id]||0)),x=c.find(y=>(count[y.m.id]||0)===low);out.push(x);count[x.m.id]=(count[x.m.id]||0)+1;if(x.fix.impl)impl++;got++;}return got;};
-  const want={};let left=n;['j','m','s'].forEach(l=>{want[l]=Math.min(left,Math.round(n*mix[l]));left-=want[l];});want[lvl]+=left;
-  for(const l of near)want[l]-=add(l,want[l],true);for(const l of near)add(l,want[l],false);
+  const want={};let left=n;Object.keys(by).forEach(l=>{want[l]=Math.min(left,Math.round(n*(mix[l]||0)));left-=want[l];});want[lvl]+=left;
+  // Keep a role scenario first even when all matching scenarios were seen recently.
+  const role=lvl==='l'||lvl==='a';
+  if(role){
+    want[lvl]-=add(lvl,want[lvl],true);
+    want[lvl]-=add(lvl,want[lvl],false);
+  }
+  for(const l of near)want[l]-=add(l,want[l],true);
+  for(const l of near)add(l,want[l],false);
   for(const l of near)add(l,n-out.length,true);for(const l of near)add(l,n-out.length,false);
+  if(role)return out;
   const r={j:0,m:1,s:2};return out.sort((a,b)=>r[a.l]-r[b.l]);
 }
