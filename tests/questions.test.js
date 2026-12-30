@@ -83,3 +83,16 @@ test('role scenarios cover every topic and lead off their own interviews', () =>
   }
   for (const level of 'jms') assert.ok(pick(ids,level,10).every(x => 'jms'.includes(x.l)));
 });
+
+test('SQL metrics and replica scenarios keep the right model answers', () => {
+  for (const [id, role, prompt, answer] of [
+    ['sx-window', 'l', /monthly active users/, /qualifying events/],
+    ['sx-window', 'a', /rolling retention/, /cohort/],
+    ['rd-repl', 'l', /replica falls behind/, /lag/],
+    ['rd-repl', 'a', /own writes/, /commit position/]
+  ]) {
+    const x = all.find(x => x.s.id === id && x.l === role && prompt.test(x.q[0]));
+    assert.ok(x, id + ' ' + role);
+    assert.match(x.q[1], answer);
+  }
+});

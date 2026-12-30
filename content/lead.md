@@ -239,10 +239,10 @@ How would you introduce network automation to engineers used to manual changes? 
 How would you help a team reproduce a rare database isolation bug? :: Write down the invariant and reconstruct the exact order of reads and commits. Use two sessions with explicit barriers on the production database engine. Turn the interleaving into a repeatable test and compare fixes under contention.
 
 @@ sx-window
-How would you resolve conflicting SQL definitions of monthly active users? :: Identify whether lag comes from transport or replay and estimate stale-read impact. Route critical reads to a healthy source within capacity. Pause heavy jobs, monitor recovery and verify freshness before restoring normal routing.
+How would you resolve conflicting SQL definitions of monthly active users? :: Agree on qualifying events, identity merging, exclusions and time zone. Compare both queries on users at month boundaries and inspect mismatches. Publish a reviewed metric definition with fixtures and an accountable owner.
 
 @@ rd-repl
-A database replica falls behind during peak hours. How would you manage the incident? :: Agree on qualifying events, identity merging, exclusions and time zone. Compare both queries on users at month boundaries and inspect mismatches. Publish a reviewed metric definition with fixtures and an accountable owner.
+A database replica falls behind during peak hours. How would you manage the incident? :: Identify whether lag comes from transport or replay and estimate stale-read impact. Route critical reads to a healthy source within capacity. Pause heavy jobs, monitor recovery and verify freshness before restoring normal routing.
 
 @@ nq-cap
 How would you review a proposal to replace SQL with a document database? :: Ask for measured query patterns, consistency needs and failure cases. Prototype the hardest update and reporting paths with representative data. Include migration, operations and rollback costs before accepting a database change.

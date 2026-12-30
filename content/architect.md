@@ -239,10 +239,10 @@ How would you recover from a partially applied configuration across hundreds of 
 How would you protect a cross-row business rule under concurrent writes? :: Use a database constraint when possible. Otherwise serialise access through a shared parent row or use serializable transactions with bounded retries. Ensure every writer follows the rule and test conflicting changes to different rows.
 
 @@ sx-window
-How would you calculate rolling retention without scanning every event for every report? :: Return a commit position with the write and propagate it with subsequent reads. Choose a replica that has replayed that position or wait briefly before falling back to the primary. Bound waiting and monitor fallback load.
+How would you calculate rolling retention without scanning every event for every report? :: Materialise each user’s first qualifying date and deduplicate activity by user and day. Aggregate by cohort and elapsed period, update changed partitions for late arrivals and keep incomplete periods separate from observed drop-off.
 
 @@ rd-repl
-How would you guarantee customers see their own writes when reads use replicas? :: Materialise each user’s first qualifying date and deduplicate activity by user and day. Aggregate by cohort and elapsed period, update changed partitions for late arrivals and keep incomplete periods separate from observed drop-off.
+How would you guarantee customers see their own writes when reads use replicas? :: Return a commit position with the write and propagate it with subsequent reads. Choose a replica that has replayed that position or wait briefly before falling back to the primary. Bound waiting and monitor fallback load.
 
 @@ nq-cap
 How would you keep inventory correct during a network partition? :: Keep one authoritative writer per stock partition or allocate bounded regional quotas in advance. Reject reservations when authority or quota is unavailable. Deduplicate retries and reconcile outstanding holds before reallocating stock.

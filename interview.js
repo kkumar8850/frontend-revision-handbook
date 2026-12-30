@@ -89,7 +89,7 @@ function mountMock(page0={}){
     endTest();look('setup');const T=TRACKS.find(t=>t.id===sub),ids=t=>t.groups.flatMap(g=>g[2]),picked=M.filter(m=>mods.has(m.id)),len=mins===60?'1 hour':mins+' minutes',canTest=voice&&!window.IV_NOMIC&&navigator.mediaDevices?.getUserMedia;
     box.innerHTML=`<div class="iv-set${lvl?'':' first'}"><div class="iv-ps">
     <section class="gl iv-lvp"><h2>${lvl?'Your level':'First, pick your level'}</h2><div class="iv-lv" role="group" aria-label="Level">${IV_LEVELS.map(([k,y,t])=>`<button data-lvl="${k}" aria-pressed="${k===lvl}"><b>${LEVELS[k]}</b><span>${y}</span><small>${t}</small></button>`).join('')}</div></section>
-    ${!lvl?'':`<section class="gl"><h2>Length</h2><div class="iv-opt" role="group" aria-label="Length">${[[30,'30 min'],[45,'45 min'],[60,'1 hour']].map(([n,t])=>`<button data-min="${n}" aria-pressed="${n===mins}">${t}</button>`).join('')}</div><p class="lbl">${need()} questions, easier ones first. It ends after the last question, or when the time is up.</p></section>
+    ${!lvl?'':`<section class="gl"><h2>Length</h2><div class="iv-opt" role="group" aria-label="Length">${[[30,'30 min'],[45,'45 min'],[60,'1 hour']].map(([n,t])=>`<button data-min="${n}" aria-pressed="${n===mins}">${t}</button>`).join('')}</div><p class="lbl">${need()} questions, ${missed?'in random order':lvl==='l'||lvl==='a'?LEVELS[lvl]+' questions first':'easier ones first'}. It ends after the last question, or when the time is up.</p></section>
     <section class="gl"><h2>How you answer</h2><div class="iv-opt" role="group" aria-label="How to answer"><button data-voice="1" aria-pressed="${voice}"${IV_IO.canHear?'':' disabled'}>Speaking</button><button data-voice="0" aria-pressed="${!voice}">Typing</button></div>
     <p class="lbl" id="iv-test" role="status">${!IV_IO.canHear?'This browser can’t turn speech into text. Use Chrome, Edge or Safari to answer by voice. The questions are still read aloud.':voice?'Use headphones if you can.':'Voice feedback needs spoken answers.'}</p>
     <div class="iv-acr">${canTest?'<button class="btn" data-test>Test microphone</button>':''}${voice?`<label class="iv-ac">Your accent <select id="iv-lang">${IV_ACCENTS.map(([k,t])=>`<option value="${k}"${k===lang?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>
@@ -231,6 +231,15 @@ function mountMock(page0={}){
   function report(){
     close();S.phase='done';if(!done().length){const sk=S.log.length;setup();box.insertAdjacentHTML('afterbegin',`<p class="iv-note iv-none" role="status">${sk?'You skipped every question, so there are no results.':'You ended the interview before the first answer, so there are no results.'}</p>`);return;}
     S.used=S.total-Math.max(0,S.left);look('done');window.scrollTo(0,0);IVP.hist=[{d:Date.now(),l:lvl,s:0,n:done().length},...(IVP.hist||[])].slice(0,10);
+    // Snapshot first attempts before model answers appear. Rechecks only change the report.
+    if(!S.again){
+      const evidence={};
+      for(const {x,sc} of done()){
+        const group=evidence[x.m.id+':'+x.l]||={count:0,sum:0};
+        group.count++;group.sum+=sc.score;
+      }
+      IVP.hist[0].evidence=evidence;
+    }
     if(S.vox!=='off'&&S.i>=S.list.length&&!S.over)IV_IO.say(IV_LINES.end,S.lang,S.vox);
     box.innerHTML=`<div id="iv-sum"></div><section class="gl iv-ans"><h3>Your answers</h3><p class="iv-sub">Open a question to see what you covered, what was missing and a model answer.</p>${S.log.map((r,i)=>`<details class="iq iv-a${r.skip?' iv-na':''}" data-i="${i}"><summary><span><span class="iv-pc"></span><span><span class="iv-qn">${r.n}.</span> ${r.x.a.html} <span class="iv-adj" hidden>Adjusted by you</span></span></span></summary><div class="iv-d"></div></details>`).join('')}</section>`;
     box.querySelectorAll('.iv-a').forEach(d=>{d.ontoggle=()=>{const b=d.querySelector('.iv-d');if(d.open&&!b.firstChild){b.innerHTML=detail(S.log[+d.dataset.i],+d.dataset.i);enhanceCode();}};});
@@ -239,13 +248,6 @@ function mountMock(page0={}){
   const topics=()=>[...new Set(done().map(r=>r.x.m))].map(m=>[m,Math.round(avg(done().filter(r=>r.x.m===m).map(pct))),done().filter(r=>r.x.m===m).length]).sort((a,b)=>a[1]-b[1]);
   function summary(){
     const res=done(),log=S.log,skip=log.length-res.length,left=S.list.length-log.length,score=Math.round(avg(res.map(pct))),auto=Math.round(avg(res.map(r=>r.sc.score))),adj=res.filter(r=>r.ok).length,vs=res.filter(r=>r.v&&r.v.words>=8).map(r=>r.v),pl=(n,w)=>n+' '+w+(n===1?'':'s');
-    // Retain counts and automatic scores by actual question level, even in mixed sessions.
-    const evidence={};
-    for(const {x,sc} of res){
-      const group=evidence[x.m.id+':'+x.l]||={count:0,sum:0};
-      group.count++;group.sum+=sc.score;
-    }
-    IVP.hist[0].evidence=evidence;
     IVP.hist[0].s=score;ivSave();const r0=IVP.hist[1]&&IVP.hist[1].l===lvl?IVP.hist[1].s:null;
     const cnt={};vs.flatMap(v=>ivVoiceNotes(v)).forEach(([a,,k,t])=>{if(k==='part'){(cnt[a]=cnt[a]||{n:0,t}).n++;}});const work=Object.entries(cnt).filter(([,c])=>c.n>=Math.max(1,vs.length*.4)).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
     const weak=log.filter(r=>r.skip||pct(r)<60),wpm=vs.length?Math.round(avg(vs.map(v=>v.wpm))):0,fill=vs.reduce((t,v)=>t+v.fill.n,0);S.weak=weak.map(r=>r.x);

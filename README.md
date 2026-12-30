@@ -90,6 +90,7 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
     node --test tests/preparation.test.js           # also runs before publishing
     npm install --no-save --package-lock=false jsdom
     node tools/test-preparation.js                 # guest form, storage and dashboard
+    node tools/test-interview-readiness.js          # original scores, retries and order labels
     node --test tests/scoring.test.js tests/questions.test.js
     python3 tests/interview_ui.py                  # needs pip install playwright
 

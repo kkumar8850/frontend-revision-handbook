@@ -61,3 +61,12 @@ test('repeating the inputs to a numerical question earns no credit', () => {
   assert.equal(result.score, 0);
   assert.ok(result.points.every(p => !p.got && !p.part));
 });
+
+test('filler and small wording changes do not turn a repeated prompt into an answer', () => {
+  const x = all.find(x => x.a.text.startsWith('Calculate a three-point estimate'));
+  for (const text of ['Um, '+x.a.text, x.a.text+' okay', 'Calculate the three point estimate for 2, 5 and 14 days', 'Calculate three point estimate for 2, 5 and 14 days']) {
+    assert.equal(score(x, text).score, 0, text);
+  }
+  assert.ok(score(x, x.a.text+' The estimate is 6 days.').score > 0);
+  assert.ok(score(x, 'Okay, (2 + 4 × 5 + 14) ÷ 6 = 6 days.').score >= 70);
+});

@@ -165,6 +165,16 @@ function ivCodeScore(x,said){
   if(kind==='code'&&x.js){try{new Function(said);}catch(e){if(e instanceof SyntaxError)notes.push('This code doesn’t run yet: '+e.message+'. It was marked by its content.');}}
   return{score,own:true,kind,notes,points:pts.map(p=>({s:p.s,got:kind==='words'?p.c>=.5:p.c>=.85,part:p.c>0&&p.c<.85&&kind!=='words'}))};
 }
+// Compare spoken prompts at word level. Keep short answers and added results distinct.
+function ivRepeatsQuestion(question,said){
+  const tokens=t=>ivWords(t.replace(IV_FILL,' ').replace(/\b(?:ok(?:ay)?|well|so)\b/gi,' '));
+  const q=tokens(ivText(question).toLowerCase()), a=tokens(said.toLowerCase());
+  if(!q.length || !a.length)return false;
+  if(a.join(' ')===q.join(' '))return true;
+  if(q.length<6 || a.length>q.length || q.length-a.length>2)return false;
+  if(a.some(w=>/^\d+$/.test(w)&&!q.includes(w)))return false;
+  return ivNear(q,a,Math.min(2,Math.floor(q.length/6)));
+}
 function ivScore(x,said,freq){
   if(x.impl)return ivCodeScore(x,said);
   const norm=ivNorm(said),words=ivWords(said),raw=[...new Set(ivContent(said).concat(ivContent(norm)))],keys=new Set(raw.map(ivKey)),list=[...keys].filter(k=>k.length>3),glued=words.join('');
@@ -184,8 +194,7 @@ function ivScore(x,said,freq){
   const sides=ivSides(x.q);
   // An answer about one side of a comparison is half an answer.
   if(sides&&!own){const mt=ivText(x.model),need=sides.filter(r=>r.test(mt)),h=need.filter(r=>r.test(said)).length;if(h<need.length)score=Math.min(score,h?.55:.75);}
-  // A verbatim question can contain all the keywords of a short numerical answer.
-  if(words.length && words.join(' ')===ivWords(ivText(x.q)).join(' ')){
+  if(ivRepeatsQuestion(x.q,said)){
     return {score:0,own,notes:['You repeated the question. Explain your answer in your own words.'],points:pts.map(p=>({s:p.t,got:false,part:false}))};
   }
   if(!own&&n){const qk=new Set(ivContent(ivText(x.q)).map(ivKey));if([...new Set(ivContent(said).map(ivKey))].filter(k=>!qk.has(k)).length<2&&ivContent(ivText(x.model)).filter(k=>!qk.has(ivKey(k))).length>3)score=Math.min(score,.2);}
