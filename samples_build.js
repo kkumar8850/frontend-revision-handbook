@@ -12,9 +12,9 @@ const { ivAsk } = new Function(R('interview-score.js') + '\n' + R('interview-ban
 const out = {};
 for (const k of MOCKS) {
   const ms = k.mods.map(id => M.find(m => m.id === id)), list = [];
-  for (const l of ['j', 'm', 's']) {
+  for (const l of ['j', 'm', 's', 'l', 'a']) {
     // For each topic in turn, take one good question from a lesson that isn't used yet.
-    const by = ms.map(m => m.secs.flatMap(s => (s.iq || []).map((q, i) => [l, text(q[0]), s.id, (LV[s.id] || '')[i], () => ivAsk({ m, s, q })])).filter(q => q[3] === l && /\?$/.test(q[1]) && q[1].length > 22 && q[1].length < 92 && !/[{};=]|\bvs\b|^(How|What|Why) (does|is|do) (it|they|that|this)\b|^[a-z]/.test(q[1])));
+    const by = ms.map(m => m.secs.flatMap(s => (s.iq || []).map((q, i) => [l, text(q[0]), s.id, (LV[s.id] || '')[i], () => ivAsk({ m, s, q })])).filter(q => q[3] === l && /\?$/.test(q[1]) && q[1].length > 22 && q[1].length < ('la'.includes(l) ? 160 : 92) && !/[{};=]|\bvs\b|^(How|What|Why) (does|is|do) (it|they|that|this)\b|^[a-z]/.test(q[1])));
     const used = new Set(list.map(q => q[2])), want = 4;
     for (let round = 0, got = 0; round < 12 && got < want; round++) {
       const a = by[round % by.length], q = a.find(y => !used.has(y[2]) && !list.some(z => z[1] === y[4]().text)) || (round > 7 && a.find(y => !list.some(z => z[1] === y[4]().text)));

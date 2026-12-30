@@ -1,7 +1,7 @@
 // node --test tests/      The questions of the mock interview: wording, topics, levels, repeats and recordings.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
 const { M, F, level, all, find, R, D } = require('./load.js');
-const MIX = { j: { j: .8, m: .2, s: 0 }, m: { j: .2, m: .6, s: .2 }, s: { j: 0, m: .5, s: .5 } }, sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIX = { j: { j: .8, m: .2, s: 0 }, m: { j: .2, m: .6, s: .2 }, s: { j: 0, m: .5, s: .5 }, l: { l: .6, s: .4 }, a: { a: .6, s: .4 } }, sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (ids, lvl, n, recent = []) => { const pool = F.ivPool(M.filter(m => ids.includes(m.id)), M, level); return F.ivPick(pool, { n, lvl, mix: MIX[lvl], freq: F.ivFreq(pool.map(x => x.q[1])), recent, mixUp: sh }); };
 
 test('every question makes sense on its own', () => {
@@ -34,4 +34,65 @@ test('the next interview brings other questions', () => {
 test('every spoken line has a recording', () => {
   const need = new Map(); for (const t of Object.values(F.IV_LINES).flat().concat(all.map(x => x.a.say), M.flatMap(m => m.secs.flatMap(s => s.iq.map(q => F.ivAsk({ m, s, q }).say))))) need.set(F.ivClip(F.ivSpeak(t)), t);
   const miss = [...need].filter(([h]) => !fs.existsSync(D + 'voice/' + h + '.mp3')); assert.equal(miss.length, 0, miss.length + ' of ' + need.size + ' missing. Run tools/voice_build.py. First: ' + miss.slice(0, 3).map(x => x[1]).join(' | '));
+});
+
+test('each question has an explicit level and repeated prompts agree across lessons', () => {
+  const levels = new Function(R('levels.js') + '\nreturn LV;')();
+  const seen = new Map();
+  for (const m of M) for (const s of m.secs) {
+    const labels = levels[s.id];
+    assert.match(labels, /^[jmsla]+$/, s.id);
+    assert.equal(labels.length, s.iq.length, s.id);
+    s.iq.forEach(([question], i) => {
+      const prompt = F.ivText(question).trim().replace(/\s+/g, ' ').toLowerCase();
+      const prior = seen.get(prompt);
+      if (prior) assert.equal(labels[i], prior.label, s.id + ' and ' + prior.id + ' disagree on ' + prompt);
+      seen.set(prompt, {label:labels[i], id:s.id});
+    });
+  }
+});
+
+test('senior scenario topics can fill a one-hour mock without repeating a prompt', () => {
+  const topics = ['js', 'react', 'linux', 'git', 'docker', 'azure', 'manual-testing', 'api-testing', 'selenium', 'mobile-testing'];
+  for (const id of topics) {
+    const pool = F.ivPool(M.filter(m => m.id === id), M, level);
+    const round = F.ivPick(pool, { n: 20, lvl: 's', mix: MIX.s, freq: F.ivFreq(pool.map(x => x.q[1])) });
+    assert.equal(new Set(round.map(x => x.a.text)).size, 20, id);
+    assert.equal(round.filter(x => x.l === 's').length, 10, id);
+    assert.equal(round.filter(x => x.l === 'm').length, 10, id);
+  }
+});
+
+test('role scenarios cover every topic and lead off their own interviews', () => {
+  const ids = M.map(m => m.id);
+  for (const role of 'la') {
+    const scenarios = all.filter(x => x.l === role);
+    assert.ok(scenarios.length >= 100);
+    assert.deepEqual(new Set(scenarios.map(x => x.m.id)), new Set(ids));
+    const full = pick(ids, role, 10);
+    assert.equal(full[0].l, role);
+    assert.equal(full.filter(x => x.l === role).length, 6);
+    assert.equal(full.filter(x => x.l === 's').length, 4);
+    const pool = all.filter(x => x.m.id === 'react').map(x => ({...x,k:x.a.text}));
+    const recent = pool.filter(x => x.l === role).map(x => x.k);
+    assert.equal(F.ivPick(pool,{n:10,lvl:role,mix:MIX[role],freq:F.ivFreq(pool.map(x=>x.q[1])),recent})[0].l, role);
+    const narrow = pick(['react'], role, 10);
+    assert.equal(narrow.length, 10);
+    assert.equal(narrow[0].l, role);
+    assert.ok(narrow.every(x => [role,'s','m'].includes(x.l)));
+  }
+  for (const level of 'jms') assert.ok(pick(ids,level,10).every(x => 'jms'.includes(x.l)));
+});
+
+test('SQL metrics and replica scenarios keep the right model answers', () => {
+  for (const [id, role, prompt, answer] of [
+    ['sx-window', 'l', /monthly active users/, /qualifying events/],
+    ['sx-window', 'a', /rolling retention/, /cohort/],
+    ['rd-repl', 'l', /replica falls behind/, /lag/],
+    ['rd-repl', 'a', /own writes/, /commit position/]
+  ]) {
+    const x = all.find(x => x.s.id === id && x.l === role && prompt.test(x.q[0]));
+    assert.ok(x, id + ' ' + role);
+    assert.match(x.q[1], answer);
+  }
 });

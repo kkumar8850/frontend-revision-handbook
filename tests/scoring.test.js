@@ -54,3 +54,19 @@ test('no instructions or placeholders in the criteria', () => {
   const bad = []; for (const x of all) for (const p of score(x, 'nothing').points) if (/lesson body|\bTODO\b|see above|as shown|^(Mention|Remember to)\b/i.test(p.s)) bad.push(x.s.id + ': ' + p.s);
   assert.deepEqual(bad, []);
 });
+
+test('repeating the inputs to a numerical question earns no credit', () => {
+  const x = all.find(x => x.a.text.startsWith('Calculate a three-point estimate'));
+  const result = score(x, x.a.text);
+  assert.equal(result.score, 0);
+  assert.ok(result.points.every(p => !p.got && !p.part));
+});
+
+test('filler and small wording changes do not turn a repeated prompt into an answer', () => {
+  const x = all.find(x => x.a.text.startsWith('Calculate a three-point estimate'));
+  for (const text of ['Um, '+x.a.text, x.a.text+' okay', 'Calculate the three point estimate for 2, 5 and 14 days', 'Calculate three point estimate for 2, 5 and 14 days']) {
+    assert.equal(score(x, text).score, 0, text);
+  }
+  assert.ok(score(x, x.a.text+' The estimate is 6 days.').score > 0);
+  assert.ok(score(x, 'Okay, (2 + 4 × 5 + 14) ÷ 6 = 6 days.').score >= 70);
+});
