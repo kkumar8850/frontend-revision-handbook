@@ -51,3 +51,14 @@ test('each question has an explicit level and repeated prompts agree across less
     });
   }
 });
+
+test('senior scenario topics can fill a one-hour mock without repeating a prompt', () => {
+  const topics = ['js', 'react', 'linux', 'git', 'docker', 'azure', 'manual-testing', 'api-testing', 'selenium', 'mobile-testing'];
+  for (const id of topics) {
+    const pool = F.ivPool(M.filter(m => m.id === id), M, level);
+    const round = F.ivPick(pool, { n: 20, lvl: 's', mix: MIX.s, freq: F.ivFreq(pool.map(x => x.q[1])) });
+    assert.equal(new Set(round.map(x => x.a.text)).size, 20, id);
+    assert.equal(round.filter(x => x.l === 's').length, 10, id);
+    assert.equal(round.filter(x => x.l === 'm').length, 10, id);
+  }
+});
