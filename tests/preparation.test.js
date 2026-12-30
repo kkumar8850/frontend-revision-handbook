@@ -10,7 +10,7 @@ function order(ids,track,level,date) {
   return prepTasks(plan,[{secs:ids.map(id=>({id}))}],'2026-12-30').session.map(t=>t.s.id);
 }
 
-test('rank by question share even when both lessons contain mid-level questions',()=>{
+test('prioritise lessons with at least half their questions at the chosen level',()=>{
   const ids = ['re-jsx','re-effects'];
   assert.deepEqual(order(ids,'frontend','m'),[...ids].reverse());
   assert.deepEqual(order(ids,'frontend','j'),ids);
@@ -35,4 +35,10 @@ test('partial mocks keep completion separate from answer quality',()=>{
   assert.deepEqual(ivResultLabel(2,10,91),{headline:'Partial interview · 2 of 10 answered',feedback:''});
   assert.deepEqual(ivResultLabel(9,10,91),{headline:'Partial interview · 9 of 10 answered',feedback:'Strong answers'});
   assert.equal(ivResultLabel(10,10,91).headline,'Strong interview');
+});
+
+test('keep teaching order among qualifying lessons, including the 50% boundary',()=>{
+  for (const ids of [['re-phases','re-keys','re-perf'],['js-scope','js-this','js-impl']]) {
+    assert.deepEqual(order(ids,'frontend','m'),ids);
+  }
 });

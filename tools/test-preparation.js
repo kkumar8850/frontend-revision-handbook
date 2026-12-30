@@ -69,4 +69,30 @@ assert.equal(merged.done.length,3);
 stale.w.localStorage.removeItem(key);
 stale.get('#prep input').click();
 assert.equal(stale.w.localStorage.getItem(key),null);
+const full = start(JSON.stringify(old));
+for (const item of full.all('#prep input:not(:checked)')) {
+  full.get('#prep input[value="'+item.value+'"]').click();
+}
+assert.match(full.get('#prep [role=status]').textContent,/session is complete/);
+full.get('#prep details summary').click();
+full.get('#prep details input').click();
+const afterUndo = start(full.w.localStorage.getItem(key));
+assert.equal(afterUndo.get('#prep input:not(:checked)').value,old.done[0]);
+afterUndo.get('#prep input:not(:checked)').click();
+assert.match(afterUndo.get('#prep [role=status]').textContent,/session is complete/);
+for (const date of ['2026-99-99','2026-02-29']) {
+  assert.ok(start(JSON.stringify({...old,date})).get('#prep').hidden);
+}
+const editor = start(saved);
+const external = {...JSON.parse(saved),minutes:120};
+editor.w.localStorage.setItem(key,JSON.stringify(external));
+editor.get('[data-edit]').click();
+assert.equal(editor.get('select[name=minutes]').value,'120');
+editor.get('select[name=level]').value='s';
+external.minutes = 90;
+editor.w.localStorage.setItem(key,JSON.stringify(external));
+editor.get('#prep-editor form').requestSubmit();
+const edited = JSON.parse(editor.w.localStorage.getItem(key));
+assert.equal(edited.level,'s');
+assert.equal(edited.minutes,90);
 console.log('Guest preparation checks passed');

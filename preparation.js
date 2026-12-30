@@ -8,8 +8,10 @@ const prepStore = {
       if (!track || !['j','m','s'].includes(p.level) || ![15,30,60,90,120].includes(p.minutes)
           || !Array.isArray(p.topics) || !Array.isArray(p.done)
           || typeof p.date !== 'string' || (p.date && !/^\d{4}-\d\d-\d\d$/.test(p.date))) return null;
+      // Date.parse normalises some impossible dates, including February 30.
+      if (p.date && (!Number.isFinite(Date.parse(p.date)) || new Date(p.date).toISOString().slice(0,10) !== p.date)) return null;
       const topics = track.groups.flatMap(g => g[2]).filter(id => p.topics.includes(id));
-      return topics.length ? {...p, topics, checked:Array.isArray(p.checked)?p.checked:[], done:p.done.filter(id => typeof id === 'string')} : null;
+      return topics.length ? {...p, topics, reopened:Array.isArray(p.reopened)?p.reopened:[], checked:Array.isArray(p.checked)?p.checked:[], done:p.done.filter(id => typeof id === 'string')} : null;
     } catch { return null; }
   },
   save(p) {
@@ -45,7 +47,8 @@ function prepTasks(p, modules, today) {
     const matches = s => {
       const levels = LV[s.id] || '';
       const share = levels ? [...levels].filter(k => k === p.level).length / levels.length : 0;
-      return share + (focus.get(s.id) || 0);
+      // Stable sort keeps the curriculum order within each priority group.
+      return Number(share >= .5) + (focus.get(s.id) || 0);
     };
     return [...m.secs].sort((a,b) => matches(b)-matches(a)).map(s => ({m,s}));
   });
@@ -56,7 +59,13 @@ function prepTasks(p, modules, today) {
   const remaining = tasks.filter(({s}) => !p.done.includes(s.id));
   const finished = tasks.filter(({s}) => p.done.includes(s.id) && p.day === today && p.checked?.includes(s.id));
   const limit = p.minutes / 15;
-  const selected = new Set([...finished,...remaining.slice(0,Math.max(0,limit-finished.length))]);
+  // An explicit undo stays visible even after the daily allowance is used up.
+  const reopened = remaining.filter(({s}) => p.day === today && p.reopened?.includes(s.id));
+  const selected = new Set([...finished,...reopened]);
+  for (const task of remaining) {
+    if (selected.size >= limit) break;
+    selected.add(task);
+  }
   return {days, total:tasks.length, remaining:remaining.length,
     previous:tasks.filter(t => p.done.includes(t.s.id) && !finished.includes(t)),
     session:tasks.filter(task => selected.has(task))};
@@ -83,6 +92,9 @@ function mountPreparation() {
   open.onclick = () => profile ? reveal() : edit();
 
   function edit() {
+    profile = prepStore.read();
+    render();
+    const initial = profile;
     const today = prepToday();
     const options = (entries,value) => entries.map(([id,title]) =>
       `<option value="${id}" ${id===value?'selected':''}>${esc(title)}</option>`).join('');
@@ -118,13 +130,27 @@ function mountPreparation() {
         return;
       }
       const latest = prepStore.read();
-      if (profile && !latest) {
+      if (initial && !latest) {
         error.textContent = 'This plan is no longer available. Close the editor and reload the page.';
         return;
       }
       const next = {track:track.value,level:data.get('level'),date:data.get('date'),
         minutes:Number(data.get('minutes')),topics:selected,done:latest?.done || [],
-        day:latest?.day,checked:latest?.checked || []};
+        day:latest?.day,reopened:latest?.reopened || [],checked:latest?.checked || []};
+      // Preserve changes made elsewhere while this editor was open.
+      if (latest && !initial) {
+        error.textContent = 'A plan was created in another tab. Reopen this editor to see it.';
+        return;
+      }
+      if (latest && initial) {
+        for (const field of ['level','minutes','date']) {
+          if (next[field] === initial[field]) next[field] = latest[field];
+        }
+        if (next.track === initial.track && selected.join() === initial.topics.join()) {
+          next.track = latest.track;
+          next.topics = latest.topics;
+        }
+      }
       if (!prepStore.save(next)) { error.textContent = warning; return; }
       profile = next;
       dialog.close();
@@ -185,7 +211,10 @@ function mountPreparation() {
       return;
     }
     const update = list => input.checked ? [...new Set([...list,input.value])] : list.filter(id=>id!==input.value);
-    const next = {...latest,done:update(latest.done),day:today,
+    const reopened = new Set(latest.day === today ? latest.reopened : []);
+    if (input.checked) reopened.delete(input.value);
+    else reopened.add(input.value);
+    const next = {...latest,reopened:[...reopened],done:update(latest.done),day:today,
       checked:update(latest.day===today?latest.checked:[])};
     if (!prepStore.save(next)) {
       input.checked = !input.checked;

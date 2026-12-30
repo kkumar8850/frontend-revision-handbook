@@ -96,7 +96,7 @@ def end_early(b):
     p.keyboard.press('Shift+Tab'); assert p.evaluate("!!document.activeElement.closest('.iv-end')"); p.keyboard.press('Escape'); expect(d).to_have_count(0); assert t.no() == 1
     t.type('Closures keep a reference.'); t.at(2); t.type('Another answer here.'); p.click('[data-end]'); p.wait_for_timeout(1300); assert t.no() == 2, 'the next question came while the panel was open'; p.click('[data-stay]'); t.at(3)
     p.fill('#iv-in', 'A half written answer'); p.click('[data-end]'); expect(d).to_contain_text('You’ve answered 2 of 10'); p.click('[data-endnow="1"]'); t.done(); assert len(t.labels()) == 3; big = p.inner_text('.iv-big'); assert '7 questions weren’t reached' in big and 'time ran out' not in big, big
-    expect(p.locator('.iv-big h2')).to_have_text('Partial interview · 2 of 10 answered')
+    expect(p.locator('.iv-big h2')).to_have_text('Partial interview · 3 of 10 answered')
     assert 'on the questions answered.' not in big
     t.c.close(); t = T(b); t.setup(); t.start(); t.at(1); t.p.click('[data-end]'); t.p.click('[data-endnow]'); expect(t.p.locator('.iv-none')).to_contain_text('no results'); assert t.p.is_visible('[data-start]'); assert not t.err; t.c.close()
 @test
