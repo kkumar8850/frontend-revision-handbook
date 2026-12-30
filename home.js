@@ -12,6 +12,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-planlink]'
   const p=PLANS.find(x=>x.id===a.dataset.planlink);VIS.plan=p.id;saveVIS();goTo(planTrack(p));setTimeout(()=>{const t=$('#plans');if(t)t.scrollIntoView();},60);},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ivl]');if(b){IVP.lvl=b.dataset.ivl;ivSave();goTo('mock-interview');}});
 function mountHome(){
+  mountPreparation();
   const dm=$('#dm');if(dm)dm.onclick=e=>{const b=e.target.closest('[data-dm]');if(!b||b.disabled)return;const i=+b.dataset.dm,back=b.matches(':first-child');dm.innerHTML=demoHTML(homeX(),i);(back&&i?dm.querySelector('[data-dm]'):dm.querySelector('.pri')).focus({preventScroll:true});};
   const box=$('#pz');if(!box)return;let i=0,pick=null;
   const draw=()=>{box.innerHTML=puzzleHTML(homeX(),PUZZLES[i],pick);};
