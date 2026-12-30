@@ -35,3 +35,19 @@ test('every spoken line has a recording', () => {
   const need = new Map(); for (const t of Object.values(F.IV_LINES).flat().concat(all.map(x => x.a.say), M.flatMap(m => m.secs.flatMap(s => s.iq.map(q => F.ivAsk({ m, s, q }).say))))) need.set(F.ivClip(F.ivSpeak(t)), t);
   const miss = [...need].filter(([h]) => !fs.existsSync(D + 'voice/' + h + '.mp3')); assert.equal(miss.length, 0, miss.length + ' of ' + need.size + ' missing. Run tools/voice_build.py. First: ' + miss.slice(0, 3).map(x => x[1]).join(' | '));
 });
+
+test('each question has an explicit level and repeated prompts agree across lessons', () => {
+  const levels = new Function(R('levels.js') + '\nreturn LV;')();
+  const seen = new Map();
+  for (const m of M) for (const s of m.secs) {
+    const labels = levels[s.id];
+    assert.match(labels, /^[jms]+$/, s.id);
+    assert.equal(labels.length, s.iq.length, s.id);
+    s.iq.forEach(([question], i) => {
+      const prompt = F.ivText(question).trim().replace(/\s+/g, ' ').toLowerCase();
+      const prior = seen.get(prompt);
+      if (prior) assert.equal(labels[i], prior.label, s.id + ' and ' + prior.id + ' disagree on ' + prompt);
+      seen.set(prompt, {label:labels[i], id:s.id});
+    });
+  }
+});
