@@ -23,4 +23,14 @@
 .prep-row input+a{flex:1;color:var(--ink)}
 .prep-row input:checked+a{color:var(--mute);text-decoration:line-through}
 @media(max-width:640px){.prep-grid{grid-template-columns:minmax(0,1fr)}}
+.confidence{padding:14px 0 18px;border-top:1px solid var(--line)}
+.confidence [role=group]{display:flex;flex-wrap:wrap;gap:8px}
+.confidence button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line2);color:var(--ink);background:var(--bg);cursor:pointer}
+.confidence button[aria-pressed=true]{background:var(--yel);color:var(--navy);border-color:var(--navy)}
+.confidence small,#revision-queue small{display:block;color:var(--mute);font-size:14px;margin:8px 0;line-height:1.5}
+details.iq[id^=rev-]{scroll-margin-top:calc(var(--top) + 28px)}
+details.iq:target{outline:2px solid var(--acc);outline-offset:4px}
+#revision-queue{margin:36px var(--gut);overflow-wrap:anywhere}
+#revision-queue h2{font:750 clamp(28px,4vw,40px)/1.1 var(--disp);margin:0}
+#revision-queue summary{cursor:pointer;padding:12px 0;font-weight:600}
 </style>

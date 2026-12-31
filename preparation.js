@@ -41,7 +41,8 @@ function prepEvidence(topic, level) {
 }
 
 // Interleave topics so a short plan doesn't spend every session on the first one.
-function prepTasks(p, modules, today) {
+function prepTasks(p, modules, today, ratings = []) {
+  const due = new Set(ratings.filter(r => r.due <= today).map(r => r.lesson));
   const days = p.date ? Math.round((Date.parse(p.date)-Date.parse(today))/86400000) : null;
   const focus = new Map();
   if (days !== null && days >= 0 && days <= 3) {
@@ -65,7 +66,7 @@ function prepTasks(p, modules, today) {
       // Stable sort keeps the curriculum order within each priority group.
       return Number(share >= .5) + (focus.get(s.id) || 0);
     };
-    return [...m.secs].sort((a,b) => matches(b)-matches(a)).map(s => ({m,s}));
+    return [...m.secs].sort((a,b) => Number(due.has(b.id))-Number(due.has(a.id)) || matches(b)-matches(a)).map(s => ({m,s}));
   });
   const tasks = [];
   while (queues.some(q => q.length)) {
@@ -182,7 +183,7 @@ function mountPreparation() {
     if (!p) { panel.replaceChildren(); return; }
     const mods = p.topics.map(id=>M.find(m=>m.id===id));
     const expanded = $('details',panel)?.open;
-    const {days,total,remaining,session,previous} = prepTasks(p,mods,prepToday());
+    const {days,total,remaining,session,previous} = prepTasks(p,mods,prepToday(),Object.values(reviewState()));
     const deadline = days===null ? '' : days<0 ? ' · Update your interview date' :
       days===0 ? ' · Interview today' : ' · '+days+' day'+(days===1?'':'s')+' until interview';
     const row = ({s,m}) => `<div class="prep-row"><input type="checkbox" aria-label="Reviewed ${esc(s.h)}" value="${s.id}" ${p.done.includes(s.id)?'checked':''}>
@@ -191,7 +192,7 @@ function mountPreparation() {
       <h2>Today’s preparation</h2></div><button class="cta ghost" data-edit>Edit plan</button></header>
       <div class="prep-grid"><div>
       <h3>${total-remaining} of ${total} lessons reviewed</h3>
-      <p>Allow about 15 minutes per lesson. Try the interview questions before marking it done.</p>
+      <p>Allow about 15 minutes per lesson. Lessons with questions due for review come first in each topic.</p>
       ${session.map(row).join('')}
       ${previous.length ? `<details ${expanded?'open':''}><summary>Previously reviewed (${previous.length})</summary>
         <p>Uncheck a lesson to return it to your study plan.</p>${previous.map(row).join('')}</details>` : ''}
