@@ -42,3 +42,12 @@ test('keep teaching order among qualifying lessons, including the 50% boundary',
     assert.deepEqual(order(ids,'frontend','m'),ids);
   }
 });
+
+test('due reviews move up within their topic while completed lessons stay complete',()=>{
+  const plan={minutes:30,done:['re-jsx'],level:'m',track:'frontend'};
+  const modules=[{secs:['re-jsx','re-effects','re-keys'].map(id=>({id}))},{secs:[{id:'js-scope'}]}];
+  const reviews=['re-jsx','re-keys'].map(lesson=>({lesson,due:'2026-12-31'}));
+  const order=today=>prepTasks(plan,modules,today,reviews).session.map(t=>t.s.id);
+  assert.deepEqual(order('2026-12-30'),['re-effects','js-scope']);
+  assert.deepEqual(order('2026-12-31'),['re-keys','js-scope']);
+});
