@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
-const source = ['pages.js','roles.js','levels.js','preparation.js','interview-score.js'].map(read).join('\n');
+const source = ['ai_config.js','pages.js','roles.js','levels.js','preparation.js','interview-score.js'].map(read).join('\n');
 const {prepTasks,ivResultLabel,ROLES,roleLessons,roleTopics} = new Function(source + '\nreturn {prepTasks,ivResultLabel,ROLES,roleLessons,roleTopics};')();
 
 function order(ids,track,level,date) {

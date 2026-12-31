@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA (arrays, searching and sorting, linked lists, stacks and queues, trees, graphs and dynamic programming), and AI engineering with LLMs, RAG and agents, and network engineering (subnetting, VLANs, Spanning Tree, OSPF, BGP, firewalls, VPNs, Wi-Fi and network design): 85 modules, 616 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA (arrays, searching and sorting, linked lists, stacks and queues, trees, graphs and dynamic programming), and AI engineering with LLMs, RAG and agents, and network engineering (subnetting, VLANs, Spanning Tree, OSPF, BGP, firewalls, VPNs, Wi-Fi and network design): 86 modules, 625 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -64,6 +64,11 @@ bash build.sh && node gh_build.js && npx serve _site
 
 After each deployment, `indexnow.js` tells Bing and other IndexNow search engines which pages changed, based on `lastmod.json`. The key is the 32-character `.txt` file in `icons/`. Keep it there. To send every page again, run the deploy workflow by hand.
 
+## Study plans and progress
+
+- `roles.js` holds the plans by role: the themes, their must-know lessons, the lessons for people with more time, and the framework choices. `preparation.js` spreads them over the days until the interview, puts the mock interview a day before the last study day, and lists what doesn't fit.
+- A lesson counts as reviewed only when the reader says so, on the lesson page or in the plan. Both use one list (`ir-reviewed-v1` in local storage). Opening a lesson only marks it as opened.
+
 ## Question levels and the mock interview
 
 - `levels.js` holds the level (junior, mid-level, senior, lead, architect) of every interview question, one letter per question in lesson order. Update it whenever you add, remove or reorder questions. The build stops if the counts don't match.
@@ -75,6 +80,7 @@ After each deployment, `indexnow.js` tells Bing and other IndexNow search engine
   - Read the expected answer before choosing the level. Keep identical questions consistent across topics. If one version expects deeper reasoning, make that requirement explicit in the prompt. Run `node --test --test-name-pattern="explicit level" tests/questions.test.js` after building.
 - `interview.js` is the mock interview: setup, questions, timer, results. Everything runs in the browser, with no server and no key. Speech becomes text with the browser's Web Speech API.
 - `interview-bank.js` holds the wording of the questions. A lesson's question like "What are the rules that determine this?" makes no sense on its own, so `IV_FIX` gives it a full wording, the code it needs, another topic or lesson link, or its own marking points. The key is `lesson|start of the lesson's question`. `IV_IMPL` holds the questions that are answered with code: the requirements, how each one is recognised, and a model solution. It also picks the questions, so that no idea comes up twice in one interview.
+- `ai_config.js` holds the address of the optional AI check of the answers. The server is in `api/`, with its setup steps. While the address is empty, the site doesn't show the check.
 - `interview-score.js` scores an answer. It looks for the ideas of each point of the model answer, knows many synonyms and phrases (`IV_SYN`, `IV_PHR`), and notices swapped sides in a comparison. It also measures the voice.
 
 ### The interviewer's voice
@@ -92,6 +98,7 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
     node tools/test-preparation.js                 # guest form, storage and dashboard
     node tools/test-interview-readiness.js          # original scores, retries and order labels
     node --test tests/scoring.test.js tests/questions.test.js
+    node --test tests/api.test.js                  # the scoring API, with a fake Claude
     python3 tests/interview_ui.py                  # needs pip install playwright
 
 `tests/answers.js` has right, partly right and wrong answers to real questions. `tests/reversed.js` has answers that turn a fact around, and right answers with "not" in them. Add to it when a score is wrong, before changing the scoring.

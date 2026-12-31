@@ -6,7 +6,7 @@ fs.writeFileSync(tmp, DATA.map(R).join('\n') + '\nmodule.exports=M;');
 delete require.cache[tmp];
 const M = require(tmp);
 const { LV } = new Function(R('levels.js') + '\nreturn { LV };')();
-const MOCKS = new Function(R('pages.js') + '\n' + R('mocks.js') + '\nreturn MOCKS;')();
+const MOCKS = new Function(R('ai_config.js') + '\n' + R('pages.js') + '\n' + R('mocks.js') + '\nreturn MOCKS;')();
 const text = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
 const { ivAsk } = new Function(R('interview-score.js') + '\n' + R('interview-bank.js') + '\nreturn { ivAsk };')();   // the wording the interview uses, so a question makes sense on its own
 const out = {};
