@@ -11,7 +11,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js', 'guides.js'];
-const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js'];
+const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -59,12 +59,14 @@ module.exports = function buildSplit(D, OUT) {
   // Coding practice: app.js keeps what the hub and the lesson links need. Each problem's text, tests and solution
   // move to data/practice.json, which the app fetches the first time a problem page opens.
   const probSrc = fs.readFileSync(D + 'problems.js', 'utf8');
-  const PROBS = new Function(probSrc + '\nreturn PROBS;')();
+  const waySrc = fs.readFileSync(D + 'solutions.js', 'utf8');
+  const PROBS = new Function(probSrc + '\n' + waySrc + '\nreturn PROBS;')();
   const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord', 'slug', 'al'];
   const probJson = JSON.stringify(Object.fromEntries(PROBS.map(p => [p.id, Object.fromEntries(Object.entries(p).filter(([k]) => !LIGHT.includes(k)))])));
   fs.writeFileSync(OUT + 'data/practice.json', probJson);
   const probLight = PROBS.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => LIGHT.includes(k))));
   code = patch(code, probSrc.slice(probSrc.indexOf('const PROBS=[')).replace(/<\/script/g, '<\\/script'), 'const PROBS=' + JSON.stringify(probLight) + ';\n');
+  code = patch(code, waySrc.replace(/<\/script/g, '<\\/script'), '');   // they're part of data/practice.json
   code = patch(code, 'const h=curId();\n', 'const h=curId();if(!__ready(h))return;\n');
   code = patch(code, 'const ivLoad=ids=>Promise.resolve();', 'const ivLoad=ids=>Promise.all(ids.map(__load));');   // the mock interview loads only the chosen topics
   code = patch(code, 'function openSearch(){', 'function openSearch(){if(!__haveAll()){__loadAll().then(openSearch,__fail);return;}');

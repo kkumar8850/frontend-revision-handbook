@@ -203,6 +203,13 @@ function cxPyProgram(code,tests){
   const ind=s=>s.split('\n').map(l=>'    '+l).join('\n');
   return code+'\n\n'+`import json as _cx_json
 _cx_res = []
+def _cx_cut():
+    for n in globals().get("_cx_nodes", []):
+        for k in ("next", "left", "right"):
+            if hasattr(n, k):
+                setattr(n, k, None)
+    if "_cx_nodes" in globals():
+        _cx_nodes.clear()
 def _cx_t(_cx_f):
     try:
         _cx_f()
@@ -211,7 +218,7 @@ def _cx_t(_cx_f):
         _cx_res.append([False, "Assertion failed" + (": " + str(_cx_e) if str(_cx_e) else "")])
     except Exception as _cx_e:
         _cx_res.append([False, type(_cx_e).__name__ + ": " + str(_cx_e)])
-`+tests.map((t,i)=>`def _cx_f${i}():\n${ind(t.c)}\n_cx_t(_cx_f${i})\n`).join('')+`print("\\x01CXRES" + _cx_json.dumps(_cx_res))\n`;
+`+tests.map((t,i)=>`def _cx_f${i}():\n${ind(t.c)}\n_cx_t(_cx_f${i})\n`).join('')+`_cx_cut()\nprint("\\x01CXRES" + _cx_json.dumps(_cx_res))\n`;
 }
 function cxRunPy(code,tests,on){
   if(PYRUN){pyStop();PYRUN({t:'done'});}
@@ -473,6 +480,8 @@ function mountProblem(po){
     }
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
+  // Loads one of the solutions, to run it, change it or see where it's too slow. Ctrl+Z brings the reader's code back.
+  if(lock)lock.onclick=e=>{const b=e.target.closest('[data-way]');if(!b||busy)return;const w=po.ways[+b.dataset.way];edReplaceAll(ta,w.main?p.sol:w[p.lang]);host.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});status('The solution is in the editor. Press Submit to run every test on it, or Ctrl+Z to get your code back.');};
   bReset.onclick=()=>{if(!busy&&ta.value!==p.start)edReplaceAll(ta,p.start);};   // Ctrl+Z brings the code back
   edKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }

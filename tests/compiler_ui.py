@@ -99,6 +99,23 @@ def problem_pages_use_the_same_editor(b):
     t = T(b, 'practice-two-sum/' if os.path.exists(os.path.join(SITE, 'practice-two-sum')) else re.search(r'href="[./]*(practice-js-two-sum|[\w-]*two-sum)/"', open(os.path.join(SITE, 'practice-problems/index.html')).read())[1] + '/')
     start = t.ta.input_value(); assert t.p.locator('.ce-n span').count() == len(start.split('\n')); t.ta.fill('function nope() {}'); t.p.click('[data-a=run]'); t.p.wait_for_function("document.querySelector('[data-a=run]').textContent==='Run'"); t.p.click('[data-a=reset]'); assert t.ta.input_value() == start; t.ta.focus(); t.p.keyboard.press('Control+z'); assert t.ta.input_value() == 'function nope() {}'
     t.p.locator('.ce').scroll_into_view_if_needed(); assert t.p.locator('.ce').bounding_box()['height'] > 200; t.end()
+@test
+def several_solutions(b):
+    t = T(b, 'practice-js-two-sum/'); p = t.p; done = lambda: p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'", timeout=60000)
+    p.click('.cx-sol summary'); assert p.is_visible('.cx-lock') and p.is_hidden('.cx-ways'); t.ta.fill('function twoSum() { return [9, 9]; }'); p.click('[data-a=submit]'); done()
+    assert p.is_visible('.cx-ways') and p.locator('.cx-ways tbody tr').count() == 3 and p.locator('.cx-way').count() == 3; assert p.locator('.cx-way[open]').count() == 1 and 'Hash map' in p.inner_text('.cx-way[open] summary')
+    assert p.is_hidden('.cx-way[open] [data-sl=py]'); p.click('.cx-way[open] [data-way]'); assert 'new Map()' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum()
+    t.ta.focus(); p.keyboard.press('Control+z'); assert '[9, 9]' in t.ta.input_value()
+    p.click('.cx-l [data-l=py]'); assert p.is_visible('.cx-way[open] [data-sl=py]') and p.is_hidden('.cx-way[open] [data-sl=js]'); p.click('.cx-way >> nth=1'); p.click('.cx-way >> nth=1 >> [data-way]'); assert 'sorted(range' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum(); t.end()
+    t = T(b, 'practice-js-two-sum/', w=360); assert t.p.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0; t.p.click('[data-a=submit]'); t.p.wait_for_timeout(1500); t.p.click('.cx-sol summary'); assert t.p.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0; t.end()
+@test
+def long_lists_in_python(b):
+    # Freeing a very long list used to crash Python in the browser, and right answers got 0 of 9.
+    for path, way in (('practice-dsa-linked-list-cycle/', 1), ('practice-dsa-merge-two-lists/', 1), ('practice-dsa-remove-nth-from-end/', 2)):
+        t = T(b, path); p = t.p; p.click('.cx-l [data-l=py]'); p.evaluate("document.querySelector('.cx-sol').open=true")
+        for _ in range(2):
+            p.evaluate(f"document.querySelector('[data-way=\"{way}\"]').click()"); p.click('[data-a=submit]'); p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'", timeout=60000); assert t.sum().startswith('All'), (path, t.sum(), p.inner_text('.pg-log'))
+        t.end()
 
 if __name__ == '__main__':
     want = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0

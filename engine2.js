@@ -66,6 +66,8 @@ const MKIN=\`def mk(line):
         return v
     return input
 mk\`;
+// Python can't go on after the browser's own stack has overflowed.
+const crash=e=>{e.preventDefault();say('error','Python ran out of stack space. Look for very deep recursion.\\n');say('dead');say('done');};addEventListener('error',crash);addEventListener('unhandledrejection',crash);
 let py;try{py=await loadPyodide();say('ready')}catch(e){say('fail',String(e))}
 onmessage=async e=>{
   // The compiler sends the code with the lines for input(). Lesson playgrounds send only the code.
@@ -77,11 +79,14 @@ onmessage=async e=>{
   if(free){const mk=py.runPython(MKIN);ns.set('input',mk(line));mk.destroy();}
   try{await py.loadPackagesFromImports(code,{messageCallback:m=>{if(/^Loading /.test(m))say('pkg',m);}});say('go');await py.runPythonAsync(code,{globals:ns,filename:'main.py'});}
   catch(x){failed=true;const m=String(x.message||x);if(!/EOFError/.test(m))dry=false;else dry=free;if(/Errno 29/.test(m))say('error','input() has no keyboard here. Put the value in the code instead.\\n');else if(!/\\nSystemExit/.test(m)){const i=m.indexOf('File "main.py"');say('error',i<0?m:'Traceback (most recent call last):\\n  '+m.slice(i).replace(/  File "<exec>".*\\n(    .*\\n)*/g,''));}}
-  py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');if(failed&&dry)say('noinput');say('done');ns.destroy();
+  // Freeing a very long linked list can overflow the browser's stack, and Python doesn't survive that. The page then starts a new one.
+  let ok=true;try{py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()')}catch(x){ok=false;}
+  if(failed&&dry)say('noinput');if(ok)try{ns.destroy()}catch(x){ok=false;}
+  if(!ok)say('dead');say('done');
 };`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
   const w=new Worker(url,{type:'module'});PYW={w,ready:false};
-  w.onmessage=e=>{const d=e.data;if(d.t==='ready'){PYW.ready=true;}if(PYRUN)PYRUN(d);};
+  w.onmessage=e=>{const d=e.data;if(d.t==='dead'){if(PYW&&PYW.w===w)PYW=null;setTimeout(()=>w.terminate(),1000);return;}if(d.t==='ready'){PYW.ready=true;}if(PYRUN)PYRUN(d);};
   w.onerror=e=>{e.preventDefault();if(PYRUN&&!(PYW&&PYW.ready))PYRUN({t:'fail',a:e.message});};
   return PYW;
 }

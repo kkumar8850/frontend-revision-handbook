@@ -3,6 +3,7 @@ node_modules/
 # build output
 all.js
 ext_new.js
+solutions.js
 mock_samples.js
 index.html
 _site/

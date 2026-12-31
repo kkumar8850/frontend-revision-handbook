@@ -109,6 +109,12 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
 
     python3 tests/compiler_ui.py                   # runs every language in Chromium
 
+### Solutions of the DSA problems
+
+`content/solutions.md` holds more ways to solve each DSA problem, with time and space, in JavaScript and Python. The format is described at its top. `solutions_build.js` turns it into `solutions.js` during the build. Every DSA problem needs at least two solutions.
+
+    node --test tests/solutions.test.js            # runs every solution against the problem's tests, needs python3
+
 ### Mock interview pages
 
 `mocks.js` lists the mock interview pages (one for each subject and for the most searched topics), with their text, FAQ and layout. Add an entry there to create a page. `samples_build.js` picks the sample questions from the lessons into `mock_samples.js` during the build.

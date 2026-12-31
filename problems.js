@@ -1497,6 +1497,18 @@ if "ListNode" not in _g:
             self.val, self.next = val, next
     _g["ListNode"] = ListNode
 TreeNode, ListNode = _g["TreeNode"], _g["ListNode"]
+# Python frees a chain of nodes by nested calls, and a very long one overflows the browser's stack. So every node is kept
+# in a list, and the links are cut one by one when the next test starts and at the end (_cx_cut in coding.js).
+if "_cx_nodes" not in _g:
+    _g["_cx_nodes"] = []
+    def _keep(cls):
+        init = cls.__init__
+        def __init__(self, *a, **k):
+            init(self, *a, **k)
+            _g["_cx_nodes"].append(self)
+        cls.__init__ = __init__
+    _keep(TreeNode); _keep(ListNode)
+_g["_cx_cut"]()
 def _mkT(a):
     if not a or a[0] is None:
         return None
@@ -2084,17 +2096,22 @@ sol:`function kthLargest(nums, k) {
     }
   }
 }
-`,psol:`import heapq
+`,psol:`import random
 
 def kth_largest(nums, k):
-    heap = []                       # the k largest so far, smallest on top
-    for x in nums:
-        if len(heap) < k:
-            heapq.heappush(heap, x)
-        elif x > heap[0]:
-            heapq.heapreplace(heap, x)
-    return heap[0]
-`,why:'<p>The JavaScript version is quickselect with three groups: O(n) on average, and many equal items don\'t slow it down. It uses O(n) extra space, which an in-place partition avoids. The Python version keeps a heap of size k: O(n log k) time and O(k) space, and it also works for data that keeps arriving. Be ready to compare the two.</p>'});
+    items = nums
+    while True:
+        pivot = random.choice(items)
+        larger = [x for x in items if x > pivot]
+        equal = items.count(pivot)
+        if k <= len(larger):
+            items = larger
+        elif k <= len(larger) + equal:
+            return pivot
+        else:
+            k -= len(larger) + equal
+            items = [x for x in items if x < pivot]
+`,why:'<p>Quickselect with three groups: O(n) on average, and many equal items don\'t slow it down. A random pivot makes the O(n²) worst case very unlikely. It uses O(n) extra space, which a partition in place avoids. Be ready to compare it with the heap of size k, which also works for data that keeps arriving.</p>'});
 
 prDsa({id:'sort-colors',g:'dsa-s',lv:'m',les:['al-inplace','al-sorting'],t:'Sort colors',js:'sortColors(nums)',py:'sort_colors(nums)',cmp:'inplace',
 d:'Sort an array of 0s, 1s and 2s in place in one pass: the Dutch national flag problem in JavaScript or Python, with tests.',
