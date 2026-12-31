@@ -50,7 +50,7 @@ for (const s of M.flatMap(m => m.secs)) if ((LV[s.id] || '').length !== (s.iq ||
 // A content hash in the URL, so browsers never run a cached app.js with newer pages.
 const ver = s => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 10);
 const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = M.find(y => y.id === k || y.secs.some(s => s.id === id)); return m && m.id; };
-const OG = ['og-image.png?v=4', SITE + ': visual lessons and a voice mock interview for frontend, backend, DevOps and testing'];
+const OG = ['og-image.png?v=4', SITE + ': lessons and a voice mock interview for frontend, backend, DevOps and testing'];
 // Quizzes and flashcards are practice tools with little text of their own, and lessons and questions pages cover the same ground.
 // They stay on the site but out of search results and the sitemap, so search engines spend their time on the pages that answer something.
 // The feedback page is a form with no content of its own, so it stays out of search results too.
@@ -192,7 +192,7 @@ M.forEach((m, mi) => {
   const R = '../', T = trackOf(m.id), cur = T.id;
   // Module overview
   const ov = moduleHTML({ M, H: id => L(R, id), MC: M.MC, esc, vis: [], sc: {} }, m);
-  write(m.id, page({ cur, id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} visual lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/']]) }));
+  write(m.id, page({ cur, id: m.id, title: SEO[m.id] || `${m.title} interview questions: ${m.secs.length} lessons`, desc: clip(m.lead + ' ' + m.secs.map(s => s.h).join(', ') + '.'), body: ov, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/']]) }));
   routes.push(m.id);
 
   // Lessons
@@ -203,7 +203,7 @@ M.forEach((m, mi) => {
     if (s.why) b += `<div class="why"><h2 class="lh">Why it matters</h2><div class="prose">${s.why}</div></div>`;
     if (s.model) b += `<div class="model"><h2 class="lh">Mental model</h2><div class="prose">${s.model}</div></div>`;
     b += `${s.why ? '<h2 class="lh">How it works</h2>' : ''}<div class="prose">${s.body}</div>`;
-    if (s.viz || s.play) b += `<p class="viz-s">This lesson includes an interactive visual${s.play ? ' and a live code playground' : ''}. They load with JavaScript.</p>`;
+    if (s.viz || s.play) b += `<p class="viz-s">This lesson includes ${[s.viz && 'an interactive visual', s.play && 'a live code playground'].filter(Boolean).join(' and ')}, which need${s.viz && s.play ? '' : 's'} JavaScript.</p>`;
     if (s.pitfalls) b += `<h2 class="lh">Common pitfalls</h2><div class="pits">${s.pitfalls.map(p => `<div class="pit"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>`;
     if (s.iq) b += `<h2 class="lh">Interview questions</h2>${s.iq.map((q, i) => `<details class="iq"><summary><span>${q[0]}${lvChip(s.id, i)}</span></summary><div class="prose">${q[1]}</div></details>`).join('')}${sayHTML({ H: id => L(R, id), esc }, m)}`;
     if (s.take) b += `<div class="take"><h2 class="lh">Key takeaways</h2><ol>${s.take.map(t => `<li>${t}</li>`).join('')}</ol></div>`;

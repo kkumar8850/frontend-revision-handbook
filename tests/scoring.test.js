@@ -16,6 +16,19 @@ test('wrong answers with the right vocabulary score low', () => {
   const b = say('bad'); assert.ok(avg(b.map(x => x.s)) <= 30, 'average ' + avg(b.map(x => x.s)));
   assert.ok(b.filter(x => x.s > 55).length <= b.length * .06, JSON.stringify(b.filter(x => x.s > 55), null, 1));
 });
+// Reversed facts: "else runs when an exception happened". The answers are in reversed.js.
+const V = require('./reversed.js'), turn = k => V.flatMap(a => { const x = find(a.q); assert.ok(x, 'no question for ' + a.q); return a[k].map(t => ({ q: a.q, t, r: score(x, t) })); });
+test('answers that turn the facts around score low, and say which fact', () => {
+  const b = turn('bad'), high = b.filter(x => x.r.score >= 70);
+  assert.ok(high.length <= b.length * .1, high.map(x => x.q + ' ' + x.r.score).join('\n')); assert.ok(avg(b.map(x => x.r.score)) <= 35);
+  const r = score(find('py-errors|What do else and finally'), V[0].bad[0]);
+  assert.equal(r.score, 0); assert.equal(r.conflicts.length, 2); assert.ok(r.points.every(p => p.wrong && !p.got));
+});
+test('right answers with "not" in them are not taken for reversed ones', () => {
+  for (const x of turn('good')) { assert.deepEqual(x.r.conflicts, [], x.q); assert.ok(x.r.score >= 70, x.q + ' ' + x.r.score); }
+  for (const x of say('good').concat(say('part'))) assert.deepEqual(score(find(x.q), x.t).conflicts, [], x.q);
+  const own = all.filter(x => !x.X.impl && score(x, F.ivText(x.X.model)).conflicts.length); assert.deepEqual(own.map(x => x.s.id), []);
+});
 test('two different right answers score about the same', () => {
   const x = find('js-async|Debounce vs throttle');
   const a = score(x, 'Debounce waits for a pause and then runs once, like a search box after typing stops. Throttle runs at most once in a fixed interval, like while scrolling.').score;

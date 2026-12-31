@@ -27,7 +27,9 @@ pre{background:#0f172a;border:0;border-radius:18px;padding:20px 22px}.viz pre,.v
 .sub a.qz{color:var(--mute);justify-content:space-between}.sub a.qz:hover{color:var(--ink)}.sub a em{font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
 .sub a.seen{justify-content:space-between}.sub a.seen::after{content:"";flex:none;align-self:center;width:4px;height:8px;margin:-2px 4px 0 0;border:solid var(--ok);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .s-other{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-top:20px;padding:14px 8px 0;border-top:1px solid var(--line)}.s-other span{color:var(--mute);font-size:14px;width:100%}.s-other a{width:100%;color:var(--ink);font:700 24px/1.2 var(--disp);letter-spacing:-.025em;padding:9px 0;text-decoration:none}.side-foot{font-size:14px}
-@media(min-width:901px){.side :is(.s-home,.s-sub,.s-grp,.s-other,.mod:not(.cur),.tog),.side-foot{display:none}}
+@media(min-width:901px){.side:not(.open) :is(.s-home,.s-sub,.s-grp,.s-other,.mod:not(.cur),.tog),.side:not(.open) .side-foot{display:none}}
+/* Between the drawer on phones and the links on wide screens, the menu button opens the same drawer. */
+@media(min-width:901px) and (max-width:1300px){.menu-btn{display:grid}.topbar .search-btn{margin-left:auto}body[data-page=lesson] .main{grid-column:2}.side.open{position:fixed;top:var(--top);left:0;bottom:0;height:auto;width:340px;z-index:35;padding-top:14px;padding-inline:20px;background:var(--bg);box-shadow:0 20px 50px rgb(0 0 0/.25)}}
 @media(max-width:900px){body[data-page=lesson] .app{grid-template-columns:minmax(0,1fr);padding-left:0}.side{padding-top:14px}}
 /* Page heads */
 .crumbs{font-size:16px;margin-bottom:22px;gap:8px}.crumbs a{padding:3px 0}.crumbs span{opacity:1}
