@@ -233,28 +233,34 @@ VIZ.ndmw=el=>{
     {ok:['j','l','a','e'],bad:['r'],cur:['s'],edges:[...E,['r','e'],['e','s']],hot:[['r','e'],['e','s']],tag:{r:'throws 404',s:'404'},cap:'When a route throws, Express <b>skips</b> to the handler with four parameters. It turns the error into one clean response.'},
     {ok:['j'],bad:['l'],off:['a','r','e','s'],tag:{l:'forgot next()'},cap:'A middleware that neither answers nor calls <code>next()</code> leaves the request <b>hanging</b> until the client gives up.'}]});
 };
+// Lanes on a time axis: which piece of work runs, and which one waits. A state is {rows:[[name,[[from,to,kind]]]],end,cap}.
+// kind is run, io or wait. names holds the long and the short text for the legend of each kind.
+function lanesViz(b,S,max,step,names){
+  const run='var(--acc)',ks=Object.keys(names),nr=Math.max(...S.map(s=>s.rows.length));
+  const fill={run,io:'color-mix(in srgb, var(--ok) 30%, var(--panel))',wait:'transparent'};
+  stepPlayer(b,{h:106+nr*52,states:S,render:(svg,s,d,W)=>{
+    const x0=Math.max(34,16+9*Math.max(...S.flatMap(s=>s.rows.map(r=>r[0].length)))),X=t=>x0+t/max*(W-x0-12),Y=i=>26+i*52;
+    svg.selectAll('text.r').data(s.rows).join('text').attr('class','r').attr('x',8).attr('y',(r,i)=>Y(i)+24).attr('font-weight',700).attr('font-size',15).attr('fill','var(--ink)').text(r=>r[0]);
+    const seg=s.rows.flatMap((r,i)=>r[1].map((g,j)=>({i,j,g})));
+    svg.selectAll('rect.g').data(seg,q=>q.i+'-'+q.j).join(en=>en.append('rect').attr('class','g').attr('height',36).attr('rx',5).attr('x',q=>X(q.g[0])).attr('width',0)).attr('y',q=>Y(q.i)).transition().duration(d).attr('x',q=>X(q.g[0])+1).attr('width',q=>Math.max(2,X(q.g[1])-X(q.g[0])-2)).attr('fill',q=>fill[q.g[2]]).attr('stroke',q=>q.g[2]==='run'?run:q.g[2]==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',q=>q.g[2]==='wait'?'4 4':null);
+    const y=32+nr*52;
+    svg.selectAll('line.ax').data([0]).join('line').attr('class','ax').attr('x1',x0).attr('x2',W-12).attr('y1',y).attr('y2',y).attr('stroke','var(--line2)');
+    svg.selectAll('text.tk').data(d3.range(0,max,step)).join('text').attr('class','tk').attr('x',X).attr('y',y+17).attr('text-anchor',t=>t?'middle':'start').attr('font-size',12).attr('fill','var(--mute)').text(t=>+t.toFixed(1)+' s');
+    svg.selectAll('line.end').data([s.end]).join('line').attr('class','end').attr('y1',18).attr('y2',y).attr('stroke','var(--ink)').attr('stroke-width',2).transition().duration(d).attr('x1',X).attr('x2',X);
+    const lw=W<430?(W-12)/ks.length:150,lg=svg.selectAll('g.lg').data(ks).join(en=>{const g=en.append('g').attr('class','lg');g.append('rect').attr('width',12).attr('height',12).attr('rx',3);g.append('text').attr('x',17).attr('y',10.5).attr('font-size',W<430?11:12.5).attr('fill','var(--mute)');return g;});
+    lg.attr('transform',(k,i)=>`translate(${8+i*lw},${y+36})`);lg.select('rect').attr('fill',k=>fill[k]).attr('stroke',k=>k==='run'?run:k==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',k=>k==='wait'?'3 2':null);lg.select('text').text(k=>names[k][W<430?1:0]);
+  }});
+}
 VIZ.pygil=el=>{
   const b=hd(el,'Animated: who holds the GIL','Two pieces of work, A and B. Each needs 4 seconds. Where does the time go?');
-  const run='var(--acc)',R=(a,z)=>[a,z,'run'],W_=(a,z)=>[a,z,'io'],Q=(a,z)=>[a,z,'wait'];
+  const R=(a,z)=>[a,z,'run'],W_=(a,z)=>[a,z,'io'],Q=(a,z)=>[a,z,'wait'];
   const S=[
     {rows:[['A',[R(0,4)]],['B',[Q(0,4),R(4,8)]]],end:8,cap:'<b>One thread, calculations.</b> A runs, then B. Together they take 8 seconds.'},
     {rows:[['A',[R(0,1),Q(1,2),R(2,3),Q(3,4),R(4,5),Q(5,6),R(6,7)]],['B',[Q(0,1),R(1,2),Q(2,3),R(3,4),Q(4,5),R(5,6),Q(6,7),R(7,8)]]],end:8,cap:'<b>Two threads, calculations.</b> Only the thread with the GIL runs, so they take turns. Still 8 seconds, plus a little for switching.'},
     {rows:[['A',[R(0,.4),W_(.4,3.6),R(3.6,4)]],['B',[Q(0,.4),R(.4,.8),W_(.8,4),R(4,4.4)]]],end:4.4,cap:'<b>Two threads, waiting for the network.</b> A thread gives up the GIL while it waits. Both waits overlap: about 4 seconds.'},
     {rows:[['A',[R(0,4)]],['B',[R(0,4)]]],end:4,cap:'<b>Two processes, calculations.</b> Each has its own interpreter and its own GIL. 4 seconds on two cores.'},
     {rows:[['A',[R(0,4)]],['B',[R(0,4)]]],end:4,cap:'<b>The free-threaded build.</b> There’s no GIL, so two threads calculate at the same time. Your own locks matter more than ever.'}];
-  const fill={run,io:'color-mix(in srgb, var(--ok) 30%, var(--panel))',wait:'transparent'},name={run:'runs Python',io:'waits for I/O',wait:'waits for the GIL'},short={run:'runs',io:'waits for I/O',wait:'waits for GIL'};
-  stepPlayer(b,{h:210,states:S,render:(svg,s,d,W)=>{
-    const x0=34,X=t=>x0+t/8.4*(W-x0-12),Y=i=>26+i*52;
-    svg.selectAll('text.r').data(s.rows).join('text').attr('class','r').attr('x',8).attr('y',(r,i)=>Y(i)+24).attr('font-weight',700).attr('font-size',15).attr('fill','var(--ink)').text(r=>r[0]);
-    const seg=s.rows.flatMap((r,i)=>r[1].map((g,j)=>({i,j,g})));
-    svg.selectAll('rect.g').data(seg,q=>q.i+'-'+q.j).join(en=>en.append('rect').attr('class','g').attr('height',36).attr('rx',5).attr('x',q=>X(q.g[0])).attr('width',0)).attr('y',q=>Y(q.i)).transition().duration(d).attr('x',q=>X(q.g[0])+1).attr('width',q=>Math.max(2,X(q.g[1])-X(q.g[0])-2)).attr('fill',q=>fill[q.g[2]]).attr('stroke',q=>q.g[2]==='run'?run:q.g[2]==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',q=>q.g[2]==='wait'?'4 4':null);
-    const y=136;
-    svg.selectAll('line.ax').data([0]).join('line').attr('class','ax').attr('x1',x0).attr('x2',W-12).attr('y1',y).attr('y2',y).attr('stroke','var(--line2)');
-    svg.selectAll('text.tk').data([0,2,4,6,8]).join('text').attr('class','tk').attr('x',X).attr('y',y+17).attr('text-anchor',t=>t?'middle':'start').attr('font-size',12).attr('fill','var(--mute)').text(t=>t+' s');
-    svg.selectAll('line.end').data([s.end]).join('line').attr('class','end').attr('y1',18).attr('y2',y).attr('stroke','var(--ink)').attr('stroke-width',2).transition().duration(d).attr('x1',X).attr('x2',X);
-    const ks=['run','io','wait'],lw=W<430?(W-12)/3:140,lg=svg.selectAll('g.lg').data(ks).join(en=>{const g=en.append('g').attr('class','lg');g.append('rect').attr('width',12).attr('height',12).attr('rx',3);g.append('text').attr('x',17).attr('y',10.5).attr('font-size',W<430?11:12.5).attr('fill','var(--mute)');return g;});
-    lg.attr('transform',(k,i)=>`translate(${8+i*lw},${y+36})`);lg.select('rect').attr('fill',k=>fill[k]).attr('stroke',k=>k==='run'?run:k==='io'?'var(--ok)':'var(--line2)').attr('stroke-dasharray',k=>k==='wait'?'3 2':null);lg.select('text').text(k=>(W<430?short:name)[k]);
-  }});
+  lanesViz(b,S,8.4,2,{run:['runs Python','runs'],io:['waits for I/O','waits for I/O'],wait:['waits for the GIL','waits for GIL']});
 };
 VIZ.nestflow=el=>{
   const b=hd(el,'Animated: one request through NestJS','Who may enter, is the input right, what is the answer? In that order.');

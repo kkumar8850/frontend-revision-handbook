@@ -113,7 +113,7 @@ What should happen on SIGTERM? || process.exit(0) at once || Nothing || Restart 
 Two server processes each keep a rate limit in memory. What's wrong? || Nothing || *Each counts only its own requests || The limit is shared || Memory is copied :: Keep the counter in a shared store such as Redis.
 
 @@ python
-def f(x, items=[]): items.append(x); return items. What does the second call f(2) return after f(1)? || [2] || *[1, 2] || [1] || An error :: The default list is created once, when the function is defined.
+```def f(x, items=[]):\n    items.append(x)\n    return items\n\nf(1)\nprint(f(2))``` What does this print? || [2] || *[1, 2] || [1] || An error :: The default list is created once, when the function is defined.
 What does is compare? || Values || Types || *Whether it's the same object || Hashes :: Use == for values and is for None.
 Which of these can be a dictionary key? || [1, 2] || {1, 2} || *(1, 2) || {'a': 1} :: Keys must be hashable. A tuple of numbers is.
 [f() for f in [lambda: i for i in range(3)]] gives… || [0, 1, 2] || *[2, 2, 2] || [0, 0, 0] || An error :: The lambdas look up i when they're called. Bind it with lambda i=i: i.
@@ -129,7 +129,7 @@ Book.objects.all() and then book.author.name in a loop. What fixes the many quer
 Where should you patch a function in a test? || Where it's defined || *Where it's used || In conftest.py || In sys.modules :: from x import send creates a new name in your module. Patch that one.
 What does with guarantee? || No exceptions happen || *The cleanup runs, also after an exception || The code runs faster || The variable is deleted :: __exit__ is always called.
 Do type hints stop a wrong type at runtime? || Yes, always || Only for classes || *No, unless a tool such as Pydantic checks || Only in Python 3.14 and later :: mypy or Pyright checks them before the program runs.
-What does {1: 'a', True: 'b'} contain? || Two entries || *One entry: {1: 'b'} || One entry: {True: 'b'} || An error :: 1 == True with the same hash. The first key stays and the last value wins.
+```d = {1: 'a', True: 'b'}``` What does d contain? || Two entries || *One entry: {1: 'b'} || One entry: {True: 'b'} || An error :: 1 == True with the same hash. The first key stays and the last value wins.
 What makes a with_for_update() query useful? || It's faster || It skips the cache || *It locks the row, so two buyers can't take the last ticket || It creates an index :: The lock lasts until the transaction ends.
 
 @@ express
@@ -197,7 +197,7 @@ How do you replace the database in a test? || Edit the code || *app.dependency_o
 Which middleware sees the request first? || The first one added || *The last one added || The fastest || The CORS one :: Each new middleware wraps the app.
 
 @@ flask
-What does return {"id": 1}, 201 send? || Text || *JSON with status 201 || A tuple || An error :: Dicts become JSON, and the second value is the status.
+```@app.post("/items")\ndef create():\n    return {"id": 1}, 201``` What does this Flask view send? || Text || *JSON with status 201 || A tuple || An error :: Dicts become JSON, and the second value is the status.
 What is create_app() called? || A blueprint || A context || *The application factory || A proxy :: It builds an app with given settings.
 What is a blueprint? || A database schema || *A group of routes you register on an app || A template || A test :: Usually one for each feature.
 How long does g live? || Until the server stops || Until sign-out || *For one request || For one hour :: Use the session or a database for anything longer.
@@ -610,7 +610,7 @@ A merge gives more rows than the left table. Likely… || A pandas bug || *Dupli
 Which shows rows that found no partner in a merge? || validate || *indicator=True || suffixes || sort=True :: It adds a _merge column.
 Fastest way to compute price × qty for 10 million rows? || iterrows || apply(axis=1) || *df["price"] * df["qty"] || itertuples :: One vectorised operation.
 @@ python-rounds
-print(-7 // 2) shows… || -3 || *-4 || 3 || -3.5 :: Floor division rounds down.
+```print(-7 // 2)``` What does this print? || -3 || *-4 || 3 || -3.5 :: Floor division rounds down.
 A generator is used in sum() twice. The second sum is… || the same || *0 || an error || None :: A generator runs once.
 copy.copy of a list of lists shares… || nothing || *the inner lists || the outer list || only numbers :: Use deepcopy for independent inner lists.
 Best tool to count words? || list.count in a loop || *collections.Counter || sorted || set :: One pass.
@@ -645,7 +645,7 @@ Which principle says to update tests regularly? || Defects cluster || *Tests wea
 Deciding what to test belongs to… || Test design || *Test analysis || Test implementation || Test completion :: Design decides how.
 The most formal review type is… || Walkthrough || Technical review || *Inspection || Informal review :: With roles, checklists and metrics.
 2-value BVA for the range 1 to 100 gives… || 1, 100 || *0, 1, 100, 101 || 0, 1, 2, 99, 100, 101 || 50 :: The boundary and its nearest outside neighbour.
-"if x > 0: y = 1" tested only with x = 5 gives branch coverage of… || 100% || *50% || 0% || 25% :: The false branch never ran.
+```if x > 0:\n    y = 1``` Tested only with x = 5, this gives branch coverage of… || 100% || *50% || 0% || 25% :: The false branch never ran.
 Three-point estimate for 2, 5 and 14 days? || 5 || *6 || 7 || 21 :: (2 + 20 + 14) ÷ 6.
 Testing found 90 defects, users found 10 more. DDP is… || 10% || *90% || 100% || 81% :: 90 ÷ 100.
 How many correct answers pass the CTFL exam? || 20 || *26 || 30 || 35 :: 65% of 40.
@@ -927,3 +927,17 @@ An order is saved but its event never reaches the broker. Which pattern prevents
 In a saga, what undoes a completed step when a later step fails? || A rollback of all databases || *A compensating action || A deadlock || Two-phase commit :: Each step has its own undo.
 Why must message consumers be idempotent? || Brokers reorder messages only || *Delivery is usually at least once, so duplicates arrive || To use less memory || Consumers can't use databases :: Store processed IDs or make updates safe to repeat.
 Two users book seat C7 at the same moment. What prevents both succeeding? || An availability check in the app || *A unique key or atomic conditional update on (show, seat) || A cache || A longer timeout :: The database enforces it for each row.
+
+@@ backend-design
+What comes first in a system design round? || Choosing a database || *Agreeing on requirements and scale || Drawing the services || Picking a cloud :: Without them you may solve the wrong problem.
+50 million requests a day is about how many per second on average? || 50 || *500 || 5,000 || 50,000 :: Divide by about 100,000 seconds.
+What does a client send so that a retried payment isn't charged twice? || A timestamp || *An idempotency key || A longer timeout || A session cookie :: The server stores it under a unique constraint.
+With cache-aside, what should a write do to the cached key? || Update it || *Delete it || Extend its TTL || Nothing :: Deleting is safe even when writes overlap.
+A popular key expires and thousands of requests run the same query. What is this called? || Cache penetration || *Cache stampede || Write-back || Eviction :: Single flight, stale values and jitter prevent it.
+Where does Kafka guarantee order? || Across a topic || *Within a partition || Across consumer groups || Nowhere :: Choose the key so related events share a partition.
+Which algorithm allows short bursts and still keeps an average rate? || Fixed window || Leaky bucket || *Token bucket || Round robin :: Tokens collect up to the size of the bucket.
+Three layers each try a failing call three times. How many calls reach the last service? || 3 || 9 || *27 || 81 :: 3 × 3 × 3. Retry in one layer only.
+What does an open circuit breaker do? || Retries every call || *Fails calls immediately || Doubles the timeout || Restarts the service :: The other service gets time to recover.
+Two services share the same tables. What's the main problem? || Slower queries || *Neither can change its schema alone || Too many indexes || No caching :: It's a distributed monolith.
+Two parts in a row are each 99.9% available. Together? || 99.95% || *About 99.8% || 99.99% || 98% :: 0.999 × 0.999 is about 0.998.
+Which redirect lets a URL shortener count each click? || 301 || *302 || 308 || 404 :: Browsers normally ask again after a 302.

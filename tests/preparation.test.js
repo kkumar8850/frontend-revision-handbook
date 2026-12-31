@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
-const source = ['pages.js','levels.js','preparation.js','interview-score.js'].map(read).join('\n');
-const {prepTasks,ivResultLabel} = new Function(source + '\nreturn {prepTasks,ivResultLabel};')();
+const source = ['ai_config.js','pages.js','roles.js','levels.js','preparation.js','interview-score.js'].map(read).join('\n');
+const {prepTasks,ivResultLabel,ROLES,roleLessons,roleTopics} = new Function(source + '\nreturn {prepTasks,ivResultLabel,ROLES,roleLessons,roleTopics};')();
 
 function order(ids,track,level,date) {
   const plan = {track,level,date,minutes:120,done:[]};
@@ -41,4 +41,55 @@ test('keep teaching order among qualifying lessons, including the 50% boundary',
   for (const ids of [['re-phases','re-keys','re-perf'],['js-scope','js-this','js-impl']]) {
     assert.deepEqual(order(ids,'frontend','m'),ids);
   }
+});
+
+// Plans by role
+const role = (id, extra={}) => ({role:id,track:'backend',level:'m',date:'2027-01-07',minutes:60,done:[],topics:[],...extra});
+const run = (p, today='2026-12-31') => prepTasks(p,[{secs:roleLessons(p).map(({id})=>({id}))}],today);
+const ids = tasks => tasks.map(t => t.s.id);
+
+test('a role plan fits its days, keeps the must-know lessons and says what it skips',()=>{
+  for (const r of ROLES) for (const [pick] of r.choices || [['']]) for (const minutes of [30,60,120]) for (const [date,study] of [['2027-01-03',3],['2027-01-07',7],['2027-01-14',14]]) {
+    const p = role(r.id,{pick,minutes,date}), all = roleLessons(p), out = run(p), name = [r.id,pick,minutes,study].join(' ');
+    assert.equal(out.schedule.length,study,name);
+    out.schedule.forEach((d,i) => assert.ok(d.tasks.length <= minutes/15 - (i===study-2 ? 2 : 0),name));
+    assert.deepEqual(out.schedule.map(d=>d.mock),out.schedule.map((d,i)=>i===study-2),name);
+    const planned = ids(out.schedule.flatMap(d=>d.tasks));
+    assert.equal(new Set([...planned,...ids(out.left)]).size,all.length,name);
+    assert.equal(planned.length+out.left.length,all.length,name);
+    if (out.left.some(t=>t.tier===0)) assert.ok(out.schedule.every(d=>d.tasks.every(t=>t.tier===0)),name+': an extra lesson took the place of a must-know one');
+  }
+});
+test('one hour a day for a week covers every must-know lesson',()=>{
+  for (const r of ROLES) for (const [pick] of r.choices || [['']]) assert.ok(run(role(r.id,{pick})).left.every(t=>t.tier===1),r.id+' '+pick);
+});
+test('keeping up with a plan leaves the following days as they were',()=>{
+  const p = role('python-backend',{pick:'fastapi'}), a = run(p), today = '2027-01-01';
+  const b = run({...p,done:ids(a.session),day:'2026-12-31',checked:ids(a.session)},today);
+  assert.deepEqual(b.schedule.map(d=>ids(d.tasks)),a.schedule.slice(1).map(d=>ids(d.tasks)));
+  assert.equal(b.schedule[0].date,today);
+});
+test('finishing the lessons of today does not bring new ones',()=>{
+  const p = role('node-backend',{pick:'nestjs'}), a = run(p), done = ids(a.session);
+  const b = run({...p,done,day:'2026-12-31',checked:done});
+  assert.deepEqual(ids(b.session),done);
+  assert.deepEqual(b.schedule.map(d=>ids(d.tasks)),a.schedule.map(d=>ids(d.tasks)));
+});
+test('a missed day moves its must-know lessons to the days that are left',()=>{
+  const p = role('python-backend',{pick:'django'}), late = run(p,'2027-01-02');
+  assert.equal(late.schedule.length,5);
+  assert.ok(ids(late.session).includes('py-basics'));
+});
+test('without a date a plan keeps every lesson, and on the day itself it still shows some',()=>{
+  let p = role('full-stack',{date:''}), out = run(p);
+  assert.equal(out.left.length,0);
+  assert.equal(out.schedule.flatMap(d=>d.tasks).length,roleLessons(p).length);
+  assert.equal(run({...p,date:'2026-12-31'}).session.length,4);
+});
+test('the framework choice changes the lessons and the readiness topics',()=>{
+  const r = ROLES.find(r=>r.id==='python-backend');
+  assert.ok(roleLessons(role(r.id,{pick:'django'})).some(x=>x.id==='dj-orm'));
+  assert.ok(!roleLessons(role(r.id,{pick:'flask'})).some(x=>x.id==='dj-orm'));
+  assert.deepEqual(roleTopics(r,'flask').slice(0,2),['python','flask']);
+  assert.deepEqual(roleTopics(r,'unknown').slice(0,2),['python','fastapi']);
 });

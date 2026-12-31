@@ -201,7 +201,7 @@ function ivBag(x,freq){if(x.bag)return x.bag;const b={};ivContent(x.a.text).forE
 const ivAlike=(x,y,freq)=>{if(ivIdeas(x).some(i=>ivIdeas(y).includes(i)))return 1;const a=ivBag(x,freq),b=ivBag(y,freq);let t=0;for(const k in a)if(b[k])t+=a[k]*b[k];return t;};
 // All the questions of the chosen topics. A question that really belongs to another topic only comes up when that one is chosen too.
 // only: the topics to read the questions from, when the saved missed questions are asked again, whatever topic they're filed under.
-function ivPool(ms,all,lv,only){const ids=new Set(ms.map(m=>m.id));return (only||ms).flatMap(m=>m.secs.flatMap(s=>(s.iq||[]).map((q,i)=>{const x={m,s,q,l:lv(s.id,i)};x.a=ivAsk(x);if(x.fix.mod){x.m=all.find(y=>y.id===x.fix.mod)||m;}x.X={q:x.a.html,model:q[1],pts:x.fix.pts,impl:x.fix.impl,js:/^(js|ca|nd|ir)-/.test(s.id)};return x;}))).filter(x=>!x.fix.off&&ids.has(x.m.id));}
+function ivPool(ms,all,lv,only){const ids=new Set(ms.map(m=>m.id));return (only||ms).flatMap(m=>m.secs.flatMap(s=>(s.iq||[]).map((q,i)=>{const x={m,s,q,l:lv(s.id,i),at:[m.id,s.id,i]};x.a=ivAsk(x);if(x.fix.mod){x.m=all.find(y=>y.id===x.fix.mod)||m;}x.X={q:x.a.html,model:q[1],pts:x.fix.pts,impl:x.fix.impl,js:/^(js|ca|nd|ir)-/.test(s.id)};return x;}))).filter(x=>!x.fix.off&&ids.has(x.m.id));}
 // Exactly n questions when there are enough: the level's mix, the topics in turn, a new lesson each time while possible, never the same idea twice.
 function ivPick(pool,{n,lvl,mix,freq,recent=[],code=2,mixUp=a=>a}){
   const near={j:['j','m','s'],m:['m','s','j'],s:['s','m','j'],l:['l','s','m'],a:['a','s','m']}[lvl],old=new Set(recent),out=[],count={};let impl=0;

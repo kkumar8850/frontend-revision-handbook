@@ -17,10 +17,13 @@ if(window.speechSynthesis){speechSynthesis.speak=u=>{if(u.text.trim())window.spo
 TESTS = []
 def test(f): TESTS.append(f); return f
 class T:
-    def __init__(s, browser, w=1280, h=900, clock=False, mobile=False, path='mock-interview/', voices=False):
+    def __init__(s, browser, w=1280, h=900, clock=False, mobile=False, path='mock-interview/', voices=False, ai=None):
         s.c = browser.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce', permissions=['microphone'], has_touch=mobile, accept_downloads=True)
         s.c.route(re.compile('googletagmanager|google-analytics'), lambda r: r.abort())
         if not voices: s.c.route('**/voice/*.mp3', lambda r: r.fulfill(status=404))
+        if ai:   # switch the AI check on, with a fake server
+            s.c.route(re.compile(r'/app\.js'), lambda r: r.fulfill(body=open(os.path.join(SITE, 'app.js')).read().replace("const AI_URL=''", "const AI_URL='https://api.test/score'"), content_type='text/javascript'))
+            s.c.route('https://api.test/score', ai)
         s.c.add_init_script(FAKE); s.p = s.c.new_page(); s.err = []; s.p.on('pageerror', lambda e: s.err.append(str(e)))
         if clock: s.p.clock.install()
         s.p.goto(B + path); s.p.wait_for_function("document.querySelector('[data-lvl]')&&document.querySelector('.iv-sky')")
@@ -170,6 +173,25 @@ def topic_pages_are_the_same_tool(b):
 @test
 def old_history_and_theme_survive(b):
     t = T(b); t.p.evaluate("localStorage.setItem('fe-mock-v1',JSON.stringify({lvl:'m',min:45,mods:['css'],voice:false,hist:[{d:Date.now(),l:'m',s:72,n:9}]}))"); t.p.reload(); t.p.wait_for_selector('.iv-hist'); expect(t.p.locator('.iv-hist')).to_contain_text('72%'); expect(t.p.locator('.iv-sumt')).to_contain_text('CSS'); assert t.p.get_attribute('[data-min="45"]', 'aria-pressed') == 'true'; assert not t.err; t.c.close()
+@test
+def ai_check(b):
+    t = T(b); t.setup(); t.start(); t.at(1); t.type('It keeps a reference.'); t.at(2); t.p.click('[data-end]'); t.p.click('[data-endnow]'); t.done(); assert t.p.locator('.iv-aic').count() == 0, 'shown without a server'; t.c.close()
+    sent = []; fail = [None]; cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type'}
+    def api(r):
+        if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=cors)
+        sent.append(r.request.post_data_json)
+        if fail[0] and len(sent) > 1: return r.fulfill(status=429, headers=cors, json={'error': fail[0]})
+        r.fulfill(headers=cors, json={'score': 90, 'right': ['You named <b>the lock</b>.'], 'wrong': [{'said': 'never lost', 'why': 'It can be lost.'}], 'missing': ['The reason.'], 'tip': 'Give an example.'})
+    t = T(b, ai=api); t.setup(); t.start(); p = t.p
+    for i in (1, 2, 3): t.at(i); t.type('It keeps a reference, so the value is not lost.')
+    t.at(4); p.click('[data-end]'); p.click('[data-endnow]'); t.done(); assert not sent, 'sent before anybody asked'; assert p.locator('.iv-aic').bounding_box()['width'] > 900; expect(p.locator('.iv-aic')).to_contain_text('3 answers')
+    p.click('[data-bar="0"]'); p.click('[data-ai]'); expect(p.locator('.iv-sc')).to_contain_text('checked by AI'); assert t.scores()[:3] == [90, 90, 90] and t.big() == 90; assert p.locator('.iv-aic').count() == 0
+    assert len(sent) == 3 and set(sent[0]) == {'mod', 'lesson', 'n', 'asked', 'answer'}; import json
+    for x in sent: assert json.load(open(os.path.join(SITE, 'data', x['mod'] + '.json')))[x['lesson']]['iq'][x['n']][1]
+    d = p.locator('.iv-a[data-i="0"]'); expect(d).to_contain_text('It can be lost.'); expect(d).to_contain_text('You named <b>the lock</b>.'); expect(d.locator('.prose').last).to_be_visible()
+    p.click('[data-ok="0"]'); assert t.scores()[0] == 100; p.click('[data-unok="0"]'); assert t.scores()[0] == 90
+    p.fill('#iv-fix0', 'Something else.'); p.click('[data-recheck="0"]'); expect(p.locator('.iv-aic')).to_contain_text('one answer'); assert t.scores()[0] < 90
+    fail[0] = 'daily_limit'; p.click('[data-ai]'); expect(p.locator('.iv-ais')).to_contain_text('all AI checks for today'); assert t.scores()[1] == 90; assert p.is_enabled('[data-ai]'); assert not t.err, t.err; t.c.close()
 
 if __name__ == '__main__':
     want = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0

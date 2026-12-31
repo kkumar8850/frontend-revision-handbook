@@ -618,6 +618,15 @@ dd-shard sjsmmmsmla
 dd-consist msmsmsms
 dd-choose mjjjmm
 dd-case mmjmsss
+bd-approach jjjmsmm
+bd-api mmmsjsm
+bd-cache jmssmmss
+bd-queue mmsmjss
+bd-limit mmmmsmss
+bd-services mmmsmjssla
+bd-scale jjmmjssm
+bd-short mmmmmjj
+bd-notify mssmmjsla
 `;
 const LV=Object.fromEntries(LVS.trim().split('\n').map(l=>l.split(' ')));
 const lvOf=(sid,i)=>(LV[sid]||'')[i]||'m';
