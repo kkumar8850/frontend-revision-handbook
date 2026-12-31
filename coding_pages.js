@@ -17,14 +17,22 @@ const prHubDesc=()=>`${PROBS.length} DSA and coding interview problems in JavaSc
 const PR_IDE_TITLE='Online Compiler: JavaScript, TypeScript, Python, SQL';
 const PR_IDE_DESC='Free online compiler for JavaScript, TypeScript, Python and SQL. Run code in your browser, with a sample database for SQL practice. No sign-up.';
 const PR_IDE_LANGS=[['js','JavaScript'],['ts','TypeScript'],['py','Python'],['sql','SQL']];
+// What each language can and can't do here, and lessons that go with it.
+const PR_IDE_ABOUT=[
+['js',['Modern JavaScript in your browser’s own engine, with <code>await</code> at the top level.','<code>console.table</code>, timers, promises and <code>fetch</code> work. <code>prompt()</code> reads the Input box.','There is no web page, so <code>document</code> and <code>window</code> don’t exist. Packages can’t be imported.','A run stops after 10 seconds.'],[['js','JavaScript lessons'],['practice-problems','JavaScript problems'],['javascript-mock-interview','JavaScript mock interview']]],
+['ts',['TypeScript 6 in strict mode. Type errors are shown with their line, and then the code runs.','There is no web page, and packages can’t be imported.','A run stops after 10 seconds.'],[['typescript','TypeScript lessons'],['practice-problems','TypeScript problems']]],
+['py',['Python 3.14 with the standard library.','NumPy, pandas and other common packages load when you import them.','<code>input()</code> reads the Input box, one line for each call.','Threads, processes and network sockets don’t work in a browser. A run stops after 20 seconds.'],[['python','Python lessons'],['python-rounds','Python coding round'],['python-mock-interview','Python mock interview']]],
+['sql',['SQLite 3 with a sample database, including window functions and CTEs.','You can create your own tables. Every run starts from a fresh copy.','PostgreSQL and MySQL differ in places, such as dates and <code>ILIKE</code>.'],[['sql','SQL lessons'],['practice-problems','SQL problems'],['database-mock-interview','Database mock interview']]]];
 // The blank compiler that the Practice link opens.
 function compilerHTML(x){
-  return `<header class="lhead"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Online compiler</span></nav><h1>Online compiler</h1>
-  <p class="lead">Write and run JavaScript, TypeScript, Python or SQL in your browser. Your code stays on your device.</p><p class="cx-go"><a class="cta ghost" href="${x.H('practice-problems')}">Solve DSA and coding problems</a></p></header>
-  <div class="sec ide" id="ide"><div class="ide-bar"><div class="pl-tabs ide-l" role="group" aria-label="Language">${PR_IDE_LANGS.map(([k,n],i)=>`<button data-lang="${k}" aria-pressed="${i===0}">${n}</button>`).join('')}</div></div>
+  return `<header class="lhead lh-ide"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>Online compiler</span></nav><h1>Online compiler</h1>
+  <p class="lead">Write and run JavaScript, TypeScript, Python or SQL. Your code stays on your device.</p><p class="cx-go"><a class="cta ghost" href="${x.H('practice-problems')}">Solve DSA and coding problems</a></p></header>
+  <div class="sec ide" id="ide"><div class="ide-bar"><div class="pl-tabs ide-l" role="group" aria-label="Language">${PR_IDE_LANGS.map(([k,n],i)=>`<button data-lang="${k}" aria-pressed="${i===0}">${n}</button>`).join('')}</div><div class="ide-tools"></div></div>
   <div class="ide-main"><div class="pg cxg"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name">main.js</span></div><pre class="cx-start"><code>// The editor loads with JavaScript.</code></pre></div></div></div>
   <div class="ide-db" hidden><h2 class="lh">Sample database</h2><p class="cx-sub">Every run starts from a fresh copy, so you can insert, update or delete freely. Click a table to see its rows.</p><ul class="ide-tables">${PR_DB_TABLES.map(([t,c,d])=>`<li><button class="ide-t" data-table="${t}"><b>${t}</b><span>${x.esc(c)}</span><i>${x.esc(d)}</i></button></li>`).join('')}</ul><details class="cx-db"><summary>The SQL that creates it</summary><pre><code>${x.esc(PR_SAMPLE_DB)}</code></pre></details></div>
-  <noscript><p>The compiler needs JavaScript to run code.</p></noscript></div>`;
+  <noscript><p>The compiler needs JavaScript to run code.</p></noscript>
+  <section class="ide-about"><h2 class="lh">What runs here</h2>${PR_IDE_ABOUT.map(([l,t,les],i)=>`<div data-for="${l}"><h3>${PR_LANG[l]}</h3><ul>${t.map(y=>`<li>${y}</li>`).join('')}</ul><p>${les.map(([id,n])=>`<a href="${x.H(id)}">${n}</a>`).join('')}</p></div>`).join('')}
+  <h3>Shortcuts</h3><dl class="ide-keys">${[['Ctrl + Enter','Run'],['Ctrl + /','Comment lines in or out'],['Tab, Shift + Tab','Indent, outdent'],['Escape, then Tab','Leave the editor with the keyboard']].map(([k,t])=>`<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join('')}</dl><p class="cx-sub">On a Mac, use Cmd instead of Ctrl. Your code is saved in this browser and is never sent to a server.</p></section></div>`;
 }
 const prLes=(M,id)=>{for(const m of M){const s=m.secs.find(y=>y.id===id);if(s)return s;}return null;};
 // Problems that go with a lesson, for the "Practice this" box on lesson pages.

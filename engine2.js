@@ -55,14 +55,29 @@ function pyWorker(){
   const src=`import {loadPyodide} from 'https://cdn.jsdelivr.net/pyodide/v${PYV}/full/pyodide.mjs';
 const say=(t,a)=>postMessage({t,a});let n=0,size=0;
 const out=t=>{const d=new TextDecoder();return{write(b){const s=d.decode(b,{stream:true});if(s&&size<60000&&n<4000){n++;size+=s.length;say(t,s);if(size>=60000||n>=4000)say('error','\\nToo much output. The rest is hidden.\\n');}return b.length}}};
+const MKIN=\`def mk(line):
+    import sys
+    def input(prompt=''):
+        sys.stdout.write(str(prompt)); sys.stdout.flush()
+        v = line()
+        if v is None:
+            sys.stdout.write(chr(10)); raise EOFError('EOF when reading a line')
+        sys.stdout.write(v + chr(10))
+        return v
+    return input
+mk\`;
 let py;try{py=await loadPyodide();say('ready')}catch(e){say('fail',String(e))}
 onmessage=async e=>{
-  n=size=0;
+  // The compiler sends the code with the lines for input(). Lesson playgrounds send only the code.
+  const free=typeof e.data==='object',code=free?e.data.code:e.data;n=size=0;let dry=false,failed=false,line;
   py.setStdout(out('log'));py.setStderr(out('error'));
+  if(free){const L=e.data.stdin.split('\\n');if(L[L.length-1]==='')L.pop();py.setStdin({stdin:()=>L.length?L.shift()+'\\n':null,autoEOF:false});line=()=>L.shift();}else py.setStdin({error:true});
   const ns=py.globals.get('dict')();ns.set('__name__','__main__');
-  try{await py.loadPackagesFromImports(e.data,{messageCallback:()=>{}});await py.runPythonAsync(e.data,{globals:ns,filename:'main.py'});}
-  catch(x){const m=String(x.message||x);if(/Errno 29/.test(m))say('error','input() has no keyboard here. Put the value in the code instead.\\n');else if(!/\\nSystemExit/.test(m)){const i=m.indexOf('File "main.py"');say('error',i<0?m:'Traceback (most recent call last):\\n  '+m.slice(i));}}
-  py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');say('done');ns.destroy();
+  // Python reads ahead from stdin, so the answers would show up before the questions. This input() takes one line at a time.
+  if(free){const mk=py.runPython(MKIN);ns.set('input',mk(line));mk.destroy();}
+  try{await py.loadPackagesFromImports(code,{messageCallback:m=>{if(/^Loading /.test(m))say('pkg',m);}});say('go');await py.runPythonAsync(code,{globals:ns,filename:'main.py'});}
+  catch(x){failed=true;const m=String(x.message||x);if(!/EOFError/.test(m))dry=false;else dry=free;if(/Errno 29/.test(m))say('error','input() has no keyboard here. Put the value in the code instead.\\n');else if(!/\\nSystemExit/.test(m)){const i=m.indexOf('File "main.py"');say('error',i<0?m:'Traceback (most recent call last):\\n  '+m.slice(i).replace(/  File "<exec>".*\\n(    .*\\n)*/g,''));}}
+  py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');if(failed&&dry)say('noinput');say('done');ns.destroy();
 };`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
   const w=new Worker(url,{type:'module'});PYW={w,ready:false};

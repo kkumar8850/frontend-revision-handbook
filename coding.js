@@ -9,7 +9,9 @@ const TSV='6.0.3',SQLV='1.17.0';
 
 // ---- Workers. Each is written as a normal function and started from its source text. ----
 function cxJsWorker(){
-  const say=(t,a)=>postMessage({t,a});let lines=0,size=0;
+  const say=(t,a)=>postMessage({t,a});let lines=0,size=0,tabs=0,off=0;
+  // The line of the reader's code an error comes from. off is what the wrapper around it adds, measured when the code starts.
+  const lineOf=st=>{const m=/main\.js:(\d+)/.exec(st||'');return m?m[1]-off:0;},where=n=>{if(off&&n>0)say('line',n);};
   const insp=(v,d,seen)=>{
     if(typeof v==='string')return d?JSON.stringify(v):v;
     if(typeof v==='function')return '[Function '+(v.name||'anonymous')+']';
@@ -28,13 +30,24 @@ function cxJsWorker(){
     const c=v.constructor&&v.constructor.name;
     return (c&&c!=='Object'?c+' ':'')+'{'+Object.keys(v).map(k=>(/^[A-Za-z_$][\w$]*$/.test(k)?k:JSON.stringify(k))+': '+f(v[k])).join(', ')+'}';
   };
-  const out=t=>(...a)=>{if(lines>=1500||size>=60000){if(lines<1e9){lines=1e9;say('error','Too much output. The rest is hidden.');}return;}const s=a.map(x=>insp(x,0,[])).join(' ');lines++;size+=s.length;say(t,s);};
-  console.log=console.info=console.debug=console.table=out('log');console.warn=out('warn');console.error=out('error');
-  self.addEventListener('error',e=>{e.preventDefault();say('error','Uncaught '+e.message);});
-  self.addEventListener('unhandledrejection',e=>{e.preventDefault();const r=e.reason;say('error','Unhandled rejection: '+(r&&r.message!==undefined?r.message:insp(r,1,[])));});
+  const out=t=>(...a)=>{if(lines>=1500||size>=60000){if(lines<1e9){lines=1e9;say('error','Too much output. The rest is hidden.');}return;}let s=a.map(x=>insp(x,0,[])).join(' ');if(tabs)s=s.replace(/^/gm,'  '.repeat(tabs));lines++;size+=s.length;say(t,s);};
+  console.log=console.info=console.debug=console.dir=out('log');
+  // console.table as a text table, and the small helpers people know from the browser console.
+  console.table=v=>{if(!v||typeof v!=='object')return console.log(v);
+    const rows=(v instanceof Map?[...v]:v instanceof Set?[...v].map((x,i)=>[i,x]):Object.entries(v)).slice(0,200),obj=x=>x&&typeof x==='object',cols=[...new Set(rows.flatMap(([,x])=>obj(x)?Object.keys(x):[]))].slice(0,20),val=rows.some(([,x])=>!obj(x));
+    const t=[['',...cols,...(val?['value']:[])],...rows.map(([k,x])=>[String(k),...cols.map(c=>obj(x)&&c in x?insp(x[c],1,[]):''),...(val?[obj(x)?'':insp(x,1,[])]:[])])].map(l=>l.map(c=>c.length>40?c.slice(0,39)+'…':c));
+    const w=t[0].map((_,i)=>Math.max(...t.map(l=>l[i].length))),line=l=>l.map((c,i)=>c.padEnd(w[i])).join(' │ ').trimEnd();
+    console.log([line(t[0]),w.map(n=>'─'.repeat(n)).join('─┼─'),...t.slice(1).map(line)].join('\n'));};
+  const cnt={},tms={};console.count=(k='default')=>console.log(k+': '+(cnt[k]=(cnt[k]||0)+1));console.countReset=(k='default')=>{cnt[k]=0;};
+  console.time=(k='default')=>{tms[k]=performance.now();};console.timeEnd=console.timeLog=(k='default')=>{if(k in tms)console.log(k+': '+(performance.now()-tms[k]).toFixed(1)+' ms');};
+  console.assert=(c,...a)=>{if(!c)console.error('Assertion failed'+(a.length?':':''),...a);};console.trace=(...a)=>console.log('Trace'+(a.length?':':''),...a);
+  console.group=console.groupCollapsed=(...a)=>{console.log(...a);tabs++;};console.groupEnd=()=>{tabs=Math.max(0,tabs-1);};console.warn=out('warn');console.error=out('error');
+  self.addEventListener('error',e=>{e.preventDefault();say('error',/^Uncaught/.test(e.message)?e.message:'Uncaught '+e.message);where(/main\.js/.test(e.filename)?e.lineno-off:lineOf(e.error&&e.error.stack));});
+  self.addEventListener('unhandledrejection',e=>{e.preventDefault();const r=e.reason;say('error','Unhandled rejection: '+(r&&r.message!==undefined?r.message:insp(r,1,[])));where(lineOf(r&&r.stack));});
   // Count live timers, so the compiler can wait for them before it says the code has finished.
   const ST=setTimeout,CT=clearTimeout,SI=setInterval,CI=clearInterval,live=new Set();let mainDone=false,ended=false;
-  const check=()=>{if(mainDone&&!ended&&!live.size){ended=true;say('done');}};
+  // The short wait lets the browser report a rejected promise that nobody handled.
+  const check=()=>{if(mainDone&&!ended&&!live.size){ended=true;ST(()=>{if(live.size)ended=false;else say('done');},25);}};
   self.setTimeout=(f,ms,...a)=>{const id=ST(()=>{live.delete(id);try{if(typeof f==='function')f(...a);}finally{ST(check,0);}},ms);live.add(id);return id;};
   self.clearTimeout=id=>{live.delete(id);CT(id);ST(check,0);};
   self.setInterval=(f,ms,...a)=>{const id=SI(f,ms,...a);live.add(id);return id;};
@@ -57,9 +70,15 @@ function cxJsWorker(){
   onmessage=async e=>{
     if(e.data.free){
       // The online compiler: run the code as the body of an async function, so await works at the top level.
-      let run;try{run=new Function('return (async()=>{\n'+e.data.code+'\n})()');}
+      const wrap=c=>new Function('return (async()=>{\n'+c+'\n})()\n//# sourceURL=main.js');
+      try{await wrap('throw new Error()')();}catch(err){off=lineOf(err.stack)-1;}
+      // prompt() reads the lines of the Input box, one for each call.
+      const keys=String(e.data.stdin||'').split('\n');if(keys[keys.length-1]==='')keys.pop();
+      self.prompt=(m='')=>{const v=keys.length?keys.shift():null;console.log(m+(m&&!/\s$/.test(m)?' ':'')+(v===null?'':v));if(v===null)say('noinput');return v;};
+      self.alert=(m='')=>console.log(m);self.confirm=(m='')=>/^(y|yes|ok|true|1)$/i.test((self.prompt(m)||'').trim());
+      let run;try{run=wrap(e.data.code);}
       catch(err){say('crash',(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:String(err)));return;}
-      try{await run();}catch(err){say('error','Uncaught '+(err&&err.name||'Error')+': '+(err&&err.message!==undefined?err.message:insp(err,1,[])));}
+      try{await run();}catch(err){say('error',err&&err.message!==undefined?'Uncaught '+(err.name||'Error')+': '+err.message:'Uncaught '+insp(err,1,[]));where(lineOf(err&&err.stack));if(/^(document|window|localStorage) is not defined/.test(err&&err.message))say('warn','There is no web page here, only JavaScript. Use console.log to show results.');}
       mainDone=true;ST(check,0);return;
     }
     const {code,tests}=e.data;let fns;
@@ -79,7 +98,7 @@ function cxTsWorker(){
   const lib=async n=>{if(n in libs)return;libs[n]=null;const r=await fetch(B+n);if(!r.ok)throw new Error('HTTP '+r.status+' for '+n);const s=await r.text();libs[n]=s;await Promise.all([...s.matchAll(/\/\/\/\s*<reference lib="([^"]+)"/g)].map(m=>lib('lib.'+m[1].toLowerCase()+'.d.ts')));};
   const init=()=>ready||(ready=(async()=>{importScripts(B+'typescript.js');await lib('lib.es2022.d.ts');})());
   onmessage=async e=>{
-    const {id,code,types,prelude}=e.data;
+    const {id,code,types,prelude,map}=e.data;
     try{await init();}catch(err){ready=null;postMessage({id,fail:String(err&&err.message||err)});return;}
     const files={'/prelude.d.ts':prelude,'/main.ts':code,'/check.ts':types};
     const text=f=>files[f]!=null?files[f]:libs[f.slice(1)];
@@ -89,8 +108,11 @@ function cxTsWorker(){
       fileExists:f=>text(f)!=null,readFile:f=>text(f),getCanonicalFileName:f=>f,useCaseSensitiveFileNames:()=>true,getNewLine:()=>'\n'};
     const prog=ts.createProgram(['/prelude.d.ts','/main.ts','/check.ts'],{target:ts.ScriptTarget.ES2022,lib:['lib.es2022.d.ts'],strict:true,noEmit:true,types:[]},host);
     const ds=ts.getPreEmitDiagnostics(prog).map(d=>{const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):null;return {f:d.file?d.file.fileName:'',line:p?p.line+1:0,col:p?p.character+1:0,code:d.code,m:ts.flattenDiagnosticMessageText(d.messageText,'\n')};});
-    const js=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-    postMessage({id,ds,js});
+    const o=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,sourceMap:!!map}}),js=o.outputText.replace(/\/\/# sourceMappingURL=.*\s*$/,'');
+    // Which line of the TypeScript each line of the JavaScript comes from, read from the source map.
+    const from=[];if(map&&o.sourceMapText){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let src=0;
+      for(const l of JSON.parse(o.sourceMapText).mappings.split(';')){let first=0;for(const seg of l.split(',')){const v=[];let x=0,sh=0;for(const c of seg){const b=A.indexOf(c);x+=(b&31)*2**sh;if(b&32)sh+=5;else{v.push(x%2?-(x-1)/2:x/2);x=0;sh=0;}}if(v.length>3){src+=v[2];first=first||src+1;}}from.push(first);}}
+    postMessage({id,ds,js,from});
   };
 }
 function cxSqlWorker(){
@@ -123,7 +145,12 @@ function cxRpc(k,f){
 const CXTS=cxRpc('ts',cxTsWorker),CXSQL=cxRpc('sql',cxSqlWorker);
 const CX_PRELUDE=`type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
 type Expect<T extends true> = T;
-declare var console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; table(...a: any[]): void };
+declare var console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; table(...a: any[]): void; [k: string]: (...a: any[]) => any };
+declare var performance: { now(): number };
+declare function prompt(message?: string): string | null;
+declare function alert(message?: any): void;
+declare function confirm(message?: string): boolean;
+declare function fetch(url: string, init?: any): Promise<any>;
 declare function setTimeout(fn: (...a: any[]) => void, ms?: number, ...args: any[]): number;
 declare function clearTimeout(id?: number): void;
 declare function setInterval(fn: (...a: any[]) => void, ms?: number, ...args: any[]): number;
@@ -142,14 +169,21 @@ function cxRunJs(code,tests,on){
   w.postMessage({code,tests});
   return()=>end('stopped');
 }
+// Browsers don't say where a syntax error is when code comes from new Function. They do for a worker's own file, so a second
+// worker only reads the code: it's inside a function that is never called.
+function cxSyntaxLine(code,cb){
+  const u=URL.createObjectURL(new Blob(['(async()=>{\n'+code+'\n});postMessage(0)'],{type:'text/javascript'})),w=new Worker(u);let over=false;
+  const end=n=>{if(over)return;over=true;clearTimeout(tm);w.terminate();URL.revokeObjectURL(u);cb(n);},tm=setTimeout(()=>end(0),1500),max=code.split('\n').length;
+  w.onmessage=()=>end(0);w.onerror=e=>{e.preventDefault();end(e.lineno>1?Math.min(e.lineno-1,max):0);};
+}
 // The online compiler's JavaScript run. on(type, data) gets log, warn, error, crash and end.
-function cxRunFree(code,on){
+function cxRunFree(code,stdin,on){
   const w=new Worker(cxSrc('js',cxJsWorker));let over=false;
   const end=why=>{if(over)return;over=true;clearTimeout(tm);w.terminate();on('end',why);};
   const tm=setTimeout(()=>end('timeout'),10000);
-  w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);end('crash');}else on(d.t,d.a);};
+  w.onmessage=e=>{const d=e.data;if(over)return;if(d.t==='done')end('done');else if(d.t==='crash'){on('crash',d.a);cxSyntaxLine(code,n=>{if(n)on('line',n);end('crash');});}else on(d.t,d.a);};
   w.onerror=e=>{e.preventDefault();if(!over){on('crash',e.message||'Error');end('crash');}};
-  w.postMessage({free:true,code});
+  w.postMessage({free:true,code,stdin});
   return()=>end('stopped');
 }
 // The test bodies a run uses: the examples for Run, all of them for Submit.
@@ -218,127 +252,99 @@ const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()
 const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:r.list?PR_LIST_TITLE:prTitle(r.p);
 function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else if(r.list)mountList();else mountProblem(r.p);}
 function mountList(){const c=$('.cx-count');if(!c)return;const d=cxDone(),ids=PR_PATTERNS.flatMap(r=>r[3]),n=ids.filter(id=>d[id]).length;c.textContent=n?`You've solved ${n} of ${ids.length}.`:'';}
-// Tab, Enter and Ctrl+Enter in a code box. Shared by the compiler and the problem pages.
-function cxKeys(ta,lang,run){
-  const pad=lang==='py'?'    ':'  ';
-  ta.onkeydown=e=>{
-    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(e.shiftKey);}
-    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();ta.setRangeText(pad,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
-    else if(e.key==='Enter'&&!e.shiftKey){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop(),t=line.trimEnd(),more=lang==='py'?t.endsWith(':'):/[{[(]$/.test(t);const ind=line.match(/^\s*/)[0]+(more?pad:'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}}
-  };
-}
-const IDE_START={
-js:`// Write any JavaScript and press Run (Ctrl+Enter).
-const nums = [5, 3, 8, 1];
-const sorted = [...nums].sort((a, b) => a - b);
-console.log('sorted:', sorted);
-
-// await works at the top level
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-await wait(200);
-console.log('done after 200 ms');
-`,
-ts:`// The TypeScript compiler checks your types, then the code runs.
-interface User {
-  name: string;
-  age: number;
-}
-
-const users: User[] = [
-  { name: 'Asha', age: 30 },
-  { name: 'Ravi', age: 25 },
-];
-
-function oldest(list: User[]): User {
-  return list.reduce((a, b) => (b.age > a.age ? b : a));
-}
-
-console.log(oldest(users).name);
-`,
-py:`# Write any Python and press Run (Ctrl+Enter).
-from collections import Counter
-
-words = "the cat and the hat and the bat".split()
-print(Counter(words).most_common(2))
-`,
-sql:`-- The sample database has departments, employees, customers,
--- products, orders and order_items. Click a table below to see it.
-SELECT d.name AS department,
-       COUNT(e.id) AS people,
-       ROUND(AVG(e.salary)) AS avg_salary
-FROM departments d
-LEFT JOIN employees e ON e.dept_id = d.id
-GROUP BY d.id
-ORDER BY people DESC;
-`};
 const IDE_FILE={js:'main.js',ts:'main.ts',py:'main.py',sql:'query.sql'};
 function mountCompiler(){
   const box=$('#ide');if(!box)return;
   if(CXSTOP){CXSTOP();CXSTOP=null;}
-  const st=CXS.__ide||(CXS.__ide={lang:'js',c:{}});
-  let lang=IDE_START[st.lang]?st.lang:'js';
-  box.querySelector('.ide-main').innerHTML=`<div class="pg cxg ide-g"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name"></span><span style="flex:1"></span><button class="btn" data-a="reset">Reset</button><button class="btn pri" data-a="run">Run</button></div>
-  <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea></div>
-  <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output"></pre></div></div></div>`;
-  const ta=box.querySelector('textarea'),log=box.querySelector('.pg-log'),tab=box.querySelector('.cx-tab'),sum=box.querySelector('.cx-sum'),name=box.querySelector('.pg-name');
-  const bRun=box.querySelector('[data-a=run]'),bReset=box.querySelector('[data-a=reset]'),tabs=box.querySelector('.ide-l'),db=box.querySelector('.ide-db');
-  const idle=()=>{log.textContent='Press Run, or Ctrl+Enter, to run your code.';log.dataset.fresh=1;tab.innerHTML='';sum.textContent='';};
+  const st=CXS.__ide||(CXS.__ide={lang:'js',c:{}});st.i=st.i||{};
+  const want={javascript:'js',typescript:'ts',python:'py'}[new URLSearchParams(location.search).get('lang')]||new URLSearchParams(location.search).get('lang');
+  let lang=IDE_EX[want]?want:IDE_EX[st.lang]?st.lang:'js';
+  const mac=/Mac|iPhone|iPad/.test(navigator.platform||''),KEY=(mac?'⌘':'Ctrl')+'+Enter';
+  box.querySelector('.ide-tools').innerHTML=`<label class="ide-ex"><span class="vh">Load an example</span><select></select></label><button class="btn" data-a="copy">Copy</button><button class="btn" data-a="save">Download</button><button class="btn" data-a="reset">Reset</button>`;
+  box.querySelector('.ide-main').innerHTML=`<div class="pg cxg ide-g"><div class="pg-ed"><div class="pg-tabs"><span class="pg-name"></span><span class="ide-back" role="status"></span><button class="btn pri" data-a="run">Run</button></div>
+  <textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea>
+  <div class="ide-in" hidden><label for="ide-in">Input <span>One line for each time the code asks.</span></label><textarea id="ide-in" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div></div>
+  <div class="pg-out"><div class="pg-con"><div class="pg-ch"><span>Output</span><span class="cx-sum" role="status"></span><button class="ide-cp" data-a="cout" hidden>Copy</button></div><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output"></pre></div></div></div>`;
+  const q=s=>box.querySelector(s),ta=q('.pg-ed>textarea'),log=q('.pg-log'),tab=q('.cx-tab'),sum=q('.cx-sum'),name=q('.pg-name'),inp=q('#ide-in'),inBox=q('.ide-in'),back=q('.ide-back'),ex=q('.ide-ex select');
+  const bRun=q('[data-a=run]'),tabs=q('.ide-l'),db=q('.ide-db'),bOut=q('[data-a=cout]'),ed=codeEditor(ta,lang),start=()=>IDE_EX[lang][0][1];
+  const idle=()=>{log.textContent=`Press Run, or ${KEY}, to run your code.`;log.dataset.fresh=1;tab.innerHTML='';sum.textContent='';bOut.hidden=true;};
+  // The Input box appears when the code reads input, and stays while there is something in it.
+  const asks=()=>{const c=ta.value.replace(lang==='py'?/#.*/g:/\/\/.*/g,'');inBox.hidden=lang==='sql'||!(inp.value||(lang==='py'?/\binput\s*\(|\bsys\.stdin\b/:/\b(prompt|confirm)\s*\(/).test(c));};
+  const keep=()=>{st.c[lang]=ta.value;st.i[lang]=inp.value;cxSave();};
   const show=()=>{
     tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-    name.textContent=IDE_FILE[lang];ta.value=st.c[lang]!=null?st.c[lang]:IDE_START[lang];ta.setAttribute('aria-label','Your '+PR_LANG[lang]+' code');
-    ta.rows=Math.max(16,Math.min(34,ta.value.split('\n').length+3));db.hidden=lang!=='sql';cxKeys(ta,lang,()=>{if(!busy)run();});idle();
+    name.textContent=IDE_FILE[lang];inp.value=st.i[lang]||'';ed.lang(lang);ta.value=st.c[lang]!=null?st.c[lang]:start();ta.scrollTop=ta.scrollLeft=0;ta.setAttribute('aria-label','Your '+PR_LANG[lang]+' code');
+    ex.innerHTML='<option value="">Examples</option>'+IDE_EX[lang].map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('');back.innerHTML='';
+    box.querySelectorAll('.ide-about [data-for]').forEach(e=>{e.hidden=e.dataset.for!==lang;});
+    db.hidden=lang!=='sql';asks();edKeys(ta,lang,()=>{if(!busy)run();});idle();
   };
-  let deb=0;ta.addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{st.c[lang]=ta.value;cxSave();},400);});
-  let busy=null;
-  const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);log.scrollTop=log.scrollHeight;};
+  let deb=0;const typed=()=>{asks();clearTimeout(deb);deb=setTimeout(keep,400);};ta.addEventListener('input',typed);inp.addEventListener('input',typed);
+  inp.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy)run();}};
+  // Loads other code. What was there can come back with the button, or with undo.
+  const load=(code,input)=>{const old=[ta.value,inp.value],own=!IDE_EX[lang].some(e=>e[1]===old[0])&&old[0].trim();
+    edReplaceAll(ta,code);inp.value=input||'';asks();keep();idle();back.innerHTML='';
+    if(own){back.innerHTML='<button class="lk">Bring my code back</button>';back.firstChild.onclick=()=>{edReplaceAll(ta,old[0]);inp.value=old[1];asks();keep();back.innerHTML='';};}};
+  let busy=null,bad=false,marks=[];
+  const put=(t,c)=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}const s=document.createElement('span');if(c)s.className='pgl '+c;s.textContent=t+'\n';log.append(s);log.scrollTop=log.scrollHeight;if(c==='error')bad=true;};
+  const raw=t=>{if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}log.append(t);log.scrollTop=log.scrollHeight;};
   const status=t=>{log.textContent=t;log.dataset.fresh=1;};
-  const finish=(note,ms)=>{busy=null;CXSTOP=null;bRun.textContent='Run';tabs.querySelectorAll('button').forEach(b=>b.disabled=false);
+  const line=n=>{if(n>0&&!marks.includes(n)){marks.push(n);put('at line '+n,'error');}};
+  const finish=(note,ms)=>{busy=null;CXSTOP=null;bRun.textContent='Run';bRun.classList.remove('stop');tabs.querySelectorAll('button').forEach(b=>b.disabled=false);ex.disabled=false;
     if(log.dataset.fresh&&/^(Running|Checking)/.test(log.textContent))log.textContent='';
-    if(!log.textContent&&!tab.innerHTML)log.textContent='The code finished without printing anything.';
-    sum.textContent=note||(ms!=null?'Finished in '+ms+' ms':'');sum.className='cx-sum'+(note?' bad':'');};
+    if(!log.textContent&&!tab.innerHTML)status('The code finished without printing anything.');
+    note=note||(bad?'Error':'');sum.textContent=note||(ms!=null?'Finished in '+(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s'):'');sum.className='cx-sum'+(note?' bad':'');
+    bOut.hidden=!!log.dataset.fresh&&!tab.innerHTML;if(marks.length)ed.mark(marks);};
+  const MORE='The code asked for more input than there is. Add a line to the Input box below your code.';
+  const need=()=>{inBox.hidden=false;put(MORE,'warn');};
   const run=async(code=ta.value)=>{
     if(busy){busy();return;}
-    st.c[lang]=ta.value;cxSave();tab.innerHTML='';sum.textContent='';status('Running…');
-    bRun.textContent='Stop';tabs.querySelectorAll('button').forEach(b=>b.disabled=true);
-    let stopped=false;const t0=performance.now();
+    keep();ed.mark([]);tab.innerHTML='';sum.textContent='';bOut.hidden=true;bad=false;marks=[];status('Running…');
+    bRun.textContent='Stop';bRun.classList.add('stop');tabs.querySelectorAll('button').forEach(b=>b.disabled=true);ex.disabled=true;
+    let stopped=false;const t0=performance.now(),stdin=inp.value;
     busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish('Stopped');}};
     if(lang==='js'||lang==='ts'){
-      let js=code;
+      let js=code,from=null;const tsErr=[];
       if(lang==='ts'){
         status(CXTS.loaded?'Checking types…':'Loading the TypeScript compiler. This happens once per visit and downloads about 2 MB.');
-        const r=await CXTS.call({code,types:'',prelude:CX_PRELUDE});if(stopped)return;
+        const r=await CXTS.call({code,types:'',prelude:CX_PRELUDE,map:true});if(stopped)return;
         if(r.fail){status('The TypeScript compiler could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
         CXTS.loaded=true;log.textContent='';delete log.dataset.fresh;
         const ds=r.ds.filter(d=>d.f==='/main.ts'&&d.code!==1375&&d.code!==1378);
-        ds.forEach(d=>put(`Type error, line ${d.line}:${d.col}  ${d.m}`,'warn'));
+        ds.forEach(d=>{put(`Type error, line ${d.line}:${d.col}  ${d.m}`,'warn');tsErr.push(d.line);});
         if(ds.length)put(`${ds.length} type error${ds.length>1?'s':''}. The code runs anyway, as it would after tsc with errors.`,'warn');
-        js=r.js;
+        js=r.js;from=r.from;
       }
-      const t1=performance.now();
-      CXSTOP=cxRunFree(js,(t,a)=>{
+      const t1=performance.now();let asked=false;
+      CXSTOP=cxRunFree(js,stdin,(t,a)=>{
         if(!box.isConnected)return;
         if(t==='log'||t==='warn'||t==='error')put(a,t==='log'?'':t);
+        else if(t==='line')line(from?from[a-1]:a);
+        else if(t==='noinput'){if(!asked){asked=true;need();}}
         else if(t==='crash')put(a,'error');
-        else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. A loop or a timer may still be running.','error');if(a==='stopped')put('Stopped.','error');finish(a==='done'?'':a==='crash'?'Error':'Stopped',Math.round(performance.now()-t1));}
+        else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. A loop or a timer may still be running.','error');if(a==='stopped')put('Stopped.','error');marks.push(...tsErr);finish(a==='done'?(bad?'Error':tsErr.length?'Type error':''):a==='crash'?'Error':'Stopped',Math.round(performance.now()-t1));}
       });
     }else if(lang==='py'){
       if(PYRUN){pyStop();PYRUN({t:'done'});}
-      const p=pyWorker();let over=false,timer=0;
-      const end=(why)=>{if(over)return;over=true;clearTimeout(timer);PYRUN=null;
+      const p=pyWorker();let over=false,timer=0,t2=0,err='';
+      const end=why=>{if(over)return;over=true;clearTimeout(timer);PYRUN=null;
         if(why==='fail')status('Python could not be loaded. Check your connection and try again.');
-        if(why==='timeout')put('Stopped after 20 seconds. Look for a loop that never ends.','error');
-        if(why==='stopped')put('Stopped.','error');
-        finish(why==='done'?'':why==='fail'?'Not run':'Stopped',why==='done'?Math.round(performance.now()-t2):null);};
-      let t2=0,errs=false;
-      const go=()=>{status('Running…');t2=performance.now();p.w.postMessage(code);timer=setTimeout(()=>{pyStop();end('timeout');},20000);};
+        if(why==='timeout')put('\nStopped after 20 seconds. Look for a loop that never ends.','error');
+        if(why==='stopped')put('\nStopped.','error');
+        const at=[...err.matchAll(/File "main\.py", line (\d+)/g)].pop();if(at)marks=[+at[1]];
+        finish(why==='done'?'':why==='fail'?'Not run':'Stopped',why==='done'&&t2?Math.round(performance.now()-t2):null);};
+      const go=()=>{status('Running…');p.w.postMessage({code,stdin});};
       PYRUN=d=>{if(over||!box.isConnected)return;
-        if(d.t==='ready')go();else if(d.t==='log')put(d.a.replace(/\n$/,''),'');else if(d.t==='error'){errs=true;put(d.a.replace(/\n$/,''),'error');}
-        else if(d.t==='done'){end('done');if(errs)sum.textContent='Error',sum.className='cx-sum bad';}else if(d.t==='fail'){pyStop();end('fail');}};
+        if(d.t==='ready')go();else if(d.t==='log')raw(d.a);
+        else if(d.t==='pkg')status(d.a+'…');
+        else if(d.t==='go'){if(log.dataset.fresh)status('Running…');t2=performance.now();timer=setTimeout(()=>{pyStop();end('timeout');},20000);}
+        else if(d.t==='error'){err+=d.a;if(log.textContent&&!log.dataset.fresh&&!log.textContent.endsWith('\n'))raw('\n');put(d.a.replace(/\n$/,''),'error');}
+        else if(d.t==='noinput')need();
+        else if(d.t==='done')end('done');else if(d.t==='fail'){pyStop();end('fail');}};
       CXSTOP=()=>{pyStop();end('stopped');};
       if(p.ready)go();else status('Loading Python. This happens once per visit and downloads about 6 MB.');
     }else{
       if(!CXSQL.loaded)status('Loading SQLite. This happens once per visit and downloads about 1 MB.');
-      const tm=setTimeout(()=>{if(busy)busy();},15000);
+      let tm=0;const slow=()=>{if(busy)busy();};tm=setTimeout(slow,CXSQL.loaded?15000:60000);
       const r=await CXSQL.call({setup:PR_SAMPLE_DB,sql:code});clearTimeout(tm);if(stopped)return;
       if(r.fail){status('SQLite could not be loaded. Check your connection and try again.');console.error(r.fail);finish('Not run');return;}
       CXSQL.loaded=true;log.textContent='';delete log.dataset.fresh;
@@ -346,16 +352,24 @@ function mountCompiler(){
       sets.forEach((x,i)=>{if(x.cols){const n=x.rows.length;html+=`<p class="cx-note">${sets.length>1?'Result '+(i+1)+': ':''}${n} row${n===1?'':'s'}</p>`+cxTable(x,200);}});
       tab.innerHTML=html;
       const changed=sets.filter(x=>x.changes!=null).length;
-      if(changed&&!html)put(`Done. ${changed} statement${changed>1?'s':''} ran without returning rows. Add a SELECT to see the data.`,'');
-      if(r.err)put(r.err,'error');
+      if(changed&&!html&&!r.err)put(`Done. ${changed} statement${changed>1?'s':''} ran without returning rows. Add a SELECT to see the data.`,'');
+      // SQLite names the word it stumbled over. When that word is in the code once, its line can be shown.
+      if(r.err){put(r.err,'error');const w=/near "([^"]+)"|no such (?:column|table|function): ([\w.]+)/.exec(r.err),k=w&&(w[1]||w[2]);
+        if(k){const L=code.split('\n').map((l,i)=>[l.replace(/--.*/,''),i+1]).filter(([l])=>l.toLowerCase().includes(k.toLowerCase()));if(L.length===1&&code===ta.value)line(L[0][1]);}}
       if(!sets.length&&!r.err)put('There was no SQL to run.','');
       finish(r.err?'Error':'',Math.round(performance.now()-t0));
     }
   };
   bRun.onclick=()=>run();
-  tabs.onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.lang===lang)return;st.c[lang]=ta.value;lang=b.dataset.lang;st.lang=lang;cxSave();show();};
-  let armed=0;bReset.onclick=()=>{if(ta.value===IDE_START[lang])return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=IDE_START[lang];st.c[lang]=ta.value;cxSave();ta.focus();};
-  db.onclick=e=>{const b=e.target.closest('[data-table]');if(!b||busy)return;run('SELECT * FROM '+b.dataset.table+';');};
+  const said=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;clearTimeout(b.tm);b.tm=setTimeout(()=>{b.textContent=o;},1500);};
+  const copy=async(b,t)=>{try{await navigator.clipboard.writeText(t);said(b,'Copied');}catch(e){said(b,'Not copied');}};
+  q('[data-a=copy]').onclick=e=>copy(e.currentTarget,ta.value);
+  bOut.onclick=e=>copy(e.currentTarget,([...tab.querySelectorAll('table')].map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent).join('\t')).join('\n')).join('\n\n')+'\n'+(log.dataset.fresh?'':log.textContent)).trim());
+  q('[data-a=save]').onclick=e=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));a.download=IDE_FILE[lang];document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
+  q('[data-a=reset]').onclick=()=>{if(!busy&&(ta.value!==start()||inp.value))load(start(),'');};
+  ex.onchange=()=>{const e=IDE_EX[lang][ex.value];ex.value='';if(e&&!busy)load(e[1],e[2]);};
+  tabs.onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.lang===lang)return;clearTimeout(deb);keep();lang=b.dataset.lang;st.lang=lang;cxSave();show();};
+  db.onclick=e=>{const b=e.target.closest('[data-table]');if(!b||busy)return;run('SELECT * FROM '+b.dataset.table+';');q('.pg-out').scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});};
   show();
 }
 function mountHub(){
@@ -383,7 +397,7 @@ function mountProblem(po){
   <div class="pg-out"><div class="pg-con"><div class="pg-ch">Output<span class="cx-sum" role="status"></span></div><ol class="cx-res" aria-label="Test results"></ol><div class="cx-tab"></div><pre class="pg-log nocopy" role="log" tabindex="0" aria-label="Output">Press Run to try the examples, or Submit to run every test.${navigator.platform&&/Mac/.test(navigator.platform)?' ⌘':' Ctrl'}+Enter runs.</pre></div></div></div>`;
   const ta=host.querySelector('textarea'),log=host.querySelector('.pg-log'),res=host.querySelector('.cx-res'),sum=host.querySelector('.cx-sum'),tab=host.querySelector('.cx-tab');
   const bRun=host.querySelector('[data-a=run]'),bSub=host.querySelector('[data-a=submit]'),bReset=host.querySelector('[data-a=reset]');
-  ta.value=st[ck]!=null?st[ck]:p.start;const fit=()=>{ta.rows=Math.max(12,Math.min(30,ta.value.split('\n').length+2));};fit();
+  const ed=codeEditor(ta,p.lang);ta.value=st[ck]!=null?st[ck]:p.start;const fit=()=>{ta.rows=Math.max(12,Math.min(30,ta.value.split('\n').length+2));};fit();
   let deb=0;ta.addEventListener('input',()=>{fit();clearTimeout(deb);deb=setTimeout(()=>{st[ck]=ta.value;cxSave();},400);});
   let busy=null,mode='';
   if(two)host.querySelector('.cx-l').onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.dataset.l===p.lang)return;clearTimeout(deb);st[ck]=ta.value;st.l=CXS.__lang=b.dataset.l;cxSave();mountProblem(po);host.querySelector('.cx-l [aria-pressed=true]').focus({preventScroll:true});};
@@ -459,8 +473,8 @@ function mountProblem(po){
     }
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
-  let armed=0;bReset.onclick=()=>{if(ta.value===p.start)return;if(!armed){bReset.textContent='Reset? Click again';armed=setTimeout(()=>{armed=0;bReset.textContent='Reset';},3000);return;}clearTimeout(armed);armed=0;bReset.textContent='Reset';ta.value=p.start;fit();st[ck]=p.start;cxSave();ta.focus();};
-  cxKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
+  bReset.onclick=()=>{if(!busy&&ta.value!==p.start)edReplaceAll(ta,p.start);};   // Ctrl+Z brings the code back
+  edKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }
 
 // Playing animations (pfilm.js): a film with Play/Pause and a scrubber. It starts by itself
