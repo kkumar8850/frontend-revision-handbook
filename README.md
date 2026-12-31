@@ -103,6 +103,18 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
 
 `tests/answers.js` has right, partly right and wrong answers to real questions. `tests/reversed.js` has answers that turn a fact around, and right answers with "not" in them. Add to it when a score is wrong, before changing the scoring.
 
+### The online compiler
+
+`/practice/` and the coding problems share one editor, `editor.js`: a textarea with coloured text and line numbers behind it. Change its text with `edInsert` or `edReplaceAll`, because `setRangeText` breaks Ctrl+Z. The examples are in `compiler_examples.js`, the runners and the page logic in `coding.js`, the text below the editor in `coding_pages.js` (`PR_IDE_ABOUT`). `/practice/?lang=python` opens a language.
+
+    python3 tests/compiler_ui.py                   # runs every language in Chromium
+
+### Solutions of the DSA problems
+
+`content/solutions.md` holds more ways to solve each DSA problem, with time and space, in JavaScript and Python. The format is described at its top. `solutions_build.js` turns it into `solutions.js` during the build. Every DSA problem needs at least two solutions.
+
+    node --test tests/solutions.test.js            # runs every solution against the problem's tests, needs python3
+
 ### Mock interview pages
 
 `mocks.js` lists the mock interview pages (one for each subject and for the most searched topics), with their text, FAQ and layout. Add an entry there to create a page. `samples_build.js` picks the sample questions from the lessons into `mock_samples.js` during the build.

@@ -117,4 +117,6 @@ body[data-page=drill] .main{--w:1040px}body[data-page=drill] .lhead{padding-top:
 .fb-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}.fb-go .cta:disabled{opacity:.6;cursor:wait}.fb-st{margin:0;font-size:16.5px;font-weight:550}.fb-st.ok{color:light-dark(#0a7a3e,#5fd896)}.fb-st.err{color:light-dark(#b42318,#ff8a80)}
 .fb-note{font-size:15.5px!important;color:var(--mute);margin-top:28px!important}
 @media(max-width:640px){.fb-row{grid-template-columns:minmax(0,1fr)}.fb-go .cta{width:100%;justify-content:center}}
+/* Code shows the characters people type: no joined arrows or triple equals signs. */
+code,pre,kbd,textarea{font-variant-ligatures:none}
 </style>
