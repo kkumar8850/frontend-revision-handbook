@@ -719,5 +719,15 @@ arrays:'Arrays and Strings Revision Notes for DSA Interviews',
 "dd-shard":"Database Sharding and Consistent Hashing Explained",
 "dd-consist":"Distributed Transactions: 2PC, Sagas and the Outbox Pattern",
 "dd-choose":"How to Choose a Database: SQL, NoSQL, Search, Analytics",
-"dd-case":"Database Design Interview: Movie Booking Schema, Worked"
+"dd-case":"Database Design Interview: Movie Booking Schema, Worked",
+"backend-design":"Backend System Design Interview: Guide and Questions",
+"bd-approach":"How to Run a System Design Interview in 45 Minutes",
+"bd-api":"API Design Interview: REST, gRPC, GraphQL, Idempotency",
+"bd-cache":"Backend Caching: Cache-Aside, Invalidation, Stampedes",
+"bd-queue":"Kafka vs RabbitMQ: Message Queue Interview Questions",
+"bd-limit":"Rate Limiter Design, Retries and Circuit Breakers",
+"bd-services":"Monolith vs Microservices: Interview Questions",
+"bd-scale":"Load Balancing and High Availability for Interviews",
+"bd-short":"URL Shortener System Design, Worked End to End",
+"bd-notify":"Notification Service System Design, Worked"
 };

@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['pages.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
+const { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'problems.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -130,7 +130,7 @@ const rel = (m, cur) => {
 // Home
 const total = M.reduce((a, m) => a + m.secs.length, 0);
 const known = new Set(M.flatMap(m => [m.id, ...m.secs.map(x => x.id)]));
-for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...TRACKS.flatMap(t => t.groups.flatMap(g => g[2]))]) if (!known.has(id)) throw new Error('pages.js: unknown lesson or module ' + id);
+for (const id of [...PLANS.flatMap(p => (p.days || []).flatMap(d => d[1])), ...ROLES.flatMap(r => r.topics.filter(t => t !== 'FW').concat((r.choices || []).map(c => c[0]), r.themes.flatMap(t => t.slice(1).flatMap(l => Array.isArray(l) ? l : Object.values(l).flat())))), ...TRACKS.flatMap(t => t.groups.flatMap(g => g[2]))]) if (!known.has(id)) throw new Error('pages.js: unknown lesson or module ' + id);
 const totalQ = M.reduce((a, m) => a + m.secs.reduce((b, x) => b + (x.iq || []).length, 0), 0);
 const inTrack = new Set(TRACKS.flatMap(t => t.groups.flatMap(g => g[2])));
 for (const m of M) if (!inTrack.has(m.id)) throw new Error('pages.js: module ' + m.id + ' is in no subject, so it would be missing from the homepage');
@@ -227,7 +227,7 @@ M.forEach((m, mi) => {
 
   // Quiz
   let q = `<header class="lhead"><nav class="crumbs"><a href="${R}">Home</a><span>/</span><a href="${L(R, T.id)}">${esc(T.title)}</a><span>/</span><a href="${L(R, m.id)}">${esc(m.title)}</a><span>/</span><span>Quiz</span></nav><h1>${esc(m.title)} quiz</h1></header><section class="quiz" style="margin-top:0;border-top:0"><div class="wrap">`;
-  q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p><p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
+  q += m.quiz.map((x, i) => `<div class="qcard"><p class="qn">Question ${i + 1} of ${m.quiz.length}</p>${x.c ? `<pre class="nocopy"><code>${esc(x.c)}</code></pre>` : ''}<p class="qp">${esc(x.q)}</p><ol>${x.o.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>`).join('') + '</div></section>' + rel(m, 'quiz-' + m.id);
   write('quiz-' + m.id, page({ cur, id: 'quiz-' + m.id, title: fit(`${m.title} Quiz: ${m.quiz.length} Interview MCQs with Answers`, `${m.title} Quiz: ${m.quiz.length} MCQs with Answers`), desc: clip(`Test your ${m.title} knowledge with ${m.quiz.length} interview-style questions with explanations. ` + m.quiz.slice(0, 2).map(x => x.q).join(' ')), body: q, depth: 1, ld: crumbsLd([['Home', ''], [T.title, T.id + '/'], [m.title, m.id + '/'], ['Quiz', 'quiz-' + m.id + '/']]) }));
   routes.push('quiz-' + m.id);
 

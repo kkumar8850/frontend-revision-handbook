@@ -44,7 +44,7 @@ Quiz and flashcard pages, and the Feedback page, carry `noindex` and are left ou
 - DSA problems are written with `prDsa({...})`, in JavaScript and Python. `cases` are `[name, example?, arguments, expected]` and become tests in both languages. `more` adds tests written by hand for each language.
 - `PR_ALT` gives an older problem its second language. The address of a problem never changes when a language is added.
 - Every problem has an animation with the same id in `pscenes.js`. `pfWalk` is the short form for walkers on an array.
-- The visuals in the DSA lessons are in `viz8.js`. The Network Engineering visuals are in `viz9.js`: topologies use `nodesViz`, and `tagsViz` draws rows of labelled boxes of any width (headers, routing tables). The Databases visuals are in `viz10.js` and reuse both.
+- The visuals in the DSA lessons are in `viz8.js`. The Network Engineering visuals are in `viz9.js`: topologies use `nodesViz`, and `tagsViz` draws rows of labelled boxes of any width (headers, routing tables). The Databases visuals are in `viz10.js` and reuse both. The Python visuals are in `viz11.js`: they use `flowViz` (boxes and arrows) and `lanesViz` (work on a time axis) from `viz7.js`.
 - Tree and linked-list problems take `io` (for example `io:{a:['tree'],r:'tree'}`): the tests build `TreeNode` or `ListNode` objects from level-order arrays before the call and turn a tree or list result back into an array. See the comment above `prCases` in `problems.js`.
 - `pfGraph` in `pscenes.js` draws trees, graphs, lists and grids for the animations, and `nodesViz` in `viz8.js` does the same for the lesson visuals.
 - `PR_PATTERNS` in `coding_pages.js` orders the DSA problems by pattern for the page `/dsa-problem-list/`.

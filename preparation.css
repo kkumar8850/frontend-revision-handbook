@@ -23,4 +23,25 @@
 .prep-row input+a{flex:1;color:var(--ink)}
 .prep-row input:checked+a{color:var(--mute);text-decoration:line-through}
 @media(max-width:640px){.prep-grid{grid-template-columns:minmax(0,1fr)}}
+#prep-editor [hidden]{display:none!important}
+#prep-editor .wide{grid-column:1/-1}
+#prep-editor .prep-also{margin:10px 0 0}#prep-editor .prep-also:empty{display:none}
+.prep-plan{margin:44px 0 28px}
+.prep-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:28px 28px}
+.prep-days>li{border-top:3px solid var(--line2);padding-top:12px;min-width:0}.prep-days>li:first-child{border-color:var(--acc)}
+.prep-days h4{margin:0;font:700 19px/1.25 var(--disp)}
+#prep .prep-days small{margin:2px 0 0}
+.prep-days ul,.prep-left ul{list-style:none;margin:8px 0 0;padding:0}
+.prep-days ul a,.prep-left a{display:inline-block;padding:5px 0;color:var(--ink);line-height:1.4;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.prep-days ul a:hover,.prep-left a:hover{text-decoration-color:currentColor}
+.prep-days a.done{color:var(--mute);text-decoration:line-through}
+.prep-days .mk a{font-weight:700;color:var(--acc)}
+.prep-left ul{columns:3 230px;column-gap:28px}.prep-left li{break-inside:avoid}
+#prep details{margin:22px 0 0}#prep summary{cursor:pointer;font-weight:600;padding:6px 0}.prep-more .prep-days{margin-top:18px}
+.rv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:44px;padding:22px 24px;border:1px solid var(--line2);border-radius:20px}
+.rv p{margin:0;line-height:1.5}.rv [role=alert]{color:var(--bad)}.rv [role=alert]:empty{display:none}.rv a{color:var(--acc);font-weight:600;text-underline-offset:4px}
+.rv [aria-pressed=true]::before{content:"";width:6px;height:12px;margin:-3px 12px 0 2px;display:inline-block;border:solid var(--ok);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.pl-own{margin:34px 0 0;font-size:17px;line-height:1.6}.pl-own a{color:var(--acc);font-weight:600;text-underline-offset:4px}
 </style>
+
+#prep [data-prep-mock].btn{margin-bottom:18px}

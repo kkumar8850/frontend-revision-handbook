@@ -925,5 +925,16 @@ const DESC={
 "dd-consist":"Two-phase commit and its problems, sagas with choreography or orchestration, the dual-write problem, transactional outbox, idempotency and CQRS.",
 "dd-choose":"A decision guide for choosing a database: questions to ask, default picks for each need, why PostgreSQL goes far, and how to explain the choice.",
 "dd-case":"A database design interview worked end to end: a movie booking schema, preventing double booking with atomic updates, indexes, seat holds and scale.",
-"questions-db-design":"{n} database scaling and design interview questions with answers: sharding, consistent hashing, sagas, outbox, choosing a database and schemas."
+"questions-db-design":"{n} database scaling and design interview questions with answers: sharding, consistent hashing, sagas, outbox, choosing a database and schemas.",
+"backend-design":"Backend system design for interviews: API design, caching, queues, rate limiting, microservices and scaling, plus a URL shortener and notifications.",
+"bd-approach":"How to run a 45-minute system design interview: requirements, quick estimates, API and data, the main design, the deep dive and clear trade-offs.",
+"bd-api":"API design for interviews: REST vs gRPC vs GraphQL, status codes, cursor pagination, idempotency keys and changing an API without breaking clients.",
+"bd-cache":"Backend caching explained: cache-aside, write-through, why you delete keys on write, cache stampedes, hot keys, TTL jitter and what to do if Redis fails.",
+"bd-queue":"Message queues for interviews: RabbitMQ or Kafka, at-least-once delivery, idempotent consumers, ordering by partition, dead letter queues and lag.",
+"bd-limit":"How to design a rate limiter with a token bucket and Redis, plus timeouts, retries with jitter, circuit breakers, bulkheads and load shedding.",
+"bd-services":"Monolith or microservices? Where to cut, who owns the data, REST calls or events, API gateways, and moving step by step with the strangler pattern.",
+"bd-scale":"Scaling a backend: stateless servers, load balancing algorithms, health checks, what 99.99% means, failover, several regions and autoscaling signals.",
+"bd-short":"URL shortener system design, worked end to end: estimates, generating short codes in base 62, 301 or 302, caching reads and counting clicks.",
+"bd-notify":"Notification service system design, worked end to end: queues per channel, urgent and bulk messages, retries, duplicates, limits and webhooks.",
+"questions-backend-design":"{n} backend system design interview questions with answers: APIs, caching, Kafka, rate limiting, circuit breakers, microservices and scaling."
 };

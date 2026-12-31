@@ -1,4 +1,4 @@
-@@ py-basics | Names, objects and mutability
+@@ py-basics | Names, objects and mutability | viz=pynames
 #why
 Most Python surprises in interviews come from one idea: a variable is a name for an object, not a box with a value. Once you have it, `is`, copying and the famous default argument bug all make sense.
 #model
@@ -439,7 +439,7 @@ Default list in a dataclass :: `field(default_factory=list)`
 Structural typing in Python :: `typing.Protocol`
 Creates the object before __init__ :: `__new__`
 
-@@ py-decorators | Decorators
+@@ py-decorators | Decorators | viz=pydeco
 #why
 "Write a decorator that measures time" or "that retries" is asked in most Python interviews. The version **with arguments** is the one that separates candidates.
 #model
@@ -572,7 +572,7 @@ Keeps the name and docstring :: `functools.wraps(func)`
 Cache results by arguments :: `@functools.cache` or `@lru_cache`
 When does the body of a decorator run? :: When the function is defined
 
-@@ py-iter | Iterators and generators
+@@ py-iter | Iterators and generators | viz=pygen
 #why
 "Read a 50 GB log file on a laptop" is a generator question. So is "what's the difference between an iterable and an iterator?", which many people can't answer cleanly.
 #model
@@ -1107,7 +1107,7 @@ Pool for CPU-heavy work :: `ProcessPoolExecutor`
 Safe way to pass data between threads :: `queue.Queue`
 Official build without a GIL :: The free-threaded build
 
-@@ py-async | asyncio
+@@ py-async | asyncio | viz=pyasync
 #why
 FastAPI made async Python normal, so you'll be asked how it works and what happens when somebody calls a blocking function inside it. That second part is the most common production bug.
 #model

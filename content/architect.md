@@ -297,3 +297,9 @@ How would you aggregate five services for a high-latency mobile connection? :: P
 
 @@ sd-chat
 How would you preserve chat ordering when a user reconnects from another device? :: Assign a monotonic sequence within each conversation and keep stable message IDs. Resume from a durable cursor, fetch missing ranges and deduplicate overlapping live deliveries. Keep read receipts separate from message ordering.
+
+@@ bd-services
+How would you design shared customer data for twenty services without a shared database? :: Give one service ownership of customer data. It publishes versioned change events through an outbox, and consumers keep only the fields they need in a local copy. Offer a synchronous read for cases that need the latest value, plus replay to rebuild copies and a process for erasing personal data everywhere.
+
+@@ bd-notify
+How would you design a notification platform for teams in several regions with data residency rules? :: Keep personal data, templates and delivery logs in the user's home region and route requests there by a region id. Share the code and the configuration, not the data. Isolate tenants with quotas and separate queues, and report only aggregated numbers globally.

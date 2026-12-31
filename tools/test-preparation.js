@@ -22,6 +22,9 @@ get('.hero-actions button').click();
 const form = get('#prep-editor form');
 form.requestSubmit();
 assert.match(get('#prep-editor [role=alert]').textContent,/at least/);
+form.elements.role.value = 'own';
+form.elements.role.dispatchEvent(new w.Event('change'));
+form.elements.minutes.value = '30';
 for(const opt of form.elements.track.options) {
   form.elements.track.value = opt.value;
   form.elements.track.dispatchEvent(new w.Event('change'));
@@ -48,6 +51,7 @@ assert.equal(next.all('#prep input:checked').length,1);
 next.get('[data-remove]').click();
 assert.ok(next.get('#prep').hidden);
 assert.equal(next.w.localStorage.getItem('fe-rev-scores-v1'),'{"react":1}');
+assert.equal(JSON.parse(next.w.localStorage.getItem('ir-reviewed-v1')).length,1,'removing a plan keeps the reviewed lessons');
 const old = JSON.parse(saved);
 old.day='2025-01-01';
 const tomorrow=start(JSON.stringify(old));
@@ -112,4 +116,25 @@ for (const level of ['l','a']) {
   assert.deepEqual(mock.mods,['react']);
   view.w.close();
 }
+// A role plan, topics from two subjects, and the button on a lesson page.
+const day = n => { const d = new Date(Date.now()+n*86400000); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const r1 = start(), f1 = (r1.get('.hero-actions button').click(), r1.get('#prep-editor form'));
+f1.elements.role.value='python-backend'; f1.elements.role.dispatchEvent(new r1.w.Event('change'));
+assert.equal(r1.get('[data-for=pick]').hidden,false);
+assert.ok(r1.all('[data-for=own]').every(e=>e.hidden));
+f1.elements.pick.value='django'; f1.elements.date.value=day(7); f1.elements.minutes.value='60'; f1.requestSubmit();
+assert.equal(r1.all('.prep-days > li').length,7);
+assert.equal(r1.all('.prep-days .mk').length,1);
+assert.match(r1.get('.prep-left summary').textContent,/Skipped to fit your time: \d+ lessons/);
+assert.match(r1.get('#prep').textContent,/Python backend, Django/);
+assert.match(r1.get('.hero-actions .cta:not(.ghost)').textContent,/^Next in my plan: /);
+for (const a of r1.all('#prep a')) assert.ok(fs.existsSync('_site'+a.pathname+'index.html'),a.href);
+r1.get('.prep-days .mk a').click();
+const im = JSON.parse(r1.w.localStorage.getItem('fe-mock-v1'));
+assert.deepEqual(im.mods,['python','django','sql','python-rounds','backend-design']);
+const f2 = start(), g2 = (f2.get('.hero-actions button').click(), f2.get('#prep-editor form')), ch = (n,v) => { g2.elements[n].value=v; g2.elements[n].dispatchEvent(new f2.w.Event('change')); };
+ch('role','own'); ch('track','backend'); f2.get('input[value=python]').click(); ch('track','databases'); f2.get('input[value=sql]').click();
+assert.match(f2.get('.prep-also').textContent,/Python/);
+g2.requestSubmit();
+assert.deepEqual(JSON.parse(f2.w.localStorage.getItem(key)).topics,['python','sql']);
 console.log('Guest preparation checks passed');

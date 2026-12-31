@@ -297,3 +297,9 @@ How would you align frontend and backend delivery when an API is still changing?
 
 @@ sd-chat
 How would you prioritise fixes when chat messages arrive late or twice? :: Quantify duplicate and delayed messages separately. Prioritise irreversible side effects and customer impact, trace message IDs across teams and assign owners for acknowledgement and retry behaviour. Verify improvements during forced reconnects.
+
+@@ bd-services
+Two teams argue about whether to split a service out of the monolith. How would you lead the decision? :: Ask for the problem in numbers: release delays, scaling costs or incidents. Compare a stricter module with a separate service, including who would operate it. Try the cheaper option for one release cycle, agree on what would trigger a split, and write the decision down.
+
+@@ bd-notify
+Users complain about too many notifications, and product wants to send more. How would you lead this? :: Bring opt-out rates and complaints per type to the discussion. Agree on a limit per user that all teams share, with owners for each type. Move low-value messages into a digest and review the effect on engagement after a month.
