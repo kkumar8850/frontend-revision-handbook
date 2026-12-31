@@ -232,15 +232,17 @@ function sIndex(){
   PROBS.forEach(p=>{const g=PR_GROUPS.find(g=>g[0]===p.g),raw=(prIsDsa(p)?'DSA problem':'Coding problem')+' in '+prLangName(p)+'. '+g[1]+'.';SIDX.push({id:prRoute(p),t:p.t,meta:'Problem, '+PR_LV[p.lv].toLowerCase(),mod:{id:''},tx:(raw+' practice solve '+g[2]+(prIsDsa(p)?' algorithm':'')).toLowerCase(),raw});});
   return SIDX;
 }
+const sEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function sQuery(q){
   const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);if(!toks.length)return[];
-  const out=[];for(const e of sIndex()){const tl=e.t.toLowerCase();let sc=0,ok=true;
-    for(const t of toks){const inT=tl.includes(t);const n=e.tx.split(t).length-1;if(!inT&&!n){ok=false;break;}sc+=(inT?12:0)+Math.min(n,6);}
-    if(!ok)continue;if(tl.includes(q.toLowerCase().trim()))sc+=25;if(e.id===e.mod.id)sc+=2;if(e.boost)sc+=e.boost;out.push({e,sc});}
+  // A match counts from the start of a word: "gil" is the GIL, not "agile". Inside a word it only counts in titles, or for longer words.
+  const out=[],res=toks.map(t=>new RegExp('(?<![a-z0-9])'+sEsc(t),'g'));for(const e of sIndex()){const tl=e.t.toLowerCase();let sc=0,ok=true;
+    for(let i=0;i<toks.length;i++){const t=toks[i],inT=tl.search(res[i])>=0,mid=!inT&&tl.includes(t),n=(e.tx.match(res[i])||[]).length;if(!inT&&!mid&&!n&&!(t.length>4&&e.tx.includes(t))){ok=false;break;}sc+=(inT?12:mid?2:0)+Math.min(n,6);}
+    if(!ok)continue;if(new RegExp('(?<![a-z0-9])'+sEsc(q.toLowerCase().trim())).test(tl))sc+=25;if(e.id===e.mod.id)sc+=2;if(e.boost)sc+=e.boost;out.push({e,sc});}
   return out.sort((a,b)=>b.sc-a.sc).slice(0,14).map(r=>r.e);
 }
-function snippet(e,q){if(!e.raw)return'';const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);const lr=e.raw.toLowerCase();let at=-1;for(const t of toks){at=lr.indexOf(t);if(at>=0)break;}
-  if(at<0)return esc(e.raw.slice(0,140));const st=Math.max(0,at-50);let s=(st?'…':'')+e.raw.slice(st,st+170)+'…';s=esc(s);for(const t of toks){s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>');}return s;}
+function snippet(e,q){if(!e.raw)return'';const toks=q.toLowerCase().split(/[^a-z0-9#.:@-]+/).filter(t=>t.length>1);const lr=e.raw.toLowerCase();let at=-1;for(const t of toks){at=lr.search(new RegExp('(?<![a-z0-9])'+sEsc(t)));if(at<0)at=lr.indexOf(t);if(at>=0)break;}
+  if(at<0)return esc(e.raw.slice(0,140));const st=Math.max(0,at-50);let s=(st?'…':'')+e.raw.slice(st,st+170)+'…';s=esc(s);for(const t of toks){s=s.replace(new RegExp('('+(lr.search(new RegExp('(?<![a-z0-9])'+sEsc(t)))>=0?'(?<![a-z0-9])':'')+sEsc(t)+')','ig'),'<mark>$1</mark>');}return s;}
 function openSearch(){
   let ov=$('#search');
   if(!ov){ov=document.createElement('div');ov.id='search';ov.className='search';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Search lessons');

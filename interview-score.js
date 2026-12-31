@@ -132,13 +132,13 @@ const IV_NOTE=/\b(lesson|see (above|below)|as shown|shown (above|below)|in the (
 const ivSents=t=>{const o=[];ivText(t).split(/(?<=[.!?])\s+(?=[^\s])|(?<=[a-z)”"]);\s+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(IV_NOTE.test(x)&&!/\bsays? (that|which|how|whether)\b/i.test(x))return;const n=new Set(ivContent(x).map(ivKey)).size;if(o.length&&(n<2||/^(for example|e\.g\.|such as)\b/i.test(x)))o[o.length-1]+=' '+x;else if(n)o.push(x);});return o;};
 const ivEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // "A or B" questions: the sides, as patterns that find their names in an answer.
-function ivSides(q){const m=/(?:difference between|choose between) (.+?)(?:,? (?:and when\b|and which\b|in (?!-)|on |for (?!\.)|when |inside ).*)?[?.]$/i.exec(ivText(q));if(!m)return null;
+function ivSides(q,freq){const m=/(?:difference between|choose between) (.+?)(?:,? (?:and when\b|and which\b|in (?!-)|on |for (?!\.)|when |inside ).*)?[?.]$/i.exec(ivText(q));if(!m)return null;
   let n=m[1].split(/, | and /).map(t=>t.trim().replace(/^(a|an|the) /i,'')).filter(Boolean);if(n.length<2||n.length>4)return null;
   if(n.every(x=>/^for\.\.\.(in|of)$/.test(x)))return n.map(x=>new RegExp('for[ .]*'+x.slice(-2)+'\\b','i'));
   // event.target and event.currentTarget, useRef and useState: only the part that differs is said.
   const dot=n.every(x=>/^\w+\.\w+/.test(x))&&new Set(n.map(x=>x.split('.')[0])).size===1;if(dot)n=n.map(x=>x.slice(x.indexOf('.')+1));
   const w=n.map(t=>t.replace(/\(\)$/,'').split(/[\s-]+/).filter(Boolean)),own=w.map((l,i)=>l.filter(x=>!w.some((o,j)=>j!==i&&o.some(y=>y.toLowerCase()===x.toLowerCase()))));if(own.some(l=>!l.length))return null;
-  const r=own.map((l,i)=>{if(/^is$/i.test(n[i]))return /(?:^|\buse |\bthe )is\b|\bis (?=compares|checks|asks|tests|looks|only|for\b|returns|means)/i;if(/^\w+-\w+$/.test(n[i]))return new RegExp('(?<![a-z0-9])'+n[i].replace('-','[- ]?')+'(?![a-z0-9])','i');let k=l.filter(x=>!IV_STOP.has(x.toLowerCase())||l.length===1);if(k.length>1&&/^[A-Z]{2,}$/.test(k[0])&&/^[a-z]/.test(k[1]))k=k.slice(1);const x=k[0];if(!x||x.length<3&&IV_STOP.has(x.toLowerCase()))return null;
+  const r=own.map((l,i)=>{if(/^is$/i.test(n[i]))return /(?:^|\buse |\bthe )is\b|\bis (?=compares|checks|asks|tests|looks|only|for\b|returns|means)/i;if(/^\w+-\w+$/.test(n[i]))return new RegExp('(?<![a-z0-9])'+n[i].replace('-','[- ]?')+'(?![a-z0-9])','i');let k=l.filter(x=>!IV_STOP.has(x.toLowerCase())||l.length===1);if(k.length>1&&/^[A-Z]{2,}$/.test(k[0])&&/^[a-z]/.test(k[1]))k=k.slice(1);if(freq&&k.length>1&&k.every(y=>/^[a-z]{4,}$/.test(y))){const rare=y=>freq.df[ivKey(y)]||0;k=[...k].sort((a,b)=>rare(a)-rare(b));}const x=k[0];if(!x||x.length<3&&IV_STOP.has(x.toLowerCase()))return null;
     const u=/^use([A-Z]\w+)$/.exec(x);if(u)return new RegExp('(?<![a-z])(use ?)?'+u[1]+'s?(?![a-z])','i');
     const st=ivStem(x.toLowerCase());return new RegExp('(?<![a-z0-9])('+ivEsc(x).replace(/\\\./g,'[ .]*').replace(/_/g,'[ _]?').replace(/([a-z])(?=[A-Z])/g,'$1 ?')+(/^[A-Za-z]?[a-z]{4,}$/.test(x)?'|'+ivEsc(st.replace(/e$/,''))+'(e|es|ed|ing|s|er|y)?':'')+')s?(?![a-z0-9])','i');});
   return r.some(x=>!x)?null:r;}
@@ -152,6 +152,61 @@ function ivPoints(x,freq){
   const asked=new Set(ivContent(ivText(x.q)).map(ivKey));
   let s=ivSents(x.model);if(!s.length)s=[ivText(x.model)];if(s.length>6)s=s.slice(0,5).concat(s.slice(5).join(' '));
   return s.map((t,i)=>{const m={};ivContent(ivNorm(t)).forEach(w=>{const k=ivKey(w);if(!m[k])m[k]={k,raw:w,w:ivIdf(k,freq)*(asked.has(k)?.22:1)};});return{t,terms:Object.values(m),w:i<2?1:i<4?.55:.3};}).filter(p=>p.terms.length);
+}
+// ---- Reversed facts ----
+// The right words can still say the opposite: "else runs when an exception happened". Each part of an answer is lined up with the part of the model
+// answer about the same thing. When one says "not" and the other doesn't, or they use opposite words, the answer contradicts the model.
+// It only speaks up when both parts clearly match, so an unusual right answer isn't marked down.
+const IV_NOISE=/\bno matter\b[^.,;]*|\bwhether or not\b|\bor not\b|\bnot (only|just|at all)\b|\bno longer than\b|\bno (more|less|fewer) (often )?than\b|\bif not\b|\bwhy not\b|\bnot (necessarily|always)\b/g;
+const IV_NEG=/^(not|never|no|nobody|neither|nor|cannot|nothing|isnt|arent|dont|doesnt|didnt|cant|wont|hardly|avoids?|avoiding)$/;
+const IV_NEGW={immutable:'mutable',unchanged:'change',untouched:'change',impossible:'possible',unsafe:'safe',disallow:'allow',disallowed:'allow',unprotected:'protect',forbidden:'allow',unordered:'order'};
+// Opposite words: [one side, the other side]
+const IV_OPP=[['one single','many multiple several'],['once','every'],['always regardless','never sometimes'],['before','after'],['more bigger larger higher','less smaller fewer lower'],['fast faster quick quicker','slow slower'],['same identical equal','different differ'],['shared share shares','separate private isolated'],
+  ['keeps keep kept preserves preserve','removes remove removed deletes delete loses lose drops drop'],['inside','outside'],['allows allow allowed accepts','blocks block blocked rejects reject'],['easy easily simple','hard difficult'],['odd','even'],['forwards forward','backwards backward'],['first','last'],['cheap cheaper','expensive']]
+  .map(p=>p.map(s=>new Set(s.split(' '))));
+const ivOpp=x=>IV_OPP.findIndex(p=>p[0].has(x)||p[1].has(x));
+// Little words between "not" and the word it turns around.
+const IV_LIGHT=/^(a|an|the|be|been|being|is|are|was|were|do|does|did|to|any|of|it|its|they|them|even|really|need|needs|have|has|had|get|gets|can|could|will|would|should|by|for|in|from|at|on|with|as|where|your|their|this|that|directly|ever|all)$/;
+// Words that add nothing to what a part says: "an exception was raised" is "an exception".
+const IV_FILLW=/^(happen|happens|happened|occur|occurs|occurred|raise|raises|raised|throw|throws|thrown|block|whole|completely|totally|really|simply|there|actually|answer)$/;
+const IV_LINK=/(?<=[.,;:!?)])\s+|\s[–—-]\s|\b(?:and|but|while|whereas|so|because|which|though|although|since)\b/i;
+// One part of a sentence: what it's about, whether it's negated, and which side of each pair of opposites it takes.
+function ivClause(t,named){
+  const s=String(t).toLowerCase().replace(/’/g,"'").replace(IV_NOISE,' '),w=ivWords(s),keys=new Map(),heads=[];let neg=0;const opp={};
+  w.forEach((x,at)=>{if(IV_NEG.test(x)){neg++;const h=w.slice(at+1).find(y=>!IV_LIGHT.test(y));if(h)heads.push(ivOpp(h)>=0?'~'+ivOpp(h):ivKey(IV_NEGW[h]||h));return;}if(IV_NEGW[x]){neg++;x=IV_NEGW[x];heads.push(ivKey(x));}
+    if(IV_FILLW.test(x))return;const i=ivOpp(x);if(i>=0){const side=IV_OPP[i][0].has(x)?1:-1;opp[i]=opp[i]&&opp[i]!==side?0:side;keys.set('~'+i,x);return;}
+    if(x.length>1&&!IV_STOP.has(x)&&!/^\d+$/.test(x))keys.set(ivKey(x),x);});
+  const only=/\bonly (if|when|after|for)\b|\bunless\b/.test(s)?-1:/\b(always|regardless|in any case|every time)\b/.test(String(t).toLowerCase())||/\bno matter\b/i.test(t)?1:0;
+  const cost=/\bo\(([^()]*(?:\([^)]*\))?[^()]*)\)/i.exec(s);
+  return{t:String(t).trim().replace(/[.,;:]+$/,''),keys,heads,neg:neg%2,soft:/\bwithout\b/.test(s),opp,only,cost:cost?cost[1].replace(/\s+/g,''):'',names:new Set(w.filter(x=>named.has(ivStem(x))).map(ivStem)),n:w.length};
+}
+// The parts of a text. "It runs only…" is still about what the part before named.
+function ivClauses(t,named){let last=new Set();const o=[];
+  // "If I assign a new object, the caller doesn't see it" is one statement, not two.
+  ivText(t).split(IV_LINK).map(x=>x&&x.trim()).filter(Boolean).forEach(x=>{const l=o.length-1;if(l>=0&&/^(?:(?:if|when|once|unless)\b[^,]*|for(?: [^ ,]+){1,3}),$/i.test(o[l]))o[l]+=' '+x;else o.push(x);});
+  return o.map(x=>{const c=ivClause(x,named);if(c.names.size)last=c.names;else c.names=last;return c;}).filter(c=>c.n>1&&(c.keys.size||c.cost));}
+function ivConflicts(x,said,freq){
+  // Words that tell the subjects of a question apart: "else" and "finally", "private" and "public".
+  const q=ivText(x.q),code=(String(x.q).match(/<code>[\s\S]*?<\/code>/g)||[]).flatMap(c=>ivWords(ivText(c))),pair=/\b(\w+)(?:, (\w+))? and (\w+)\b/.exec(q);
+  const named=new Set(code.concat(pair?[pair[1],pair[2],pair[3]].filter(Boolean).map(w=>w.toLowerCase()):[]).map(ivStem)),out=[];
+  const A=ivClauses(said,named),sents=ivSents(x.model),P=sents.map(s=>ivClauses(s,named)),asked=new Set(ivContent(q).map(ivKey)),wt=k=>k[0]==='~'?1.5:ivIdf(k,freq)*(asked.has(k)?.5:1);
+  const match=(a,m)=>{
+    if(a.names.size&&m.names.size&&![...a.names].some(n=>m.names.has(n)))return null;
+    let both=0,na=0,nm=0,n=0;a.keys.forEach((_,k)=>{na+=wt(k);if(m.keys.has(k)){both+=wt(k);n++;}});m.keys.forEach((_,k)=>{nm+=wt(k);});
+    const fit=both/(Math.min(na,nm)||1),wide=both/(Math.max(na,nm)||1);
+    if(!n||fit<.6||n<2&&!(a.keys.size===1&&m.keys.size===1||a.cost&&m.cost))return null;
+    if(a.neg!==m.neg&&!(a.only&&m.only&&a.only!==m.only)){
+      // "Not" has to turn around something both parts say, and the answer mustn't be about something else as well.
+      const h=(a.neg?a:m).heads;if(a.soft!==m.soft||h.length&&!h.some(k=>a.keys.has(k)&&m.keys.has(k))||both/(na||1)<.7)return null;
+    }
+    let flips=a.neg!==m.neg?1:0;for(const i in a.opp)if(a.opp[i]&&m.opp[i]&&a.opp[i]!==m.opp[i])flips++;
+    if(a.only&&m.only&&a.only!==m.only)flips=1;if(a.cost&&m.cost&&a.cost!==m.cost&&a.neg===m.neg)flips=1;
+    return{fit:fit+wide,bad:flips%2===1};
+  };
+  A.forEach(a=>{let best=null;P.forEach((cs,i)=>cs.forEach(m=>{const r=match(a,m);if(r&&(!best||r.fit>best.fit+.01||Math.abs(r.fit-best.fit)<=.01&&!r.bad))best={...r,i,m};}));
+    if(best&&best.bad)out.push({point:best.i,said:a.t,model:sents[best.i],part:best.m});});
+  // Said right somewhere else in the answer: then it isn't a contradiction.
+  return out.filter(c=>!A.some(a=>{const r=match(a,c.part);return r&&!r.bad;})).map(({point,said,model})=>({point,said,model}));
 }
 // Is it code, pseudocode or a description?
 function ivCodeKind(t){const s=String(t),n=[/=>|\bfunction\b|\bdef\s+\w+\s*\(|\bclass\s+\w+|\btype\s+\w+/,/\w\s*\([^)]*\)/,/[{};]|:\s*$/m,/(^|\W)(const|let|var|return|if|for|while|infer|extends|await)\b/,/[^=]=[^=]/].filter(r=>r.test(s)).length;
@@ -191,7 +246,7 @@ function ivScore(x,said,freq){
   // "Always" or "never", when the model answer says it depends.
   const abs=/^\W*(?:(?:i (?:think|would say)|it is|it's)\W+)?(always|never)\b/i.exec(said);
   if(abs&&!new RegExp('\\b'+abs[1]+'\\b','i').test(ivText(x.model))&&/\b(when|if|only|unless|otherwise|depends)\b/i.test(ivText(x.model))){score*=.4;notes.push(`You said “${abs[1].toLowerCase()}”, but the model answer says it depends.`);}
-  const sides=ivSides(x.q);
+  const sides=ivSides(x.q,freq);
   // An answer about one side of a comparison is half an answer.
   if(sides&&!own){const mt=ivText(x.model),need=sides.filter(r=>r.test(mt)),h=need.filter(r=>r.test(said)).length;if(h<need.length)score=Math.min(score,h?.55:.75);}
   if(ivRepeatsQuestion(x.q,said)){
@@ -203,8 +258,11 @@ function ivScore(x,said,freq){
     if(S.filter(K=>K.size).length>1){let right=0,swap=0;only.forEach((l,i)=>{right+=fit(l,S[i]);swap+=Math.max(...S.map((K,j)=>j===i?0:fit(l,K)));});
       if(!right&&!own&&score>.4&&only.every(l=>l.length)){score=.4;notes.push('You named them, but what makes them different is missing.');}
       if(swap>right*1.25&&swap-right>1.5){score*=.3;notes.push('It looks as if you mixed up the sides. Compare who does what in the model answer.');}}}
+  // A point that was turned around isn't covered, and an answer with a wrong fact in it is never close to the model answer.
+  const conflicts=own?[]:ivConflicts(x,said,freq),wrong=new Set(conflicts.map(c=>c.model));
+  if(wrong.size){const left=pts.reduce((a,p)=>a+(wrong.has(p.t)?0:p.w*p.c),0)/W;score=Math.min(score,left/.7,.55)*(wrong.size>1?.6:1);}
   score=words.length<1?0:Math.round(100*Math.min(1,score));
-  return{score,own,notes,points:pts.map(p=>({s:p.t,got:p.c>=.6,part:p.c>=.25&&p.c<.6}))};
+  return{score,own,notes,conflicts:conflicts.map(({said,model})=>({said,model})),points:pts.map(p=>({s:p.t,got:p.c>=.6&&!wrong.has(p.t),part:p.c>=.25&&p.c<.6&&!wrong.has(p.t),wrong:wrong.has(p.t)}))};
 }
 const ivVerdict=s=>s>=70?['good','Close to the model answer']:s>=40?['part','Part of the answer is there']:['low','Most of the answer is missing'];
 

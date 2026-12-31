@@ -197,7 +197,7 @@ function mountPreparation() {
         <p>Uncheck a lesson to return it to your study plan.</p>${previous.map(row).join('')}</details>` : ''}
       <p role="status">${!remaining?'All lessons reviewed. Test yourself with a quiz.':session.every(({s})=>p.done.includes(s.id))?'Today’s session is complete. Come back tomorrow for the next set.':''}</p>
       ${days!==null && days>=0 && remaining>Math.max(1,days)*p.minutes/15?'<p>At this pace some lessons may be left over. Narrow your topics or add study time.</p>':''}
-      </div><div><h3>Readiness by topic</h3><p>Quiz results show your best score across levels. Mock results use only ${LEVELS[p.level]} questions from your last 10 interviews. Automatic matching can miss valid answers.</p>
+      </div><div><h3>Readiness by topic</h3><p>Quiz results show your best score across levels. Mock results use only ${LEVELS[p.level]} questions from your last 10 interviews. Automatic matching can miss valid answers and mistakes.</p>
       <button class="btn" data-prep-mock>Start ${LEVELS[p.level]} mock interview</button>
       ${mods.map(m=>{
         const n = m.quiz.length, score = SC[m.id];
