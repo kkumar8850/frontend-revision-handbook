@@ -14,7 +14,7 @@ def mock(i, s, tp, d): return {'id': f'00000000-0000-4000-8000-{i:012d}', 'k': '
 SOME = [mock(1, 72, {'react': [3, 246], 'js': [3, 186]}, 1), {'id': '00000000-0000-4000-8000-000000000050', 'k': 'english', 'd': NOW - 2 * DAY, 's': 69, 'n': 5, 'w': 'e'}, mock(2, 64, {'react': [4, 300], 'js': [4, 212]}, 4), mock(3, 41, {'sql': [5, 205]}, 9), {'id': '00000000-0000-4000-8000-000000000051', 'k': 'english', 'd': NOW - 12 * DAY, 's': 55, 'n': 5, 'w': 'e'}, mock(4, 38, {'nodejs': [6, 228]}, 15)]
 class T(E.T):
     def __init__(s, b, path='dashboard/', signed=True, left=1, pay=True, list_=None, **k):
-        s.list = list(SOME if list_ is None else list_); s.user = {'name': 'Asha Rao', 'email': 'asha@example.com', 'goal': '', 'level': '', 'date': '', 'since': 1}; s.pay = pay; s.pays = []; s.down = False; s.kept = {}
+        s.list = list(SOME if list_ is None else list_); s.user = {'name': 'Asha Rao', 'email': 'asha@example.com', 'goal': '', 'level': '', 'date': '', 'since': 1}; s.pay = pay; s.pays = []; s.down = False; s.kept = {}; s.admin = False; s.nodb = False
         super().__init__(b, path=path if not signed else 'terms/', left=left, **k); s.c.route('https://checkout.razorpay.com/**', lambda r: r.fulfill(body=RZP, content_type='text/javascript'))
         if signed: s.p.evaluate("localStorage.setItem('fe-english-v1',JSON.stringify({token:'a.b',left:1}))"); s.p.goto(B + path)
     def api(s, r):
@@ -25,7 +25,12 @@ class T(E.T):
         me = {'left': s.left, 'user': s.user}
         if path == 'login': return ok({**me, 'token': 'a.b'})
         if s.out: return ok({'error': 'signed_out'}, 401)
-        if path == 'me': return ok({**me, 'plans': {'on': s.pay, 'packs': []}})
+        if path == 'me': return ok({**me, 'plans': {'on': s.pay, 'packs': []}, 'admin': s.admin})
+        if path == 'users':
+            if not s.admin: return ok({'error': 'not_found'}, 404)
+            if s.nodb: return ok({'error': 'no_database'}, 503)
+            a = [{'name': n, 'email': n.split()[0].lower() + '@example.com', 'goal': g, 'level': 'm', 'date': '2027-03-01' if g else '', 'since': NOW - i * DAY, 'seen': NOW - i * DAY / 3, 'mocks': 9 - i % 9, 'english': i % 4, 'bought': 5 * (i % 3 == 0), 'left': i % 6} for i, (n, g) in enumerate([('Asha Rao', 'Java backend'), ('<b>Ravi</b> Menon', 'React frontend'), ('Meera Nair', '')] + [(f'Person {k}', 'Full-stack') for k in range(57)])]
+            hit = [u for u in a if d['q'].lower() in (u['name'] + u['email']).lower()]; return ok({'stats': {'total': 60, 'fresh': 7, 'active': 21, 'mocks': 300, 'english': 88, 'sales': {'n': 1020, 'rs': 100980, 'month': 1980, 'people': 900}}, 'found': len(hit), 'from': d['from'], 'page': 50, 'users': hit[d['from']:d['from'] + 50], 'payments': [{'pay': 'pay_TEST000009', 'n': 5, 'rs': 99, 'at': NOW, 'back': None, 'name': 'Asha Rao', 'email': 'asha@example.com'}, {'pay': 'pay_TEST000008', 'n': 5, 'rs': 99, 'at': NOW - DAY, 'back': 1, 'name': None, 'email': None}]})
         if path == 'history': return ok({'list': s.list, 'left': s.left})
         if path == 'keep': s.kept[d['id']] = d; s.list = [{'id': d['id'], 'k': 'mock', 'd': d['d'], 's': d['a'][0].get('s', 0), 'n': 1, 'l': d['l'], 'tp': {}}] + [x for x in s.list if x['id'] != d['id']]; return ok({'ok': True})
         if path == 'interview':
@@ -83,6 +88,12 @@ def interviews_are_saved(b):
     p.click('.iv-a summary'); p.click('[data-ok]'); p.wait_for_timeout(1500); k = [c for c in t.calls if c[0] == 'keep']; assert len(k) == 2 and k[0][1]['id'] == k[1][1]['id'] and k[1][1]['a'][0]['s'] == 100; assert 'pend' not in store(p, 'fe-mock-v1'); t.fine()
     t = T(b, 'mock-interview/', signed=False, list_=[]); p = t.p; p.wait_for_selector('[data-lvl]'); do(t); expect(p.locator('.iv-keep')).to_contain_text('Saved in this browser only'); assert not t.calls; p.goto(B + 'dashboard/'); p.click('.gb'); expect(p.locator('.ac-pend')).to_contain_text('One interview in this browser'); assert not [c for c in t.calls if c[0] == 'keep'], 'not without asking'; p.click('[data-add]'); expect(p.locator('.ac-note')).to_have_text('Added to your account.'); assert p.locator('.ac-l li').count() == 1 and not p.locator('.ac-pend').count(); t.fine()
     t = T(b, 'mock-interview/', list_=[]); p = t.p; p.wait_for_selector('[data-lvl]'); t.down = True; do(t); expect(p.locator('.iv-keep')).to_contain_text('the next time you open your dashboard'); t.down = False; p.goto(B + 'dashboard/'); p.wait_for_selector('.ac-l'); assert p.locator('.ac-l li').count() == 1; t.fine()
+@test
+def the_owners_list(b):
+    t = T(b); p = t.p; p.wait_for_selector('.ac-n'); assert not p.locator('[data-adm]').count(); p.goto(B + 'admin/'); expect(p.locator('#acc')).to_contain_text('for the owner of the site'); t.admin = True; p.goto(B + 'dashboard/'); p.click('[data-adm]'); p.wait_for_selector('.ac-ut table'); assert p.locator('.ac-ut tbody tr').count() == 50; expect(p.locator('.ac-n')).to_contain_text('₹1,00,980'); expect(p.locator('.ac-ut')).to_contain_text('<b>Ravi</b> Menon'); expect(p.locator('.ac-pay')).to_contain_text('Deleted account'); t.shot('11-users')
+    p.click('[data-pg="1"]'); expect(p.locator('.ac-ut [role=status]')).to_have_text('51 to 60 of 60'); p.fill('[name=q]', 'meera'); expect(p.locator('.ac-ut [role=status]')).to_have_text('1 to 1 of 1'); assert p.evaluate('document.activeElement.name') == 'q'; p.keyboard.press('Enter'); p.fill('[name=q]', 'zzz'); expect(p.locator('.ac-ut')).to_contain_text('Nobody matches'); p.fill('[name=q]', ''); p.wait_for_selector('.ac-ut table'); p.select_option('[name=sort]', 'bought'); p.wait_for_timeout(300); assert [c for c in t.calls if c[0] == 'users'][-1][1] == {'q': '', 'sort': 'bought', 'from': 0}
+    t.nodb = True; p.reload(); expect(p.locator('#acc')).to_contain_text('database isn’t connected'); p.goto(B + 'profile/'); p.click('[data-signout]'); p.wait_for_selector('.gb'); assert 'admin' not in store(p, 'fe-english-v1') and not p.locator('[data-adm]').count(); t.fine()
+    t = T(b, 'terms/', w=360, h=740); t.admin = True; t.p.goto(B + 'admin/'); t.p.wait_for_selector('.ac-ut table'); t.wide(); t.shot('m-users'); t.fine()
 @test
 def problems_with_the_connection(b):
     t = T(b); p = t.p; p.wait_for_selector('.ac-n'); t.down = True; p.reload(); expect(p.locator('#acc')).to_contain_text('can’t be reached'); t.down = False; p.click('[data-again]'); p.wait_for_selector('.ac-n'); t.out = True; p.reload(); expect(p.locator('#acc')).to_contain_text('signed out'); p.wait_for_selector('.gb'); t.fine()

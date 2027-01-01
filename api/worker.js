@@ -5,6 +5,7 @@ import { Fail, askClaude } from './mark.js';
 import { reviewEnglish } from './english.js';
 import { login, learner, Learner } from './learner.js';
 import { plans, order, verify, webhook } from './pay.js';
+import { isAdmin, users } from './admin.js';
 export { Learner };
 
 const LIMITS = { answer: 4000, asked: 500, body: 20000, english: 60000, all: 16000, keep: 300000 };
@@ -77,7 +78,8 @@ function readProfile(b) {
 // What a signed-in person can ask for. Everything else is refused before it reaches the record.
 async function account(env, req, path) {
   const ask = await learner(env, req), b = path === 'keep' ? await readBody(req, LIMITS.keep) : await readBody(req, LIMITS.body), id = () => { if (!/^[a-z0-9-]{20,40}$/.test(b && b.id)) throw new Fail(400, 'bad_request'); return { id: b.id }; };
-  if (path === 'me') { const j = await ask('me'); return { ...j, plans: plans(env, j.user.email) }; }
+  if (path === 'me') { const { sure, ...j } = await ask('me'); return { ...j, plans: plans(env, j.user.email), admin: isAdmin(env, { ...j.user, sure }) }; }
+  if (path === 'users') { const { sure, user } = await ask('me'); if (!isAdmin(env, { ...user, sure })) throw new Fail(404, 'not_found'); return users(env, b); }
   if (path === 'order') return order(env, ask, b);
   if (path === 'verify') return verify(env, ask, b);
   return ask(path, path === 'keep' ? readMock(b) : path === 'profile' ? readProfile(b) : path === 'interview' || path === 'remove' ? id() : {});
@@ -106,7 +108,7 @@ async function allow(env, req) {
   await count(env, '', who, +env.DAILY_PER_PERSON, +env.DAILY_TOTAL);
 }
 
-const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify'].map(p => '/' + p);
+const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify', 'users'].map(p => '/' + p);
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('origin'), ok = env.ORIGINS.split(',').map(s => s.trim()).includes(origin);

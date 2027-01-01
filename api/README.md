@@ -54,6 +54,17 @@ Payments are off until the keys below are set. The page then says that they open
 
 To give money back, refund the full payment in the Razorpay dashboard. A part refund leaves the sessions as they are. To stop selling, delete `RAZORPAY_KEY_SECRET`.
 
+## The list of users
+
+`/admin/` on the site shows all users, their number of interviews and sessions, and the sales. It never shows answers. It needs a D1 database, which is free at this size.
+
+1. In the Cloudflare dashboard, open **Storage & Databases**, **D1 SQL database**, **Create Database**. Name it `interview-revision`.
+2. Copy its **Database ID** into `d1_databases` in `wrangler.jsonc`, and publish. The tables are made by themselves.
+3. In the Worker's Settings, under Variables and Secrets, add the **Secret** `ADMINS` with your Google email address. Several addresses are separated by commas.
+4. Sign out on the site, sign in again and open the **Users** tab of your dashboard.
+
+Every change in a person's record is copied there. People from before the database appear the next time they sign in or finish an interview. When somebody deletes their account, the name, email and profile are removed from the list too. Only the payments stay.
+
 ## Limits
 
 All in `wrangler.jsonc`: 30 answers a minute and 60 a day for one visitor, 2,000 a day for everybody, 4,000 characters an answer. Several people behind one office network count as one visitor.
@@ -61,6 +72,8 @@ All in `wrangler.jsonc`: 30 answers a minute and 60 a day for one visitor, 2,000
 ## What is stored
 
 One record for each person who signed in, under a scrambled Google account number: name, email, profile, logins for 30 days, used and bought sessions, payments, and the last 200 interviews with answers and feedback. People can download and delete it on their profile page. After that only the scrambled number, the sessions and the payments are left.
+
+The list of users (D1) has a copy of the name, email, profile, numbers and payments, without answers.
 
 Without a sign-in nothing is stored. The daily counter keeps a number for each visitor under a hash that changes every day, and deletes it after two days.
 

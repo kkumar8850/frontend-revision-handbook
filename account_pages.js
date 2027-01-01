@@ -6,6 +6,7 @@ dashboard:{acc:1,h:'Your dashboard',title:'Your Dashboard · Interview Revision'
 'interview-history':{acc:1,h:'Your interviews',title:'Your Interviews · Interview Revision',desc:'Every mock interview and English session you have done, with your answers and the feedback.'},
 profile:{acc:1,h:'Your profile',title:'Your Profile · Interview Revision',desc:'Your name, the role you prepare for, your interview date and your saved data.'},
 pricing:{acc:1,h:'English session pricing',title:`English Mock Interview Pricing: ${PACK.n} Sessions for ₹${PACK.rs}`,desc:`Your first English mock interview with an AI review is free. After that, ${PACK.n} sessions cost ₹${PACK.rs}, paid once. Lessons, DSA problems and technical mock interviews stay free.`},
+admin:{acc:1,h:'Users and sales',title:'Users and Sales · Interview Revision',desc:'For the owner of the site.'},
 contact:{h:'Contact us',title:'Contact · Interview Revision',desc:'How to reach Interview Revision about a payment, your account or a mistake in a lesson.',html:`
 <p>For a payment, a refund or your account, write to <a href="mailto:${MAIL}">${MAIL}</a>. Please write from the email address you sign in with. For a payment, add its payment ID, which starts with “pay_”. You find it on the <a href="../pricing/">English sessions page</a>.</p>
 <p>We answer within three working days.</p>
