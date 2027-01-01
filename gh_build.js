@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'problems.js', 'solutions.js', 'sample_db.js', 'java_run.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
+const { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, accPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'account_pages.js', 'problems.js', 'solutions.js', 'sample_db.js', 'java_run.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, accPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -53,13 +53,13 @@ const modOf = id => { const k = id.replace(/^(questions|quiz|cards)-/, ''), m = 
 const OG = ['og-image.png?v=4', SITE + ': lessons and a voice mock interview for frontend, backend, DevOps and testing'];
 // Quizzes and flashcards are practice tools with little text of their own, and lessons and questions pages cover the same ground.
 // They stay on the site but out of search results and the sitemap, so search engines spend their time on the pages that answer something.
-// The feedback page is a form with no content of its own, so it stays out of search results too.
-const noindex = id => /^(quiz|cards)-/.test(id) || id === 'feedback';
+// The feedback page is a form, and the account pages are empty without a sign-in, so they stay out of search results too.
+const noindex = id => /^(quiz|cards)-/.test(id) || ['feedback', 'dashboard', 'interview-history', 'profile'].includes(id);
 function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
   const canon = '__SITE_URL__' + (id === 'home' ? '' : id + '/');
-  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace(/(<nav class="tnav"[^>]*>)/, (_, n) => n + navHTML(x => R + x + '/', cur || id));
+  const nav = shellNav.replace('href="#home"', `href="${R}"`).replace('href="#dashboard"', `href="${R}dashboard/"`).replace(/(<nav class="tnav"[^>]*>)/, (_, n) => n + navHTML(x => R + x + '/', cur || id));
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -142,6 +142,7 @@ write('home', page({ id: 'home', title: SEO.home, desc: `Free interview prep: ${
 const routes = ['home'];
 for (const [id, p] of Object.entries(PAGES)) {
   if (p.talk) write(id, page({ id, cur: 'interview-english', title: p.title, desc: p.desc, depth: 1, body: talkPageHTML({ M, H: i => L('../', i), MC: M.MC, esc }), ld: crumbsLd([['Home', ''], ['Interview English', 'interview-english/'], ['English mock interview', id + '/']]) }));
+  else if (p.acc) write(id, page({ id, title: p.title, desc: p.desc, depth: 1, body: accPageHTML({ M, H: i => L('../', i), esc }, id), ld: crumbsLd([['Home', ''], [p.h, id + '/']]) }));
   else if (p.mock) {
     const X = { M, H: i => L('../', i), MC: M.MC, esc }, url = '__SITE_URL__' + id + '/', faq = MOCK_FAQ.slice(0, p.mock.id ? 4 : 6);
     write(id, page({ id, cur: p.mock.id ? 'mock-interview' : id, title: p.title, desc: p.desc, depth: 1, og: ['og-mock.png?v=1', 'Free mock interview with your voice: hear the question, speak your answer, see your score'], body: mockPageHTML(X, id), ld: [

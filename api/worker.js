@@ -1,12 +1,13 @@
-// Scores mock interview answers with Claude (/score), and reviews the English of an interview for people who signed in (/login, /me, /logout, /english). A Cloudflare Worker, set up as described in README.md.
+// Scores mock interview answers with Claude (/score), and has an account for people who signed in: the English review (/english), the saved interviews, the profile and the payments. A Cloudflare Worker, set up as described in README.md.
 // The page sends which question it was and what the person said. The question and the model answer come from the
 // site's own data, so this can't be used as a free AI for something else.
 import { Fail, askClaude } from './mark.js';
 import { reviewEnglish } from './english.js';
 import { login, learner, Learner } from './learner.js';
+import { plans, order, verify, webhook } from './pay.js';
 export { Learner };
 
-const LIMITS = { answer: 4000, asked: 500, body: 20000, english: 60000, all: 16000 };
+const LIMITS = { answer: 4000, asked: 500, body: 20000, english: 60000, all: 16000, keep: 300000 };
 const ID = /^[a-z0-9-]{1,40}$/;
 
 const text = h => String(h || '').replace(/<\/(p|li|tr|h\d|pre)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
@@ -41,17 +42,45 @@ async function readEnglish(env, req) {
   const r = await fetch(`${env.SITE}/data/english-interview.json`, { cf: { cacheTtl: 3600, cacheEverything: true } });
   if (!r.ok) throw new Fail(502, 'site_unavailable');
   const qs = await r.json(), items = a.map(x => { if (!Object.hasOwn(qs, x.id)) throw new Fail(404, 'unknown_question'); return { id: x.id, q: qs[x.id], t: x.t.trim() }; }).filter(x => x.t);
-  return { id: b.id, items };
+  return { id: b.id, items, w: b.w === 'f' ? 'f' : 'e' };
 }
 async function english(env, req, ctx) {
-  const ask = await learner(env, req), { id, items } = await readEnglish(env, req), b = await ask('begin', { id });
+  const ask = await learner(env, req), { id, items, w } = await readEnglish(env, req), b = await ask('begin', { id });
   if (b.review) return { review: b.review, left: b.left };
   const work = (async () => {
-    try { await count(env, 'english', 'all', +env.ENGLISH_DAILY, +env.ENGLISH_DAILY); const review = await reviewEnglish(env, items); return { review, left: (await ask('done', { id, review })).left }; }
+    try {
+      if (!b.bought) await count(env, 'english', 'all', +env.ENGLISH_DAILY, +env.ENGLISH_DAILY);   // the daily limit is for free sessions. Nobody waits for one they paid for
+      const review = await reviewEnglish(env, items), v = Object.values(review.scores), score = Math.round(v.reduce((a, y) => a + y, 0) / v.length);
+      return { review, left: (await ask('done', { id, review, score, w, answers: items })).left };
+    }
     catch (e) { await ask('failed', { id }); throw e; }
   })();
   ctx.waitUntil(work.catch(() => {}));   // finish even if the page was closed, so the review can still be fetched
   return work;
+}
+// A technical interview from the page, to keep in the account. Only known fields, each cut to a length.
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', pct = v => Math.round(Math.max(0, Math.min(100, +v || 0))), some = (v, n, f) => (Array.isArray(v) ? v : []).slice(0, n).map(f);
+function readMock(b) {
+  if (!b || !/^[a-z0-9-]{20,40}$/.test(b.id) || !/^[jmsla]$/.test(b.l) || !Array.isArray(b.a) || !b.a.length || b.a.length > 60) throw new Fail(400, 'bad_request');
+  const a = b.a.map(y => { if (!y || !ID.test(y.m) || !ID.test(y.h) || !Number.isInteger(y.n) || y.n < 0 || y.n > 200) throw new Fail(400, 'bad_request');
+    return { m: y.m, h: y.h, n: y.n, q: str(y.q, 600), ...(y.skip ? { skip: 1 } : { t: str(y.t, 8000), s: pct(y.s), ...(y.ai && { ai: 1 }), ...(y.ok && { ok: 1 }), ...(y.note && { note: str(y.note, 600) }), miss: some(y.miss, 12, v => str(v, 400)), bad: some(y.bad, 8, v => ({ said: str(v && v.said, 400), why: str(v && v.why, 600) })) }) }; });
+  const done = a.filter(y => !y.skip); if (!done.length) throw new Fail(400, 'no_answer');
+  const s = Math.round(done.reduce((t, y) => t + y.s, 0) / done.length), d = Math.min(Date.now(), Math.max(1.7e12, Math.round(+b.d) || Date.now())), tp = {};
+  for (const y of done) { const t = tp[y.m] ||= [0, 0]; t[0]++; t[1] += y.s; }
+  const sum = { id: b.id, k: 'mock', d, s, n: done.length, l: b.l, tp };
+  return { sum, it: { id: b.id, k: 'mock', d, s, l: b.l, mins: pct(b.mins), a } };
+}
+function readProfile(b) {
+  const name = str(b && b.name, 80).replace(/[\u0000-\u001f]/g, ' ').trim(), goal = str(b && b.goal, 80).trim(), level = /^[jmsla]$/.test(b && b.level) ? b.level : '', date = /^20\d\d-[01]\d-[0-3]\d$/.test(b && b.date) ? b.date : '';
+  if (!name) throw new Fail(400, 'no_name'); return { set: { name, goal, level, date } };
+}
+// What a signed-in person can ask for. Everything else is refused before it reaches the record.
+async function account(env, req, path) {
+  const ask = await learner(env, req), b = path === 'keep' ? await readBody(req, LIMITS.keep) : await readBody(req, LIMITS.body), id = () => { if (!/^[a-z0-9-]{20,40}$/.test(b && b.id)) throw new Fail(400, 'bad_request'); return { id: b.id }; };
+  if (path === 'me') { const j = await ask('me'); return { ...j, plans: plans(env, j.user.email) }; }
+  if (path === 'order') return order(env, ask, b);
+  if (path === 'verify') return verify(env, ask, b);
+  return ask(path, path === 'keep' ? readMock(b) : path === 'profile' ? readProfile(b) : path === 'interview' || path === 'remove' ? id() : {});
 }
 // Counts today's answers, in total and for each visitor. Visitors are a hash that changes every day, never an address.
 export class Counter {
@@ -77,19 +106,21 @@ async function allow(env, req) {
   await count(env, '', who, +env.DAILY_PER_PERSON, +env.DAILY_TOTAL);
 }
 
+const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify'].map(p => '/' + p);
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('origin'), ok = env.ORIGINS.split(',').map(s => s.trim()).includes(origin);
     const h = { 'cache-control': 'no-store', vary: 'Origin', ...(ok && { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' }) };
     const path = new URL(req.url).pathname;
-    if (!['/score', '/login', '/me', '/logout', '/english'].includes(path)) return Response.json({ error: 'not_found' }, { status: 404, headers: h });
+    if (path === '/razorpay' && req.method === 'POST' && !origin) try { return Response.json(await webhook(env, req)); } catch (e) { if (!(e instanceof Fail)) console.error(e); return Response.json({ error: e instanceof Fail ? e.message : 'server_error' }, { status: e.status || 500 }); }
+    if (!['/score', '/login', '/english', '/plans', ...ACCOUNT].includes(path)) return Response.json({ error: 'not_found' }, { status: 404, headers: h });
     if (!ok) return Response.json({ error: 'not_allowed' }, { status: 403, headers: h });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (req.method !== 'POST') return Response.json({ error: 'not_allowed' }, { status: 405, headers: h });
     try {
       if (path !== '/score') {
         await slow(env, req);
-        const j = path === '/login' ? await login(env, (await readBody(req, LIMITS.body) || {}).credential) : path === '/english' ? await english(env, req, ctx) : await (await learner(env, req))(path.slice(1));
+        const j = path === '/login' ? await login(env, (await readBody(req, LIMITS.body) || {}).credential) : path === '/english' ? await english(env, req, ctx) : path === '/plans' ? plans(env) : await account(env, req, path.slice(1));
         return Response.json(j, { headers: h });
       }
       const x = await readInput(req), q = await readQuestion(env, x);

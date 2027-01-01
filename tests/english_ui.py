@@ -49,7 +49,7 @@ def whole_session(b):
     run(t); t.shot('5-check'); assert p.locator('[data-t]').count() == 5; p.fill('[data-t="0"]', SAY[0] + ' in Pune'); p.click('[data-getreview]'); p.wait_for_selector('.en-top'); t.shot('6-result')
     c = [x for x in t.calls if x[0] == 'english']; assert len(c) == 1 and c[0][2] == 'Bearer a.b'; a = c[0][1]['answers']; assert a[0] == {'id': 'intro', 't': SAY[0] + ' in Pune'} and a[-1]['id'] == 'questions' and re.match(r'^[a-z0-9-]{20,40}$', c[0][1]['id'])
     expect(p.locator('.en-n b')).to_have_text('69'); expect(p.locator('.en-f ins').first).to_have_text('I have been <b>working</b>'); p.click('[data-hear="0"]'); p.wait_for_function("window.spoken.some(x=>/been working here for/.test(x))")
-    p.click('[data-new]'); expect(p.locator('.iv-sum')).to_contain_text('used your free session'); assert p.is_disabled('[data-start]'); p.reload(); p.click('[data-last]'); p.wait_for_selector('.en-top'); t.fine()
+    p.click('[data-new]'); expect(p.locator('.iv-sum')).to_contain_text('no English sessions left'); assert p.is_disabled('[data-start]'); p.reload(); p.click('[data-last]'); p.wait_for_selector('.en-top'); t.fine()
 @test
 def speaking(b):
     t = T(b); p = t.p; p.click('[data-who=f]'); p.click('.gb'); p.wait_for_selector('[data-start]'); run(t, True); expect(p.locator('.iv-v')).to_contain_text('words a minute'); assert p.input_value('[data-t="1"]') == SAY[1]; t.fine()

@@ -4,7 +4,7 @@
 const EN_API=p=>AI_URL.replace(/\/score$/,'/'+p),ENKEY='fe-english-v1';
 let ENP={};try{ENP=JSON.parse(localStorage.getItem(ENKEY)||'{}')||{}}catch(e){ENP={}}
 const enSave=()=>{try{localStorage.setItem(ENKEY,JSON.stringify(ENP))}catch(e){}};
-const EN_MSG={no_sessions:'You’ve used your free session. More sessions are coming soon.',daily_limit:'That was a lot of tries for today. Come back tomorrow. Your answers are saved in this browser.',busy_today:'The AI review has reached its limit for today. Come back tomorrow. Your answers are saved in this browser, and your session isn’t used.',slow_down:'That was a lot at once. Wait a minute, then try again.',signed_out:'You’ve been signed out. Sign in again to get your review. Your answers are still here.',too_short:'Answer at least three questions with a full sentence to get a review.',too_long:'Your answers are too long for one review. Shorten the longest ones.',sign_in_failed:'The sign-in didn’t work. Please try again.'};
+const EN_MSG={get no_sessions(){return `You have no English sessions left. <a href="${H('pricing')}">Get ${PACK.n} more for ₹${PACK.rs}</a>.`;},signed_out_short:'You’ve been signed out. Please sign in again.',daily_limit:'That was a lot of tries for today. Come back tomorrow. Your answers are saved in this browser.',busy_today:'The AI review has reached its limit for today. Come back tomorrow. Your answers are saved in this browser, and your session isn’t used.',slow_down:'That was a lot at once. Wait a minute, then try again.',signed_out:'You’ve been signed out. Sign in again to get your review. Your answers are still here.',too_short:'Answer at least three questions with a full sentence to get a review.',too_long:'Your answers are too long for one review. Shorten the longest ones.',sign_in_failed:'The sign-in didn’t work. Please try again.'};
 const EN_FAIL='The review didn’t work this time. Your answers are saved, and your session isn’t used. Try again in a moment.';
 const EN_AREAS=[['grammar','Grammar','Correct sentences'],['clarity','Clarity','Easy to follow'],['structure','Structure','A clear order and an end'],['tone','Tone','Polite and professional']];
 const enWords=t=>(String(t).trim().match(/\S+/g)||[]).length;
@@ -12,27 +12,33 @@ const enWords=t=>(String(t).trim().match(/\S+/g)||[]).length;
 function enPick(who,n,seen=[],mix=shuffle){const all=EN_Q.filter(q=>q[who]),mid=mix(all.filter(q=>!q.at)).sort((a,b)=>seen.includes(a.id)-seen.includes(b.id)).slice(0,n-2),core=all.find(q=>q.id==='project');
   if(!mid.includes(core))mid[mid.length-1]=core;mid.sort((a,b)=>EN_Q.indexOf(a)-EN_Q.indexOf(b));return [all.find(q=>q.at==='first'),...mid,all.find(q=>q.at==='last')];}
 async function enCall(path,body){const r=await fetch(EN_API(path),{method:'POST',headers:{'content-type':'application/json',...(ENP.token&&{authorization:'Bearer '+ENP.token})},body:JSON.stringify(body||{}),signal:AbortSignal.timeout?AbortSignal.timeout(150000):undefined}),j=await r.json().catch(()=>({}));
-  if(!r.ok){if(j.error==='signed_out'){delete ENP.token;delete ENP.left;enSave();}throw new Error(j.error||'failed');}if(typeof j.left==='number'){ENP.left=j.left;enSave();}return j;}
+  if(!r.ok){if(j.error==='signed_out'){delete ENP.token;delete ENP.left;delete ENP.user;delete ENP.plans;enSave();acHead();}throw new Error(j.error||'failed');}if(typeof j.left==='number')ENP.left=j.left;if(j.user)ENP.user=j.user;if(j.plans)ENP.plans=j.plans;if(ENP.token)enSave();return j;}
 let enGoogle=null;
 const enLoadGoogle=()=>enGoogle||(enGoogle=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{enGoogle=null;no(new Error('google'));};document.head.appendChild(s);}));
 
+// The review of one session, here and in the account (account.js).
+const enQ=id=>EN_Q.find(q=>q.id===id)||{q:'',l:'en-intro'};
+function enResultHTML(r,a,title,end=''){const avg=Math.round(EN_AREAS.reduce((t,[k])=>t+r.scores[k],0)/4);
+  return `<div class="en-c"><section class="gl en-top"><p class="en-n"><b>${avg}</b><span>out of 100</span></p><div><h2>${title}</h2><p class="iv-sub">${esc(r.summary)}</p></div></section>
+    <section class="gl"><h3>Your scores</h3><ul class="en-s">${EN_AREAS.map(([k,t,d])=>`<li><b>${t}</b><span>${d}</span><i aria-hidden="true"><em style="width:${r.scores[k]}%"></em></i><strong>${r.scores[k]}</strong></li>`).join('')}</ul></section>
+    <section class="gl"><h3>Practice these next</h3><ol class="en-x">${r.next.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>
+    <section class="gl iv-ans"><h3>Answer by answer</h3>${r.answers.map((x,i)=>`<details class="iq"${i?'':' open'}><summary><span>${esc(enQ(x.id).q)}<small class="en-k">${x.fixes.length?x.fixes.length+(x.fixes.length===1?' correction':' corrections'):'No corrections'}</small></span></summary><div class="en-d">
+      ${x.good?`<p class="en-ok">${esc(x.good)}</p>`:''}${x.fixes.length?`<h4>Corrections</h4><ul class="en-f">${x.fixes.map(f=>`<li><p><span class="vh">You said: </span><del>${esc(f.said)}</del></p><p><span class="vh">Better: </span><ins>${esc(f.better)}</ins></p><small>${esc(f.why)}</small></li>`).join('')}</ul>`:''}
+      <h4>A better version</h4><p class="en-b">${esc(x.better)}</p><button class="btn" data-hear="${i}">Listen to it</button><h4>What you said</h4><p class="en-y">${esc((a.find(y=>y.id===x.id)||{}).t||'')}</p><p class="iv-ln2"><a href="${H(enQ(x.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></div></details>`).join('')}</section>
+    ${end}</div>`;
+}
+
 function mountEnglish(){
   const box=$('#mock');if(!box)return;
-  let who=ENP.who||'',n=ENP.n||5,voice=ENP.voice!==false&&IV_IO.canHear,lang=ENP.lang||IVP.lang||'en-IN',S=null,note='',signing=false;
+  let who=ENP.who||'',n=ENP.n||5,voice=ENP.voice!==false&&IV_IO.canHear,lang=ENP.lang||IVP.lang||'en-IN',S=null,note='';
   const sky=document.createElement('div');sky.className='iv-sky';sky.innerHTML=waveHTML(homeX());$('#main').prepend(sky);
   const look=k=>{document.body.dataset.iv=k;sky.dataset.ph=k;},page=on=>{const p=box.parentElement.querySelector('.mk-i');if(p)p.hidden=!on;document.querySelector('.lhead')?.classList.toggle('iv-on',!on);};
   const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),alive=()=>box.isConnected;
   const focusH=()=>{const h=box.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}box.getBoundingClientRect().top<0&&box.scrollIntoView({block:'start'});};
   const close=()=>{if(!S)return;clearInterval(S.tick);IV_IO.hush();if(S.rec){S.rec.stop();S.rec=null;}if(S.meter){S.meter.close();S.meter=null;}};
-  const signHTML=()=>!EN_ON?'':ENP.token?`<p class="lbl">You’re signed in. ${ENP.left===0?'':ENP.left>0?`You have ${ENP.left} ${ENP.left===1?'session':'sessions'} left. `:''}<button class="lk" data-out>Sign out</button></p>`
-    :`<p class="iv-sub">Sign in to start your free session. We use it only to count your sessions, and we don’t keep your name or email. <a href="${H('privacy')}" target="_blank" rel="noopener">Privacy</a></p><div class="en-g" data-google></div>`;
-  async function google(){const el=box.querySelector('[data-google]');if(!el)return;
-    try{await enLoadGoogle();}catch(e){}if(!el.isConnected)return;
-    try{const g=window.google.accounts.id;g.initialize({client_id:GOOGLE_ID,callback:signed,auto_select:false});g.renderButton(el,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'en'});}
-    catch(e){if(el.isConnected)el.innerHTML='<p class="iv-note" role="alert">The Google sign-in could not load. Check your connection or your ad blocker, then <button class="lk" data-gretry>try again</button>.</p>';}}
-  async function signed(r){if(signing||!alive())return;signing=true;note='';
-    try{const j=await enCall('login',{credential:r&&r.credential});ENP.token=j.token;ENP.left=j.left;enSave();}catch(e){note=EN_MSG[e.message]||EN_MSG.sign_in_failed;}
-    signing=false;if(!alive())return;if(S&&S.at==='check')check();else if(!S||S.at==='setup')setup();}
+  const signHTML=()=>!EN_ON?'':ENP.token?`<p class="lbl">You’re signed in. ${ENP.left===0?'':ENP.left>0?`You have ${ENP.left} ${ENP.left===1?'session':'sessions'} left. `:''}<a href="${H('dashboard')}">Your dashboard</a> <button class="lk" data-out>Sign out</button></p>`
+    :`<p class="iv-sub">Sign in to start your free session. Your name, email, answers and reviews are saved in your account, and you can delete them at any time. <a href="${H('privacy')}" target="_blank" rel="noopener">Privacy</a></p><div class="en-g" data-google></div>`;
+  const google=()=>{const el=box.querySelector('[data-google]');if(el)acGoogle(el,m=>{if(!alive())return;note=m;if(S&&S.at==='check')check();else if(!S||S.at==='setup')setup();});};
 
   function setup(focus){
     close();S={at:'setup'};page(true);look('setup');Object.assign(ENP,{who,n,voice,lang});enSave();
@@ -106,7 +112,7 @@ function mountEnglish(){
   function put(r){const s=S;S.log.push(r);IV_IO.hush();if(S.rec){S.rec.stop();S.rec=null;if(S.meter)S.meter.stop();}keep();const go=()=>{if(S!==s)return;S.i++;S.i<S.list.length?ask():check();};if(r.t){stage('saved');setTimeout(go,700);}else go();}
   // Answers stay in this browser until their review is ready, so a closed tab or a bad connection loses nothing.
   function keep(){const a=S.log.filter(r=>r.t);if(a.length)ENP.draft={id:S.id,d:ENP.draft&&ENP.draft.id===S.id?ENP.draft.d:Date.now(),a};else if(ENP.draft&&ENP.draft.id===S.id)delete ENP.draft;enSave();}
-  const Q=id=>EN_Q.find(q=>q.id===id)||{q:'',l:'en-intro'};
+  const Q=enQ;
   function fromDraft(){close();S={at:'check',id:ENP.draft.id,log:ENP.draft.a.map(r=>({...r}))};page(false);check();}
 
   function check(msg){
@@ -114,27 +120,21 @@ function mountEnglish(){
     const can=S.log.filter(r=>enWords(r.t)>=5).length>=3,vs=voiceSum(),none=EN_ON&&ENP.token&&ENP.left===0;
     box.innerHTML=`<div class="en-c"><section class="gl"><h2>${EN_ON?'Check what we heard':'Well done. That was your interview'}</h2><p class="iv-sub">${EN_ON?'Correct words that were heard wrongly. Leave your grammar as you said it, because that’s what gets reviewed.':'Read your answers again. Would you say them the same way? The AI review of your English opens soon.'}</p></section>${vs}
     ${S.log.map((r,i)=>`<section class="gl en-a"><h3><label for="en-t${i}">${esc(Q(r.id).q)}</label></h3><textarea id="en-t${i}" data-t="${i}" rows="4" maxlength="4000">${esc(r.t)}</textarea><p class="iv-ln2"><a href="${H(Q(r.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></section>`).join('')}
-    <section class="gl iv-aic"><h3>${EN_ON?'Get your review':'Practice again'}</h3>${EN_ON?`<p class="iv-sub">This sends the text of your answers to our server and to Anthropic, whose AI reviews them. We don’t keep your answers. Your review stays on our server for a day, in case your connection drops. The AI can be wrong. <a href="${H('privacy')}" target="_blank" rel="noopener">Privacy</a></p>${can?'':`<p class="iv-note">${EN_MSG.too_short}</p>`}${none?`<p class="iv-note">${EN_MSG.no_sessions}</p>`:''}${ENP.token?'':signHTML()}`:''}
+    <section class="gl iv-aic"><h3>${EN_ON?'Get your review':'Practice again'}</h3>${EN_ON?`<p class="iv-sub">This sends the text of your answers to our server and to Anthropic, whose AI reviews them. Your answers and the review are saved in your account. The AI can be wrong. <a href="${H('privacy')}" target="_blank" rel="noopener">Privacy</a></p>${can?'':`<p class="iv-note">${EN_MSG.too_short}</p>`}${none?`<p class="iv-note">${EN_MSG.no_sessions}</p>`:''}${ENP.token?'':signHTML()}`:''}
     <div class="hero-actions">${EN_ON&&ENP.token?`<button class="cta" data-getreview${can&&!none?'':' disabled'}>Review my English</button>`:''}<button class="cta ghost" data-new>${EN_ON?'Later':'Start again'}</button></div><p class="lbl iv-ais" role="status">${msg||note||''}</p></section></div>`;note='';google();focusH();
   }
   function voiceSum(){const v=S.log.map(r=>r.v).filter(x=>x&&x.words>=8);if(!v.length)return'';const w=Math.round(v.reduce((t,x)=>t+x.wpm,0)/v.length),c={};let f=0;v.forEach(x=>{f+=x.fill.n;x.fill.top.forEach(([k,m])=>{c[k]=(c[k]||0)+m;});});const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,m])=>`“${esc(k)}” ${m}×`).join(', ');
     return `<section class="gl"><h3>How you sounded</h3><dl class="iv-v"><div class="${w>=105&&w<=175?'good':'part'}"><dt>Pace</dt><dd><b>${w} words a minute</b><span>${w<105?'A bit slow.':w>175?'Fast. Pause after each idea.':'Good.'} Between 110 and 170 is easy to follow.</span></dd></div><div class="${f>v.length*2?'part':'good'}"><dt>Filler words</dt><dd><b>${f||'None heard'}</b><span>${top||'Well done.'}</span></dd></div></dl></section>`;}
   async function review(){
-    const s=S,b=box.querySelector('[data-getreview]'),st=box.querySelector('.iv-ais'),body={id:S.id,answers:S.log.map(r=>({id:r.id,t:r.t}))};if(!b||b.disabled)return;b.disabled=true;box.querySelectorAll('[data-t]').forEach(t=>{t.readOnly=true;});
+    const s=S,b=box.querySelector('[data-getreview]'),st=box.querySelector('.iv-ais'),body={id:S.id,w:who,answers:S.log.map(r=>({id:r.id,t:r.t}))};if(!b||b.disabled)return;b.disabled=true;box.querySelectorAll('[data-t]').forEach(t=>{t.readOnly=true;});
     const t0=performance.now();S.wait=setInterval(()=>{if(S!==s||!st.isConnected){clearInterval(s.wait);return;}const t=(performance.now()-t0)/1000;st.textContent=t<12?'Reading your answers…':t<30?'Writing your corrections…':'Almost ready. This can take a minute.';},500);st.textContent='Reading your answers…';
     let j=null,err='';for(let k=0;k<20&&!j;k++){try{j=await enCall('english',body);}catch(e){if(S!==s||!alive())return;if(e.message!=='working'){err=EN_MSG[e.message]||EN_FAIL;break;}await new Promise(r=>setTimeout(r,6000));}}   // working: an earlier try is still running
     clearInterval(s.wait);if(j&&j.review){ENP.last={d:Date.now(),r:j.review,a:s.log.map(r=>({id:r.id,t:r.t}))};if(ENP.draft&&ENP.draft.id===s.id)delete ENP.draft;enSave();}
     if(S!==s||!alive())return;if(j&&j.review)result();else check(err||EN_FAIL);
   }
   function result(){
-    close();S={at:'result'};page(false);look('done');const {r,a}=ENP.last,avg=Math.round(EN_AREAS.reduce((t,[k])=>t+r.scores[k],0)/4);
-    box.innerHTML=`<div class="en-c"><section class="gl en-top"><p class="en-n"><b>${avg}</b><span>out of 100</span></p><div><h2>Your English in this interview</h2><p class="iv-sub">${esc(r.summary)}</p></div></section>
-    <section class="gl"><h3>Your scores</h3><ul class="en-s">${EN_AREAS.map(([k,t,d])=>`<li><b>${t}</b><span>${d}</span><i aria-hidden="true"><em style="width:${r.scores[k]}%"></em></i><strong>${r.scores[k]}</strong></li>`).join('')}</ul></section>
-    <section class="gl"><h3>Practice these next</h3><ol class="en-x">${r.next.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>
-    <section class="gl iv-ans"><h3>Answer by answer</h3>${r.answers.map((x,i)=>`<details class="iq"${i?'':' open'}><summary><span>${esc(Q(x.id).q)}<small class="en-k">${x.fixes.length?x.fixes.length+(x.fixes.length===1?' correction':' corrections'):'No corrections'}</small></span></summary><div class="en-d">
-      ${x.good?`<p class="en-ok">${esc(x.good)}</p>`:''}${x.fixes.length?`<h4>Corrections</h4><ul class="en-f">${x.fixes.map(f=>`<li><p><span class="vh">You said: </span><del>${esc(f.said)}</del></p><p><span class="vh">Better: </span><ins>${esc(f.better)}</ins></p><small>${esc(f.why)}</small></li>`).join('')}</ul>`:''}
-      <h4>A better version</h4><p class="en-b">${esc(x.better)}</p><button class="btn" data-hear="${i}">Listen to it</button><h4>What you said</h4><p class="en-y">${esc((a.find(y=>y.id===x.id)||{}).t||'')}</p><p class="iv-ln2"><a href="${H(Q(x.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></div></details>`).join('')}</section>
-    <section class="gl iv-aic"><p class="iv-sub">The AI can be wrong. Words in [square brackets] are for you to fill in. This review is saved in this browser only.</p><div class="hero-actions"><button class="cta" data-new>${ENP.left?'Start another session':'Back to the start'}</button></div>${ENP.left?'':`<p class="lbl">${EN_MSG.no_sessions} You can read this review as often as you like.</p>`}</section></div>`;focusH();
+    close();S={at:'result'};page(false);look('done');const {r,a}=ENP.last;
+    box.innerHTML=enResultHTML(r,a,'Your English in this interview',`<section class="gl iv-aic"><p class="iv-sub">The AI can be wrong. Words in [square brackets] are for you to fill in. This review is saved in <a href="${H('interview-history')}">your account</a>.</p><div class="hero-actions"><button class="cta" data-new>${ENP.left?'Start another session':'Back to the start'}</button></div>${ENP.left?'':`<p class="lbl">${EN_MSG.no_sessions} You can read this review as often as you like.</p>`}</section>`);focusH();
   }
   box.oninput=e=>{const t=e.target.dataset.t;if(t!=null&&S&&S.at==='check'){S.log[t].t=e.target.value;ENP.draft={id:S.id,d:ENP.draft?.d||Date.now(),a:S.log.filter(r=>r.t.trim())};enSave();const b=box.querySelector('[data-getreview]');if(b)b.disabled=ENP.left===0||S.log.filter(r=>enWords(r.t)>=5).length<3;}};
   box.onchange=e=>{if(e.target.id==='iv-lang'){lang=e.target.value;ENP.lang=lang;enSave();}};
@@ -147,7 +147,7 @@ function mountEnglish(){
     else if('mute'in d){S.off=!S.off;ENP.mute=S.off;enSave();b.textContent=S.off?'Unmute':'Mute';b.setAttribute('aria-pressed',S.off);if(S.off&&S.ph==='ask'){IV_IO.hush();answer();}}
     else if('getreview'in d)review();else if('new'in d)setup();else if('draft'in d)fromDraft();else if('last'in d)result();else if('drop'in d){delete ENP.draft;enSave();setup();}
     else if('hear'in d){const s=ENP.last.r.answers[d.hear].better.replace(/\[[^\]]*\]/g,' ');IV_IO.warm();IV_IO.hush();ivTalk(s,lang,'',IV_IO.turn);}
-    else if('out'in d){enCall('logout').catch(()=>{});delete ENP.token;delete ENP.left;enSave();setup();}else if('gretry'in d){enGoogle=null;google();}};
+    else if('out'in d){acOut();setup();}};
   setup();
   if(EN_ON&&ENP.token){const was=ENP.left;enCall('me').catch(()=>{}).then(()=>{if(alive()&&S&&S.at==='setup'&&(ENP.left!==was||!ENP.token))setup();});}
 }

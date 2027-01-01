@@ -46,6 +46,7 @@ Quiz and flashcard pages, and the Feedback page, carry `noindex` and are left ou
 
 `problems.js` holds the problems, `coding_pages.js` their pages and `coding.js` the editor and the test runner.
 
+- The account pages (dashboard, interviews, profile, English sessions) and the policy pages are in `account_pages.js`, `account.js` and `account.css`. The server side is in `api/`. Test with `node --test tests/account.test.js` and `python3 tests/account_ui.py`.
 - DSA problems are written with `prDsa({...})`, in JavaScript and Python. `cases` are `[name, example?, arguments, expected]` and become tests in both languages. `more` adds tests written by hand for each language.
 - Java runs in the browser too (`java_run.js`, `javac/README.md`). Each DSA problem with a solution in `content/solutions-java.md` can be solved in Java. Its signature gives the starter code, the same `cases` test it, and the tests in `more` are replayed from the JavaScript solution. In the Java lessons, ```` ```java run ```` examples get an "Edit and run" button.
 - `PR_ALT` gives an older problem its second language. The address of a problem never changes when a language is added.
