@@ -59,7 +59,7 @@ To give money back, refund the full payment in the Razorpay dashboard. A part re
 `/admin/` on the site shows all users, their number of interviews and sessions, and the sales. It never shows answers. It needs a D1 database, which is free at this size.
 
 1. In the Cloudflare dashboard, open **Storage & Databases**, **D1 SQL database**, **Create Database**. Name it `interview-revision`.
-2. Copy its **Database ID** into `wrangler.jsonc`, remove the slashes in front of that line, and publish. The tables are made by themselves.
+2. Copy its **Database ID** into `d1_databases` in `wrangler.jsonc`, and publish. The tables are made by themselves.
 3. In the Worker's Settings, under Variables and Secrets, add the **Secret** `ADMINS` with your Google email address. Several addresses are separated by commas.
 4. Sign out on the site, sign in again and open the **Users** tab of your dashboard.
 

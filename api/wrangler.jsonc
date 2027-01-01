@@ -18,8 +18,8 @@
   },
   // 30 answers a minute for one address, so a script can't use up the day at once
   "ratelimits": [{ "name": "PER_MINUTE", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
-  // The list of users and sales (admin.js). Make a D1 database in the Cloudflare dashboard, put its ID here and remove the slashes. The ID isn't a secret.
-  // "d1_databases": [{ "binding": "DB", "database_name": "interview-revision", "database_id": "PUT-THE-ID-HERE" }],
+  // The list of users and sales (admin.js). The ID isn't a secret.
+  "d1_databases": [{ "binding": "DB", "database_name": "interview-revision", "database_id": "885e7fdf-2cb0-40a3-87af-5a715a5e9662" }],
   "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }, { "name": "LEARNER", "class_name": "Learner" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }, { "tag": "v2", "new_sqlite_classes": ["Learner"] }]
 }
