@@ -419,6 +419,226 @@ function subsets(nums) {
 }
 const all = subsets([1, 2, 3]);
 console.log(all.length + ' subsets: ' + all.map(s => '[' + s + ']').join(' '));
+@@ al-greedy | Greedy algorithms: when the best next step is enough | viz=greedy
+#why
+A greedy solution is often five lines long and runs in one pass. It's also the easiest kind of solution to get wrong, because a wrong one still passes the examples. Interviewers use these questions to see whether you can say **why** your shortcut is safe.
+#model
+You're crossing a river on stones. A greedy walker never draws a map. At every stone they only ask "how far could I get from everything I've seen?" and keep that one number. If that number is all that matters, the map was never needed. If it isn't, they end up on a stone with no way on.
+#body
+A **greedy** algorithm makes the choice that looks best now and never takes it back. Backtracking tries every choice, and dynamic programming compares the results of every choice. Greedy makes one.
+
+### The example: jump game
+
+Each number is the longest jump you may make from that position. Can you reach the end?
+
+```
+function canJump(nums) {
+  let reach = 0;                         // the furthest index so far
+  for (let i = 0; i < nums.length; i++) {
+    if (i > reach) return false;         // nobody gets here
+    reach = Math.max(reach, i + nums[i]);
+  }
+  return true;
+}
+```
+
+The same in Python:
+
+```
+def can_jump(nums):
+    reach = 0
+    for i, jump in enumerate(nums):
+        if i > reach:
+            return False
+        reach = max(reach, i + jump)
+    return True
+```
+
+You never decide which jump to take. If you can reach index 7, you can reach everything before it too, so one number replaces all the paths.
+
+### How to show that it's safe
+
+Two arguments cover almost every interview question:
+
+1. **Nothing is lost.** What you throw away can't be better than what you keep. In the gas station problem, if you run dry between A and B, no station between them is a better start, because you arrived at each one with a tank that wasn't negative.
+2. **Exchange.** Take any best solution. Swap its first choice for the greedy one, and show that it's still valid and not worse. Do that at every step, and you've turned it into the greedy solution.
+
+The classic for the second one is "attend as many meetings as possible". Always take the meeting that **ends first**. If a best plan starts with another meeting, replace it with the one that ends first: everything after it still fits.
+
+### Sort by what?
+
+Most greedy questions begin with a sort, and the order is the whole idea:
+
+| Question | Sort by |
+|---|---|
+| Most meetings for one person | End time |
+| Fewest rooms for all meetings | Start time, with a heap of end times |
+| Merge intervals | Start time |
+| Most value in a bag, items can be cut | Value per kilogram |
+| Give cookies to children | Size of both, smallest first |
+
+### When it fails
+
+Look for a counterexample for two minutes before you write code. Coins 1, 3 and 4 and the amount 6: always taking the largest coin gives 4 + 1 + 1, but 3 + 3 is better. Items that can't be cut break the value-per-kilogram rule in the same way. When a choice now limits what you can do later, and you can't argue it away, use dynamic programming.
+#pit
+Trusting the examples :: The examples in the question rarely break a wrong greedy idea. Make your own small case that tries to.
+Sorting meetings by start or by length :: Both look reasonable, and both fail for "most meetings". One long early meeting breaks the first, and a short one across the gap between two others breaks the second.
+No reason given :: "It works for the examples" isn't an argument. One sentence on why nothing is lost is enough.
+Going back to change a choice :: If your loop has to undo an earlier choice, it's no longer greedy. You may need a heap, or dynamic programming.
+#iq
+What is a greedy algorithm? :: It builds a solution step by step, always takes the choice that looks best at that moment, and never changes it later. It's fast and short, but it's only correct when a best local choice always leads to a best overall result.
+How do you decide between greedy and dynamic programming? :: I look for a small counterexample first. If I find one, a choice now affects what's possible later, so I compare all choices with dynamic programming. If I can't find one, I try to explain why the greedy choice never loses anything.
+How would you prove that a greedy choice is correct? :: With an exchange argument. I take any optimal solution and replace its first choice with the greedy one. If the result is still valid and no worse, the greedy choice is part of some optimal solution, and the same argument works for the rest.
+One person wants to attend as many meetings as possible. What do you sort by, and why? :: By end time. The meeting that ends first leaves the most time for the others. Sorting by start time fails with one long early meeting, and sorting by length fails when a short meeting overlaps two others.
+Why is one pass enough for the jump game? :: Because all that matters is the furthest index I can reach. If I can reach an index, I can also reach every index before it. So I keep that one number, and if I ever stand beyond it, the answer is no.
+Why may the gas station solution skip all stations up to the one where the tank runs dry? :: I arrived at each of those stations with zero or more in the tank. Starting there means starting with zero, which is never better, so they would run dry at the same place. The next candidate is the station after it.
+#take
+- One choice per step, never taken back.
+- Look for a counterexample first, then give a reason.
+- Exchange argument: swap the greedy choice into a best solution.
+- Most meetings: sort by end time.
+- No argument, or a counterexample: dynamic programming.
+#check
+Coins 1, 3, 4 and amount 6: always taking the largest coin gives… || 2 coins || *3 coins, one more than needed || 6 coins || No answer :: 4 + 1 + 1. The best is 3 + 3, so greedy fails here.
+To attend the most meetings, always pick the next one that… || Starts first || Is shortest || *Ends first || Overlaps the fewest others :: It leaves the most time for the rest.
+In the jump game you stand at index 5 and the furthest reach so far is 4. What follows? || Jump back to 4 || *The end can't be reached || Increase the reach by 1 || Start again at 0 :: No earlier position gets to index 5, so nothing after it can be reached either.
+#cards
+Greedy in one sentence :: Take the best-looking choice now and never take it back
+Exchange argument :: Swap the greedy choice into a best solution, and show it's still valid and no worse
+Most meetings for one person :: Sort by end time
+Jump game state :: One number: the furthest index so far
+Where greedy coin change fails :: Coins 1, 3, 4 and amount 6
+#play Try to break the greedy idea
+// Largest coin first against the real best answer. Change the coins and see when greedy fails.
+function greedy(coins, amount) {
+  let count = 0;
+  for (const c of [...coins].sort((a, b) => b - a)) {
+    count += Math.floor(amount / c);
+    amount %= c;
+  }
+  return amount === 0 ? count : Infinity;
+}
+function best(coins, amount) {
+  const dp = [0];
+  for (let a = 1; a <= amount; a++) {
+    dp[a] = Math.min(...coins.map(c => c <= a ? dp[a - c] + 1 : Infinity));
+  }
+  return dp[amount];
+}
+for (const coins of [[1, 5, 10, 25], [1, 3, 4]]) {
+  const wrong = [];
+  for (let a = 1; a <= 50; a++) if (greedy(coins, a) !== best(coins, a)) wrong.push(a);
+  console.log('coins ' + coins + ': ' + (wrong.length ? 'greedy is wrong for ' + wrong.slice(0, 8).join(', ') : 'greedy is right up to 50'));
+}
+@@ al-bits | Bit manipulation: XOR, masks and shifts | viz=bits
+#why
+A few interview questions look hard until you know one fact about bits. "Find the number without a pair, with no extra memory" is the famous one. You don't need to be an expert: five operators and four tricks cover nearly everything that's asked.
+#model
+A number is a **row of light switches**. AND asks which lights are on in both rows. OR asks which are on in at least one. XOR is a button press: pressing a switch once changes it, and pressing it again puts it back. That's why pairs disappear under XOR.
+#body
+### The operators
+
+| Operator | Meaning | 5 (101) and 3 (011) |
+|---|---|---|
+| `a & b` | 1 where both are 1 | 001 = 1 |
+| `a | b` | 1 where at least one is 1 | 111 = 7 |
+| `a ^ b` | 1 where they differ | 110 = 6 |
+| `~a` | Flip every bit | -6 |
+| `a << k` | Move left: times 2ᵏ | 5 << 1 = 10 |
+| `a >> k` | Move right: divide by 2ᵏ, rounded down | 5 >> 1 = 2 |
+
+### Trick 1: XOR removes pairs
+
+`x ^ x` is 0, `x ^ 0` is x, and the order doesn't matter. So in a list where everything appears twice except one number, XOR all of them, and the single one is left:
+
+```
+def single_number(nums):
+    x = 0
+    for n in nums:
+        x ^= n
+    return x
+```
+
+The missing number from 0 to n works the same way: XOR all indexes, all values and n. Everything that is there has a partner.
+
+### Trick 2: one bit at a time
+
+```
+(x >> i) & 1        // read bit i
+x | (1 << i)        // switch bit i on
+x & ~(1 << i)       // switch bit i off
+x ^ (1 << i)        // flip bit i
+```
+
+`x & 1` is the last bit, so it tells you whether x is odd.
+
+### Trick 3: remove the lowest 1 bit
+
+`x & (x - 1)` switches off the lowest 1 bit. Two questions use it:
+
+```
+const isPowerOfTwo = x => x > 0 && (x & (x - 1)) === 0;
+
+function countOnes(x) {
+  let count = 0;
+  while (x !== 0) {
+    x &= x - 1;            // one round for each 1 bit
+    count++;
+  }
+  return count;
+}
+```
+
+### Trick 4: a number as a set
+
+Bit i says whether item i is in the set. With 20 items or fewer, one integer replaces a Set. You can use it as a key for memoization, and the numbers from 0 to 2ⁿ − 1 are all the subsets. In real code you meet the same idea in file permissions (`rwx` is 111, or 7) and feature flags.
+
+### What your language does
+
+- **JavaScript** turns numbers into signed 32-bit integers for these operators. `1 << 31` is negative, `2 ** 32 | 0` is 0, and `>>>` shifts without keeping the sign. Use BigInt beyond 32 bits.
+- **Python** integers have no fixed size, so nothing overflows, and a negative number acts as if it had endless 1 bits on the left. `while x: x &= x - 1` never ends for a negative x. Cut it to 32 bits first with `x & 0xFFFFFFFF`.
+- In both, `&` is weaker than it looks. In JavaScript, `x & 1 === 0` means `x & (1 === 0)`. Write the brackets.
+#pit
+Missing brackets :: In JavaScript, comparisons come before `&`, so `x & 1 === 0` is always 0. Write `(x & 1) === 0`.
+Expecting more than 32 bits in JavaScript :: `2 ** 31 | 0` is negative. Large ids and timestamps lose their upper bits.
+Using XOR when numbers appear three times :: Pairs cancel out, threes don't. Count each bit modulo 3, or use a map.
+Forgetting zero :: `x & (x - 1)` is 0 for x = 0 as well, and 0 isn't a power of two.
+#iq
+What does XOR do, and why does it find the number without a pair? :: XOR gives 1 where two bits differ. A number XOR itself is 0, a number XOR 0 stays the same, and the order doesn't matter. So when I XOR the whole list, every pair cancels out and only the single number is left.
+How do you check whether a number is odd with a bit operation? :: I look at the last bit: x AND 1 is 1 for odd numbers and 0 for even ones. In JavaScript I need brackets around it before I compare, because the comparison would be evaluated first.
+How do you check whether a number is a power of two? :: A power of two has exactly one 1 bit. x AND x minus 1 removes the lowest 1 bit, so the result has to be 0. I also check that x is greater than 0, because 0 would pass otherwise.
+How would you count the 1 bits of a number? :: I repeat x equals x AND x minus 1 until it's 0, and count the rounds. Each round removes one 1 bit, so it takes as many steps as there are ones. For all numbers from 0 to n, I reuse the answer of half the number and add the last bit.
+What is a bitmask, and where have you seen one? :: It's a number whose bits are used as separate yes or no flags. Examples are Unix file permissions, feature flags and subnet masks. In algorithms, one integer can stand for a small set, which makes a cheap key for memoization.
+What should you watch out for with bit operators in JavaScript? :: They convert numbers to signed 32-bit integers, so larger values lose their upper bits and results can become negative. The unsigned right shift gives a positive result, and BigInt works beyond 32 bits.
+#take
+- x ^ x is 0, so XOR removes pairs.
+- x & 1: odd or even. x >> 1: half.
+- x & (x - 1) removes the lowest 1 bit.
+- 1 << i is the mask for bit i.
+- Put brackets around every bit operation you compare.
+#check
+What is 6 ^ 6 ^ 9? || 0 || 6 || *9 || 15 :: The two sixes cancel out, and 0 ^ 9 is 9.
+Which test finds powers of two? || x % 2 === 0 || *x > 0 && (x & (x - 1)) === 0 || (x & 1) === 1 || x >> 1 === 0 :: A power of two has one 1 bit, and x & (x - 1) removes it. The first test accepts 6.
+What does x | (1 << 3) do? || Reads bit 3 || *Switches bit 3 on || Switches bit 3 off || Multiplies x by 8 :: OR with a mask sets the bit and leaves the others as they are.
+#cards
+x ^ x and x ^ 0 :: 0 and x
+Remove the lowest 1 bit :: x & (x - 1)
+Read bit i :: (x >> i) & 1
+Switch bit i off :: x & ~(1 << i)
+Size of numbers for bit operators in JavaScript :: Signed 32-bit
+#play Look at the bits
+// Change the numbers and watch the pairs disappear.
+const show = n => (n >>> 0).toString(2).padStart(5, '0');
+const nums = [9, 20, 9, 6, 20];
+let x = 0;
+for (const n of nums) {
+  const before = x;
+  x ^= n;
+  console.log(show(before) + ' ^ ' + show(n) + ' = ' + show(x) + '   (' + n + ')');
+}
+console.log('left over: ' + x);
+console.log('powers of two up to 40:', Array.from({ length: 40 }, (_, i) => i + 1).filter(n => (n & (n - 1)) === 0).join(' '));
+console.log('without brackets, 4 & 1 === 0 gives', 4 & 1 === 0);
 @@ al-structures | Choosing the right data structure
 #why
 Many problems become easy once the data is in the right shape. Interviewers often ask "why a Set and not an array?", and they expect an answer about the operations you need, not about taste.

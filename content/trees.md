@@ -1154,3 +1154,156 @@ console.log('serialized:', text);
 console.log('round trip gives the same string:', serialize(deserialize(text)) === text);
 console.log('LCA of 15 and 7:', lca(root, 15, 7).val, ' LCA of 9 and 7:', lca(root, 9, 7).val, ' LCA of 20 and 7:', lca(root, 20, 7).val);
 // Try: serialize two trees with the same preorder but different shapes, and compare the strings.
+
+@@ bt-trie | Tries: prefix trees for autocomplete and word search | viz=trie
+#why
+Autocomplete, spell checking, blocked-word filters and routing tables all ask one thing: which stored entries **start with** this? A hash map can't answer that without looking at every key. A trie answers it in a few steps, and "implement a trie" is a standard medium question because it shows whether you can design a small structure cleanly.
+#model
+A trie is a **folder tree where each folder name is one letter**. To find "cat" you open c, then a, then t. All words that start with "ca" are inside the same folder, so you only walk that path once. A sticker on a folder says "a complete word ends here".
+#body
+Each node holds two things: its **children by letter**, and a flag for **the end of a word**.
+
+```
+class Trie {
+  constructor() {
+    this.root = { next: new Map(), end: false };
+  }
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), end: false });
+      node = node.next.get(ch);
+    }
+    node.end = true;
+  }
+  walk(text) {
+    let node = this.root;
+    for (const ch of text) {
+      node = node.next.get(ch);
+      if (!node) return null;
+    }
+    return node;
+  }
+  search(word) { const n = this.walk(word); return n !== null && n.end; }
+  startsWith(prefix) { return this.walk(prefix) !== null; }
+}
+```
+
+In Python, nested dicts are the shortest version:
+
+```
+class Trie:
+    def __init__(self):
+        self.root = {}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["end"] = True           # no letter is called "end"
+
+    def search(self, word):
+        node = self.walk(word)
+        return node is not None and "end" in node
+
+    def starts_with(self, prefix):
+        return self.walk(prefix) is not None
+
+    def walk(self, text):
+        node = self.root
+        for ch in text:
+            if ch not in node:
+                return None
+            node = node[ch]
+        return node
+```
+
+`search` and `startsWith` are the same walk. Only the last question differs: does a word end here, or is it enough that the node exists?
+
+### What it costs
+
+| Operation | Trie | Hash set | Sorted array |
+|---|---|---|---|
+| Add a word of length L | O(L) | O(L) | O(n) |
+| Find a word | O(L) | O(L) | O(L log n) |
+| Is there a word with this prefix? | O(L) | O(n · L) | O(L log n) |
+| All words in alphabetical order | One walk | Sort first | Already there |
+
+The number of stored words doesn't appear in the trie column. The price is memory: one node per letter, each with its own map.
+
+If you only need exact matches, use a set. If the words never change, a sorted array with binary search also answers prefix questions, with much less memory.
+
+### Autocomplete
+
+Walk to the node of the prefix, then collect the words below it with a DFS. That's fine for a few hundred results. When a short prefix has a million words below it, store the top five suggestions in each node, so that a request is just the walk.
+
+### A wildcard
+
+In "add and search words", a dot stands for any letter. A normal letter follows one child. A dot has to try **every** child, which is backtracking on the trie:
+
+```
+const go = (node, i) => {
+  if (i === pattern.length) return node.end;
+  if (pattern[i] !== '.') {
+    const child = node.next.get(pattern[i]);
+    return child !== undefined && go(child, i + 1);
+  }
+  return [...node.next.values()].some(child => go(child, i + 1));
+};
+```
+
+### Many words in one grid
+
+Searching a letter grid for one word is plain backtracking. For 10,000 words, don't repeat it 10,000 times. Put the words into a trie, and walk the grid and the trie together. When the trie has no child for the next letter, no word goes that way, and you stop.
+#pit
+No end flag :: Without it, "app" counts as a word as soon as "apple" is added.
+Returning true at the last letter of the pattern :: In `search`, check the end flag there. Reaching the node only proves that it's a prefix.
+A shared default object in Python :: `def __init__(self, children={})` shares one dict between all nodes. Create it inside the method.
+A trie where a set is enough :: If nobody asks about prefixes or wildcards, a set is faster, smaller and one line long.
+#iq
+What is a trie, and when would you use one instead of a hash map? :: It's a tree in which each step is one letter, so words with the same beginning share a path. I use it when I need all entries with a prefix, or wildcards. For exact lookups a hash map is simpler and uses less memory.
+What's the time complexity of insert and search in a trie? :: Both are O of L, where L is the length of the word. It doesn't depend on how many words are stored, because each letter is one step down.
+Why does each node need an end-of-word flag? :: Because a node only says that some word goes through here. After adding apple, the path for app exists too. The flag tells the difference between a stored word and a prefix.
+How would you build autocomplete with a trie? :: I walk to the node of the prefix and collect the words below it. For a large data set, I store the best few suggestions in every node, so a request only costs the walk. In a real product I'd also cache popular prefixes and wait briefly between key presses.
+How do you reduce the memory a trie needs? :: Merge chains of nodes with only one child into one node that holds several letters. That's called a radix tree or compressed trie. Using a small map for the children and not a fixed array of 26 also helps when most nodes have few children.
+You have to find 10,000 words in a grid of letters. How does a trie help? :: I put all words into the trie and run one search from each cell, moving through the grid and the trie together. If the trie has no child for the next letter, I stop, because no word continues that way. That replaces 10,000 separate searches.
+#take
+- One letter per step, and words share their beginnings.
+- Each node: children by letter and an end flag.
+- O(L) for insert, search and prefix, however many words there are.
+- A dot tries every child.
+- Exact matches only: use a set.
+#check
+After insert("apple"), what do search("app") and startsWith("app") return? || true, true || *false, true || true, false || false, false :: The path exists, but no word ends at the second p.
+A trie holds a million words. Finding one with 8 letters takes about… || 20 steps || *8 steps || 1,000,000 steps || 26 steps :: One step for each letter. 20 steps would be a binary search.
+How many nodes below the root do "car" and "cat" need together? || 6 || *4 || 3 || 5 :: c and a are shared, then r and t.
+#cards
+What a trie node holds :: Children by letter, and an end-of-word flag
+Cost of insert and search in a trie :: O(L), the length of the word
+search versus startsWith :: The same walk, but search also checks the end flag
+Radix tree :: A trie with chains of single children merged into one node
+A dot in a trie search :: Try every child, so it's backtracking
+#play A tiny autocomplete
+// Change the words and the prefix.
+const root = {};
+function insert(word) {
+  let node = root;
+  for (const ch of word) node = node[ch] = node[ch] || {};
+  node.end = true;
+}
+function complete(prefix) {
+  let node = root;
+  for (const ch of prefix) {
+    node = node[ch];
+    if (!node) return [];
+  }
+  const out = [];
+  const collect = (n, text) => {
+    if (n.end) out.push(text);
+    for (const ch of Object.keys(n).filter(k => k !== 'end').sort()) collect(n[ch], text + ch);
+  };
+  collect(node, prefix);
+  return out;
+}
+['react', 'redux', 'redis', 'request', 'render', 'node', 'nest', 'next'].forEach(insert);
+for (const p of ['re', 'red', 'ne', 'x']) console.log(p + ' -> ' + (complete(p).join(', ') || 'nothing'));

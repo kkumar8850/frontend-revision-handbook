@@ -558,6 +558,8 @@ What turns naive climbing stairs from exponential into O(n)? || A faster languag
 What's wrong with nums.shift() as a queue for large inputs? || It returns the last item || *Each call can cost O(n) || It doesn't change the array || It sorts the array :: The other items have to move forward.
 Every path saved by your backtracking solution is empty. Why? || The input was empty || *The same list was saved each time, not a copy || The recursion never ran || The results were sorted :: There's one path, and the undo steps empty it. Save a copy.
 Backtracking finds every solution. When is dynamic programming the better choice? || When every solution must be listed || *When only the number of solutions or the best one is needed || When the input is small || Never :: Counting lets you reuse the answers of repeated subproblems.
+You want to attend as many meetings as possible. Which one do you take next? || The shortest || The one that starts first || *The one that ends first || The longest :: It leaves the most time for the others.
+Every number appears twice except one. Which operation finds it with O(1) extra space? || AND || OR || *XOR || Addition :: A number XOR itself is 0, so all pairs disappear.
 @@ arrays
 Unsorted array, find two indexes whose values add up to a target. Best approach? || Two pointers || *A hash map in one pass || Binary search || Three loops :: O(n), and the original indexes stay available.
 Which key puts anagrams into the same group? || The length || *The sorted letters || The first letter || The word itself :: Anagrams have exactly the same letters.
@@ -769,6 +771,8 @@ A plain binary search tree is built by inserting 1 to 1,000 in order. A search n
 In the diameter of a binary tree, what does each call return to its parent? || The diameter below it || *Its height || The number of nodes below it || The sum of its values :: The parent can extend only a straight path. The bent path, left + right, is recorded separately.
 The LCA recursion gets a node back from both children. What does it return? || The left result || The right result || *The current node || null :: p and q are on different sides, so this is where they meet.
 Building a tree from preorder and inorder, what makes it O(n) instead of O(n²)? || Sorting inorder first || *A hash map from each value to its inorder index || Using recursion || Using a queue :: Finding the root in inorder becomes O(1) instead of a linear search.
+Which question does a trie answer much faster than a hash set? || Is this exact word stored? || *Does any stored word start with this prefix? || How many words are stored? || Was this word added twice? :: The set would have to look at every word. The trie walks one step for each letter.
+In a trie, search("app") is true although only "apple" was added. What's missing? || A balanced root || *The end-of-word flag || A second trie || Sorted children :: The path for app exists. Only a flag can say that no word ends there.
 
 @@ graphs
 A graph has 50,000 nodes and 80,000 edges. How should you store it? || An adjacency matrix || *An adjacency list || A sorted array of nodes || A set of node names :: The graph is sparse, so a list takes O(V + E) space while a matrix needs 2.5 billion cells.

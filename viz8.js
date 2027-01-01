@@ -40,6 +40,29 @@ VIZ.backtrack=el=>{
   go(0);add(`All choices are used up. ${out.length} subsets, which is 2³: every number is either in or out.`,null);
   rowsViz(el,'Animated: choose, explore, undo','One path that grows and shrinks. A copy is saved at every step.',st);
 };
+VIZ.greedy=el=>{
+  const st=[],add=(a,cap,i,reach,end)=>st.push({rows:[{l:'Longest jump from each index',c:a.map((v,j)=>[v,j===i?(end||'cur'):j<=reach?'on':'']),p:i!=null?{[i]:'i'}:{}},{l:'Furthest index so far',c:[[reach,end||'on']]}],cap});
+  const run=a=>{let reach=0;
+    for(let i=0;i<a.length;i++){
+      if(i>reach){add(a,`Index ${i} is beyond the furthest index, ${reach}. No earlier position gets here, so the answer is <b>false</b>.`,i,reach);return;}
+      const r=Math.max(reach,i+a[i]),up=r>reach;reach=r;
+      if(i===a.length-1){add(a,`Index ${i} is the last one, and we can stand on it. The answer is <b>true</b>, after one pass: O(n) time and one number of memory.`,i,Math.min(reach,i),'ok');return;}
+      add(a,up?`From index ${i} we get to ${i} + ${a[i]} = <b>${i+a[i]}</b>. That's further than before.`:`Index ${i}: ${i} + ${a[i]} = ${i+a[i]}. That's no further than ${reach}, so nothing changes.`,i,reach);}};
+  const A=[2,3,1,1,4],B=[3,2,1,0,4];
+  add(A,'Can we get from index 0 to the last index? We keep only one number: the <b>furthest index</b> we can reach. The coloured boxes are within reach.',null,0);run(A);
+  add(B,'Now a list with a trap.',null,0);run(B);
+  rowsViz(el,'Animated: jump game','One number is enough. No path is ever stored.',st);
+};
+VIZ.bits=el=>{
+  const nums=[5,3,5,6,3],bin=n=>n.toString(2).padStart(3,'0').split(''),st=[];let x=0;
+  const add=(cap,i,n,old)=>{const b=bin(x);st.push({rows:[{l:'nums',c:nums.map((v,j)=>[v,j===i?'cur':j<(i==null?(n===null?99:0):i)?'on':'']),p:i!=null?{[i]:'i'}:{}},{l:n==null?'This number in binary':`${n} in binary`,c:(n==null?['-','-','-']:bin(n)).map(v=>[v,v==='1'?'cur':n==null?'dim':''])},{l:`x = ${x}`,c:b.map((v,j)=>[v,old&&old[j]!==v?'ok':v==='1'?'on':''])}],cap});};
+  add('Every number has a partner, except one. We start with x = 0 and XOR each number into it. A 1 bit works like a button: it <b>flips</b> the bit below it.',null);
+  const seen={};
+  nums.forEach((n,i)=>{const o=x,old=bin(x);x^=n;const again=seen[n];seen[n]=1;
+    add(`${o} ^ ${n} = <b>${x}</b>. `+(again?`This is the second ${n}. It flips the same bits back, so both ${n}s are gone.`:`The 1 bits of ${n} flip the bits of x. Green bits have changed.`),i,n,old);});
+  add(`All pairs have cancelled out, and the order didn't matter. The single number is <b>${x}</b>, found with one variable.`,null,null);
+  rowsViz(el,'Animated: XOR removes pairs','Each 1 bit flips a switch. Flip it twice, and nothing has happened.',st);
+};
 VIZ.hashcount=el=>{
   const a=[8,3,5,11,6],T=9,seen=[],st=[];const row=(i,f)=>({l:'nums, target = '+T,c:a.map((v,j)=>[v,f&&f.includes(j)?'ok':j===i?'cur':j<i?'on':'']),p:i<a.length?{[i]:'i'}:{}}),map=k=>({l:'Map: value → index',c:seen.length?seen.map(([v,j])=>[v+'→'+j,v===k?'ok':'on']):[['empty','dim']]});
   st.push({rows:[row(-1),map()],cap:`Which two numbers add up to ${T}? The map remembers what we've seen.`});
@@ -155,6 +178,23 @@ VIZ.treedfs=el=>{
   };
   go(T,null,null);
   nodesViz(el,'Animated: preorder, inorder and postorder','One walk, three moments: on the way in, between the children, on the way out.',st,248);
+};
+VIZ.trie=el=>{
+  // c-a-(r,t) and d-o-g; an asterisk marks the end of a word.
+  const pos={'':[50,10],c:[30,68],d:[74,68],ca:[30,126],do:[74,126],car:[14,184],cat:[46,184],dog:[74,184]};
+  const have=new Set(['']),end=new Set(),st=[];
+  const add=(cap,path,f)=>{const on=new Set();if(path!=null)for(let i=0;i<=path.length;i++)on.add(path.slice(0,i));
+    const ks=[...have];st.push({n:Object.fromEntries(ks.map(k=>['n'+k,[...pos[k],k===''?'root':k[k.length-1]+(end.has(k)?'*':''),k===path?(f||'cur'):on.has(k)&&k!==''?'on':'']])),
+      e:ks.filter(k=>k).map(k=>['n'+k.slice(0,-1),'n'+k,on.has(k)?(f==='ok'?'ok':'cur'):'']),l:[[50,252,'words: '+([...end].join(', ')||'none yet')]],cap});};
+  add('An empty trie is only a root. Each step down will be one letter. We add <b>car</b>, <b>cat</b> and <b>dog</b>.',null);
+  for(const w of ['car','cat','dog']){const from=[...have].filter(k=>k&&w.startsWith(k)).sort((a,b)=>b.length-a.length)[0];
+    if(from)add(`Add <b>${w}</b>. The path ${from.split('').join(', ')} is already there, so we walk it and create nothing.`,from);
+    for(let i=(from||'').length+1;i<=w.length;i++){const k=w.slice(0,i);have.add(k);if(i<w.length)add(`${i===1?`Add <b>${w}</b>. `:''}There's no child ${w[i-1]}, so create one.`,k);}
+    end.add(w);add(`The last letter, ${w[w.length-1]}, gets a mark (*): a word <b>ends here</b>.`,w,'ok');}
+  add('search("ca"): the path exists, but there is no mark at the a. So "ca" is <b>not a word</b>: false.','ca');
+  add('startsWith("ca"): here it\'s enough that the path exists: <b>true</b>. Everything below this node starts with "ca".','ca','ok');
+  add('search("cow"): after c there is no child o. We stop after one letter: <b>false</b>. The number of stored words never mattered.','c');
+  nodesViz(el,'Animated: a trie of three words','Words with the same beginning share a path.',st,264);
 };
 VIZ.treebfs=el=>{
   const T={v:1,l:{v:2,l:{v:4},r:{v:5}},r:{v:3,r:{v:6}}};

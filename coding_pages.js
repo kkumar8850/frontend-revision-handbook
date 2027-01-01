@@ -46,20 +46,25 @@ function prMeta(p){return `<p class="cx-meta">${prLangs(p).map(l=>`<span class="
 const PR_PATTERNS=[
 ['Hash maps and sets','Have I seen it, how many, which belong together.','al-hash',['contains-duplicate','two-sum','py-group-anagrams','py-top-k']],
 ['Two pointers','Two indexes that move towards each other or in step.','al-twoptr',['py-palindrome','move-zeroes','container-water','three-sum']],
-['Sliding window','The longest or shortest run that meets a rule.','al-window',['longest-substring','min-subarray-len']],
+['Sliding window','The longest or shortest run that meets a rule.','al-window',['longest-substring','min-subarray-len','char-replacement','min-window']],
 ['Prefix sums and changes in place','Running totals, and rewriting an array without a copy.','al-prefix',['buy-sell-stock','max-subarray','product-except-self','subarray-sum-k','rotate-array','sort-colors']],
-['Stacks','The most recent unfinished thing comes first.','sk-stack',['valid-parentheses','eval-rpn']],
+['Matrices','Borders, turns, and changes in place.','al-inplace',['spiral-order','rotate-image']],
+['Stacks','The most recent unfinished thing comes first.','sk-stack',['valid-parentheses','min-stack','eval-rpn']],
 ['Monotonic stacks and deques','The next greater value, and the maximum of a moving window.','sk-mono',['next-greater-element','daily-temperatures','largest-rectangle','sliding-window-max']],
 ['Binary search','Halve the search space, on an array or on the answer.','al-bsearch',['binary-search','first-last-position','search-rotated','min-reading-speed']],
-['Sorting and intervals','Merge, partition, and sort first to make the rest simple.','al-sorting',['py-merge-sorted','merge-intervals','merge-sort','kth-largest']],
-['Linked lists','Dummy nodes, reversal, and fast and slow pointers.','ll-basics',['reverse-list','merge-two-lists','middle-of-list','linked-list-cycle','remove-nth-from-end']],
+['Sorting and intervals','Merge, partition, and sort first to make the rest simple.','al-sorting',['py-merge-sorted','merge-intervals','insert-interval','meeting-rooms','merge-sort','kth-largest']],
+['Linked lists','Dummy nodes, reversal, and fast and slow pointers.','ll-basics',['reverse-list','merge-two-lists','middle-of-list','linked-list-cycle','remove-nth-from-end','lru-cache']],
 ['Trees: DFS and BFS','Ask both children, or go level by level.','bt-dfs',['max-depth','invert-tree','diameter-tree','level-order']],
 ['Binary search trees and ancestors','Use the order of a BST, and find where two paths meet.','bt-bst',['validate-bst','lowest-common-ancestor']],
+['Tries','Words that share a beginning share a path.','bt-trie',['implement-trie','word-dictionary']],
+['Heaps','The smallest or largest item, again and again.','al-structures',['merge-k-lists','median-stream']],
 ['Graphs and grids','Visit every connected cell or node once.','gr-traverse',['flood-fill','num-islands','count-components','rotting-oranges']],
 ['Ordering and shortest paths','Topological sort, and Dijkstra for weighted edges.','gr-topo',['course-schedule','network-delay']],
+['Greedy','One safe choice at a time, and an argument why it’s safe.','al-greedy',['jump-game','gas-station']],
+['Bit manipulation','XOR, shifts and the lowest 1 bit.','al-bits',['single-number','missing-number','count-bits']],
 ['Backtracking','Choose, explore, undo: every subset, order or path.','al-backtrack',['subsets','permutations','combination-sum','generate-parentheses','word-search']],
 ['Dynamic programming: 1D','Each answer is built from the few before it.','dp-1d',['climb-stairs','house-robber','coin-change','word-break']],
-['Dynamic programming: tables and subsequences','Grids, two strings, knapsack and increasing runs.','dp-grid',['unique-paths','longest-common-subsequence','partition-equal-subset','longest-increasing-subsequence']]];
+['Dynamic programming: tables and subsequences','Grids, two strings, knapsack and increasing runs.','dp-grid',['unique-paths','longest-palindrome','longest-common-subsequence','edit-distance','partition-equal-subset','longest-increasing-subsequence']]];
 const PR_LIST_TITLE='DSA Problems by Pattern: A Practice List in Order';
 const prListN=()=>PR_PATTERNS.reduce((t,r)=>t+r[3].length,0);
 const prListDesc=()=>`${prListN()} DSA interview problems in study order, grouped by pattern from hash maps to dynamic programming. Solve each in JavaScript or Python in your browser.`;
