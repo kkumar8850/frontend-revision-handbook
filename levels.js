@@ -232,6 +232,9 @@ sd-scale ssssssla
 al-approach jmmmj
 al-complexity mmjmjla
 al-recursion jjmms
+al-backtrack jmmmmsj
+al-greedy jmsmms
+al-bits mjjmmm
 al-structures jmjmm
 al-hash jmmmj
 al-twoptr mmmjj
@@ -250,6 +253,7 @@ bt-bfs jmmmjs
 bt-bst jmmmmsmla
 bt-paths mmsssj
 bt-build mmmssm
+bt-trie mjjmss
 gr-basics jmjjjm
 gr-traverse mmmmjm
 gr-shortest mmmmmms

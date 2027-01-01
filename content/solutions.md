@@ -2223,3 +2223,1510 @@ def word_break(s, word_dict):
     return from_index(0)
 ```
 = Table over positions | O(n · L²) | O(n)
+## subsets
++ Grow the list, number by number | O(n · 2ⁿ) | O(1)
+Start with the empty subset. For each number, copy everything you have and add the number to the copies. No recursion, and easy to get right. The space doesn't count the result.
+```js
+function subsets(nums) {
+  let out = [[]];
+  for (const x of nums) out = [...out, ...out.map(s => [...s, x])];
+  return out;
+}
+```
+```py
+def subsets(nums):
+    out = [[]]
+    for x in nums:
+        out += [s + [x] for s in out]
+    return out
+```
++ Count in binary | O(n · 2ⁿ) | O(1)
+Each number from 0 to 2ⁿ − 1 is one subset: bit i says whether item i is in it. Handy when a later step needs the subset as a single number. In JavaScript it only works up to about 30 items, which is far more than you can list anyway.
+```js
+function subsets(nums) {
+  const out = [];
+  for (let mask = 0; mask < 1 << nums.length; mask++) {
+    out.push(nums.filter((_, i) => mask & (1 << i)));
+  }
+  return out;
+}
+```
+```py
+def subsets(nums):
+    n = len(nums)
+    return [[nums[i] for i in range(n) if mask >> i & 1] for mask in range(1 << n)]
+```
+= Backtracking | O(n · 2ⁿ) | O(n)
+## permutations
++ Insert into every gap | O(n · n!) | O(n · n!)
+Take all orders of the numbers so far and put the next number into every gap. Easy to picture, but it builds all the shorter lists on the way.
+```js
+function permute(nums) {
+  let out = [[]];
+  for (const x of nums) {
+    out = out.flatMap(p => Array.from({ length: p.length + 1 }, (_, i) => [...p.slice(0, i), x, ...p.slice(i)]));
+  }
+  return out;
+}
+```
+```py
+def permute(nums):
+    out = [[]]
+    for x in nums:
+        out = [p[:i] + [x] + p[i:] for p in out for i in range(len(p) + 1)]
+    return out
+```
+= Backtracking with used flags | O(n · n!) | O(n)
++ Swap in place | O(n · n!) | O(n)
+Everything before index i is fixed. Swap each remaining number into place i, solve the rest, and swap back. It needs no flags and no path, only the call stack. The results come in a less natural order, and skipping duplicates is harder.
+```js
+function permute(nums) {
+  const a = [...nums], out = [];
+  const go = i => {
+    if (i === a.length) { out.push([...a]); return; }
+    for (let j = i; j < a.length; j++) {
+      [a[i], a[j]] = [a[j], a[i]];
+      go(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  };
+  go(0);
+  return out;
+}
+```
+```py
+def permute(nums):
+    a, out = nums[:], []
+
+    def go(i):
+        if i == len(a):
+            out.append(a[:])
+            return
+        for j in range(i, len(a)):
+            a[i], a[j] = a[j], a[i]
+            go(i + 1)
+            a[i], a[j] = a[j], a[i]
+
+    go(0)
+    return out
+```
+## combination-sum
++ Every order, then remove duplicates | O(kᵗ) | O(t) | slow
+Try all numbers at every step, sort each result and drop the ones you've seen. It builds [2, 3] and [3, 2] and throws one away, which is the waste to point out. Here t is the target and k the number of candidates.
+```js
+function combinationSum(candidates, target) {
+  const seen = new Set(), out = [];
+  const go = (path, left) => {
+    if (left === 0) {
+      const sorted = [...path].sort((a, b) => a - b), key = sorted.join();
+      if (!seen.has(key)) { seen.add(key); out.push(sorted); }
+      return;
+    }
+    for (const x of candidates) if (x <= left) go([...path, x], left - x);
+  };
+  go([], target);
+  return out;
+}
+```
+```py
+def combination_sum(candidates, target):
+    found = set()
+
+    def go(path, left):
+        if left == 0:
+            found.add(tuple(sorted(path)))
+            return
+        for x in candidates:
+            if x <= left:
+                go(path + [x], left - x)
+
+    go([], target)
+    return [list(c) for c in found]
+```
+= Backtracking that only moves forward | exponential | O(t / m)
++ Table of combinations | exponential | O(size of all lists)
+Keep the list of combinations for every amount up to the target, and add one candidate after the other. It avoids recursion but stores the combinations of all smaller amounts too. Replace the lists with counts, and it becomes the fast answer to "how many combinations are there?".
+```js
+function combinationSum(candidates, target) {
+  const ways = Array.from({ length: target + 1 }, () => []);
+  ways[0].push([]);
+  for (const x of candidates) {
+    for (let sum = x; sum <= target; sum++) {
+      for (const c of ways[sum - x]) ways[sum].push([...c, x]);
+    }
+  }
+  return ways[target];
+}
+```
+```py
+def combination_sum(candidates, target):
+    ways = [[] for _ in range(target + 1)]
+    ways[0].append([])
+    for x in candidates:
+        for total in range(x, target + 1):
+            ways[total] += [c + [x] for c in ways[total - x]]
+    return ways[target]
+```
+## generate-parentheses
++ Build everything, keep the valid ones | O(n · 4ⁿ) | O(n) | slow
+Write all strings of 2n brackets and check each one. For n = 12 that's 16 million strings for 208,012 results.
+```js
+function generateParenthesis(n) {
+  const out = [];
+  const valid = s => {
+    let open = 0;
+    for (const ch of s) if ((open += ch === '(' ? 1 : -1) < 0) return false;
+    return open === 0;
+  };
+  const go = s => {
+    if (s.length === 2 * n) { if (valid(s)) out.push(s); return; }
+    go(s + '(');
+    go(s + ')');
+  };
+  go('');
+  return out;
+}
+```
+```py
+from itertools import product
+
+def generate_parenthesis(n):
+    def valid(s):
+        opened = 0
+        for ch in s:
+            opened += 1 if ch == "(" else -1
+            if opened < 0:
+                return False
+        return opened == 0
+
+    return ["".join(s) for s in product("()", repeat=2 * n) if valid(s)]
+```
+= Backtracking, only valid strings | O(4ⁿ / √n) | O(n)
++ Split at the first pair | O(4ⁿ / √n) | O(4ⁿ / √n)
+Every string is "(" + inside + ")" + rest. Give the inside i pairs and the rest n − 1 − i, and combine all answers. It shows where the Catalan numbers come from, but it keeps all the smaller results in memory.
+```js
+function generateParenthesis(n) {
+  const all = [['']];
+  for (let k = 1; k <= n; k++) {
+    all[k] = [];
+    for (let i = 0; i < k; i++) {
+      for (const inside of all[i]) for (const rest of all[k - 1 - i]) all[k].push(`(${inside})${rest}`);
+    }
+  }
+  return all[n];
+}
+```
+```py
+def generate_parenthesis(n):
+    all_ = [[""]]
+    for k in range(1, n + 1):
+        all_.append([f"({inside}){rest}"
+                     for i in range(k)
+                     for inside in all_[i]
+                     for rest in all_[k - 1 - i]])
+    return all_[n]
+```
+## word-search
++ Used cells in a set | O(r · c · 3ᴸ) | O(L)
+The same search, but the board stays unchanged. Use it when you may not write to the input. Building a key for every cell makes it a little slower.
+```js
+function exist(board, word) {
+  const used = new Set(), C = board[0].length;
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== word[i] || used.has(r * C + c)) return false;
+    if (i === word.length - 1) return true;
+    used.add(r * C + c);
+    const found = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => go(r + dr, c + dc, i + 1));
+    used.delete(r * C + c);
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+```
+```py
+def exist(board, word):
+    rows, cols, used = len(board), len(board[0]), set()
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i] or (r, c) in used:
+            return False
+        if i == len(word) - 1:
+            return True
+        used.add((r, c))
+        found = any(go(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        used.remove((r, c))
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+```
+= Mark the cells in the board | O(r · c · 3ᴸ) | O(L)
++ Check the letters first | O(r · c · 3ᴸ) | O(L + a)
+Before searching, count the letters. If the board has too few of one, the answer is false at once. If the last letter is rarer than the first, search the word backwards, which means fewer starting cells. The worst case is the same, but most real inputs get much faster. Here a is the number of different letters.
+```js
+function exist(board, word) {
+  const count = new Map();
+  for (const ch of board.flat()) count.set(ch, (count.get(ch) ?? 0) + 1);
+  const left = new Map(count);
+  for (const ch of word) {
+    if (!left.get(ch)) return false;
+    left.set(ch, left.get(ch) - 1);
+  }
+  const w = count.get(word[0]) > count.get(word[word.length - 1]) ? [...word].reverse() : [...word];
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== w[i]) return false;
+    if (i === w.length - 1) return true;
+    board[r][c] = '#';
+    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1) || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);
+    board[r][c] = w[i];
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+```
+```py
+from collections import Counter
+
+def exist(board, word):
+    rows, cols = len(board), len(board[0])
+    count = Counter(ch for row in board for ch in row)
+    if Counter(word) - count:
+        return False
+    if count[word[0]] > count[word[-1]]:
+        word = word[::-1]
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+            return False
+        if i == len(word) - 1:
+            return True
+        board[r][c] = "#"
+        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)
+                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))
+        board[r][c] = word[i]
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+```
+## implement-trie
++ A set of words | O(1) and O(n · L) | O(n · L) | slow
+A set answers `search` at once. For `startsWith` it's no help, because you have to look at every word. That's the reason the trie exists, so it's a good way to open your answer.
+```js
+class Trie {
+  constructor() { this.words = new Set(); }
+  insert(word) { this.words.add(word); }
+  search(word) { return this.words.has(word); }
+  startsWith(prefix) {
+    for (const word of this.words) if (word.startsWith(prefix)) return true;
+    return false;
+  }
+}
+```
+```py
+class Trie:
+    def __init__(self):
+        self.words = set()
+
+    def insert(self, word):
+        self.words.add(word)
+
+    def search(self, word):
+        return word in self.words
+
+    def starts_with(self, prefix):
+        return any(word.startswith(prefix) for word in self.words)
+```
++ A set of all prefixes | O(L²) to insert, O(L) to ask | O(n · L²)
+Store every prefix of every word in a second set. Very little code and fast to ask. But a word of length L leaves L prefixes of up to L letters, so it needs much more memory, and it can't do more than this, such as listing all words with a prefix.
+```js
+class Trie {
+  constructor() { this.words = new Set(); this.prefixes = new Set(); }
+  insert(word) {
+    this.words.add(word);
+    for (let i = 1; i <= word.length; i++) this.prefixes.add(word.slice(0, i));
+  }
+  search(word) { return this.words.has(word); }
+  startsWith(prefix) { return this.prefixes.has(prefix); }
+}
+```
+```py
+class Trie:
+    def __init__(self):
+        self.words, self.prefixes = set(), set()
+
+    def insert(self, word):
+        self.words.add(word)
+        for i in range(1, len(word) + 1):
+            self.prefixes.add(word[:i])
+
+    def search(self, word):
+        return word in self.words
+
+    def starts_with(self, prefix):
+        return prefix in self.prefixes
+```
+= Trie with a map in each node | O(L) | O(n · L)
+## word-dictionary
++ Compare with every word | O(n · L) per search | O(n · L) | slow
+Keep a list and check each word letter by letter. Correct, and fine for a few words, but every search looks at all of them.
+```js
+class WordDictionary {
+  constructor() { this.words = []; }
+  addWord(word) { this.words.push(word); }
+  search(pattern) {
+    return this.words.some(w => w.length === pattern.length && [...pattern].every((ch, i) => ch === '.' || ch === w[i]));
+  }
+}
+```
+```py
+class WordDictionary:
+    def __init__(self):
+        self.words = []
+
+    def add_word(self, word):
+        self.words.append(word)
+
+    def search(self, pattern):
+        return any(len(w) == len(pattern) and all(p in (".", c) for p, c in zip(pattern, w)) for w in self.words)
+```
+= Trie with recursion at each dot | O(L), up to O(26ᴸ) with dots | O(n · L)
++ Trie, level by level | O(L), up to O(26ᴸ) with dots | O(n · L)
+Keep a list of all nodes the pattern can be at so far, and move all of them one letter on. No recursion. It does more work than the recursive version when a match is found early, because that one stops at the first match.
+```js
+class WordDictionary {
+  constructor() { this.root = { next: new Map(), end: false }; }
+  addWord(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), end: false });
+      node = node.next.get(ch);
+    }
+    node.end = true;
+  }
+  search(pattern) {
+    let nodes = [this.root];
+    for (const ch of pattern) {
+      const after = [];
+      for (const node of nodes) {
+        if (ch === '.') after.push(...node.next.values());
+        else if (node.next.has(ch)) after.push(node.next.get(ch));
+      }
+      nodes = after;
+    }
+    return nodes.some(node => node.end);
+  }
+}
+```
+```py
+class WordDictionary:
+    def __init__(self):
+        self.root = {}
+
+    def add_word(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["end"] = True                   # a key longer than one letter can't clash
+
+    def search(self, pattern):
+        nodes = [self.root]
+        for ch in pattern:
+            if ch == ".":
+                nodes = [child for node in nodes for key, child in node.items() if key != "end"]
+            else:
+                nodes = [node[ch] for node in nodes if ch in node]
+        return any("end" in node for node in nodes)
+```
+## jump-game
++ Check every jump, from the back | O(n²) | O(n) | slow
+An index is good if one of its jumps lands on a good index. This is dynamic programming, and it's correct, but it looks at every possible jump.
+```js
+function canJump(nums) {
+  const good = new Array(nums.length).fill(false);
+  good[nums.length - 1] = true;
+  for (let i = nums.length - 2; i >= 0; i--) {
+    for (let j = i + 1; j <= i + nums[i] && j < nums.length; j++) {
+      if (good[j]) { good[i] = true; break; }
+    }
+  }
+  return good[0];
+}
+```
+```py
+def can_jump(nums):
+    n = len(nums)
+    good = [False] * n
+    good[-1] = True
+    for i in range(n - 2, -1, -1):
+        for j in range(i + 1, min(n, i + nums[i] + 1)):
+            if good[j]:
+                good[i] = True
+                break
+    return good[0]
+```
++ Move the goal to the left | O(n) | O(1)
+Go backwards and remember the leftmost index that is known to reach the end. If index i can jump there, i becomes the new goal. At the end, the goal has to be index 0.
+```js
+function canJump(nums) {
+  let goal = nums.length - 1;
+  for (let i = nums.length - 2; i >= 0; i--) {
+    if (i + nums[i] >= goal) goal = i;
+  }
+  return goal === 0;
+}
+```
+```py
+def can_jump(nums):
+    goal = len(nums) - 1
+    for i in range(len(nums) - 2, -1, -1):
+        if i + nums[i] >= goal:
+            goal = i
+    return goal == 0
+```
+= Furthest index so far | O(n) | O(1)
+## gas-station
++ Try every start | O(n²) | O(1) | slow
+Drive from each station until the tank is below zero or the circle is complete.
+```js
+function startStation(gas, cost) {
+  const n = gas.length;
+  for (let start = 0; start < n; start++) {
+    let tank = 0, steps = 0;
+    while (steps < n) {
+      const i = (start + steps) % n;
+      tank += gas[i] - cost[i];
+      if (tank < 0) break;
+      steps++;
+    }
+    if (steps === n) return start;
+  }
+  return -1;
+}
+```
+```py
+def start_station(gas, cost):
+    n = len(gas)
+    for start in range(n):
+        tank = 0
+        for step in range(n):
+            i = (start + step) % n
+            tank += gas[i] - cost[i]
+            if tank < 0:
+                break
+        else:
+            return start
+    return -1
+```
++ Start after the lowest point | O(n) | O(1)
+Imagine driving from station 0 with a tank that may go below zero, and watch the level. The best start is right after the lowest point, because from there the level never falls below where it began. It's easy to explain with a drawing.
+```js
+function startStation(gas, cost) {
+  let level = 0, lowest = 0, start = 0;
+  for (let i = 0; i < gas.length; i++) {
+    level += gas[i] - cost[i];
+    if (level < lowest) { lowest = level; start = i + 1; }
+  }
+  return level < 0 ? -1 : start;
+}
+```
+```py
+def start_station(gas, cost):
+    level = lowest = start = 0
+    for i in range(len(gas)):
+        level += gas[i] - cost[i]
+        if level < lowest:
+            lowest, start = level, i + 1
+    return -1 if level < 0 else start
+```
+= Skip every start that fails | O(n) | O(1)
+## merge-k-lists
++ One list after the other | O(N · k) | O(1) | slow
+Merge the second list into the first, then the third, and so on. The result gets longer, and each merge walks over it again. N is the number of all nodes.
+```js
+function mergeKLists(lists) {
+  let out = null;
+  for (let b of lists) {
+    const dummy = { next: null };
+    let tail = dummy, a = out;
+    while (a && b) {
+      if (a.val <= b.val) { tail.next = a; a = a.next; }
+      else { tail.next = b; b = b.next; }
+      tail = tail.next;
+    }
+    tail.next = a || b;
+    out = dummy.next;
+  }
+  return out;
+}
+```
+```py
+def merge_k_lists(lists):
+    out = None
+    for b in lists:
+        dummy = tail = ListNode()
+        a = out
+        while a and b:
+            if a.val <= b.val:
+                tail.next, a = a, a.next
+            else:
+                tail.next, b = b, b.next
+            tail = tail.next
+        tail.next = a or b
+        out = dummy.next
+    return out
+```
++ Collect everything and sort | O(N log N) | O(N)
+Put all nodes into an array, sort it and link them again. Short and fast enough, but it ignores that the lists are already sorted, so expect the follow-up question.
+```js
+function mergeKLists(lists) {
+  const nodes = [];
+  for (let node of lists) for (; node; node = node.next) nodes.push(node);
+  nodes.sort((a, b) => a.val - b.val);
+  nodes.forEach((node, i) => { node.next = nodes[i + 1] || null; });
+  return nodes[0] || null;
+}
+```
+```py
+def merge_k_lists(lists):
+    nodes = []
+    for node in lists:
+        while node:
+            nodes.append(node)
+            node = node.next
+    nodes.sort(key=lambda n: n.val)
+    for a, b in zip(nodes, nodes[1:] + [None]):
+        a.next = b
+    return nodes[0] if nodes else None
+```
+= Merge in pairs | O(N log k) | O(k)
++ Heap with the head of each list | O(N log k) | O(k)
+The next node is always the smallest of the k heads, and a heap finds it in O(log k). This version also works when the lists are too long to load, or still arriving. In Python, the index in the tuple avoids comparing two nodes when the values are equal.
+```js
+class Heap {
+  constructor(before) { this.a = []; this.before = before; }
+  get size() { return this.a.length; }
+  peek() { return this.a[0]; }
+  push(x) {
+    const a = this.a;
+    let i = a.push(x) - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!this.before(a[i], a[p])) break;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      while (true) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.before(a[c], a[m])) m = c;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+function mergeKLists(lists) {
+  const heap = new Heap((a, b) => a.val < b.val);
+  for (const head of lists) if (head) heap.push(head);
+  const dummy = { next: null };
+  let tail = dummy;
+  while (heap.size) {
+    const node = heap.pop();
+    tail = tail.next = node;
+    if (node.next) heap.push(node.next);
+  }
+  return dummy.next;
+}
+```
+```py
+import heapq
+
+
+def merge_k_lists(lists):
+    heap = [(head.val, i, head) for i, head in enumerate(lists) if head]
+    heapq.heapify(heap)
+    dummy = tail = ListNode()
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = tail = node
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next
+```
+## median-stream
++ Sort for each question | O(n log n) for the median | O(n) | slow
+Add to a list, and sort it when someone asks. Good if the median is asked once at the end, and far too slow when it's asked after every number.
+```js
+class MedianFinder {
+  constructor() { this.nums = []; }
+  addNum(num) { this.nums.push(num); }
+  findMedian() {
+    const a = [...this.nums].sort((x, y) => x - y), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+}
+```
+```py
+class MedianFinder:
+    def __init__(self):
+        self.nums = []
+
+    def add_num(self, num):
+        self.nums.append(num)
+
+    def find_median(self):
+        a = sorted(self.nums)
+        m = len(a) // 2
+        return a[m] if len(a) % 2 else (a[m - 1] + a[m]) / 2
+```
++ Keep the list sorted | O(n) to add, O(1) for the median | O(n)
+Binary search finds the place in O(log n), but inserting has to move everything after it. Moving memory is very fast, so this is quick up to about a hundred thousand numbers, and it's only a few lines. Say both things.
+```js
+class MedianFinder {
+  constructor() { this.nums = []; }
+  addNum(num) {
+    let lo = 0, hi = this.nums.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.nums[mid] < num) lo = mid + 1;
+      else hi = mid;
+    }
+    this.nums.splice(lo, 0, num);
+  }
+  findMedian() {
+    const a = this.nums, m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+}
+```
+```py
+from bisect import insort
+
+
+class MedianFinder:
+    def __init__(self):
+        self.nums = []
+
+    def add_num(self, num):
+        insort(self.nums, num)
+
+    def find_median(self):
+        a, m = self.nums, len(self.nums) // 2
+        return a[m] if len(a) % 2 else (a[m - 1] + a[m]) / 2
+```
+= Two heaps | O(log n) to add, O(1) for the median | O(n)
+## single-number
++ Count in a map | O(n) | O(n)
+The direct way. It also works when the other numbers appear three times, or when several numbers are single, where plain XOR doesn't.
+```js
+function singleNumber(nums) {
+  const count = new Map();
+  for (const n of nums) count.set(n, (count.get(n) || 0) + 1);
+  for (const [n, c] of count) if (c === 1) return n;
+}
+```
+```py
+from collections import Counter
+
+
+def single_number(nums):
+    return next(n for n, c in Counter(nums).items() if c == 1)
+```
++ Sort and compare neighbours | O(n log n) | O(n)
+After sorting, pairs stand next to each other. Go in steps of two, and the first pair that doesn't match starts with the answer. The copy keeps the input unchanged.
+```js
+function singleNumber(nums) {
+  const a = [...nums].sort((x, y) => x - y);
+  for (let i = 0; i < a.length; i += 2) if (a[i] !== a[i + 1]) return a[i];
+}
+```
+```py
+def single_number(nums):
+    a = sorted(nums)
+    for i in range(0, len(a) - 1, 2):
+        if a[i] != a[i + 1]:
+            return a[i]
+    return a[-1]
+```
+= XOR everything | O(n) | O(1)
+## missing-number
++ Put them in a set | O(n) | O(n)
+Ask for each number from 0 to n whether it's there. Simple, and it also works when several numbers are missing.
+```js
+function missingNumber(nums) {
+  const have = new Set(nums);
+  for (let i = 0; i <= nums.length; i++) if (!have.has(i)) return i;
+}
+```
+```py
+def missing_number(nums):
+    have = set(nums)
+    return next(i for i in range(len(nums) + 1) if i not in have)
+```
+= Sum of 0 to n, minus the list | O(n) | O(1)
++ XOR of indexes and values | O(n) | O(1)
+Each number that is there cancels out with its index. What stays is the missing one. It can't overflow, which is the reason to prefer it in Java or C++.
+```js
+function missingNumber(nums) {
+  let x = nums.length;
+  nums.forEach((n, i) => { x ^= i ^ n; });
+  return x;
+}
+```
+```py
+def missing_number(nums):
+    x = len(nums)
+    for i, n in enumerate(nums):
+        x ^= i ^ n
+    return x
+```
+## count-bits
++ Count each number on its own | O(n log n) | O(1)
+Cut off the last bit until nothing is left. A number up to n has about log n bits. The space doesn't count the result.
+```js
+function countBits(n) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    let count = 0;
+    for (let x = i; x > 0; x >>= 1) count += x & 1;
+    out.push(count);
+  }
+  return out;
+}
+```
+```py
+def count_bits(n):
+    return [bin(i).count("1") for i in range(n + 1)]
+```
+= Half the number, plus the last bit | O(n) | O(1)
++ Without the lowest 1 bit | O(n) | O(1)
+`i & (i - 1)` removes the lowest 1 bit, so i has exactly one more than that smaller number. The same trick tells you whether a number is a power of two.
+```js
+function countBits(n) {
+  const bits = new Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) bits[i] = bits[i & (i - 1)] + 1;
+  return bits;
+}
+```
+```py
+def count_bits(n):
+    bits = [0] * (n + 1)
+    for i in range(1, n + 1):
+        bits[i] = bits[i & (i - 1)] + 1
+    return bits
+```
+## min-window
++ Start from every index | O(n²) | O(k) | slow
+From each start, go right until everything is covered. k is the number of different letters in t.
+```js
+function minWindow(s, t) {
+  let best = '';
+  for (let i = 0; i < s.length; i++) {
+    const need = new Map();
+    for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
+    let missing = t.length;
+    for (let j = i; j < s.length; j++) {
+      const left = need.get(s[j]);
+      if (left > 0) missing--;
+      if (left !== undefined) need.set(s[j], left - 1);
+      if (missing === 0) {
+        if (!best || j - i + 1 < best.length) best = s.slice(i, j + 1);
+        break;
+      }
+    }
+  }
+  return best;
+}
+```
+```py
+from collections import Counter
+
+
+def min_window(s, t):
+    best = ""
+    for i in range(len(s)):
+        need, missing = Counter(t), len(t)
+        for j in range(i, len(s)):
+            if need[s[j]] > 0:
+                missing -= 1
+            need[s[j]] -= 1
+            if missing == 0:
+                if not best or j - i + 1 < len(best):
+                    best = s[i:j + 1]
+                break
+    return best
+```
+= One sliding window | O(n + m) | O(k)
++ Window over the useful letters only | O(n + m) | O(n)
+First keep only the positions of letters that appear in t, then slide the window over that list. It has the same Big-O, and it's faster in practice when s is long and has few useful letters.
+```js
+function minWindow(s, t) {
+  const need = new Map();
+  for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
+  const spots = [];
+  for (let i = 0; i < s.length; i++) if (need.has(s[i])) spots.push(i);
+  let missing = t.length, l = 0, best = null;
+  for (const end of spots) {
+    if (need.get(s[end]) > 0) missing--;
+    need.set(s[end], need.get(s[end]) - 1);
+    while (missing === 0) {
+      const start = spots[l++];
+      if (!best || end - start < best[1] - best[0]) best = [start, end];
+      need.set(s[start], need.get(s[start]) + 1);
+      if (need.get(s[start]) > 0) missing++;
+    }
+  }
+  return best ? s.slice(best[0], best[1] + 1) : '';
+}
+```
+```py
+from collections import Counter
+
+
+def min_window(s, t):
+    need, missing = Counter(t), len(t)
+    spots = [i for i, ch in enumerate(s) if ch in need]
+    left, best = 0, None
+    for end in spots:
+        if need[s[end]] > 0:
+            missing -= 1
+        need[s[end]] -= 1
+        while missing == 0:
+            start = spots[left]
+            left += 1
+            if best is None or end - start < best[1] - best[0]:
+                best = (start, end)
+            need[s[start]] += 1
+            if need[s[start]] > 0:
+                missing += 1
+    return s[best[0]:best[1] + 1] if best else ""
+```
+## char-replacement
++ Start from every index | O(n²) | O(1) | slow
+From each start, extend while the letters to change stay within k.
+```js
+function characterReplacement(s, k) {
+  let best = 0;
+  for (let i = 0; i < s.length; i++) {
+    const count = {};
+    let top = 0;
+    for (let j = i; j < s.length; j++) {
+      count[s[j]] = (count[s[j]] || 0) + 1;
+      top = Math.max(top, count[s[j]]);
+      if (j - i + 1 - top > k) break;
+      best = Math.max(best, j - i + 1);
+    }
+  }
+  return best;
+}
+```
+```py
+def character_replacement(s, k):
+    best = 0
+    for i in range(len(s)):
+        count, top = {}, 0
+        for j in range(i, len(s)):
+            count[s[j]] = count.get(s[j], 0) + 1
+            top = max(top, count[s[j]])
+            if j - i + 1 - top > k:
+                break
+            best = max(best, j - i + 1)
+    return best
+```
++ One window for each letter | O(26 · n) | O(1)
+Ask 26 easier questions: what's the longest window with at most k letters that aren't A, then B, and so on? Each one is a standard sliding window. It's slower by a constant, and much easier to prove correct, so it's a good choice if the version below confuses you.
+```js
+function characterReplacement(s, k) {
+  let best = 0;
+  for (const keep of new Set(s)) {
+    let left = 0, others = 0;
+    for (let right = 0; right < s.length; right++) {
+      if (s[right] !== keep) others++;
+      while (others > k) if (s[left++] !== keep) others--;
+      best = Math.max(best, right - left + 1);
+    }
+  }
+  return best;
+}
+```
+```py
+def character_replacement(s, k):
+    best = 0
+    for keep in set(s):
+        left = others = 0
+        for right, ch in enumerate(s):
+            others += ch != keep
+            while others > k:
+                others -= s[left] != keep
+                left += 1
+            best = max(best, right - left + 1)
+    return best
+```
+= One window that never shrinks | O(n) | O(1)
+## longest-palindrome
++ Check every substring | O(n³) | O(1) | slow
+There are about n²/2 substrings, and checking one costs up to n.
+```js
+function longestPalindrome(s) {
+  let start = 0, length = 0;
+  for (let i = 0; i < s.length; i++) {
+    for (let j = i; j < s.length; j++) {
+      let l = i, r = j;
+      while (l < r && s[l] === s[r]) { l++; r--; }
+      if (l >= r && j - i + 1 > length) { start = i; length = j - i + 1; }
+    }
+  }
+  return s.slice(start, start + length);
+}
+```
+```py
+def longest_palindrome(s):
+    best = ""
+    for i in range(len(s)):
+        for j in range(i, len(s)):
+            part = s[i:j + 1]
+            if part == part[::-1] and len(part) > len(best):
+                best = part
+    return best
+```
++ Table of all substrings | O(n²) | O(n²)
+A substring is a palindrome if its ends are equal and the part between them is one. Fill the table from short to long. It's the version to use when the question asks for more, such as the number of palindromes or the fewest cuts.
+```js
+function longestPalindrome(s) {
+  const n = s.length, is = Array.from({ length: n }, () => new Uint8Array(n));
+  let start = 0, length = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = i; j < n; j++) {
+      if (s[i] === s[j] && (j - i < 2 || is[i + 1][j - 1])) {
+        is[i][j] = 1;
+        if (j - i + 1 > length) { start = i; length = j - i + 1; }
+      }
+    }
+  }
+  return s.slice(start, start + length);
+}
+```
+```py
+def longest_palindrome(s):
+    n, start, length = len(s), 0, 0
+    table = [bytearray(n) for _ in range(n)]
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            if s[i] == s[j] and (j - i < 2 or table[i + 1][j - 1]):
+                table[i][j] = 1
+                if j - i + 1 > length:
+                    start, length = i, j - i + 1
+    return s[start:start + length]
+```
+= Expand around each centre | O(n²) | O(1)
+## rotate-image
++ Copy, then write back | O(n²) | O(n²)
+The value at row r, column c goes to row c, column n − 1 − r. With a copy you can write that down directly. Good for checking the formula before you save the space.
+```js
+function rotateImage(matrix) {
+  const n = matrix.length, old = matrix.map(row => [...row]);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) matrix[c][n - 1 - r] = old[r][c];
+  }
+}
+```
+```py
+def rotate_image(matrix):
+    n, old = len(matrix), [row[:] for row in matrix]
+    for r in range(n):
+        for c in range(n):
+            matrix[c][n - 1 - r] = old[r][c]
+```
+= Transpose, then reverse each row | O(n²) | O(1)
++ Four cells at a time | O(n²) | O(1)
+Each cell belongs to a ring of four that change places. Move the four with one temporary value. Every cell is written once and not twice, but the indexes are easy to get wrong in an interview.
+```js
+function rotateImage(matrix) {
+  const n = matrix.length;
+  for (let r = 0; r < n >> 1; r++) {
+    for (let c = r; c < n - 1 - r; c++) {
+      const top = matrix[r][c];
+      matrix[r][c] = matrix[n - 1 - c][r];
+      matrix[n - 1 - c][r] = matrix[n - 1 - r][n - 1 - c];
+      matrix[n - 1 - r][n - 1 - c] = matrix[c][n - 1 - r];
+      matrix[c][n - 1 - r] = top;
+    }
+  }
+}
+```
+```py
+def rotate_image(matrix):
+    n = len(matrix)
+    for r in range(n // 2):
+        for c in range(r, n - 1 - r):
+            top = matrix[r][c]
+            matrix[r][c] = matrix[n - 1 - c][r]
+            matrix[n - 1 - c][r] = matrix[n - 1 - r][n - 1 - c]
+            matrix[n - 1 - r][n - 1 - c] = matrix[c][n - 1 - r]
+            matrix[c][n - 1 - r] = top
+```
+## spiral-order
++ Walk and turn | O(rows · cols) | O(rows · cols)
+Move in one direction. When the next cell is outside or already visited, turn right. There are no borders to keep straight, and the price is a second matrix of flags.
+```js
+function spiralOrder(matrix) {
+  const rows = matrix.length, cols = matrix[0].length, out = [];
+  const seen = matrix.map(row => row.map(() => false));
+  const turns = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  let r = 0, c = 0, d = 0;
+  while (out.length < rows * cols) {
+    out.push(matrix[r][c]);
+    seen[r][c] = true;
+    const nr = r + turns[d][0], nc = c + turns[d][1];
+    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || seen[nr][nc]) d = (d + 1) % 4;
+    r += turns[d][0];
+    c += turns[d][1];
+  }
+  return out;
+}
+```
+```py
+def spiral_order(matrix):
+    rows, cols, out = len(matrix), len(matrix[0]), []
+    seen = [[False] * cols for _ in range(rows)]
+    r, c, dr, dc = 0, 0, 0, 1
+    while len(out) < rows * cols:
+        out.append(matrix[r][c])
+        seen[r][c] = True
+        nr, nc = r + dr, c + dc
+        if not (0 <= nr < rows and 0 <= nc < cols) or seen[nr][nc]:
+            dr, dc = dc, -dr                 # turn right
+        r, c = r + dr, c + dc
+    return out
+```
++ Take the top row, turn the rest | O(rows · cols · min(rows, cols)) | O(rows · cols)
+Take off the first row, rotate what's left counterclockwise, and repeat. Almost nothing can go wrong, and in Python it's three lines. It copies the rest of the matrix after each row, so mention that it's slower.
+```js
+function spiralOrder(matrix) {
+  const out = [];
+  let rest = matrix;
+  while (rest.length && rest[0].length) {
+    const [top, ...below] = rest;
+    out.push(...top);
+    rest = top.map((_, c) => below.map(row => row[c])).reverse();
+  }
+  return out;
+}
+```
+```py
+def spiral_order(matrix):
+    out, rest = [], matrix
+    while rest:
+        out += rest[0]
+        rest = list(zip(*rest[1:]))[::-1]
+    return out
+```
+= Four borders | O(rows · cols) | O(1)
+## insert-interval
++ Add it, sort, and merge | O(n log n) | O(n)
+Put the new interval into the list and solve the merge intervals problem. It's correct and quick to write if you know that one, but it sorts a list that is already sorted.
+```js
+function insertInterval(intervals, added) {
+  const all = [...intervals, added].sort((a, b) => a[0] - b[0]), out = [];
+  for (const [start, end] of all) {
+    const last = out[out.length - 1];
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+    else out.push([start, end]);
+  }
+  return out;
+}
+```
+```py
+def insert_interval(intervals, added):
+    out = []
+    for start, end in sorted(intervals + [added]):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+```
+= Before, overlapping, after | O(n) | O(n)
++ Find both borders with binary search | O(log n) to find, O(n) to copy | O(n)
+The list is sorted, so the first interval that ends late enough and the first one that starts too late can be found by halving. Building the result is still O(n). This pays off when you may change the list itself.
+```js
+function insertInterval(intervals, added) {
+  const first = ok => {                      // the first index for which ok is true
+    let lo = 0, hi = intervals.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (ok(intervals[mid])) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  };
+  const from = first(x => x[1] >= added[0]), to = first(x => x[0] > added[1]);
+  const middle = from === to ? added
+    : [Math.min(added[0], intervals[from][0]), Math.max(added[1], intervals[to - 1][1])];
+  return [...intervals.slice(0, from), middle, ...intervals.slice(to)];
+}
+```
+```py
+def insert_interval(intervals, added):
+    def first(ok):                           # the first index for which ok is true
+        lo, hi = 0, len(intervals)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if ok(intervals[mid]):
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+
+    start, end = added
+    i, j = first(lambda x: x[1] >= start), first(lambda x: x[0] > end)
+    if i < j:
+        start, end = min(start, intervals[i][0]), max(end, intervals[j - 1][1])
+    return intervals[:i] + [[start, end]] + intervals[j:]
+```
+## meeting-rooms
++ Count at every start | O(n²) | O(1) | slow
+The number of running meetings only goes up when one starts. So for each start, count the meetings that are running at that moment, and take the largest count.
+```js
+function minRooms(meetings) {
+  let best = 0;
+  for (const [time] of meetings) {
+    let running = 0;
+    for (const [start, end] of meetings) if (start <= time && time < end) running++;
+    best = Math.max(best, running);
+  }
+  return best;
+}
+```
+```py
+def min_rooms(meetings):
+    return max((sum(s <= time < e for s, e in meetings) for time, _ in meetings), default=0)
+```
++ Heap of end times | O(n log n) | O(n)
+Go through the meetings by start. The heap holds the end time of every room in use, the earliest on top. If that room is free, reuse it. This is the version that also tells you which room each meeting gets.
+```js
+class Heap {
+  constructor(before) { this.a = []; this.before = before; }
+  get size() { return this.a.length; }
+  peek() { return this.a[0]; }
+  push(x) {
+    const a = this.a;
+    let i = a.push(x) - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!this.before(a[i], a[p])) break;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      while (true) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.before(a[c], a[m])) m = c;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+function minRooms(meetings) {
+  const ends = new Heap((a, b) => a < b);
+  for (const [start, end] of [...meetings].sort((a, b) => a[0] - b[0])) {
+    if (ends.size && ends.peek() <= start) ends.pop();
+    ends.push(end);
+  }
+  return ends.size;
+}
+```
+```py
+import heapq
+
+
+def min_rooms(meetings):
+    ends = []
+    for start, end in sorted(meetings):
+        if ends and ends[0] <= start:
+            heapq.heapreplace(ends, end)     # reuse the room
+        else:
+            heapq.heappush(ends, end)
+    return len(ends)
+```
+= Sorted starts and sorted ends | O(n log n) | O(n)
++ Plus one, minus one | O(n log n) | O(n)
+Turn each meeting into two events: +1 at the start and −1 at the end. Sort them, with the −1 first at the same time, and keep a running sum. The highest sum is the answer. The same idea works for passengers on a bus or calls on a server.
+```js
+function minRooms(meetings) {
+  const events = meetings.flatMap(([start, end]) => [[start, 1], [end, -1]]);
+  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let now = 0, best = 0;
+  for (const [, change] of events) best = Math.max(best, now += change);
+  return best;
+}
+```
+```py
+def min_rooms(meetings):
+    events = sorted([(s, 1) for s, _ in meetings] + [(e, -1) for _, e in meetings])
+    now = best = 0
+    for _, change in events:
+        now += change
+        best = max(best, now)
+    return best
+```
+## min-stack
++ Search for the smallest each time | O(n) for getMin | O(1) | slow
+A normal stack, and a loop for the minimum. It breaks the rule of the question, but it's the version to start from: what would save you the search?
+```js
+class MinStack {
+  constructor() { this.items = []; }
+  push(value) { this.items.push(value); }
+  pop() { this.items.pop(); }
+  top() { return this.items[this.items.length - 1]; }
+  getMin() {
+    let min = Infinity;
+    for (const x of this.items) if (x < min) min = x;
+    return min;
+  }
+}
+```
+```py
+class MinStack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, value):
+        self.items.append(value)
+
+    def pop(self):
+        self.items.pop()
+
+    def top(self):
+        return self.items[-1]
+
+    def get_min(self):
+        return min(self.items)
+```
+= Store the minimum with each value | O(1) | O(n)
++ A second stack for the minimums | O(1) | O(n)
+Push to the second stack only when a value is smaller than or equal to the current minimum. It saves memory when new minimums are rare. The "or equal" matters: without it, popping one of two equal minimums loses the other.
+```js
+class MinStack {
+  constructor() { this.items = []; this.mins = []; }
+  push(value) {
+    this.items.push(value);
+    if (!this.mins.length || value <= this.getMin()) this.mins.push(value);
+  }
+  pop() {
+    if (this.items.pop() === this.getMin()) this.mins.pop();
+  }
+  top() { return this.items[this.items.length - 1]; }
+  getMin() { return this.mins[this.mins.length - 1]; }
+}
+```
+```py
+class MinStack:
+    def __init__(self):
+        self.items, self.mins = [], []
+
+    def push(self, value):
+        self.items.append(value)
+        if not self.mins or value <= self.mins[-1]:
+            self.mins.append(value)
+
+    def pop(self):
+        if self.items.pop() == self.mins[-1]:
+            self.mins.pop()
+
+    def top(self):
+        return self.items[-1]
+
+    def get_min(self):
+        return self.mins[-1]
+```
+## edit-distance
++ Plain recursion | O(3^(m + n)) | O(m + n) | slow
+Compare the last letters. If they differ, try all three steps and take the best. It's the idea behind every other version, but it solves the same pairs of prefixes again and again.
+```js
+function editDistance(a, b) {
+  const go = (i, j) => {
+    if (i === 0) return j;
+    if (j === 0) return i;
+    if (a[i - 1] === b[j - 1]) return go(i - 1, j - 1);
+    return 1 + Math.min(go(i - 1, j), go(i, j - 1), go(i - 1, j - 1));
+  };
+  return go(a.length, b.length);
+}
+```
+```py
+def edit_distance(a, b):
+    def go(i, j):
+        if i == 0 or j == 0:
+            return i + j
+        if a[i - 1] == b[j - 1]:
+            return go(i - 1, j - 1)
+        return 1 + min(go(i - 1, j), go(i, j - 1), go(i - 1, j - 1))
+
+    return go(len(a), len(b))
+```
+= Table over both prefixes | O(m · n) | O(m · n)
++ One row | O(m · n) | O(n)
+Each row only needs the one above it. Keep a single row, and one variable for the old value diagonally above, because it's overwritten before you need it. You lose the way to list the steps.
+```js
+function editDistance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = a[i - 1] === b[j - 1] ? diagonal : 1 + Math.min(above, row[j - 1], diagonal);
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+}
+```
+```py
+def edit_distance(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        diagonal, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            above = row[j]
+            row[j] = diagonal if x == y else 1 + min(above, row[j - 1], diagonal)
+            diagonal = above
+    return row[-1]
+```
+## lru-cache
++ A list in order of use | O(n) per call | O(n) | slow
+Keep the keys in an array, the most recent at the end. Every call has to find its key in the list and move it, and that's the O(n) you're asked to avoid.
+```js
+class LRUCache {
+  constructor(capacity) { this.capacity = capacity; this.items = []; }
+  get(key) {
+    const i = this.items.findIndex(item => item[0] === key);
+    if (i < 0) return -1;
+    const [item] = this.items.splice(i, 1);
+    this.items.push(item);
+    return item[1];
+  }
+  put(key, value) {
+    const i = this.items.findIndex(item => item[0] === key);
+    if (i >= 0) this.items.splice(i, 1);
+    this.items.push([key, value]);
+    if (this.items.length > this.capacity) this.items.shift();
+  }
+}
+```
+```py
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.values, self.order = capacity, {}, []
+
+    def get(self, key):
+        if key not in self.values:
+            return -1
+        self.order.remove(key)
+        self.order.append(key)
+        return self.values[key]
+
+    def put(self, key, value):
+        if key in self.values:
+            self.order.remove(key)
+        elif len(self.values) == self.capacity:
+            del self.values[self.order.pop(0)]
+        self.values[key] = value
+        self.order.append(key)
+```
+= A map that remembers the order | O(1) | O(n)
++ Hash map and doubly linked list | O(1) | O(n)
+The version interviewers usually mean: the map finds the node, and the list moves it to the newest end by changing a few links. Two dummy nodes at the ends remove every special case. Write this one if you're told not to rely on the order of the built-in map.
+```js
+class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.map = new Map();
+    this.old = {};                           // dummy nodes at both ends
+    this.recent = { prev: this.old };
+    this.old.next = this.recent;
+  }
+  unlink(node) {
+    node.prev.next = node.next;
+    node.next.prev = node.prev;
+  }
+  addRecent(node) {
+    node.prev = this.recent.prev;
+    node.next = this.recent;
+    node.prev.next = this.recent.prev = node;
+  }
+  get(key) {
+    const node = this.map.get(key);
+    if (!node) return -1;
+    this.unlink(node);
+    this.addRecent(node);
+    return node.value;
+  }
+  put(key, value) {
+    if (this.map.has(key)) this.unlink(this.map.get(key));
+    const node = { key, value };
+    this.map.set(key, node);
+    this.addRecent(node);
+    if (this.map.size > this.capacity) {
+      const oldest = this.old.next;
+      this.unlink(oldest);
+      this.map.delete(oldest.key);
+    }
+  }
+}
+```
+```py
+class Node:
+    def __init__(self, key=None, value=None):
+        self.key, self.value, self.prev, self.next = key, value, None, None
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.map = capacity, {}
+        self.old, self.recent = Node(), Node()       # dummy nodes at both ends
+        self.old.next, self.recent.prev = self.recent, self.old
+
+    def unlink(self, node):
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def add_recent(self, node):
+        last = self.recent.prev
+        node.prev, node.next = last, self.recent
+        last.next = self.recent.prev = node
+
+    def get(self, key):
+        if key not in self.map:
+            return -1
+        node = self.map[key]
+        self.unlink(node)
+        self.add_recent(node)
+        return node.value
+
+    def put(self, key, value):
+        if key in self.map:
+            self.unlink(self.map[key])
+        node = self.map[key] = Node(key, value)
+        self.add_recent(node)
+        if len(self.map) > self.capacity:
+            oldest = self.old.next
+            self.unlink(oldest)
+            del self.map[oldest.key]
+```

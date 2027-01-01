@@ -130,15 +130,15 @@ PLANS.push({id:'dsa2w',track:'dsa',tab:'2 weeks',link:'2-week plan',note:'The or
  ['Approach and Big-O',['al-approach','ir-complexity','al-complexity']],
  ['Hash maps and patterns',['al-structures','al-hash','ir-patterns']],
  ['Two pointers and windows',['al-twoptr','al-window','al-prefix']],
- ['Arrays and strings',['al-inplace','al-strings','al-recursion']],
+ ['Strings, bits, recursion',['al-inplace','al-strings','al-bits','al-recursion']],
  ['Binary search and sorting',['al-bsearch','al-bsanswer','al-sorting']],
  ['Linked lists',['ll-basics','ll-fastslow','ll-merge']],
  ['Stacks and queues',['sk-stack','sk-mono','sk-queue']],
  ['Trees: traversals',['bt-basics','bt-dfs','bt-bfs']],
- ['Trees: BSTs and paths',['bt-bst','bt-paths','bt-build']],
+ ['Trees: BSTs, paths, tries',['bt-bst','bt-paths','bt-build','bt-trie']],
  ['Graphs: walking them',['gr-basics','gr-traverse','gr-shortest']],
  ['Graphs: order and groups',['gr-topo','gr-union','gr-patterns']],
- ['DP: the basics',['dp-intro','dp-1d']],
+ ['Backtracking, greedy, DP',['al-backtrack','al-greedy','dp-intro','dp-1d']],
  ['DP: tables',['dp-grid','dp-knapsack']],
  ['DP: subsequences and states',['dp-lis','dp-states']]]});
 PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it.',days:[

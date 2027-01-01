@@ -6,7 +6,7 @@
 // on the sample data (db) and on a hidden second data set (db2).
 const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
-const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees and graphs','Traversals, BSTs, islands, shortest paths and topological sort.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
+const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees, tries and graphs','Traversals, BSTs, prefix trees, islands, shortest paths and topological sort.'],['dsa-h','DSA: greedy, heaps and bits','One safe choice at a time, the smallest item on top, and XOR.'],['dsa-b','DSA: backtracking','Every subset, permutation, combination and path, with one template.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[
 // ---------- Frontend classics (JavaScript) ----------
 {id:'debounce',lang:'js',g:'fe',lv:'m',les:['js-impl','js-asyncpat'],t:'Debounce',fn:'debounce',
@@ -340,7 +340,8 @@ start:`class LRUCache {
 tests:[{n:'The example',ex:1,c:`const c=new LRUCache(2);c.put(1,'a');c.put(2,'b');t.eq(c.get(1),'a');c.put(3,'c');t.eq(c.get(2),-1);t.eq(c.get(3),'c');`},
 {n:'Updating a key makes it recent',c:`const c=new LRUCache(2);c.put('a',1);c.put('b',2);c.put('a',10);c.put('c',3);t.eq(c.get('b'),-1);t.eq(c.get('a'),10);`},
 {n:'Capacity 1',c:`const c=new LRUCache(1);c.put(1,1);c.put(2,2);t.eq(c.get(1),-1);t.eq(c.get(2),2);`},
-{n:'Stores falsy values',c:`const c=new LRUCache(2);c.put('z',0);t.eq(c.get('z'),0);`}],
+{n:'Stores falsy values',c:`const c=new LRUCache(2);c.put('z',0);t.eq(c.get('z'),0);`},
+{n:'Many operations run fast',c:`const c=new LRUCache(40000);for(let i=0;i<40000;i++)c.put(i,i);const s=Date.now();let ok=true;for(let r=0;r<3;r++)for(let k=0;k<40000;k++){const i=r%2?39999-k:k;if(c.get(i)!==i)ok=false;}for(let i=40000;i<41000;i++)c.put(i,i);t.ok(ok,'every key should still be there');t.eq(c.get(0),-1);t.eq(c.get(40999),40999);t.ok(Date.now()-s<1000,'get and put must not search through a list');`}],
 hints:['A Map remembers insertion order, and map.keys().next().value is the oldest key.','To mark a key as recent, delete it and set it again.'],
 sol:`class LRUCache {
   constructor(capacity) {
@@ -1473,16 +1474,19 @@ ORDER BY mutual DESC, user_id;
 // p.alt holds the second language: {lang, fn, start, tests, sol}. p.al is its short code, for the lists.
 // cases: [name, example?, arguments, expected]. They become tests in both languages.
 // cmp: 'inplace' checks the first argument after the call; 'groups' ignores the order of the outer list and of each inner one.
+//      'set' ignores the order of the outer list. 'class' tests a class: [name, example?, constructor arguments, calls], and each call is
+//      [method, arguments, expected?]. Python gets the method name in snake_case. These problems bring their own start: [JavaScript, Python].
 // more: extra tests as [name, JavaScript, Python].
 const prPy=v=>v===null?'None':v===true?'True':v===false?'False':Array.isArray(v)?'['+v.map(prPy).join(', ')+']':JSON.stringify(v);
 // io: inputs and outputs that are trees or linked lists. io.a names a kind for each argument, io.r for the result.
 // 'tree' is a level-order array with null for a missing child, 'list' is an array of values,
-// 'cyc' is [values, pos]: a list whose last node points back to index pos (-1: no cycle).
+// 'lists' is an array of those. 'cyc' is [values, pos]: a list whose last node points back to index pos (-1: no cycle).
 // The tests build the nodes before the call and turn a tree or list result back into an array.
 const PR_NODE_JS="if(typeof TreeNode==='undefined')globalThis.TreeNode=class{constructor(val=0,left=null,right=null){this.val=val;this.left=left;this.right=right;}};if(typeof ListNode==='undefined')globalThis.ListNode=class{constructor(val=0,next=null){this.val=val;this.next=next;}};"
  +"const _mkT=a=>{if(!a.length||a[0]==null)return null;const r=new TreeNode(a[0]),q=[r];let i=1;while(q.length&&i<a.length){const n=q.shift();if(i<a.length&&a[i]!=null){n.left=new TreeNode(a[i]);q.push(n.left);}i++;if(i<a.length&&a[i]!=null){n.right=new TreeNode(a[i]);q.push(n.right);}i++;}return r;};"
  +"const _arT=r=>{const o=[],q=[r];let k=0;while(k<q.length){const n=q[k++];if(n==null){o.push(null);continue;}o.push(n.val);q.push(n.left,n.right);if(q.length>20000)return 'too many nodes';}while(o.length&&o[o.length-1]==null)o.pop();return o;};"
  +"const _mkL=a=>{let h=null;for(let i=a.length-1;i>=0;i--)h=new ListNode(a[i],h);return h;};"
+ +"const _mkLs=a=>a.map(_mkL);"
  +"const _mkC=([a,p])=>{const h=_mkL(a);if(p>=0){let t=h,n=h,i=0;while(t.next)t=t.next;while(i++<p)n=n.next;t.next=n;}return h;};"
  +"const _arL=h=>{const o=[];while(h){o.push(h.val);h=h.next;if(o.length>10000)return 'the list never ends: is there a cycle?';}return o;};";
 const PR_NODE_PY=`_g = globals()
@@ -1539,6 +1543,8 @@ def _mkL(a):
     for v in reversed(a):
         h = ListNode(v, h)
     return h
+def _mkLs(a):
+    return [_mkL(x) for x in a]
 def _mkC(ap):
     a, p = ap; h = _mkL(a)
     if p >= 0:
@@ -1557,15 +1563,22 @@ def _arL(h):
             return "the list never ends: is there a cycle?"
     return o
 `;
+const prSnake=s=>s.replace(/[A-Z]/g,c=>'_'+c.toLowerCase());
+const prCalls=(py,name,[,,args,calls])=>{const f=py?prPy:JSON.stringify,A=a=>a.map(f).join(', '),m=s=>py?prSnake(s):s;
+  return [py?`o = ${name}(${A(args)})`:`const o=new ${name}(${A(args)});`].concat(calls.map(([k,a,...e])=>{const c=`${m(k)}(${A(a)})`;
+    return !e.length?`o.${c}${py?'':';'}`:py?`r = o.${c}\nassert r == ${f(e[0])}, ${JSON.stringify(c+': expected '+f(e[0])+', got ')} + repr(r)`:`t.eq(o.${c},${f(e[0])},${JSON.stringify(c)});`;})).join('\n');};
 const prCases=(fn,py,cases,cmp,more,io)=>{
-  const K=io&&io.a||[],R=io&&io.r,mk={tree:'_mkT',list:'_mkL',cyc:'_mkC'},back={tree:'_arT',list:'_arL'};
+  if(cmp==='class')return [0,1].map(i=>cases.map(c=>({n:c[0],c:prCalls(i,i?py:fn,c),...(c[1]&&{ex:1})})).concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:m[1+i]}))));
+  const K=io&&io.a||[],R=io&&io.r,mk={tree:'_mkT',list:'_mkL',lists:'_mkLs',cyc:'_mkC'},back={tree:'_arT',list:'_arL'};
   const js=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${JSON.stringify(x)})`:JSON.stringify(x)).join(','),E=JSON.stringify(e);
     if(io)return `{${PR_NODE_JS}t.eq(${R?back[R]+'(':''}${fn}(${A})${R?')':''},${E});}`;
     return cmp==='inplace'?`{const a=${JSON.stringify(a[0])};${fn}(a${a.slice(1).map(x=>','+JSON.stringify(x)).join('')});t.eq(a,${E});}`
+      :cmp==='set'?`{const n=g=>g.map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`
       :cmp==='groups'?`{const n=g=>g.map(x=>[...x].sort()).map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`:`t.eq(${fn}(${A}),${E});`;};
   const p=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${prPy(x)})`:prPy(x)).join(', '),E=prPy(e);
     if(io)return `${PR_NODE_PY}r = ${R?back[R]+'(':''}${py}(${A})${R?')':''}\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;
     return cmp==='inplace'?`a = ${prPy(a[0])}\n${py}(${['a'].concat(a.slice(1).map(prPy)).join(', ')})\nassert a == ${E}, f"Expected ${E.replace(/[{}"]/g,m=>m==='"'?"'":m+m)}, got {a}"`
+      :cmp==='set'?`r = ${py}(${A})\nassert sorted(r) == sorted(${E}), r`
       :cmp==='groups'?`r = ${py}(${A})\nassert sorted(sorted(g) for g in r) == sorted(sorted(g) for g in ${E}), r`:`r = ${py}(${A})\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;};
   return ['js','py'].map((l,i)=>cases.map(([n,ex,...io])=>{const pairs=[];for(let k=0;k<io.length;k+=2)pairs.push([io[k],io[k+1]]);const t={n,c:pairs.map(([a,e])=>(i?p:js)(a,e)).join('\n')};if(ex)t.ex=1;return t;})
     .concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:(io?(i?PR_NODE_PY:'{'+PR_NODE_JS):'')+m[1+i]+(io&&!i?'}':'')}))));
@@ -1575,7 +1588,7 @@ const prStub=(js,py)=>[`function ${js} {\n  // your code\n}\n`,`def ${py}:\n    
 const PR_HEAD={tree:['// class TreeNode { constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; } }\n','# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None): self.val, self.left, self.right = val, left, right\n'],
   list:['// class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }\n','# class ListNode:\n#     def __init__(self, val=0, next=None): self.val, self.next = val, next\n']};
 const prHead=io=>{if(!io)return['',''];const k=[...(io.a||[]),io.r].some(x=>x==='tree')?'tree':'list';return PR_HEAD[k];};
-const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more,o.io),[s0,t0]=prStub(o.js,o.py),[hj,hp]=prHead(o.io),s=hj+s0,t=hp+t0;
+const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more,o.io),[s0,t0]=o.start||prStub(o.js,o.py),[hj,hp]=prHead(o.io),s=hj+s0,t=hp+t0;
   PROBS.push({id:o.id,slug:'practice-dsa-'+o.id,lang:'js',g:o.g||'dsa',lv:o.lv,les:o.les,t:o.t,fn,d:o.d,q:o.q,start:s,tests:a,hints:o.hints,sol:o.sol,why:o.why,alt:{lang:'py',fn:pf,start:t,tests:b,sol:o.psol}});};
 
 prDsa({id:'contains-duplicate',lv:'e',les:['al-approach','al-hash'],t:'Contains duplicate',js:'hasDuplicate(nums)',py:'has_duplicate(nums)',
@@ -3499,7 +3512,1212 @@ def max_sliding_window(nums, k):
     return out
 `,why:'<p>O(n) time and O(k) space for the deque. A value with a larger value after it in the window can never be the maximum, so it can be dropped. Each index enters the deque once and leaves once. JavaScript has no deque, so the solution moves a head index instead of calling <code>shift()</code>, which is O(n). A max heap with lazy removal is O(n log n), and checking every window is O(n·k).</p>'});
 
+// ---------- Backtracking ----------
+prDsa({id:'subsets',g:'dsa-b',lv:'m',les:['al-backtrack'],t:'Subsets',js:'subsets(nums)',py:'subsets(nums)',cmp:'groups',
+d:'Return every subset of a list of different numbers. Learn the backtracking template and run your JavaScript or Python solution in the browser.',
+q:`<p>All numbers in <code>nums</code> are different. Return every possible subset, including the empty one and the full list. The order of the subsets, and of the numbers inside them, doesn't matter.</p>
+<pre>[1, 2, 3]  ->  [], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]
+[0]        ->  [], [0]</pre>
+<p><code>nums</code> has at most 16 items.</p>`,
+cases:[['[1, 2, 3]',1,[[1,2,3]],[[],[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]]],['[0]',1,[[0]],[[],[0]]],['Empty list',0,[[]],[[]]],['Negative numbers',0,[[-1,5]],[[],[-1],[5],[-1,5]]],['Unsorted input',0,[[9,0,3]],[[],[9],[0],[3],[9,0],[9,3],[0,3],[9,0,3]]]],
+more:[['16 numbers run fast',`const a=Array.from({length:16},(_,i)=>i);const s=Date.now();const r=subsets(a);t.eq(r.length,65536);t.eq(new Set(r.map(x=>x.join())).size,65536);t.ok(Date.now()-s<2000,'this should take well under a second');`,`import time
+s = time.time()
+r = subsets(list(range(16)))
+assert len(r) == 65536, len(r)
+assert len(set(map(tuple, r))) == 65536, "some subsets appear twice"
+assert time.time() - s < 5, "this should take about a second"`]],
+hints:['Each number is either in a subset or not. How many subsets does that make for 3 numbers?','Keep one path. Save a copy of it, then for every later number: add it, recurse from the number after it, and take it off again.'],
+sol:`function subsets(nums) {
+  const out = [], path = [];
+  const go = start => {
+    out.push([...path]);                 // every path is a subset
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);                // choose
+      go(i + 1);                         // explore the numbers after it
+      path.pop();                        // undo
+    }
+  };
+  go(0);
+  return out;
+}
+`,psol:`def subsets(nums):
+    out, path = [], []
+
+    def go(start):
+        out.append(path[:])              # every path is a subset
+        for i in range(start, len(nums)):
+            path.append(nums[i])         # choose
+            go(i + 1)                    # explore the numbers after it
+            path.pop()                   # undo
+
+    go(0)
+    return out
+`,why:'<p>There are 2ⁿ subsets and copying one costs up to n, so it\'s O(n · 2ⁿ), and no solution can beat the size of the output. Passing <code>i + 1</code> keeps every subset in the order of the input, so none appears twice. If <code>nums</code> could contain equal numbers, sort it and skip a number that equals the one before it at the same level.</p>'});
+
+prDsa({id:'permutations',g:'dsa-b',lv:'m',les:['al-backtrack'],t:'Permutations',js:'permute(nums)',py:'permute(nums)',cmp:'set',
+d:'Return every order of a list of different numbers with backtracking. Write it in JavaScript or Python and run the tests in your browser.',
+q:`<p>All numbers in <code>nums</code> are different. Return every possible order of them. The order of the permutations doesn't matter.</p>
+<pre>[1, 2, 3]  ->  [1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]
+[0, 1]     ->  [0,1], [1,0]
+[1]        ->  [1]</pre>
+<p><code>nums</code> has between 1 and 8 items.</p>`,
+cases:[['[1, 2, 3]',1,[[1,2,3]],[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]],['[0, 1]',1,[[0,1]],[[0,1],[1,0]]],['[1]',1,[[1]],[[1]]],['Negative numbers',0,[[-1,2]],[[-1,2],[2,-1]]]],
+more:[['8 numbers run fast',`const s=Date.now();const r=permute([1,2,3,4,5,6,7,8]);t.eq(r.length,40320);t.eq(new Set(r.map(x=>x.join())).size,40320);t.ok(r.every(x=>x.length===8&&new Set(x).size===8),'every result needs all 8 numbers');t.ok(Date.now()-s<2000,'this should take well under a second');`,`import time
+s = time.time()
+r = permute([1, 2, 3, 4, 5, 6, 7, 8])
+assert len(r) == 40320, len(r)
+assert len(set(map(tuple, r))) == 40320, "some permutations appear twice"
+assert all(sorted(x) == [1, 2, 3, 4, 5, 6, 7, 8] for x in r), "every result needs all 8 numbers"
+assert time.time() - s < 5, "this should take about a second"`],['The input is unchanged',`const a=[3,1,2];permute(a);t.eq(a,[3,1,2]);`,`a = [3, 1, 2]
+permute(a)
+assert a == [3, 1, 2], "put the input back as it was"`]],
+hints:['Any number can come first. After that, any number that is left. How do you know which ones are left?','Keep a path and a list of used flags. When the path has all the numbers, save a copy. Otherwise try every unused number: mark it, recurse, unmark it.'],
+sol:`function permute(nums) {
+  const out = [], path = [], used = new Array(nums.length).fill(false);
+  const go = () => {
+    if (path.length === nums.length) { out.push([...path]); return; }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;                    // choose
+      path.push(nums[i]);
+      go();                              // explore
+      path.pop();                        // undo both
+      used[i] = false;
+    }
+  };
+  go();
+  return out;
+}
+`,psol:`def permute(nums):
+    out, path, used = [], [], [False] * len(nums)
+
+    def go():
+        if len(path) == len(nums):
+            out.append(path[:])
+            return
+        for i, x in enumerate(nums):
+            if used[i]:
+                continue
+            used[i] = True               # choose
+            path.append(x)
+            go()                         # explore
+            path.pop()                   # undo both
+            used[i] = False
+
+    go()
+    return out
+`,why:'<p>The first place has n options, the next n − 1, and so on, which makes n! results of length n: O(n · n!) time. The space besides the result is O(n) for the path, the flags and the call stack. The loop starts at 0 each time because the order matters, and that\'s the difference from subsets. In Python, <code>itertools.permutations</code> does this, but an interviewer will ask you to write it.</p>'});
+
+prDsa({id:'combination-sum',g:'dsa-b',lv:'m',les:['al-backtrack','dp-knapsack'],t:'Combination sum',js:'combinationSum(candidates, target)',py:'combination_sum(candidates, target)',cmp:'groups',
+d:'Find every combination of numbers that adds up to a target, where a number can be used again. Backtracking in JavaScript or Python with tests.',
+q:`<p>The numbers in <code>candidates</code> are positive and all different. Return every combination that adds up to <code>target</code>. You may use the same number as often as you like.</p>
+<p>Two combinations are the same if they use the same numbers equally often, so <code>[2, 3]</code> and <code>[3, 2]</code> count once. The order of the result doesn't matter.</p>
+<pre>[2, 3, 6, 7], 7  ->  [2, 2, 3], [7]
+[2, 3, 5], 8     ->  [2, 2, 2, 2], [2, 3, 3], [3, 5]
+[2], 1           ->  []</pre>`,
+cases:[['[2, 3, 6, 7], 7',1,[[2,3,6,7],7],[[2,2,3],[7]]],['[2, 3, 5], 8',1,[[2,3,5],8],[[2,2,2,2],[2,3,3],[3,5]]],['[2], 1',1,[[2],1],[]],['One number, used again',0,[[3],9],[[3,3,3]]],['Unsorted candidates',0,[[8,3,5],11],[[3,3,5],[3,8]]],['All candidates too large',0,[[7,9],5],[]]],
+more:[['Larger target runs fast',`const s=Date.now();const r=combinationSum([2,3,5,7],60);t.eq(r.length,254);t.ok(r.every(c=>c.reduce((a,b)=>a+b,0)===60),'every combination must add up to 60');t.ok(Date.now()-s<1000,'you seem to build the same combination in many orders: only move forward in the list');`,`import time
+s = time.time()
+r = combination_sum([2, 3, 5, 7], 60)
+assert len(r) == 254, len(r)
+assert all(sum(c) == 60 for c in r), "every combination must add up to 60"
+assert time.time() - s < 3, "you seem to build the same combination in many orders: only move forward in the list"`]],
+hints:['After you choose a number, you may choose it again or move on to a later one. Never go back to an earlier one. Why does that prevent duplicates?','Pass the index and what is left of the target. Recurse with the same i, not i + 1. If the numbers are sorted, you can stop the loop at the first one that is too large.'],
+sol:`function combinationSum(candidates, target) {
+  const nums = [...candidates].sort((a, b) => a - b), out = [], path = [];
+  const go = (start, left) => {
+    if (left === 0) { out.push([...path]); return; }
+    for (let i = start; i < nums.length; i++) {
+      if (nums[i] > left) break;         // the later ones are larger still
+      path.push(nums[i]);
+      go(i, left - nums[i]);             // i, not i + 1: it can be used again
+      path.pop();
+    }
+  };
+  go(0, target);
+  return out;
+}
+`,psol:`def combination_sum(candidates, target):
+    nums, out, path = sorted(candidates), [], []
+
+    def go(start, left):
+        if left == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(nums)):
+            if nums[i] > left:
+                break                    # the later ones are larger still
+            path.append(nums[i])
+            go(i, left - nums[i])        # i, not i + 1: it can be used again
+            path.pop()
+
+    go(0, target)
+    return out
+`,why:'<p>The depth is at most target / smallest number, and each level tries up to k candidates, so the time is exponential: O(k^(t/m)) for target t and smallest number m. Only moving forward in the list makes every combination appear once. Sorting allows the <code>break</code>, which cuts off most of the dead ends. If only the <b>number</b> of combinations were asked, a table over the amounts would be much faster, as in Coin change.</p>'});
+
+prDsa({id:'generate-parentheses',g:'dsa-b',lv:'m',les:['al-backtrack','sk-stack'],t:'Generate parentheses',js:'generateParenthesis(n)',py:'generate_parenthesis(n)',cmp:'set',
+d:'Generate every valid string of n pairs of parentheses by building only valid ones. Backtracking practice in JavaScript or Python with tests.',
+q:`<p>Return every valid string made of <code>n</code> pairs of round brackets. Valid means that every bracket is closed, and that no bracket closes before one is open. The order doesn't matter.</p>
+<pre>n = 3  ->  "((()))", "(()())", "(())()", "()(())", "()()()"
+n = 1  ->  "()"</pre>
+<p><code>n</code> is between 1 and 12.</p>`,
+cases:[['n = 3',1,[3],['((()))','(()())','(())()','()(())','()()()']],['n = 1',1,[1],['()']],['n = 2',0,[2],['(())','()()']]],
+more:[['n = 4 has 14 different strings',`const r=generateParenthesis(4);t.eq(r.length,14);t.eq(new Set(r).size,14);`,`r = generate_parenthesis(4)
+assert len(r) == 14, len(r)
+assert len(set(r)) == 14, "some strings appear twice"`],['Large n runs fast',`const s=Date.now();const r=generateParenthesis(12);t.eq(r.length,208012);t.ok(Date.now()-s<1500,'don\\'t build invalid strings: check before you add a bracket');`,`import time
+s = time.time()
+assert len(generate_parenthesis(12)) == 208012
+assert time.time() - s < 6, "don't build invalid strings: check before you add a bracket"`]],
+hints:['Build the string from left to right. When may you add "("? When may you add ")"?','Count the open and the closed brackets. Add "(" while open < n, and ")" while closed < open. A string of length 2n is finished.'],
+sol:`function generateParenthesis(n) {
+  const out = [];
+  const go = (text, open, closed) => {
+    if (text.length === 2 * n) { out.push(text); return; }
+    if (open < n) go(text + '(', open + 1, closed);
+    if (closed < open) go(text + ')', open, closed + 1);
+  };
+  go('', 0, 0);
+  return out;
+}
+`,psol:`def generate_parenthesis(n):
+    out = []
+
+    def go(text, opened, closed):
+        if len(text) == 2 * n:
+            out.append(text)
+            return
+        if opened < n:
+            go(text + "(", opened + 1, closed)
+        if closed < opened:
+            go(text + ")", opened, closed + 1)
+
+    go("", 0, 0)
+    return out
+`,why:'<p>The two conditions make every partial string extendable, so no work is wasted. The number of results is the Catalan number, which grows like 4ⁿ / (n√n), and each has length 2n, so the time is O(4ⁿ / √n). Strings can\'t be changed in place, so <code>text + "("</code> makes a new one, and there is nothing to undo. With a list of characters you would push and pop.</p>'});
+
+prDsa({id:'word-search',g:'dsa-b',lv:'m',les:['al-backtrack','gr-traverse'],t:'Word search',js:'exist(board, word)',py:'exist(board, word)',
+d:'Check whether a word can be traced through neighbouring cells of a letter grid. Backtracking on a grid in JavaScript or Python, with tests.',
+q:`<p><code>board</code> is a grid of letters. Return <code>true</code> if you can spell <code>word</code> by moving from cell to cell, up, down, left or right. Each cell can be used only once for the word.</p>
+<pre>A B C E
+S F C S      "ABCCED"  ->  true
+A D E E      "SEE"     ->  true
+             "ABCB"    ->  false   (B would be used twice)</pre>`,
+cases:[['"ABCCED"',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'ABCCED'],true],['"SEE"',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'SEE'],true],['"ABCB" needs B twice',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'ABCB'],false],['One cell',0,[[['A']],'A'],true,[[['A']],'B'],false,[[['A']],'AA'],false],['The first path fails, another works',0,[[['A','A','B'],['C','A','D']],'CAAB'],true],['A cell must be free again after a dead end',0,[[['C','A','A'],['A','A','A'],['B','C','D']],'AAB'],true],['Word longer than the board',0,[[['A','B']],'ABAB'],false]],
+more:[['Many dead ends',`const b=Array.from({length:5},()=>Array(5).fill('A'));const s=Date.now();t.eq(exist(b,'AAAAAAAAAB'),false);t.ok(Date.now()-s<2000,'stop as soon as a letter does not match');`,`import time
+b = [["A"] * 5 for _ in range(5)]
+s = time.time()
+assert exist(b, "AAAAAAAAAB") is False
+assert time.time() - s < 5, "stop as soon as a letter does not match"`]],
+hints:['Start a search from every cell. What do you need to know at each step, besides the position?','go(r, c, i) asks: can the rest of the word from letter i start here? Mark the cell, try the four neighbours with i + 1, and unmark it before you return.'],
+sol:`function exist(board, word) {
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== word[i]) return false;   // outside, used or wrong
+    if (i === word.length - 1) return true;
+    board[r][c] = '#';                             // choose: this cell is used
+    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1)
+      || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);
+    board[r][c] = word[i];                         // undo
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+`,psol:`def exist(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+            return False                 # outside, used or wrong
+        if i == len(word) - 1:
+            return True
+        board[r][c] = "#"                # choose: this cell is used
+        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)
+                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))
+        board[r][c] = word[i]            # undo
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+`,why:'<p>There are r · c starting cells. From each one the first step has four directions and every later one at most three, because the cell you came from is used: O(r · c · 3ᴸ) for a word of length L. The space is the recursion depth, O(L). Marking the cell in the board saves a separate visited set, but ask whether you may change the input, and always put the letter back.</p>'});
+
+// ---------- Tries, heaps, greedy, bits, and more strings, matrices and intervals ----------
+prDsa({id:'implement-trie',g:'dsa-t',lv:'m',les:['bt-trie'],t:'Implement a trie',js:'Trie()',py:'Trie()',cmp:'class',
+d:'Build a trie (prefix tree) with insert, search and startsWith. Write the class in JavaScript or Python and run the tests in your browser.',
+q:`<p>Write a class <code>Trie</code> that stores lowercase words.</p>
+<ul><li><code>insert(word)</code> adds a word.</li><li><code>search(word)</code> returns <code>true</code> if exactly this word was added.</li><li><code>startsWith(prefix)</code> returns <code>true</code> if any added word starts with the prefix. In Python it's called <code>starts_with</code>.</li></ul>
+<pre>insert("apple")
+search("apple")     ->  true
+search("app")       ->  false   (only a prefix so far)
+startsWith("app")   ->  true
+insert("app")
+search("app")       ->  true</pre>`,
+start:[`class Trie {
+  constructor() {
+    // your code
+  }
+  insert(word) {}
+  search(word) {}
+  startsWith(prefix) {}
+}
+`,`class Trie:
+    def __init__(self):
+        # your code
+        pass
+
+    def insert(self, word):
+        pass
+
+    def search(self, word):
+        pass
+
+    def starts_with(self, prefix):
+        pass
+`],
+cases:[['The example',1,[],[['insert',['apple']],['search',['apple'],true],['search',['app'],false],['startsWith',['app'],true],['insert',['app']],['search',['app'],true]]],
+['Nothing added yet',0,[],[['search',['a'],false],['startsWith',['a'],false]]],
+['Words that share a prefix',0,[],[['insert',['car']],['insert',['cart']],['insert',['dog']],['search',['car'],true],['search',['cart'],true],['search',['carts'],false],['startsWith',['ca'],true],['startsWith',['do'],true],['startsWith',['cat'],false]]],
+['Adding a word twice',0,[],[['insert',['hi']],['insert',['hi']],['search',['hi'],true],['search',['h'],false]]]],
+more:[['Many words and prefixes run fast',`const w=i=>{let s='';for(let k=0;k<6;k++){s+=String.fromCharCode(97+i%25);i=Math.floor(i/25);}return s;};const o=new Trie();for(let i=0;i<30000;i++)o.insert(w(i));const s=Date.now();let hit=0;for(let i=0;i<30000;i++){if(o.startsWith(w(i).slice(0,5)))hit++;if(o.startsWith('z'+w(i).slice(1,4)))hit--;}t.eq(hit,30000);t.ok(Date.now()-s<1000,'startsWith must not look at every word');`,`import time
+def _w(i):
+    s = ""
+    for _ in range(6):
+        s += chr(97 + i % 25)
+        i //= 25
+    return s
+o = Trie()
+words = [_w(i) for i in range(20000)]
+for x in words:
+    o.insert(x)
+s = time.time()
+assert all(o.starts_with(x[:5]) for x in words)
+assert not any(o.starts_with("z" + x[1:4]) for x in words)
+assert time.time() - s < 3, "starts_with must not look at every word"`]],
+hints:['Think of a tree where every edge is a letter. Words with the same beginning share the same path.','Each node needs its children by letter, and a flag that says "a word ends here". Without the flag you can\'t tell "app" from "apple".'],
+sol:`class Trie {
+  constructor() {
+    this.root = { next: new Map(), end: false };
+  }
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), end: false });
+      node = node.next.get(ch);
+    }
+    node.end = true;                       // a word ends here
+  }
+  walk(text) {                             // the node after these letters
+    let node = this.root;
+    for (const ch of text) {
+      node = node.next.get(ch);
+      if (!node) return null;
+    }
+    return node;
+  }
+  search(word) {
+    const node = this.walk(word);
+    return node !== null && node.end;
+  }
+  startsWith(prefix) {
+    return this.walk(prefix) !== null;
+  }
+}
+`,psol:`class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+
+class Trie:
+    def __init__(self):
+        self.root = Node()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.next:
+                node.next[ch] = Node()
+            node = node.next[ch]
+        node.end = True                    # a word ends here
+
+    def walk(self, text):                  # the node after these letters
+        node = self.root
+        for ch in text:
+            node = node.next.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self.walk(word)
+        return node is not None and node.end
+
+    def starts_with(self, prefix):
+        return self.walk(prefix) is not None
+`,why:'<p>Every operation walks one step per letter, so it takes O(L) for a word of length L, however many words are stored. <code>search</code> and <code>startsWith</code> differ only in the end flag. The space is at most one node per letter of all words, and less when words share a beginning.</p>'});
+
+prDsa({id:'word-dictionary',g:'dsa-t',lv:'m',les:['bt-trie','al-backtrack'],t:'Add and search words',js:'WordDictionary()',py:'WordDictionary()',cmp:'class',
+d:'Design a word dictionary whose search accepts a dot for any letter. A trie with backtracking, in JavaScript or Python, with tests in your browser.',
+q:`<p>Write a class <code>WordDictionary</code> for lowercase words.</p>
+<ul><li><code>addWord(word)</code> adds a word. In Python it's called <code>add_word</code>.</li><li><code>search(pattern)</code> returns <code>true</code> if an added word matches the whole pattern. A dot in the pattern stands for any one letter.</li></ul>
+<pre>addWord("bad"), addWord("dad"), addWord("mad")
+search("pad")  ->  false
+search("bad")  ->  true
+search(".ad")  ->  true
+search("b..")  ->  true
+search("b.")   ->  false   (too short)</pre>`,
+start:[`class WordDictionary {
+  constructor() {
+    // your code
+  }
+  addWord(word) {}
+  search(pattern) {}
+}
+`,`class WordDictionary:
+    def __init__(self):
+        # your code
+        pass
+
+    def add_word(self, word):
+        pass
+
+    def search(self, pattern):
+        pass
+`],
+cases:[['The example',1,[],[['addWord',['bad']],['addWord',['dad']],['addWord',['mad']],['search',['pad'],false],['search',['bad'],true],['search',['.ad'],true],['search',['b..'],true],['search',['b.'],false]]],
+['Only dots',0,[],[['addWord',['at']],['search',['..'],true],['search',['.'],false],['search',['...'],false]]],
+['A dot that has to try a second letter',0,[],[['addWord',['cart']],['addWord',['dark']],['search',['.ark'],true],['search',['.ar.'],true],['search',['c.rk'],false]]],
+['A prefix is not a word',0,[],[['addWord',['apple']],['search',['app'],false],['search',['app..'],true],['search',['.pp'],false]]]],
+more:[['Many searches run fast',`const w=i=>{let s='';for(let k=0;k<6;k++){s+=String.fromCharCode(97+i%25);i=Math.floor(i/25);}return s;};const o=new WordDictionary();for(let i=0;i<30000;i++)o.addWord(w(i));const s=Date.now();let hit=0;for(let i=0;i<30000;i++){const x=w(i);if(o.search(x.slice(0,4)+'.'+x[5]))hit++;if(o.search('z'+x.slice(1,5)+'.'))hit--;}t.eq(hit,30000);t.ok(Date.now()-s<1000,'don\\'t compare the pattern with every word');`,`import time
+def _w(i):
+    s = ""
+    for _ in range(6):
+        s += chr(97 + i % 25)
+        i //= 25
+    return s
+o = WordDictionary()
+words = [_w(i) for i in range(20000)]
+for x in words:
+    o.add_word(x)
+s = time.time()
+assert all(o.search(x[:4] + "." + x[5]) for x in words)
+assert not any(o.search("z" + x[1:5] + ".") for x in words)
+assert time.time() - s < 4, "don't compare the pattern with every word"`]],
+hints:['Without the dot this is a normal trie. What does a dot mean when you stand on a node?','Write a recursive search(node, i). For a letter, follow one child. For a dot, try every child until one of them works.'],
+sol:`class WordDictionary {
+  constructor() {
+    this.root = { next: new Map(), end: false };
+  }
+  addWord(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), end: false });
+      node = node.next.get(ch);
+    }
+    node.end = true;
+  }
+  search(pattern) {
+    const go = (node, i) => {
+      if (i === pattern.length) return node.end;
+      if (pattern[i] !== '.') {
+        const child = node.next.get(pattern[i]);
+        return child !== undefined && go(child, i + 1);
+      }
+      for (const child of node.next.values()) {
+        if (go(child, i + 1)) return true;   // any letter will do
+      }
+      return false;
+    };
+    return go(this.root, 0);
+  }
+}
+`,psol:`class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+
+class WordDictionary:
+    def __init__(self):
+        self.root = Node()
+
+    def add_word(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.next:
+                node.next[ch] = Node()
+            node = node.next[ch]
+        node.end = True
+
+    def search(self, pattern):
+        def go(node, i):
+            if i == len(pattern):
+                return node.end
+            if pattern[i] != ".":
+                child = node.next.get(pattern[i])
+                return child is not None and go(child, i + 1)
+            return any(go(child, i + 1) for child in node.next.values())
+
+        return go(self.root, 0)
+`,why:'<p>Adding a word is O(L). A search without dots is O(L) too. Each dot can branch into every child, so a pattern of only dots may visit the whole trie: O(26ᴸ), limited by the number of nodes. In practice the letters around the dots cut off most branches. This is backtracking without an undo step, because the path isn\'t stored anywhere.</p>'});
+
+prDsa({id:'jump-game',g:'dsa-h',lv:'m',les:['al-greedy'],t:'Jump game',js:'canJump(nums)',py:'can_jump(nums)',
+d:'Can you reach the last index when each number is your longest jump? Solve it with a greedy O(n) scan in JavaScript or Python, with tests.',
+q:`<p>You start at index 0. Each number is the <b>longest</b> jump you may make from that position. Return <code>true</code> if you can reach the last index.</p>
+<pre>[2, 3, 1, 1, 4]  ->  true    (one step to index 1, then three to the end)
+[3, 2, 1, 0, 4]  ->  false   (every way leads to index 3, where you're stuck)</pre>
+<p>Aim for O(n) time and O(1) extra space.</p>`,
+cases:[['[2, 3, 1, 1, 4]',1,[[2,3,1,1,4]],true],['[3, 2, 1, 0, 4]',1,[[3,2,1,0,4]],false],['One position',0,[[0]],true],['Stuck at the start',0,[[0,1]],false],['Zeros you can jump over',0,[[2,0,0]],true,[[3,0,0,0]],true,[[2,0,0,1]],false]],
+more:[['Large input runs fast',`const n=100000,a=Array.from({length:n},(_,i)=>n-i);a.push(0,0);a[n]=0;a[n-1]=1;const s=Date.now();t.eq(canJump(a),false);t.ok(Date.now()-s<500,'one pass is enough: keep only the furthest index you can reach');`,`import time
+n = 20000
+a = [n - i for i in range(n)] + [0, 0]
+s = time.time()
+assert can_jump(a) is False
+assert time.time() - s < 2, "one pass is enough: keep only the furthest index you can reach"`]],
+hints:['You don\'t need to know which jumps to make. What is the one thing you have to remember from all positions so far?','Keep the furthest index you can reach. If you arrive at an index beyond it, you can\'t get there.'],
+sol:`function canJump(nums) {
+  let reach = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (i > reach) return false;             // no earlier position gets here
+    reach = Math.max(reach, i + nums[i]);
+  }
+  return true;
+}
+`,psol:`def can_jump(nums):
+    reach = 0
+    for i, jump in enumerate(nums):
+        if i > reach:
+            return False                     # no earlier position gets here
+        reach = max(reach, i + jump)
+    return True
+`,why:'<p>O(n) time, O(1) space. It\'s safe to keep only the furthest index: if you can reach index <code>r</code>, you can also reach everything before it, because each number is a longest jump and shorter ones are allowed. That argument is what makes the greedy choice correct, so say it in the interview.</p>'});
+
+prDsa({id:'gas-station',g:'dsa-h',lv:'m',les:['al-greedy'],t:'Gas station',js:'startStation(gas, cost)',py:'start_station(gas, cost)',
+d:'Find the gas station from which you can drive the full circle. Learn the greedy O(n) solution in JavaScript or Python and test it in your browser.',
+q:`<p>There are stations in a circle. At station <code>i</code> you get <code>gas[i]</code>, and driving on to the next one uses <code>cost[i]</code>. You start with an empty tank. Return the index of the station from which you can drive once around the circle, or <code>-1</code> if there is none.</p>
+<p>If there is an answer, it's the only one.</p>
+<pre>gas [1, 2, 3, 4, 5], cost [3, 4, 5, 1, 2]  ->  3
+gas [2, 3, 4], cost [3, 4, 3]              ->  -1</pre>`,
+cases:[['Start at index 3',1,[[1,2,3,4,5],[3,4,5,1,2]],3],['No way around',1,[[2,3,4],[3,4,3]],-1],['One station',0,[[5],[4]],0,[[3],[4]],-1],['Start at the last station',0,[[1,1,5],[2,2,1]],2],['Start at the first station',0,[[5,1,1],[1,2,2]],0],['Exactly enough gas',0,[[1,3],[2,2]],1]],
+more:[['Large input runs fast',`const n=100000,g=new Array(n).fill(1),c=new Array(n).fill(1);g[n-1]=2;c[n-2]=2;const s=Date.now();t.eq(startStation(g,c),n-1);t.ok(Date.now()-s<500,'don\\'t drive the full circle from every station');`,`import time
+n = 20000
+g, c = [1] * n, [1] * n
+g[n - 1] = 2
+c[n - 2] = 2
+s = time.time()
+assert start_station(g, c) == n - 1
+assert time.time() - s < 2, "don't drive the full circle from every station"`]],
+hints:['If all the gas together is less than all the cost, no start works. Otherwise one does. Why?','Suppose you start at A and run dry before B. Could any station between A and B have been a better start? You arrived at each of them with gas left or an empty tank.'],
+sol:`function startStation(gas, cost) {
+  let total = 0, tank = 0, start = 0;
+  for (let i = 0; i < gas.length; i++) {
+    const gain = gas[i] - cost[i];
+    total += gain;
+    tank += gain;
+    if (tank < 0) {                          // can't get to i + 1
+      start = i + 1;                         // so no start up to i works
+      tank = 0;
+    }
+  }
+  return total < 0 ? -1 : start;
+}
+`,psol:`def start_station(gas, cost):
+    total = tank = start = 0
+    for i in range(len(gas)):
+        gain = gas[i] - cost[i]
+        total += gain
+        tank += gain
+        if tank < 0:                         # can't get to i + 1
+            start = i + 1                    # so no start up to i works
+            tank = 0
+    return -1 if total < 0 else start
+`,why:'<p>O(n) time, O(1) space. If you start at A and run dry after station i, every station between them fails as well: you reached it with zero or more in the tank, and starting there means zero. So the next candidate is i + 1. And if the total isn\'t negative, the last candidate must work, because everything lost before it is made up for after it.</p>'});
+
+prDsa({id:'merge-k-lists',g:'dsa-h',lv:'h',les:['ll-merge','al-structures'],t:'Merge k sorted lists',js:'mergeKLists(lists)',py:'merge_k_lists(lists)',io:{a:['lists'],r:'list'},
+d:'Merge k sorted linked lists into one, in pairs or with a heap. Solve it in JavaScript or Python and run the tests in your browser.',
+q:`<p><code>lists</code> is an array of linked lists, each sorted in ascending order. Merge them into one sorted list and return its head. A list can be empty, which is <code>null</code> or <code>None</code>.</p>
+<pre>[1→4→5, 1→3→4, 2→6]  ->  1→1→2→3→4→4→5→6
+[]                   ->  empty list</pre>`,
+cases:[['Three lists',1,[[[1,4,5],[1,3,4],[2,6]]],[1,1,2,3,4,4,5,6]],['No lists',1,[[]],[]],['Empty lists',0,[[[]]],[],[[[],[1],[]]],[1]],['One list',0,[[[1,2,3]]],[1,2,3]],['Negative numbers',0,[[[-5,0],[-7,-5,9]]],[-7,-5,-5,0,9]]],
+more:[['Many lists run fast',`const k=30000,l=Array.from({length:k},(_,i)=>new ListNode(i));const s=Date.now();let h=mergeKLists(l),n=0,ok=true;for(;h;h=h.next){if(h.next&&h.next.val<h.val)ok=false;if(++n>k)break;}t.eq(n,k);t.ok(ok,'the result must be sorted');t.ok(Date.now()-s<1000,'merging one list after the other walks over the result again and again');`,`import time
+k = 15000
+l = [ListNode(i) for i in range(k)]
+s = time.time()
+h, n = merge_k_lists(l), 0
+while h and n <= k:
+    assert h.next is None or h.val <= h.next.val, "the result must be sorted"
+    h, n = h.next, n + 1
+assert n == k, n
+assert time.time() - s < 3, "merging one list after the other walks over the result again and again"`]],
+hints:['You know how to merge two sorted lists. In which order should you merge many, so that no node is copied too often?','Merge them in pairs: k lists become k/2, then k/4. Or keep the head of every list in a min-heap and always take the smallest.'],
+sol:`function mergeKLists(lists) {
+  const merge = (a, b) => {
+    const dummy = { next: null };
+    let tail = dummy;
+    while (a && b) {
+      if (a.val <= b.val) { tail.next = a; a = a.next; }
+      else { tail.next = b; b = b.next; }
+      tail = tail.next;
+    }
+    tail.next = a || b;
+    return dummy.next;
+  };
+  while (lists.length > 1) {
+    const half = [];
+    for (let i = 0; i < lists.length; i += 2) half.push(merge(lists[i], lists[i + 1] || null));
+    lists = half;                            // half as many lists
+  }
+  return lists[0] || null;
+}
+`,psol:`def merge_k_lists(lists):
+    def merge(a, b):
+        dummy = tail = ListNode()
+        while a and b:
+            if a.val <= b.val:
+                tail.next, a = a, a.next
+            else:
+                tail.next, b = b, b.next
+            tail = tail.next
+        tail.next = a or b
+        return dummy.next
+
+    while len(lists) > 1:
+        pairs = range(0, len(lists), 2)      # half as many lists each round
+        lists = [merge(lists[i], lists[i + 1] if i + 1 < len(lists) else None) for i in pairs]
+    return lists[0] if lists else None
+`,why:'<p>For N nodes in k lists: each round touches every node once and halves the number of lists, so there are log k rounds and the time is O(N log k). The links are reused, and the extra space is only the array of heads. A heap of k heads has the same time. Python has one in <code>heapq</code>, and in JavaScript you would have to write it, so merging in pairs is less code there.</p>'});
+
+prDsa({id:'median-stream',g:'dsa-h',lv:'h',les:['al-structures'],t:'Median of a stream',js:'MedianFinder()',py:'MedianFinder()',cmp:'class',
+d:'Keep the median while numbers arrive one by one, with two heaps. Write the class in JavaScript or Python and run the tests in your browser.',
+q:`<p>Write a class <code>MedianFinder</code>.</p>
+<ul><li><code>addNum(num)</code> adds a number. In Python it's called <code>add_num</code>.</li><li><code>findMedian()</code> returns the median of all numbers so far: the middle one in sorted order, or the average of the two middle ones. In Python it's called <code>find_median</code>.</li></ul>
+<pre>addNum(1), addNum(2)
+findMedian()  ->  1.5
+addNum(3)
+findMedian()  ->  2</pre>
+<p>Both methods are called often, in any order.</p>`,
+start:[`class MedianFinder {
+  constructor() {
+    // your code
+  }
+  addNum(num) {}
+  findMedian() {}
+}
+`,`class MedianFinder:
+    def __init__(self):
+        # your code
+        pass
+
+    def add_num(self, num):
+        pass
+
+    def find_median(self):
+        pass
+`],
+cases:[['The example',1,[],[['addNum',[1]],['addNum',[2]],['findMedian',[],1.5],['addNum',[3]],['findMedian',[],2]]],
+['Numbers in descending order',0,[],[['addNum',[5]],['findMedian',[],5],['addNum',[4]],['findMedian',[],4.5],['addNum',[3]],['findMedian',[],4],['addNum',[2]],['findMedian',[],3.5]]],
+['Negative numbers and repeats',0,[],[['addNum',[-1]],['addNum',[-1]],['findMedian',[],-1],['addNum',[-3]],['addNum',[7]],['addNum',[7]],['findMedian',[],-1],['addNum',[8]],['findMedian',[],3]]]],
+more:[['Many numbers run fast',`const o=new MedianFinder(),n=50000;const s=Date.now();let x=0,sum=0;for(let i=0;i<n;i++){x=(x*7919+13)%100003;o.addNum(x);sum+=o.findMedian();}t.eq(Math.round(sum/n/1000),50);t.ok(Date.now()-s<2000,'don\\'t sort everything again for each call');`,`import time
+o = MedianFinder()
+s, x, total = time.time(), 0, 0
+for i in range(50000):
+    x = (x * 7919 + 13) % 100003
+    o.add_num(x)
+    total += o.find_median()
+assert round(total / 50000 / 1000) == 50, total
+assert time.time() - s < 4, "don't sort everything again for each call"`]],
+hints:['You only ever need the one or two numbers in the middle. Everything to the left is smaller, everything to the right is larger.','Keep the smaller half in a max-heap and the larger half in a min-heap. Keep their sizes equal, or one apart. The tops are the middle.'],
+sol:`class Heap {
+  constructor(before) { this.a = []; this.before = before; }
+  get size() { return this.a.length; }
+  peek() { return this.a[0]; }
+  push(x) {
+    const a = this.a;
+    let i = a.push(x) - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!this.before(a[i], a[p])) break;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      while (true) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.before(a[c], a[m])) m = c;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+class MedianFinder {
+  constructor() {
+    this.low = new Heap((a, b) => a > b);    // smaller half, largest on top
+    this.high = new Heap((a, b) => a < b);   // larger half, smallest on top
+  }
+  addNum(num) {
+    this.low.push(num);
+    this.high.push(this.low.pop());          // the largest of the low half moves up
+    if (this.high.size > this.low.size) this.low.push(this.high.pop());
+  }
+  findMedian() {
+    if (this.low.size > this.high.size) return this.low.peek();
+    return (this.low.peek() + this.high.peek()) / 2;
+  }
+}
+`,psol:`import heapq
+
+
+class MedianFinder:
+    def __init__(self):
+        self.low = []                        # smaller half, stored negative: a max-heap
+        self.high = []                       # larger half, a min-heap
+
+    def add_num(self, num):
+        heapq.heappush(self.low, -num)
+        heapq.heappush(self.high, -heapq.heappop(self.low))
+        if len(self.high) > len(self.low):
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def find_median(self):
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (-self.low[0] + self.high[0]) / 2
+`,why:'<p>Adding is O(log n) and the median is O(1), with O(n) space. Every number goes through the low heap into the high heap, so the halves stay in order without any comparison of your own. The low half holds the extra number when the count is odd. JavaScript has no heap, so ask whether you may assume one. Python\'s <code>heapq</code> is a min-heap, so the low half stores negative numbers.</p>'});
+
+prDsa({id:'single-number',g:'dsa-h',lv:'e',les:['al-bits'],t:'Single number',js:'singleNumber(nums)',py:'single_number(nums)',
+d:'Every number appears twice except one. Find it in O(n) time and O(1) space with XOR, in JavaScript or Python, with tests in your browser.',
+q:`<p>Every number in <code>nums</code> appears exactly twice, except for one that appears once. Return that one.</p>
+<pre>[2, 2, 1]        ->  1
+[4, 1, 2, 1, 2]  ->  4</pre>
+<p>First solve it any way you like. Then try it with O(1) extra space.</p>`,
+cases:[['[2, 2, 1]',1,[[2,2,1]],1],['[4, 1, 2, 1, 2]',1,[[4,1,2,1,2]],4],['One number',0,[[7]],7],['Negative numbers and zero',0,[[-3,5,5]],-3,[[0,-1,-1]],0]],
+more:[['Large input runs fast',`const a=[];for(let i=1;i<=100000;i++)a.push(i);for(let i=1;i<=100000;i++)if(i!==777)a.push(i);const s=Date.now();t.eq(singleNumber(a),777);t.ok(Date.now()-s<1000,'don\\'t search the whole list for each number');`,`import time
+a = list(range(1, 100001)) + [i for i in range(1, 100001) if i != 777]
+s = time.time()
+assert single_number(a) == 777
+assert time.time() - s < 2, "don't search the whole list for each number"`]],
+hints:['A map of counts works. What does x ^ x give, and what does x ^ 0 give?','XOR doesn\'t care about the order, so all pairs cancel out. What is left at the end?'],
+sol:`function singleNumber(nums) {
+  let x = 0;
+  for (const n of nums) x ^= n;              // pairs cancel out
+  return x;
+}
+`,psol:`def single_number(nums):
+    x = 0
+    for n in nums:
+        x ^= n                               # pairs cancel out
+    return x
+`,why:'<p>O(n) time, O(1) space. XOR has three properties that matter here: <code>a ^ a</code> is 0, <code>a ^ 0</code> is a, and the order doesn\'t matter. So every pair becomes 0 and the single number stays. In JavaScript, XOR works on 32-bit integers, so it\'s correct for numbers up to about 2 billion in size.</p>'});
+
+prDsa({id:'missing-number',g:'dsa-h',lv:'e',les:['al-bits'],t:'Missing number',js:'missingNumber(nums)',py:'missing_number(nums)',
+d:'Find the one number from 0 to n that is missing, with a sum or with XOR. Solve it in JavaScript or Python and run the tests in your browser.',
+q:`<p><code>nums</code> holds <code>n</code> different numbers from the range 0 to n, so exactly one number of that range is missing. Return it.</p>
+<pre>[3, 0, 1]                    ->  2
+[0, 1]                       ->  2
+[9, 6, 4, 2, 3, 5, 7, 0, 1]  ->  8</pre>
+<p>Aim for O(n) time and O(1) extra space.</p>`,
+cases:[['[3, 0, 1]',1,[[3,0,1]],2],['[0, 1]',1,[[0,1]],2],['Nine numbers',0,[[9,6,4,2,3,5,7,0,1]],8],['Zero is missing',0,[[1]],0,[[2,1,3]],0],['The last one is missing',0,[[0]],1]],
+more:[['Large input runs fast',`const a=[];for(let i=200000;i>=0;i--)if(i!==1234)a.push(i);const s=Date.now();t.eq(missingNumber(a),1234);t.ok(Date.now()-s<1000,'don\\'t search the whole list for each number');`,`import time
+a = [i for i in range(200000, -1, -1) if i != 1234]
+s = time.time()
+assert missing_number(a) == 1234
+assert time.time() - s < 2, "don't search the whole list for each number"`]],
+hints:['What would all the numbers from 0 to n add up to?','n(n + 1) / 2 minus the sum of the list. Or XOR all indexes and all values: everything cancels out except the missing one.'],
+sol:`function missingNumber(nums) {
+  const n = nums.length;
+  let missing = n * (n + 1) / 2;             // the sum of 0 to n
+  for (const x of nums) missing -= x;
+  return missing;
+}
+`,psol:`def missing_number(nums):
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)      # the sum of 0 to n, minus what is there
+`,why:'<p>O(n) time, O(1) space. In languages with fixed-size integers the sum can overflow, and that\'s the usual follow-up question. The XOR version avoids it. JavaScript numbers are exact up to 2⁵³, and Python integers have no limit, so the sum is safe in both.</p>'});
+
+prDsa({id:'count-bits',g:'dsa-h',lv:'e',les:['al-bits','dp-1d'],t:'Counting bits',js:'countBits(n)',py:'count_bits(n)',
+d:'Count the 1 bits of every number from 0 to n in O(n), reusing earlier answers. Practice bits and DP in JavaScript or Python with tests.',
+q:`<p>Return an array with <code>n + 1</code> entries, where entry <code>i</code> is the number of 1 bits in the binary form of <code>i</code>.</p>
+<pre>n = 2  ->  [0, 1, 1]            (0, 1, 10)
+n = 5  ->  [0, 1, 1, 2, 1, 2]   (0, 1, 10, 11, 100, 101)</pre>
+<p>Counting each number on its own works. Can you reuse the answers you already have?</p>`,
+cases:[['n = 2',1,[2],[0,1,1]],['n = 5',1,[5],[0,1,1,2,1,2]],['n = 0',0,[0],[0]],['n = 16',0,[16],[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1]]],
+more:[['Large n runs fast',`const s=Date.now();const r=countBits(300000);t.eq(r.length,300001);t.eq(r[262143],18);t.eq(r[262144],1);t.ok(Date.now()-s<1500,'this should take well under a second');`,`import time
+s = time.time()
+r = count_bits(300000)
+assert len(r) == 300001, len(r)
+assert r[262143] == 18 and r[262144] == 1, (r[262143], r[262144])
+assert time.time() - s < 4, "this should take about a second"`]],
+hints:['Write 5 and 2 in binary: 101 and 10. What happens to the bits when you halve a number?','i >> 1 has the same bits as i without the last one. So its answer, plus the last bit, is the answer for i.'],
+sol:`function countBits(n) {
+  const bits = new Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    bits[i] = bits[i >> 1] + (i & 1);        // the answer for half, plus the last bit
+  }
+  return bits;
+}
+`,psol:`def count_bits(n):
+    bits = [0] * (n + 1)
+    for i in range(1, n + 1):
+        bits[i] = bits[i >> 1] + (i & 1)     # the answer for half, plus the last bit
+    return bits
+`,why:'<p>O(n) time, and no space besides the result. This is dynamic programming on bits: <code>i &gt;&gt; 1</code> is smaller than i, so its answer is already known, and <code>i &amp; 1</code> is the bit that was cut off.</p>'});
+
+prDsa({id:'min-window',g:'dsa',lv:'h',les:['al-window'],t:'Minimum window substring',js:'minWindow(s, t)',py:'min_window(s, t)',
+d:'Find the shortest part of a string that contains all letters of another. Sliding window practice in JavaScript or Python with tests.',
+q:`<p>Return the shortest substring of <code>s</code> that contains every letter of <code>t</code>, as often as it appears in <code>t</code>. If there is none, return an empty string.</p>
+<pre>s = "ADOBECODEBANC", t = "ABC"  ->  "BANC"
+s = "a", t = "a"                ->  "a"
+s = "a", t = "aa"               ->  ""    (only one a)</pre>
+<p>Upper and lower case letters are different. The tests have only one shortest answer.</p>`,
+cases:[['"ADOBECODEBANC", "ABC"',1,['ADOBECODEBANC','ABC'],'BANC'],['"a", "a"',1,['a','a'],'a'],['"a", "aa"',1,['a','aa'],''],['Repeated letters',0,['aabbcab','aab'],'aab'],['The whole string',0,['xyz','zyx'],'xyz'],['Case matters',0,['aB','b'],''],['A letter that is missing',0,['hello','hz'],'']],
+more:[['Large input runs fast',`const x='a'.repeat(100000)+'b';const s=Date.now();t.eq(minWindow(x,'ab'),'ab');t.ok(Date.now()-s<1000,'don\\'t start again from every index: move the left end of one window');`,`import time
+x = "a" * 20000 + "b"
+s = time.time()
+assert min_window(x, "ab") == "ab"
+assert time.time() - s < 2, "don't start again from every index: move the left end of one window"`]],
+hints:['Use one window. Move the right end until it contains everything. What should you try then?','Keep the counts you still need, and one number for how many letters are still missing. While nothing is missing, save the window and move the left end.'],
+sol:`function minWindow(s, t) {
+  const need = new Map();
+  for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
+  let missing = t.length, left = 0, best = '', found = Infinity;
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+    if (need.has(ch)) {
+      if (need.get(ch) > 0) missing--;       // this one was needed
+      need.set(ch, need.get(ch) - 1);        // below 0: more than enough
+    }
+    while (missing === 0) {                  // complete: try to make it shorter
+      if (right - left + 1 < found) {
+        found = right - left + 1;
+        best = s.slice(left, right + 1);
+      }
+      const out = s[left++];
+      if (need.has(out)) {
+        need.set(out, need.get(out) + 1);
+        if (need.get(out) > 0) missing++;
+      }
+    }
+  }
+  return best;
+}
+`,psol:`from collections import Counter
+
+
+def min_window(s, t):
+    need, missing = Counter(t), len(t)
+    left, best = 0, (float("inf"), 0, 0)
+    for right, ch in enumerate(s):
+        if need[ch] > 0:
+            missing -= 1                     # this one was needed
+        need[ch] -= 1                        # below 0: more than enough
+        while missing == 0:                  # complete: try to make it shorter
+            if right - left + 1 < best[0]:
+                best = (right - left + 1, left, right + 1)
+            need[s[left]] += 1
+            if need[s[left]] > 0:
+                missing += 1
+            left += 1
+    return s[best[1]:best[2]]
+`,why:'<p>O(n + m) time: each end of the window only moves forward. The space is O(k) for the different letters. The single number <code>missing</code> replaces a comparison of two maps at every step. A count below zero means the window has more of that letter than it needs, so it can lose one without becoming incomplete.</p>'});
+
+prDsa({id:'char-replacement',g:'dsa',lv:'m',les:['al-window'],t:'Longest repeating character replacement',js:'characterReplacement(s, k)',py:'character_replacement(s, k)',
+d:'Find the longest run of one letter you can get by changing at most k letters. Sliding window in JavaScript or Python with tests in your browser.',
+q:`<p><code>s</code> contains uppercase letters. You may change at most <code>k</code> of them to any other letter. Return the length of the longest substring in which all letters are then the same.</p>
+<pre>"ABAB", 2     ->  4   (change both As or both Bs)
+"AABABBA", 1  ->  4   (change one letter in "AABA" or in "BABB")</pre>`,
+cases:[['"ABAB", 2',1,['ABAB',2],4],['"AABABBA", 1',1,['AABABBA',1],4],['No changes allowed',0,['AABBBC',0],3],['One letter',0,['A',0],1,['A',3],1],['All different',0,['ABCDE',1],2],['The best run is in the middle',0,['XAAZAAY',1],5]],
+more:[['Large input runs fast',`const x='A'.repeat(100000);const s=Date.now();t.eq(characterReplacement(x,1),100000);t.ok(Date.now()-s<1000,'don\\'t start again from every index: slide one window');`,`import time
+x = "A" * 20000
+s = time.time()
+assert character_replacement(x, 1) == 20000
+assert time.time() - s < 2, "don't start again from every index: slide one window"`]],
+hints:['In a window, which letter should you keep, and how many others have to change?','A window works if its length minus the count of its most frequent letter is at most k. Grow it on the right. If it doesn\'t work any more, move the left end by one.'],
+sol:`function characterReplacement(s, k) {
+  const count = new Map();
+  let left = 0, top = 0;                     // top: the best count seen in any window
+  for (let right = 0; right < s.length; right++) {
+    const c = (count.get(s[right]) || 0) + 1;
+    count.set(s[right], c);
+    top = Math.max(top, c);
+    if (right - left + 1 - top > k) {        // too many letters to change
+      count.set(s[left], count.get(s[left]) - 1);
+      left++;
+    }
+  }
+  return s.length - left;                    // the window never shrinks
+}
+`,psol:`def character_replacement(s, k):
+    count, left, top = {}, 0, 0              # top: the best count seen in any window
+    for right, ch in enumerate(s):
+        count[ch] = count.get(ch, 0) + 1
+        top = max(top, count[ch])
+        if right - left + 1 - top > k:       # too many letters to change
+            count[s[left]] -= 1
+            left += 1
+    return len(s) - left                     # the window never shrinks
+`,why:'<p>O(n) time, and O(1) space for at most 26 counts. The surprising part is that <code>top</code> is never lowered when a letter leaves. It doesn\'t have to be: a longer window needs a higher count than any before, so an old, higher value can\'t produce a wrong answer. The window grows or moves, but never shrinks, so its final size is the result.</p>'});
+
+prDsa({id:'longest-palindrome',g:'dsa',lv:'m',les:['dp-lis','al-strings'],t:'Longest palindromic substring',js:'longestPalindrome(s)',py:'longest_palindrome(s)',
+d:'Find the longest part of a string that reads the same both ways. Expand around the centre in JavaScript or Python, with tests in your browser.',
+q:`<p>Return the longest substring of <code>s</code> that reads the same forwards and backwards.</p>
+<pre>"cbbd"         ->  "bb"
+"forgeeksskeegfor"  ->  "geeksskeeg"
+"a"            ->  "a"</pre>
+<p>The tests have only one longest answer.</p>`,
+cases:[['"cbbd"',1,['cbbd'],'bb'],['"forgeeksskeegfor"',1,['forgeeksskeegfor'],'geeksskeeg'],['One letter',1,['a'],'a'],['The whole string',0,['racecar'],'racecar',['noon'],'noon'],['At the end',0,['xyzabba'],'abba'],['Empty string',0,[''],'']],
+more:[['Large input runs fast',`const x='a'.repeat(2500)+'bc'+'a'.repeat(2500);const s=Date.now();t.eq(longestPalindrome(x).length,2500);t.ok(Date.now()-s<1000,'don\\'t check every substring from scratch');`,`import time
+x = "a" * 2000 + "bc" + "a" * 2000
+s = time.time()
+assert len(longest_palindrome(x)) == 2000
+assert time.time() - s < 4, "don't check every substring from scratch"`]],
+hints:['A palindrome has a centre. How many centres are there in a string of length n?','There are 2n − 1: every letter, and every gap between two letters. From each one, move outwards while both sides are equal.'],
+sol:`function longestPalindrome(s) {
+  let start = 0, length = 0;
+  const expand = (l, r) => {
+    while (l >= 0 && r < s.length && s[l] === s[r]) { l--; r++; }
+    if (r - l - 1 > length) { start = l + 1; length = r - l - 1; }
+  };
+  for (let i = 0; i < s.length; i++) {
+    expand(i, i);                            // odd length: a letter in the middle
+    expand(i, i + 1);                        // even length: a gap in the middle
+  }
+  return s.slice(start, start + length);
+}
+`,psol:`def longest_palindrome(s):
+    def expand(l, r):
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            l, r = l - 1, r + 1
+        return s[l + 1:r]
+
+    best = ""
+    for i in range(len(s)):
+        for part in (expand(i, i), expand(i, i + 1)):   # odd and even length
+            if len(part) > len(best):
+                best = part
+    return best
+`,why:'<p>O(n²) time in the worst case, when all letters are equal, and O(1) space besides the result. On ordinary text it\'s close to O(n), because most centres stop at once. Forgetting the even centres is the most common bug, so test "bb". There is an O(n) algorithm by Manacher. Know that it exists; nobody expects you to write it.</p>'});
+
+prDsa({id:'rotate-image',g:'dsa',lv:'m',les:['al-inplace'],t:'Rotate an image',js:'rotateImage(matrix)',py:'rotate_image(matrix)',cmp:'inplace',
+d:'Rotate a square matrix by 90 degrees in place: transpose, then reverse each row. Solve it in JavaScript or Python and run the tests.',
+q:`<p><code>matrix</code> has n rows and n columns. Rotate it by 90 degrees clockwise. Change the matrix itself and return nothing.</p>
+<pre>1 2 3        7 4 1
+4 5 6   ->   8 5 2
+7 8 9        9 6 3</pre>
+<p>Try to do it without a second matrix.</p>`,
+cases:[['3 × 3',1,[[[1,2,3],[4,5,6],[7,8,9]]],[[7,4,1],[8,5,2],[9,6,3]]],['2 × 2',1,[[[1,2],[3,4]]],[[3,1],[4,2]]],['1 × 1',0,[[[5]]],[[5]]],['4 × 4',0,[[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]],[[13,9,5,1],[14,10,6,2],[15,11,7,3],[16,12,8,4]]]],
+more:[['Four turns give the original',`const m=[[1,2,3],[4,5,6],[7,8,9]];for(let i=0;i<4;i++)rotateImage(m);t.eq(m,[[1,2,3],[4,5,6],[7,8,9]]);`,`m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for _ in range(4):
+    rotate_image(m)
+assert m == [[1, 2, 3], [4, 5, 6], [7, 8, 9]], m`]],
+hints:['Where does the first row go? It becomes the last column. Can you get there with two simpler steps?','Swap rows and columns (transpose), then reverse each row. When you transpose in place, only go through one half, or you swap everything back.'],
+sol:`function rotateImage(matrix) {
+  const n = matrix.length;
+  for (let r = 0; r < n; r++) {
+    for (let c = r + 1; c < n; c++) {        // only above the diagonal
+      [matrix[r][c], matrix[c][r]] = [matrix[c][r], matrix[r][c]];
+    }
+  }
+  for (const row of matrix) row.reverse();
+}
+`,psol:`def rotate_image(matrix):
+    n = len(matrix)
+    for r in range(n):
+        for c in range(r + 1, n):            # only above the diagonal
+            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]
+    for row in matrix:
+        row.reverse()
+`,why:'<p>O(n²) time, which is every cell once or twice, and O(1) space. The transpose turns rows into columns, and reversing each row gives the clockwise turn. To turn counterclockwise, reverse the order of the rows instead. In Python, <code>matrix[:] = [list(r) for r in zip(*matrix[::-1])]</code> is a one-liner, but it builds a second matrix.</p>'});
+
+prDsa({id:'spiral-order',g:'dsa',lv:'m',les:['al-inplace'],t:'Spiral order',js:'spiralOrder(matrix)',py:'spiral_order(matrix)',
+d:'Read a matrix in spiral order with four borders that move inwards. Practice careful loops in JavaScript or Python, with tests in your browser.',
+q:`<p>Return all values of <code>matrix</code> in spiral order: along the top row, down the right side, back along the bottom, up the left side, and so on towards the middle.</p>
+<pre>1 2 3
+4 5 6   ->  [1, 2, 3, 6, 9, 8, 7, 4, 5]
+7 8 9</pre>
+<p>The matrix doesn't have to be square.</p>`,
+cases:[['3 × 3',1,[[[1,2,3],[4,5,6],[7,8,9]]],[1,2,3,6,9,8,7,4,5]],['3 rows, 4 columns',1,[[[1,2,3,4],[5,6,7,8],[9,10,11,12]]],[1,2,3,4,8,12,11,10,9,5,6,7]],['One row',0,[[[1,2,3]]],[1,2,3]],['One column',0,[[[1],[2],[3]]],[1,2,3]],['4 rows, 2 columns',0,[[[1,2],[3,4],[5,6],[7,8]]],[1,2,4,6,8,7,5,3]],['1 × 1',0,[[[9]]],[9]]],
+hints:['Keep four borders: top, bottom, left and right. After each side, move its border inwards.','After the top row and the right side, check that there is still a row and a column left. Otherwise a single row is read twice.'],
+sol:`function spiralOrder(matrix) {
+  const out = [];
+  let top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;
+  while (top <= bottom && left <= right) {
+    for (let c = left; c <= right; c++) out.push(matrix[top][c]);
+    top++;
+    for (let r = top; r <= bottom; r++) out.push(matrix[r][right]);
+    right--;
+    if (top <= bottom) {                     // is there still a row?
+      for (let c = right; c >= left; c--) out.push(matrix[bottom][c]);
+      bottom--;
+    }
+    if (left <= right) {                     // is there still a column?
+      for (let r = bottom; r >= top; r--) out.push(matrix[r][left]);
+      left++;
+    }
+  }
+  return out;
+}
+`,psol:`def spiral_order(matrix):
+    out = []
+    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1
+    while top <= bottom and left <= right:
+        out += matrix[top][left:right + 1]
+        top += 1
+        out += [matrix[r][right] for r in range(top, bottom + 1)]
+        right -= 1
+        if top <= bottom:                    # is there still a row?
+            out += [matrix[bottom][c] for c in range(right, left - 1, -1)]
+            bottom -= 1
+        if left <= right:                    # is there still a column?
+            out += [matrix[r][left] for r in range(bottom, top - 1, -1)]
+            left += 1
+    return out
+`,why:'<p>O(rows · columns) time, and O(1) space besides the result. There is no trick here. The question checks whether you can keep the borders straight, so test it with one row, one column and a matrix that isn\'t square before you say you\'re done.</p>'});
+
+prDsa({id:'insert-interval',g:'dsa-s',lv:'m',les:['al-sorting'],t:'Insert an interval',js:'insertInterval(intervals, added)',py:'insert_interval(intervals, added)',
+d:'Insert a new interval into a sorted list and merge what overlaps, in O(n). Solve it in JavaScript or Python with tests in your browser.',
+q:`<p><code>intervals</code> is sorted by start and nothing in it overlaps. Add the interval <code>added</code>, and merge where needed, so that the result is sorted again without overlaps. Intervals that touch, like <code>[1, 2]</code> and <code>[2, 3]</code>, are merged.</p>
+<pre>[[1,3],[6,9]], [2,5]                        ->  [[1,5],[6,9]]
+[[1,2],[3,5],[6,7],[8,10],[12,16]], [4,8]  ->  [[1,2],[3,10],[12,16]]</pre>`,
+cases:[['Overlaps the first one',1,[[[1,3],[6,9]],[2,5]],[[1,5],[6,9]]],['Overlaps several',1,[[[1,2],[3,5],[6,7],[8,10],[12,16]],[4,8]],[[1,2],[3,10],[12,16]]],['Empty list',0,[[],[5,7]],[[5,7]]],['Before and after everything',0,[[[3,4]],[1,2]],[[1,2],[3,4]],[[[1,2]],[3,4]],[[1,2],[3,4]]],['Already covered',0,[[[1,9]],[3,4]],[[1,9]]],['In a gap',0,[[[1,2],[8,9]],[4,5]],[[1,2],[4,5],[8,9]]],['Touching on both sides',0,[[[1,2],[5,6]],[2,5]],[[1,6]]]],
+hints:['The list is already sorted, so you don\'t have to sort. Into which three parts does the new interval divide it?','First copy every interval that ends before the new one starts. Then merge those that overlap into the new one. Then copy the rest.'],
+sol:`function insertInterval(intervals, added) {
+  const out = [];
+  let [start, end] = added, i = 0;
+  while (i < intervals.length && intervals[i][1] < start) out.push(intervals[i++]);
+  while (i < intervals.length && intervals[i][0] <= end) {
+    start = Math.min(start, intervals[i][0]);
+    end = Math.max(end, intervals[i][1]);
+    i++;
+  }
+  out.push([start, end]);
+  while (i < intervals.length) out.push(intervals[i++]);
+  return out;
+}
+`,psol:`def insert_interval(intervals, added):
+    out, i, n = [], 0, len(intervals)
+    start, end = added
+    while i < n and intervals[i][1] < start:         # completely before
+        out.append(intervals[i])
+        i += 1
+    while i < n and intervals[i][0] <= end:          # overlaps: merge into the new one
+        start, end = min(start, intervals[i][0]), max(end, intervals[i][1])
+        i += 1
+    out.append([start, end])
+    return out + intervals[i:]                       # completely after
+`,why:'<p>O(n) time and O(n) space for the result. Two intervals overlap when each one starts before the other ends. The first loop rules out everything on the left, so the second one only has to check one side. Ask whether touching intervals count as overlapping: it decides between <code>&lt;</code> and <code>&lt;=</code>.</p>'});
+
+prDsa({id:'meeting-rooms',g:'dsa-s',lv:'m',les:['al-sorting','al-structures'],t:'Meeting rooms',js:'minRooms(meetings)',py:'min_rooms(meetings)',
+d:'How many rooms do these meetings need? Solve it with sorted times or a heap in JavaScript or Python, and run the tests in your browser.',
+q:`<p>Each meeting is <code>[start, end]</code>. Return the smallest number of rooms in which all of them can take place. A room is free again at the moment a meeting ends, so <code>[1, 5]</code> and <code>[5, 8]</code> can share one.</p>
+<pre>[[0,30],[5,10],[15,20]]  ->  2
+[[7,10],[2,4]]           ->  1</pre>`,
+cases:[['[[0,30],[5,10],[15,20]]',1,[[[0,30],[5,10],[15,20]]],2],['[[7,10],[2,4]]',1,[[[7,10],[2,4]]],1],['No meetings',0,[[]],0],['Back to back',0,[[[1,5],[5,8],[8,9]]],1],['All at the same time',0,[[[1,4],[1,4],[1,4]]],3],['A long one and short ones',0,[[[1,10],[2,3],[3,4],[4,5]]],2]],
+more:[['Large input runs fast',`const a=Array.from({length:60000},(_,i)=>[i,i+3]);const s=Date.now();t.eq(minRooms(a),3);t.ok(Date.now()-s<1000,'don\\'t compare every meeting with every other one');`,`import time
+a = [[i, i + 3] for i in range(15000)]
+s = time.time()
+assert min_rooms(a) == 3
+assert time.time() - s < 2, "don't compare every meeting with every other one"`]],
+hints:['The answer is the largest number of meetings that run at the same time. When does that number change?','Sort all starts and all ends separately. Go through the starts: if the earliest end is not later than this start, one room became free.'],
+sol:`function minRooms(meetings) {
+  const starts = meetings.map(m => m[0]).sort((a, b) => a - b);
+  const ends = meetings.map(m => m[1]).sort((a, b) => a - b);
+  let rooms = 0, e = 0;
+  for (const start of starts) {
+    if (ends[e] <= start) e++;               // a room is free again
+    else rooms++;                            // all rooms are busy
+  }
+  return rooms;
+}
+`,psol:`def min_rooms(meetings):
+    starts = sorted(m[0] for m in meetings)
+    ends = sorted(m[1] for m in meetings)
+    rooms = e = 0
+    for start in starts:
+        if ends[e] <= start:
+            e += 1                           # a room is free again
+        else:
+            rooms += 1                       # all rooms are busy
+    return rooms
+`,why:'<p>O(n log n) for sorting and O(n) space. It may look wrong to separate the starts from their ends, but it doesn\'t matter <b>which</b> meeting ends, only that one does. If you also need to say which meeting gets which room, use the version with a heap.</p>'});
+
+prDsa({id:'min-stack',g:'dsa-l',lv:'m',les:['sk-stack'],t:'Min stack',js:'MinStack()',py:'MinStack()',cmp:'class',
+d:'Design a stack that returns its smallest value in O(1). Write the class in JavaScript or Python and run the tests in your browser.',
+q:`<p>Write a class <code>MinStack</code> in which every method takes O(1) time.</p>
+<ul><li><code>push(value)</code> puts a value on top.</li><li><code>pop()</code> removes the top value.</li><li><code>top()</code> returns the top value.</li><li><code>getMin()</code> returns the smallest value in the stack. In Python it's called <code>get_min</code>.</li></ul>
+<pre>push(-2), push(0), push(-3)
+getMin()  ->  -3
+pop()
+top()     ->  0
+getMin()  ->  -2</pre>
+<p><code>pop</code>, <code>top</code> and <code>getMin</code> are never called on an empty stack.</p>`,
+start:[`class MinStack {
+  constructor() {
+    // your code
+  }
+  push(value) {}
+  pop() {}
+  top() {}
+  getMin() {}
+}
+`,`class MinStack:
+    def __init__(self):
+        # your code
+        pass
+
+    def push(self, value):
+        pass
+
+    def pop(self):
+        pass
+
+    def top(self):
+        pass
+
+    def get_min(self):
+        pass
+`],
+cases:[['The example',1,[],[['push',[-2]],['push',[0]],['push',[-3]],['getMin',[],-3],['pop',[]],['top',[],0],['getMin',[],-2]]],
+['The smallest value twice',0,[],[['push',[1]],['push',[1]],['push',[5]],['pop',[]],['pop',[]],['getMin',[],1],['top',[],1]]],
+['Descending, then back',0,[],[['push',[3]],['push',[2]],['push',[1]],['getMin',[],1],['pop',[]],['getMin',[],2],['pop',[]],['getMin',[],3]]],
+['Empty and filled again',0,[],[['push',[0]],['pop',[]],['push',[9]],['getMin',[],9],['top',[],9]]]],
+more:[['Many calls run fast',`const o=new MinStack(),n=100000;const s=Date.now();let sum=0;for(let i=0;i<n;i++){o.push(i);sum+=o.getMin();}t.eq(sum,0);t.ok(Date.now()-s<1000,'getMin must not look through the whole stack');`,`import time
+o = MinStack()
+s, total = time.time(), 0
+for i in range(50000):
+    o.push(i)
+    total += o.get_min()
+assert total == 0
+assert time.time() - s < 3, "get_min must not look through the whole stack"`]],
+hints:['One variable for the minimum isn\'t enough. What happens when that value is popped?','Store the minimum together with every value: the smallest one of everything from the bottom up to here.'],
+sol:`class MinStack {
+  constructor() {
+    this.items = [];                         // pairs: [value, smallest up to here]
+  }
+  push(value) {
+    const min = this.items.length ? Math.min(value, this.getMin()) : value;
+    this.items.push([value, min]);
+  }
+  pop() {
+    this.items.pop();
+  }
+  top() {
+    return this.items[this.items.length - 1][0];
+  }
+  getMin() {
+    return this.items[this.items.length - 1][1];
+  }
+}
+`,psol:`class MinStack:
+    def __init__(self):
+        self.items = []                      # pairs: (value, smallest up to here)
+
+    def push(self, value):
+        low = min(value, self.items[-1][1]) if self.items else value
+        self.items.append((value, low))
+
+    def pop(self):
+        self.items.pop()
+
+    def top(self):
+        return self.items[-1][0]
+
+    def get_min(self):
+        return self.items[-1][1]
+`,why:'<p>Every method is O(1), with O(n) space. It works because of how a stack behaves: when a value is on top, everything below it is unchanged since the day it was pushed, so the minimum stored with it is still right.</p>'});
+
+prDsa({id:'edit-distance',g:'dsa-d',lv:'m',les:['dp-grid'],t:'Edit distance',js:'editDistance(a, b)',py:'edit_distance(a, b)',
+d:'Count the fewest inserts, deletes and replacements that turn one word into another. The DP table in JavaScript or Python, with tests.',
+q:`<p>Return the smallest number of steps that turn <code>a</code> into <code>b</code>. One step inserts a letter, deletes a letter or replaces a letter.</p>
+<pre>"horse", "ros"            ->  3   (replace h by r, delete r, delete e)
+"intention", "execution"  ->  5</pre>`,
+cases:[['"horse", "ros"',1,['horse','ros'],3],['"intention", "execution"',1,['intention','execution'],5],['One is empty',0,['','abc'],3,['abc',''],3,['',''],0],['Equal words',0,['same','same'],0],['One letter off',0,['cat','cut'],1,['cat','cats'],1,['cat','at'],1],['Nothing in common',0,['abc','xyz'],3]],
+more:[['Longer words run fast',`const x='abcde'.repeat(100),y='edcba'.repeat(100);const s=Date.now();t.eq(editDistance(x,y),400);t.ok(Date.now()-s<1000,'you seem to solve the same pair of prefixes again and again');`,`import time
+x, y = "abcde" * 80, "edcba" * 80
+s = time.time()
+assert edit_distance(x, y) == 320
+assert time.time() - s < 4, "you seem to solve the same pair of prefixes again and again"`]],
+hints:['Look at the last letters. If they are equal, they cost nothing. If not, which three choices do you have?','Let dp[i][j] be the answer for the first i letters of a and the first j of b. It comes from the cell above, the one to the left and the one diagonally above.'],
+sol:`function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;     // delete everything
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;     // insert everything
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1];
+      else dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }                                        // delete, insert, replace
+  }
+  return dp[a.length][b.length];
+}
+`,psol:`def edit_distance(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        dp[i][0] = i                         # delete everything
+    for j in range(len(b) + 1):
+        dp[0][j] = j                         # insert everything
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:                            # delete, insert, replace
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+`,why:'<p>O(m · n) time and space, one cell for each pair of prefixes. The first row and column aren\'t zero: turning an empty word into j letters takes j inserts. Spell checkers and <code>git diff</code> solve close relatives of this problem. With the full table you can also walk back from the corner to list the steps.</p>'});
+
 const PR_ALT={
+'lru-cache':{py:'LRUCache()',g:'dsa-l',les:['ll-merge','nd-machine','js-objects'],cmp:'class',start:`class LRUCache:
+    def __init__(self, capacity):
+        # your code
+        pass
+
+    def get(self, key):
+        pass
+
+    def put(self, key, value):
+        pass
+`,
+cases:[['The example',1,[2],[['put',[1,'a']],['put',[2,'b']],['get',[1],'a'],['put',[3,'c']],['get',[2],-1],['get',[3],'c']]],
+['Updating a key makes it recent',0,[2],[['put',['a',1]],['put',['b',2]],['put',['a',10]],['put',['c',3]],['get',['b'],-1],['get',['a'],10]]],
+['Capacity 1',0,[1],[['put',[1,1]],['put',[2,2]],['get',[1],-1],['get',[2],2]]],
+['Stores 0 as a value',0,[2],[['put',['z',0]],['get',['z'],0]]]],
+more:[['Many operations run fast','',`import time
+c = LRUCache(20000)
+for i in range(20000):
+    c.put(i, i)
+s = time.time()
+for r in range(3):
+    for i in range(19999, -1, -1) if r % 2 else range(20000):
+        assert c.get(i) == i, i
+for i in range(20000, 40000):
+    c.put(i, i)
+assert c.get(0) == -1 and c.get(39999) == 39999
+assert time.time() - s < 1.5, "get and put must not search through a list"`]],
+sol:`from collections import OrderedDict
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.items = OrderedDict()           # oldest first
+
+    def get(self, key):
+        if key not in self.items:
+            return -1
+        self.items.move_to_end(key)          # now the most recent
+        return self.items[key]
+
+    def put(self, key, value):
+        self.items[key] = value
+        self.items.move_to_end(key)
+        if len(self.items) > self.capacity:
+            self.items.popitem(last=False)   # remove the oldest
+`},
 'two-sum':{py:'two_sum(nums, target)',les:['al-hash','ir-patterns'],cases:[['[2, 7, 11, 15], 9',1,[[2,7,11,15],9],[0,1]],['[3, 2, 4], 6',1,[[3,2,4],6],[1,2]],['Same value twice',0,[[3,3],6],[0,1]],['Negative numbers',0,[[-3,4,3,90],0],[0,2]]],
 more:[['Large input runs fast','',`import time
 n = 200000
@@ -3642,7 +4860,7 @@ sol:`function mergeSorted(a, b) {
 }
 `}};
 for(const id in PR_ALT){const a=PR_ALT[id],p=PROBS.find(x=>x.id===id),L=a.js?'js':'py',sig=a.js||a.py,fn=sig.split('(')[0];
-  const t=prCases(fn,fn,a.cases,a.cmp,a.more)[L==='js'?0:1],st=prStub(sig,sig)[L==='js'?0:1];
+  const t=prCases(fn,fn,a.cases,a.cmp,a.more)[L==='js'?0:1],st=a.start||prStub(sig,sig)[L==='js'?0:1];
   if(a.g)p.g=a.g;p.les=a.les.concat(p.les.filter(l=>/^py-/.test(l)));p.alt={lang:L,fn,start:st,tests:t,sol:a.sol};}
 PROBS.forEach(p=>{if(p.alt)p.al=p.alt.lang;});
 // Problems are listed group by group, and Previous and Next follow the same order.
