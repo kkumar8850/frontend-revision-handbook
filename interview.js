@@ -8,7 +8,7 @@ const IV_MIX={j:{j:.8,m:.2,s:0},m:{j:.2,m:.6,s:.2},s:{j:0,m:.5,s:.5},l:{l:.6,s:.
 const IV_PER=3;   // minutes for one question, on average
 const IV_PHONE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
 
-let ivAc=null;const ivAudio=()=>{ivAc=ivAc||new (window.AudioContext||window.webkitAudioContext)();if(ivAc.state==='suspended'&&ivAc.resume)ivAc.resume();return ivAc;};
+let ivAc=null;const ivAudio=()=>{ivAc=ivAc||new (window.AudioContext||window.webkitAudioContext)();if(ivAc.state!=='running'&&ivAc.resume)ivAc.resume();return ivAc;};
 // Recordings of the interviewer (voice/<hash>.mp3, made by tools/voice_build.py). They're fetched one question ahead.
 const IV_CLIPS={};const ivGet=s=>{const k=ivClip(s);return IV_CLIPS[k]||(IV_CLIPS[k]=fetch((window.IV_VOICE_BASE||(PATHMODE?BASE:'')+'voice/')+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>ivAudio().decodeAudioData(b,ok,no))).catch(()=>{setTimeout(()=>delete IV_CLIPS[k],5000);return null;}));};
 const ivPlay=(b,me)=>new Promise(res=>{try{const c=ivAudio(),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);IV_IO.src=n;let off=false;const end=ok=>{if(off)return;off=true;clearTimeout(t);res(ok);};const t=setTimeout(()=>end(c.state==='running'),b.duration*1000+900);n.onended=()=>end(true);n.start();if(IV_IO.turn!==me)n.stop();}catch(e){res(false);}});
