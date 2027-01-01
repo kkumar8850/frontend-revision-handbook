@@ -13,7 +13,8 @@
     "DAILY_TOTAL": "2000",      // answers for everybody a day: the ceiling for your costs
     "GOOGLE_CLIENT_ID": "546135692491-939ovi0906dkbq6qc29laulk2rl46mfr.apps.googleusercontent.com", // for the English interview, see README.md. Not a secret. Keep it the same as GOOGLE_ID in ai_config.js
     "ENGLISH_FREE": "1",        // free English sessions for each person
-    "ENGLISH_DAILY": "200"      // English reviews for everybody a day
+    "ENGLISH_DAILY": "200",     // free English reviews for everybody a day. Paid sessions don't count
+    "PACKS": "[{\"id\":\"p5\",\"n\":5,\"rs\":99}]"   // what can be bought: sessions and rupees. Keep it the same as PACKS in ai_config.js
   },
   // 30 answers a minute for one address, so a script can't use up the day at once
   "ratelimits": [{ "name": "PER_MINUTE", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],

@@ -30,7 +30,29 @@ Each person gets one free session, so people sign in with Google. Until this is 
 3. Put the client ID, ending in `.apps.googleusercontent.com`, into `GOOGLE_ID` in `ai_config.js` **and** `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. It isn't a secret. The client secret isn't needed: don't put it anywhere.
 4. Publish both, then do an interview with your own account.
 
-`ENGLISH_FREE` is the number of free sessions for each person, and `ENGLISH_DAILY` the number of reviews for everybody a day. A session counts only when its review is ready. The record of each person already has a field for paid sessions, but nothing fills it yet.
+`ENGLISH_FREE` is the number of free sessions for each person, and `ENGLISH_DAILY` the number of free reviews for everybody a day. Paid sessions don't count there. A session counts only when its review is ready.
+
+## Payments
+
+Payments are off until the keys below are set. The page then says that they open soon. `PACKS` in `wrangler.jsonc` decides what is charged, and `PACKS` in `ai_config.js` is what the page shows. A test checks that they're the same.
+
+**Try it first, without real money.**
+
+1. Make a [Razorpay](https://dashboard.razorpay.com/) account. In **Test mode**, open Account & Settings, API keys, and generate a key.
+2. In Cloudflare, open the Worker `interview-revision-api`, Settings, Variables and Secrets. Add these, each with the type **Secret**:
+   - `RAZORPAY_KEY_ID`, starting with `rzp_test_`
+   - `RAZORPAY_KEY_SECRET`
+   - `PAY_TESTERS`, your own Google email address. With test keys nobody else can buy, because a test payment costs nothing.
+3. Sign in on the site with that address, open English sessions and pay with one of Razorpay's test cards or `success@razorpay` as the UPI ID.
+
+**Go live.**
+
+1. Finish Razorpay's KYC. It asks for links to the contact, pricing, terms, privacy and refund pages. They're all in the footer.
+2. In Razorpay, under Payment Capture, choose automatic capture. Under Webhooks, add `https://interview-revision-api.kkumar8850.workers.dev/razorpay` with the events `order.paid` and `refund.processed`, and a long random secret.
+3. In Cloudflare, replace the two keys with the live ones, and add the webhook's secret as `RAZORPAY_WEBHOOK_SECRET`.
+4. Buy one pack yourself, check that the sessions arrive, and refund it in the Razorpay dashboard. The sessions disappear again.
+
+To give money back, refund the full payment in the Razorpay dashboard. A part refund leaves the sessions as they are. To stop selling, delete `RAZORPAY_KEY_SECRET`.
 
 ## Limits
 
@@ -38,8 +60,10 @@ All in `wrangler.jsonc`: 30 answers a minute and 60 a day for one visitor, 2,000
 
 ## What is stored
 
-Nothing about the answers. For the English interview: a scrambled Google account number, the number of used sessions, logins for 30 days, and the finished review for one day. The daily counter keeps a number for each visitor under a hash that changes every day, and deletes it after two days.
+One record for each person who signed in, under a scrambled Google account number: name, email, profile, logins for 30 days, used and bought sessions, payments, and the last 200 interviews with answers and feedback. People can download and delete it on their profile page. After that only the scrambled number, the sessions and the payments are left.
+
+Without a sign-in nothing is stored. The daily counter keeps a number for each visitor under a hash that changes every day, and deletes it after two days.
 
 ## Tests
 
-`node --test tests/api.test.js tests/english.test.js` runs the Worker with a fake Claude. It checks the limits, the errors and that the key never leaves the server. It doesn't check how well Claude marks: do that with `node --env-file=.env tools/ai_check.js`, which sends the answers in `tests/answers.js` and `tests/reversed.js` to the real API and costs a few cents. Keep `.env` out of git.
+`node --test tests/api.test.js tests/english.test.js tests/account.test.js` runs the Worker with a fake Claude, Google and Razorpay. It checks the limits, the errors and that the key never leaves the server. It doesn't check how well Claude marks: do that with `node --env-file=.env tools/ai_check.js`, which sends the answers in `tests/answers.js` and `tests/reversed.js` to the real API and costs a few cents. Keep `.env` out of git.
