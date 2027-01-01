@@ -253,7 +253,8 @@ for (const f of fs.readdirSync(D + 'icons')) fs.copyFileSync(D + 'icons/' + f, O
 if (fs.existsSync(D + 'voice')) {
   fs.mkdirSync(OUT + 'voice', { recursive: true });
   const F = new Function(['interview-score.js', 'interview-bank.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ivAsk, ivSpeak, ivClip, IV_LINES };')();
-  const need = new Set(Object.values(F.IV_LINES).flat().concat(M.flatMap(m => m.secs.flatMap(s => s.iq.map(q => F.ivAsk({ m, s, q }).say)))).map(t => F.ivClip(F.ivSpeak(t)) + '.mp3'));
+  const EN_Q = new Function(fs.readFileSync(D + 'english_bank.js', 'utf8') + '\nreturn EN_Q;')();   // the English interview
+  const need = new Set(Object.values(F.IV_LINES).flat().concat(M.flatMap(m => m.secs.flatMap(s => s.iq.map(q => F.ivAsk({ m, s, q }).say))), EN_Q.map(q => q.q)).map(t => F.ivClip(F.ivSpeak(t)) + '.mp3'));
   let miss = 0; for (const f of need) if (fs.existsSync(D + 'voice/' + f)) fs.copyFileSync(D + 'voice/' + f, OUT + 'voice/' + f); else miss++;
   console.log('voice:', need.size - miss, 'recordings' + (miss ? ', ' + miss + ' missing (see tools/voice_build.py)' : ''));
 }

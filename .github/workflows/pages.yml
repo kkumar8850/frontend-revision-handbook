@@ -35,7 +35,7 @@ jobs:
         run: |
           bash build.sh
           node gh_build.js
-          node --test tests/preparation.test.js
+          node --test tests/preparation.test.js tests/english.test.js
           BASE="${{ steps.pages.outputs.base_url }}"
           find _site -name '*.html' -exec sed -i "s#__SITE_URL__#${BASE}/#g" {} +
           printf 'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' "$BASE" > _site/robots.txt
