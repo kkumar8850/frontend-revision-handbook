@@ -220,6 +220,7 @@ const DESC={
 "questions-stacks-queues":"{n} stack and queue interview questions with answers: brackets, min stack, RPN, monotonic stacks, largest rectangle, BFS and deques.",
 'al-approach':"A step-by-step plan for a 45-minute DSA round: questions to ask, brute force first, input size and complexity, and what to do when you're stuck.",
 'al-complexity':"Work out the time and space complexity of real code: loops, nested loops that are still O(n), amortized cost, recursion and the call stack.",
+'al-backtrack':"Backtracking with one template: subsets, permutations, combination sum and word search, plus duplicates, pruning and complexity. With a visual.",
 'al-recursion':"Recursion for interviews: base case, the call stack step by step, memoization, climbing stairs and how to avoid a stack overflow. With a visual.",
 'al-structures':"Array, hash map, stack, queue, heap or tree? Compare their costs, choose by the operation you need, and see what JavaScript and Python offer.",
 'al-hash':"Use hash maps and sets in coding interviews: two sum in one pass, counting, grouping anagrams and the longest consecutive run in O(n).",

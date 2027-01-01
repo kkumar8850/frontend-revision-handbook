@@ -6,7 +6,7 @@
 // on the sample data (db) and on a hidden second data set (db2).
 const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
-const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees and graphs','Traversals, BSTs, islands, shortest paths and topological sort.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
+const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees and graphs','Traversals, BSTs, islands, shortest paths and topological sort.'],['dsa-b','DSA: backtracking','Every subset, permutation, combination and path, with one template.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[
 // ---------- Frontend classics (JavaScript) ----------
 {id:'debounce',lang:'js',g:'fe',lv:'m',les:['js-impl','js-asyncpat'],t:'Debounce',fn:'debounce',
@@ -1562,10 +1562,12 @@ const prCases=(fn,py,cases,cmp,more,io)=>{
   const js=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${JSON.stringify(x)})`:JSON.stringify(x)).join(','),E=JSON.stringify(e);
     if(io)return `{${PR_NODE_JS}t.eq(${R?back[R]+'(':''}${fn}(${A})${R?')':''},${E});}`;
     return cmp==='inplace'?`{const a=${JSON.stringify(a[0])};${fn}(a${a.slice(1).map(x=>','+JSON.stringify(x)).join('')});t.eq(a,${E});}`
+      :cmp==='set'?`{const n=g=>g.map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`
       :cmp==='groups'?`{const n=g=>g.map(x=>[...x].sort()).map(x=>JSON.stringify(x)).sort();t.eq(n(${fn}(${A})),n(${E}));}`:`t.eq(${fn}(${A}),${E});`;};
   const p=(a,e)=>{const A=a.map((x,i)=>K[i]?`${mk[K[i]]}(${prPy(x)})`:prPy(x)).join(', '),E=prPy(e);
     if(io)return `${PR_NODE_PY}r = ${R?back[R]+'(':''}${py}(${A})${R?')':''}\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;
     return cmp==='inplace'?`a = ${prPy(a[0])}\n${py}(${['a'].concat(a.slice(1).map(prPy)).join(', ')})\nassert a == ${E}, f"Expected ${E.replace(/[{}"]/g,m=>m==='"'?"'":m+m)}, got {a}"`
+      :cmp==='set'?`r = ${py}(${A})\nassert sorted(r) == sorted(${E}), r`
       :cmp==='groups'?`r = ${py}(${A})\nassert sorted(sorted(g) for g in r) == sorted(sorted(g) for g in ${E}), r`:`r = ${py}(${A})\nassert r == ${E}, "Expected " + repr(${E}) + ", got " + repr(r)`;};
   return ['js','py'].map((l,i)=>cases.map(([n,ex,...io])=>{const pairs=[];for(let k=0;k<io.length;k+=2)pairs.push([io[k],io[k+1]]);const t={n,c:pairs.map(([a,e])=>(i?p:js)(a,e)).join('\n')};if(ex)t.ex=1;return t;})
     .concat((more||[]).filter(m=>m[1+i]).map(m=>({n:m[0],c:(io?(i?PR_NODE_PY:'{'+PR_NODE_JS):'')+m[1+i]+(io&&!i?'}':'')}))));
@@ -3498,6 +3500,232 @@ def max_sliding_window(nums, k):
             out.append(nums[dq[0]])
     return out
 `,why:'<p>O(n) time and O(k) space for the deque. A value with a larger value after it in the window can never be the maximum, so it can be dropped. Each index enters the deque once and leaves once. JavaScript has no deque, so the solution moves a head index instead of calling <code>shift()</code>, which is O(n). A max heap with lazy removal is O(n log n), and checking every window is O(n·k).</p>'});
+
+// ---------- Backtracking ----------
+prDsa({id:'subsets',g:'dsa-b',lv:'m',les:['al-backtrack'],t:'Subsets',js:'subsets(nums)',py:'subsets(nums)',cmp:'groups',
+d:'Return every subset of a list of different numbers. Learn the backtracking template and run your JavaScript or Python solution in the browser.',
+q:`<p>All numbers in <code>nums</code> are different. Return every possible subset, including the empty one and the full list. The order of the subsets, and of the numbers inside them, doesn't matter.</p>
+<pre>[1, 2, 3]  ->  [], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]
+[0]        ->  [], [0]</pre>
+<p><code>nums</code> has at most 16 items.</p>`,
+cases:[['[1, 2, 3]',1,[[1,2,3]],[[],[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]]],['[0]',1,[[0]],[[],[0]]],['Empty list',0,[[]],[[]]],['Negative numbers',0,[[-1,5]],[[],[-1],[5],[-1,5]]],['Unsorted input',0,[[9,0,3]],[[],[9],[0],[3],[9,0],[9,3],[0,3],[9,0,3]]]],
+more:[['16 numbers run fast',`const a=Array.from({length:16},(_,i)=>i);const s=Date.now();const r=subsets(a);t.eq(r.length,65536);t.eq(new Set(r.map(x=>x.join())).size,65536);t.ok(Date.now()-s<2000,'this should take well under a second');`,`import time
+s = time.time()
+r = subsets(list(range(16)))
+assert len(r) == 65536, len(r)
+assert len(set(map(tuple, r))) == 65536, "some subsets appear twice"
+assert time.time() - s < 5, "this should take about a second"`]],
+hints:['Each number is either in a subset or not. How many subsets does that make for 3 numbers?','Keep one path. Save a copy of it, then for every later number: add it, recurse from the number after it, and take it off again.'],
+sol:`function subsets(nums) {
+  const out = [], path = [];
+  const go = start => {
+    out.push([...path]);                 // every path is a subset
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);                // choose
+      go(i + 1);                         // explore the numbers after it
+      path.pop();                        // undo
+    }
+  };
+  go(0);
+  return out;
+}
+`,psol:`def subsets(nums):
+    out, path = [], []
+
+    def go(start):
+        out.append(path[:])              # every path is a subset
+        for i in range(start, len(nums)):
+            path.append(nums[i])         # choose
+            go(i + 1)                    # explore the numbers after it
+            path.pop()                   # undo
+
+    go(0)
+    return out
+`,why:'<p>There are 2ⁿ subsets and copying one costs up to n, so it\'s O(n · 2ⁿ), and no solution can beat the size of the output. Passing <code>i + 1</code> keeps every subset in the order of the input, so none appears twice. If <code>nums</code> could contain equal numbers, sort it and skip a number that equals the one before it at the same level.</p>'});
+
+prDsa({id:'permutations',g:'dsa-b',lv:'m',les:['al-backtrack'],t:'Permutations',js:'permute(nums)',py:'permute(nums)',cmp:'set',
+d:'Return every order of a list of different numbers with backtracking. Write it in JavaScript or Python and run the tests in your browser.',
+q:`<p>All numbers in <code>nums</code> are different. Return every possible order of them. The order of the permutations doesn't matter.</p>
+<pre>[1, 2, 3]  ->  [1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]
+[0, 1]     ->  [0,1], [1,0]
+[1]        ->  [1]</pre>
+<p><code>nums</code> has between 1 and 8 items.</p>`,
+cases:[['[1, 2, 3]',1,[[1,2,3]],[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]],['[0, 1]',1,[[0,1]],[[0,1],[1,0]]],['[1]',1,[[1]],[[1]]],['Negative numbers',0,[[-1,2]],[[-1,2],[2,-1]]]],
+more:[['8 numbers run fast',`const s=Date.now();const r=permute([1,2,3,4,5,6,7,8]);t.eq(r.length,40320);t.eq(new Set(r.map(x=>x.join())).size,40320);t.ok(r.every(x=>x.length===8&&new Set(x).size===8),'every result needs all 8 numbers');t.ok(Date.now()-s<2000,'this should take well under a second');`,`import time
+s = time.time()
+r = permute([1, 2, 3, 4, 5, 6, 7, 8])
+assert len(r) == 40320, len(r)
+assert len(set(map(tuple, r))) == 40320, "some permutations appear twice"
+assert all(sorted(x) == [1, 2, 3, 4, 5, 6, 7, 8] for x in r), "every result needs all 8 numbers"
+assert time.time() - s < 5, "this should take about a second"`],['The input is unchanged',`const a=[3,1,2];permute(a);t.eq(a,[3,1,2]);`,`a = [3, 1, 2]
+permute(a)
+assert a == [3, 1, 2], "put the input back as it was"`]],
+hints:['Any number can come first. After that, any number that is left. How do you know which ones are left?','Keep a path and a list of used flags. When the path has all the numbers, save a copy. Otherwise try every unused number: mark it, recurse, unmark it.'],
+sol:`function permute(nums) {
+  const out = [], path = [], used = new Array(nums.length).fill(false);
+  const go = () => {
+    if (path.length === nums.length) { out.push([...path]); return; }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;                    // choose
+      path.push(nums[i]);
+      go();                              // explore
+      path.pop();                        // undo both
+      used[i] = false;
+    }
+  };
+  go();
+  return out;
+}
+`,psol:`def permute(nums):
+    out, path, used = [], [], [False] * len(nums)
+
+    def go():
+        if len(path) == len(nums):
+            out.append(path[:])
+            return
+        for i, x in enumerate(nums):
+            if used[i]:
+                continue
+            used[i] = True               # choose
+            path.append(x)
+            go()                         # explore
+            path.pop()                   # undo both
+            used[i] = False
+
+    go()
+    return out
+`,why:'<p>The first place has n options, the next n − 1, and so on, which makes n! results of length n: O(n · n!) time. The space besides the result is O(n) for the path, the flags and the call stack. The loop starts at 0 each time because the order matters, and that\'s the difference from subsets. In Python, <code>itertools.permutations</code> does this, but an interviewer will ask you to write it.</p>'});
+
+prDsa({id:'combination-sum',g:'dsa-b',lv:'m',les:['al-backtrack','dp-knapsack'],t:'Combination sum',js:'combinationSum(candidates, target)',py:'combination_sum(candidates, target)',cmp:'groups',
+d:'Find every combination of numbers that adds up to a target, where a number can be used again. Backtracking in JavaScript or Python with tests.',
+q:`<p>The numbers in <code>candidates</code> are positive and all different. Return every combination that adds up to <code>target</code>. You may use the same number as often as you like.</p>
+<p>Two combinations are the same if they use the same numbers equally often, so <code>[2, 3]</code> and <code>[3, 2]</code> count once. The order of the result doesn't matter.</p>
+<pre>[2, 3, 6, 7], 7  ->  [2, 2, 3], [7]
+[2, 3, 5], 8     ->  [2, 2, 2, 2], [2, 3, 3], [3, 5]
+[2], 1           ->  []</pre>`,
+cases:[['[2, 3, 6, 7], 7',1,[[2,3,6,7],7],[[2,2,3],[7]]],['[2, 3, 5], 8',1,[[2,3,5],8],[[2,2,2,2],[2,3,3],[3,5]]],['[2], 1',1,[[2],1],[]],['One number, used again',0,[[3],9],[[3,3,3]]],['Unsorted candidates',0,[[8,3,5],11],[[3,3,5],[3,8]]],['All candidates too large',0,[[7,9],5],[]]],
+more:[['Larger target runs fast',`const s=Date.now();const r=combinationSum([2,3,5,7],60);t.eq(r.length,254);t.ok(r.every(c=>c.reduce((a,b)=>a+b,0)===60),'every combination must add up to 60');t.ok(Date.now()-s<1000,'you seem to build the same combination in many orders: only move forward in the list');`,`import time
+s = time.time()
+r = combination_sum([2, 3, 5, 7], 60)
+assert len(r) == 254, len(r)
+assert all(sum(c) == 60 for c in r), "every combination must add up to 60"
+assert time.time() - s < 3, "you seem to build the same combination in many orders: only move forward in the list"`]],
+hints:['After you choose a number, you may choose it again or move on to a later one. Never go back to an earlier one. Why does that prevent duplicates?','Pass the index and what is left of the target. Recurse with the same i, not i + 1. If the numbers are sorted, you can stop the loop at the first one that is too large.'],
+sol:`function combinationSum(candidates, target) {
+  const nums = [...candidates].sort((a, b) => a - b), out = [], path = [];
+  const go = (start, left) => {
+    if (left === 0) { out.push([...path]); return; }
+    for (let i = start; i < nums.length; i++) {
+      if (nums[i] > left) break;         // the later ones are larger still
+      path.push(nums[i]);
+      go(i, left - nums[i]);             // i, not i + 1: it can be used again
+      path.pop();
+    }
+  };
+  go(0, target);
+  return out;
+}
+`,psol:`def combination_sum(candidates, target):
+    nums, out, path = sorted(candidates), [], []
+
+    def go(start, left):
+        if left == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(nums)):
+            if nums[i] > left:
+                break                    # the later ones are larger still
+            path.append(nums[i])
+            go(i, left - nums[i])        # i, not i + 1: it can be used again
+            path.pop()
+
+    go(0, target)
+    return out
+`,why:'<p>The depth is at most target / smallest number, and each level tries up to k candidates, so the time is exponential: O(k^(t/m)) for target t and smallest number m. Only moving forward in the list makes every combination appear once. Sorting allows the <code>break</code>, which cuts off most of the dead ends. If only the <b>number</b> of combinations were asked, a table over the amounts would be much faster, as in Coin change.</p>'});
+
+prDsa({id:'generate-parentheses',g:'dsa-b',lv:'m',les:['al-backtrack','sk-stack'],t:'Generate parentheses',js:'generateParenthesis(n)',py:'generate_parenthesis(n)',cmp:'set',
+d:'Generate every valid string of n pairs of parentheses by building only valid ones. Backtracking practice in JavaScript or Python with tests.',
+q:`<p>Return every valid string made of <code>n</code> pairs of round brackets. Valid means that every bracket is closed, and that no bracket closes before one is open. The order doesn't matter.</p>
+<pre>n = 3  ->  "((()))", "(()())", "(())()", "()(())", "()()()"
+n = 1  ->  "()"</pre>
+<p><code>n</code> is between 1 and 12.</p>`,
+cases:[['n = 3',1,[3],['((()))','(()())','(())()','()(())','()()()']],['n = 1',1,[1],['()']],['n = 2',0,[2],['(())','()()']]],
+more:[['n = 4 has 14 different strings',`const r=generateParenthesis(4);t.eq(r.length,14);t.eq(new Set(r).size,14);`,`r = generate_parenthesis(4)
+assert len(r) == 14, len(r)
+assert len(set(r)) == 14, "some strings appear twice"`],['Large n runs fast',`const s=Date.now();const r=generateParenthesis(12);t.eq(r.length,208012);t.ok(Date.now()-s<1500,'don\\'t build invalid strings: check before you add a bracket');`,`import time
+s = time.time()
+assert len(generate_parenthesis(12)) == 208012
+assert time.time() - s < 6, "don't build invalid strings: check before you add a bracket"`]],
+hints:['Build the string from left to right. When may you add "("? When may you add ")"?','Count the open and the closed brackets. Add "(" while open < n, and ")" while closed < open. A string of length 2n is finished.'],
+sol:`function generateParenthesis(n) {
+  const out = [];
+  const go = (text, open, closed) => {
+    if (text.length === 2 * n) { out.push(text); return; }
+    if (open < n) go(text + '(', open + 1, closed);
+    if (closed < open) go(text + ')', open, closed + 1);
+  };
+  go('', 0, 0);
+  return out;
+}
+`,psol:`def generate_parenthesis(n):
+    out = []
+
+    def go(text, opened, closed):
+        if len(text) == 2 * n:
+            out.append(text)
+            return
+        if opened < n:
+            go(text + "(", opened + 1, closed)
+        if closed < opened:
+            go(text + ")", opened, closed + 1)
+
+    go("", 0, 0)
+    return out
+`,why:'<p>The two conditions make every partial string extendable, so no work is wasted. The number of results is the Catalan number, which grows like 4ⁿ / (n√n), and each has length 2n, so the time is O(4ⁿ / √n). Strings can\'t be changed in place, so <code>text + "("</code> makes a new one, and there is nothing to undo. With a list of characters you would push and pop.</p>'});
+
+prDsa({id:'word-search',g:'dsa-b',lv:'m',les:['al-backtrack','gr-traverse'],t:'Word search',js:'exist(board, word)',py:'exist(board, word)',
+d:'Check whether a word can be traced through neighbouring cells of a letter grid. Backtracking on a grid in JavaScript or Python, with tests.',
+q:`<p><code>board</code> is a grid of letters. Return <code>true</code> if you can spell <code>word</code> by moving from cell to cell, up, down, left or right. Each cell can be used only once for the word.</p>
+<pre>A B C E
+S F C S      "ABCCED"  ->  true
+A D E E      "SEE"     ->  true
+             "ABCB"    ->  false   (B would be used twice)</pre>`,
+cases:[['"ABCCED"',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'ABCCED'],true],['"SEE"',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'SEE'],true],['"ABCB" needs B twice',1,[[['A','B','C','E'],['S','F','C','S'],['A','D','E','E']],'ABCB'],false],['One cell',0,[[['A']],'A'],true,[[['A']],'B'],false,[[['A']],'AA'],false],['The first path fails, another works',0,[[['A','A','B'],['C','A','D']],'CAAB'],true],['A cell must be free again after a dead end',0,[[['C','A','A'],['A','A','A'],['B','C','D']],'AAB'],true],['Word longer than the board',0,[[['A','B']],'ABAB'],false]],
+more:[['Many dead ends',`const b=Array.from({length:5},()=>Array(5).fill('A'));const s=Date.now();t.eq(exist(b,'AAAAAAAAAB'),false);t.ok(Date.now()-s<2000,'stop as soon as a letter does not match');`,`import time
+b = [["A"] * 5 for _ in range(5)]
+s = time.time()
+assert exist(b, "AAAAAAAAAB") is False
+assert time.time() - s < 5, "stop as soon as a letter does not match"`]],
+hints:['Start a search from every cell. What do you need to know at each step, besides the position?','go(r, c, i) asks: can the rest of the word from letter i start here? Mark the cell, try the four neighbours with i + 1, and unmark it before you return.'],
+sol:`function exist(board, word) {
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== word[i]) return false;   // outside, used or wrong
+    if (i === word.length - 1) return true;
+    board[r][c] = '#';                             // choose: this cell is used
+    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1)
+      || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);
+    board[r][c] = word[i];                         // undo
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+`,psol:`def exist(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+            return False                 # outside, used or wrong
+        if i == len(word) - 1:
+            return True
+        board[r][c] = "#"                # choose: this cell is used
+        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)
+                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))
+        board[r][c] = word[i]            # undo
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+`,why:'<p>There are r · c starting cells. From each one the first step has four directions and every later one at most three, because the cell you came from is used: O(r · c · 3ᴸ) for a word of length L. The space is the recursion depth, O(L). Marking the cell in the board saves a separate visited set, but ask whether you may change the input, and always put the letter back.</p>'});
 
 const PR_ALT={
 'two-sum':{py:'two_sum(nums, target)',les:['al-hash','ir-patterns'],cases:[['[2, 7, 11, 15], 9',1,[[2,7,11,15],9],[0,1]],['[3, 2, 4], 6',1,[[3,2,4],6],[1,2]],['Same value twice',0,[[3,3],6],[0,1]],['Negative numbers',0,[[-3,4,3,90],0],[0,2]]],

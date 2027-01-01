@@ -2223,3 +2223,287 @@ def word_break(s, word_dict):
     return from_index(0)
 ```
 = Table over positions | O(n · L²) | O(n)
+## subsets
++ Grow the list, number by number | O(n · 2ⁿ) | O(1)
+Start with the empty subset. For each number, copy everything you have and add the number to the copies. No recursion, and easy to get right. The space doesn't count the result.
+```js
+function subsets(nums) {
+  let out = [[]];
+  for (const x of nums) out = [...out, ...out.map(s => [...s, x])];
+  return out;
+}
+```
+```py
+def subsets(nums):
+    out = [[]]
+    for x in nums:
+        out += [s + [x] for s in out]
+    return out
+```
++ Count in binary | O(n · 2ⁿ) | O(1)
+Each number from 0 to 2ⁿ − 1 is one subset: bit i says whether item i is in it. Handy when a later step needs the subset as a single number. In JavaScript it only works up to about 30 items, which is far more than you can list anyway.
+```js
+function subsets(nums) {
+  const out = [];
+  for (let mask = 0; mask < 1 << nums.length; mask++) {
+    out.push(nums.filter((_, i) => mask & (1 << i)));
+  }
+  return out;
+}
+```
+```py
+def subsets(nums):
+    n = len(nums)
+    return [[nums[i] for i in range(n) if mask >> i & 1] for mask in range(1 << n)]
+```
+= Backtracking | O(n · 2ⁿ) | O(n)
+## permutations
++ Insert into every gap | O(n · n!) | O(n · n!)
+Take all orders of the numbers so far and put the next number into every gap. Easy to picture, but it builds all the shorter lists on the way.
+```js
+function permute(nums) {
+  let out = [[]];
+  for (const x of nums) {
+    out = out.flatMap(p => Array.from({ length: p.length + 1 }, (_, i) => [...p.slice(0, i), x, ...p.slice(i)]));
+  }
+  return out;
+}
+```
+```py
+def permute(nums):
+    out = [[]]
+    for x in nums:
+        out = [p[:i] + [x] + p[i:] for p in out for i in range(len(p) + 1)]
+    return out
+```
+= Backtracking with used flags | O(n · n!) | O(n)
++ Swap in place | O(n · n!) | O(n)
+Everything before index i is fixed. Swap each remaining number into place i, solve the rest, and swap back. It needs no flags and no path, only the call stack. The results come in a less natural order, and skipping duplicates is harder.
+```js
+function permute(nums) {
+  const a = [...nums], out = [];
+  const go = i => {
+    if (i === a.length) { out.push([...a]); return; }
+    for (let j = i; j < a.length; j++) {
+      [a[i], a[j]] = [a[j], a[i]];
+      go(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  };
+  go(0);
+  return out;
+}
+```
+```py
+def permute(nums):
+    a, out = nums[:], []
+
+    def go(i):
+        if i == len(a):
+            out.append(a[:])
+            return
+        for j in range(i, len(a)):
+            a[i], a[j] = a[j], a[i]
+            go(i + 1)
+            a[i], a[j] = a[j], a[i]
+
+    go(0)
+    return out
+```
+## combination-sum
++ Every order, then remove duplicates | O(kᵗ) | O(t) | slow
+Try all numbers at every step, sort each result and drop the ones you've seen. It builds [2, 3] and [3, 2] and throws one away, which is the waste to point out. Here t is the target and k the number of candidates.
+```js
+function combinationSum(candidates, target) {
+  const seen = new Set(), out = [];
+  const go = (path, left) => {
+    if (left === 0) {
+      const sorted = [...path].sort((a, b) => a - b), key = sorted.join();
+      if (!seen.has(key)) { seen.add(key); out.push(sorted); }
+      return;
+    }
+    for (const x of candidates) if (x <= left) go([...path, x], left - x);
+  };
+  go([], target);
+  return out;
+}
+```
+```py
+def combination_sum(candidates, target):
+    found = set()
+
+    def go(path, left):
+        if left == 0:
+            found.add(tuple(sorted(path)))
+            return
+        for x in candidates:
+            if x <= left:
+                go(path + [x], left - x)
+
+    go([], target)
+    return [list(c) for c in found]
+```
+= Backtracking that only moves forward | exponential | O(t / m)
++ Table of combinations | exponential | O(size of all lists)
+Keep the list of combinations for every amount up to the target, and add one candidate after the other. It avoids recursion but stores the combinations of all smaller amounts too. Replace the lists with counts, and it becomes the fast answer to "how many combinations are there?".
+```js
+function combinationSum(candidates, target) {
+  const ways = Array.from({ length: target + 1 }, () => []);
+  ways[0].push([]);
+  for (const x of candidates) {
+    for (let sum = x; sum <= target; sum++) {
+      for (const c of ways[sum - x]) ways[sum].push([...c, x]);
+    }
+  }
+  return ways[target];
+}
+```
+```py
+def combination_sum(candidates, target):
+    ways = [[] for _ in range(target + 1)]
+    ways[0].append([])
+    for x in candidates:
+        for total in range(x, target + 1):
+            ways[total] += [c + [x] for c in ways[total - x]]
+    return ways[target]
+```
+## generate-parentheses
++ Build everything, keep the valid ones | O(n · 4ⁿ) | O(n) | slow
+Write all strings of 2n brackets and check each one. For n = 12 that's 16 million strings for 208,012 results.
+```js
+function generateParenthesis(n) {
+  const out = [];
+  const valid = s => {
+    let open = 0;
+    for (const ch of s) if ((open += ch === '(' ? 1 : -1) < 0) return false;
+    return open === 0;
+  };
+  const go = s => {
+    if (s.length === 2 * n) { if (valid(s)) out.push(s); return; }
+    go(s + '(');
+    go(s + ')');
+  };
+  go('');
+  return out;
+}
+```
+```py
+from itertools import product
+
+def generate_parenthesis(n):
+    def valid(s):
+        opened = 0
+        for ch in s:
+            opened += 1 if ch == "(" else -1
+            if opened < 0:
+                return False
+        return opened == 0
+
+    return ["".join(s) for s in product("()", repeat=2 * n) if valid(s)]
+```
+= Backtracking, only valid strings | O(4ⁿ / √n) | O(n)
++ Split at the first pair | O(4ⁿ / √n) | O(4ⁿ / √n)
+Every string is "(" + inside + ")" + rest. Give the inside i pairs and the rest n − 1 − i, and combine all answers. It shows where the Catalan numbers come from, but it keeps all the smaller results in memory.
+```js
+function generateParenthesis(n) {
+  const all = [['']];
+  for (let k = 1; k <= n; k++) {
+    all[k] = [];
+    for (let i = 0; i < k; i++) {
+      for (const inside of all[i]) for (const rest of all[k - 1 - i]) all[k].push(`(${inside})${rest}`);
+    }
+  }
+  return all[n];
+}
+```
+```py
+def generate_parenthesis(n):
+    all_ = [[""]]
+    for k in range(1, n + 1):
+        all_.append([f"({inside}){rest}"
+                     for i in range(k)
+                     for inside in all_[i]
+                     for rest in all_[k - 1 - i]])
+    return all_[n]
+```
+## word-search
++ Used cells in a set | O(r · c · 3ᴸ) | O(L)
+The same search, but the board stays unchanged. Use it when you may not write to the input. Building a key for every cell makes it a little slower.
+```js
+function exist(board, word) {
+  const used = new Set(), C = board[0].length;
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== word[i] || used.has(r * C + c)) return false;
+    if (i === word.length - 1) return true;
+    used.add(r * C + c);
+    const found = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => go(r + dr, c + dc, i + 1));
+    used.delete(r * C + c);
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+```
+```py
+def exist(board, word):
+    rows, cols, used = len(board), len(board[0]), set()
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i] or (r, c) in used:
+            return False
+        if i == len(word) - 1:
+            return True
+        used.add((r, c))
+        found = any(go(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        used.remove((r, c))
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+```
+= Mark the cells in the board | O(r · c · 3ᴸ) | O(L)
++ Check the letters first | O(r · c · 3ᴸ) | O(L + a)
+Before searching, count the letters. If the board has too few of one, the answer is false at once. If the last letter is rarer than the first, search the word backwards, which means fewer starting cells. The worst case is the same, but most real inputs get much faster. Here a is the number of different letters.
+```js
+function exist(board, word) {
+  const count = new Map();
+  for (const ch of board.flat()) count.set(ch, (count.get(ch) ?? 0) + 1);
+  const left = new Map(count);
+  for (const ch of word) {
+    if (!left.get(ch)) return false;
+    left.set(ch, left.get(ch) - 1);
+  }
+  const w = count.get(word[0]) > count.get(word[word.length - 1]) ? [...word].reverse() : [...word];
+  const go = (r, c, i) => {
+    if (board[r]?.[c] !== w[i]) return false;
+    if (i === w.length - 1) return true;
+    board[r][c] = '#';
+    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1) || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);
+    board[r][c] = w[i];
+    return found;
+  };
+  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));
+}
+```
+```py
+from collections import Counter
+
+def exist(board, word):
+    rows, cols = len(board), len(board[0])
+    count = Counter(ch for row in board for ch in row)
+    if Counter(word) - count:
+        return False
+    if count[word[0]] > count[word[-1]]:
+        word = word[::-1]
+
+    def go(r, c, i):
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+            return False
+        if i == len(word) - 1:
+            return True
+        board[r][c] = "#"
+        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)
+                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))
+        board[r][c] = word[i]
+        return found
+
+    return any(go(r, c, 0) for r in range(rows) for c in range(cols))
+```

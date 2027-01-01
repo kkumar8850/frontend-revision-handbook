@@ -232,6 +232,7 @@ sd-scale ssssssla
 al-approach jmmmj
 al-complexity mmjmjla
 al-recursion jjmms
+al-backtrack jmmmmsj
 al-structures jmjmm
 al-hash jmmmj
 al-twoptr mmmjj

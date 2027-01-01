@@ -556,6 +556,8 @@ Which structure answers "have I seen this value?" fastest on average? || Array |
 You need the smallest item again and again while new ones arrive. Use… || A sorted copy each time || *A heap || A stack || A hash map :: Adding and removing the smallest both cost O(log n).
 What turns naive climbing stairs from exponential into O(n)? || A faster language || Sorting || *Remembering results already worked out || A larger stack :: Every step is then solved only once.
 What's wrong with nums.shift() as a queue for large inputs? || It returns the last item || *Each call can cost O(n) || It doesn't change the array || It sorts the array :: The other items have to move forward.
+Every path saved by your backtracking solution is empty. Why? || The input was empty || *The same list was saved each time, not a copy || The recursion never ran || The results were sorted :: There's one path, and the undo steps empty it. Save a copy.
+Backtracking finds every solution. When is dynamic programming the better choice? || When every solution must be listed || *When only the number of solutions or the best one is needed || When the input is small || Never :: Counting lets you reuse the answers of repeated subproblems.
 @@ arrays
 Unsorted array, find two indexes whose values add up to a target. Best approach? || Two pointers || *A hash map in one pass || Binary search || Three loops :: O(n), and the original indexes stay available.
 Which key puts anagrams into the same group? || The length || *The sorted letters || The first letter || The word itself :: Anagrams have exactly the same letters.

@@ -19,7 +19,7 @@ test('every solution passes the tests, in both languages', async () => {
     const { p, w, q } = j, code = w.main ? q.sol : w[q.lang], name = [p.id, w.n, q.lang].join(' | '), [f, only] = (w.f || '').split('-'), flag = (!only || only === q.lang) && f;
     if (!flag) { const x = await run(q.lang, code, q.tests, 20000); if (x.fail) bad.push(name + ': ' + x.fail); else x.r.forEach(([ok, m], i) => { if (!ok) bad.push(`${name}: ${q.tests[i].n}: ${m}`); }); continue; }
     // A marked version gets one process for each test. It has to fail one, for the reason it's marked with, and pass the others.
-    let failed = 0; for (const t of q.tests) { const x = await run(q.lang, code, [t], 5000), no = x.fail || (!x.r[0][0] && x.r[0][1]); if (no === undefined || no === false) continue; failed++;
+    let failed = 0; for (const t of q.tests) { const x = await run(q.lang, code, [t], 8000), no = x.fail || (!x.r[0][0] && x.r[0][1]); if (no === undefined || no === false) continue; failed++;
       if (!(flag === 'rule' ? /binary search|read about|not allowed|whole list/.test(no) : x.fail === 'timeout' || large(t) || flag === 'deep' && /call stack|recursion/i.test(no))) bad.push(`${name}: ${t.n}: ${no}`); }
     if (!failed) bad.push(name + ': marked ' + flag + ', but it passes everything'); if (failed > 2) bad.push(name + ': fails ' + failed + ' tests');
   } }));

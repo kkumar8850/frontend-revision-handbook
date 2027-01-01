@@ -302,6 +302,123 @@ for (const n of [5, 15, 25]) {
   console.log(`n = ${n}: ${a} ways.  without memo: ${c1} calls,  with memo: ${calls} calls`);
 }
 
+@@ al-backtrack | Backtracking: subsets, permutations and search | viz=backtrack
+#why
+"Return all subsets", "all permutations", "can you place these pieces?" Questions that ask for every possibility, or for any arrangement that works, have one shared solution. Once you know the template, five or six famous problems differ in only two or three lines.
+#model
+Backtracking is **exploring a maze with a ball of thread**. At each junction you pick a path and unroll the thread. At a dead end you wind it back to the last junction and pick the next path. You never draw a second map. You only undo your last step.
+#body
+Every backtracking solution does three things at each step: **choose, explore, undo**.
+
+```
+function subsets(nums) {
+  const out = [], path = [];
+  const go = start => {
+    out.push([...path]);                     // save a copy
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);                    // choose
+      go(i + 1);                             // explore
+      path.pop();                            // undo
+    }
+  };
+  go(0);
+  return out;
+}
+```
+
+The same in Python:
+
+```
+def subsets(nums):
+    out, path = [], []
+    def go(start):
+        out.append(path[:])
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            go(i + 1)
+            path.pop()
+    go(0)
+    return out
+```
+
+### Three questions before you write it
+
+1. **What is a choice?** The next number, the next bracket, the next cell.
+2. **When is a path finished?** At every step, at a fixed length, or when a sum is reached.
+3. **When can you give up early?** That's pruning, and it decides how fast the solution is.
+
+### What changes from problem to problem
+
+| Problem | Choices at each step | Save when |
+|---|---|---|
+| Subsets | Items after the last one | Always |
+| Permutations | Every item not used yet | The path is full |
+| Combination sum | This item again, or a later one | The sum is reached |
+| Parentheses | "(" or ")" if allowed | The length is 2n |
+| Word search | Four neighbours | The last letter matches |
+
+The start index is the detail people mix up. `go(i + 1)` uses each item once, `go(i)` allows it again, and starting from 0 with a "used" list gives every order.
+
+### Duplicates in the input
+
+With `[1, 2, 2]` the plain version returns `[1, 2]` twice. Sort first, then skip an item that equals the one before it **at the same level**:
+
+```
+if (i > start && nums[i] === nums[i - 1]) continue;
+```
+
+### How slow is it?
+
+Count the leaves of the tree of choices. There are 2ⁿ subsets and n! permutations, and copying each one costs up to n. No algorithm can be faster than the size of its output, so say that out loud. The extra space is only the depth, O(n), when you don't count the result.
+
+When the question asks **how many** ways or the **best** way, and not for the ways themselves, the same subproblems often repeat. Then dynamic programming is faster.
+#pit
+Saving the path without a copy :: `out.push(path)` stores the same array every time, and it's empty at the end. Save `[...path]` or `path[:]`.
+Forgetting to undo :: Every change before the recursive call needs its opposite after it, also when you return early with a result.
+Using i + 1 where i is needed :: It decides whether an item can be used again. Test it on an input with one item.
+Checking too late :: Testing a finished path for validity works, but stopping as soon as it can't work any more saves most of the time.
+#iq
+What is backtracking? :: A search that builds a solution step by step. At each step I choose an option, explore everything that follows from it, and then undo the choice to try the next one. As soon as a partial solution can't work, I stop and go back.
+How do the solutions for subsets, combinations and permutations differ? :: They differ in which items a step may choose. Subsets and combinations pass a start index, so each step only looks at later items and the order doesn't matter. Permutations look at every item that isn't used yet, because the order matters.
+What's the time complexity of generating all subsets and all permutations? :: All subsets take O(n times 2 to the n), because there are 2 to the n of them and copying one costs up to n. All permutations take O(n times n factorial). The output alone has that size, so it can't be faster.
+How do you avoid duplicate results when the input has equal items? :: Sort the input, so that equal items stand next to each other. Then, in the loop of one level, skip an item if it equals the previous one and isn't the first choice of that level. That's cheaper than collecting everything in a set.
+What is pruning? Give an example. :: Pruning means giving up on a partial solution that can't work any more. In combination sum with sorted numbers, once a number is larger than what's left, all later ones are too, so the loop can stop.
+When would you use dynamic programming instead of backtracking? :: When the question asks for a count or for the best value, and the same subproblems come up again. Coin change is an example. If it asks for every solution itself, each one has to be built, so backtracking is the right tool.
+Why do you have to copy the current path when you save it? :: There's only one path, and the search keeps changing it. Saving the reference would fill the result with the same list, which is empty at the end. A copy keeps the path as it was at that moment.
+#take
+- Choose, explore, undo.
+- i + 1 uses an item once, i allows it again, a used list gives every order.
+- Save a copy of the path.
+- Sort first to skip duplicates and to stop early.
+- All solutions: backtracking. How many, or the best: think of DP.
+#check
+In combination sum a number may be used again. The recursive call is… || go(i + 1) || *go(i) || go(0) || go(start + 1) :: Staying at i keeps the same number available. Starting from 0 would give the same combination in every order.
+How many subsets does a set of 10 items have? || 100 || 20 || *1,024 || 3,628,800 :: Each item is in or out, so 2 to the 10. The largest number is 10 factorial, the permutations.
+All saved results are empty at the end. What went wrong? || The base case is missing || *The path was saved without a copy || The input wasn't sorted || The recursion is too deep :: Every entry is the same list, and the undo steps emptied it.
+#cards
+Backtracking in three words :: Choose, explore, undo
+Number of subsets of n items :: 2ⁿ
+Number of permutations of n items :: n!
+Skip duplicates at one level :: Sort, then if (i > start && nums[i] === nums[i - 1]) continue
+Count or best instead of all solutions :: Think of dynamic programming
+#play Choose, explore, undo
+// Watch the path grow and shrink. Then change go(i + 1) to go(i) and limit the length.
+function subsets(nums) {
+  const out = [], path = [];
+  const go = (start, depth) => {
+    out.push([...path]);
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);
+      console.log('  '.repeat(depth) + 'choose ' + nums[i] + ' -> [' + path + ']');
+      go(i + 1, depth + 1);
+      path.pop();
+    }
+  };
+  go(0, 0);
+  return out;
+}
+const all = subsets([1, 2, 3]);
+console.log(all.length + ' subsets: ' + all.map(s => '[' + s + ']').join(' '));
 @@ al-structures | Choosing the right data structure
 #why
 Many problems become easy once the data is in the right shape. Interviewers often ask "why a Set and not an array?", and they expect an answer about the operations you need, not about taste.

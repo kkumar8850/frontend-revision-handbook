@@ -138,7 +138,7 @@ PLANS.push({id:'dsa2w',track:'dsa',tab:'2 weeks',link:'2-week plan',note:'The or
  ['Trees: BSTs and paths',['bt-bst','bt-paths','bt-build']],
  ['Graphs: walking them',['gr-basics','gr-traverse','gr-shortest']],
  ['Graphs: order and groups',['gr-topo','gr-union','gr-patterns']],
- ['DP: the basics',['dp-intro','dp-1d']],
+ ['Backtracking, then DP',['al-backtrack','dp-intro','dp-1d']],
  ['DP: tables',['dp-grid','dp-knapsack']],
  ['DP: subsequences and states',['dp-lis','dp-states']]]});
 PLANS.push({id:'ai3d',track:'ai',tab:'3 days',link:'3-day plan',note:'The topics AI engineering rounds ask most. Say each answer aloud before you open it.',days:[

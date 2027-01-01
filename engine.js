@@ -37,7 +37,7 @@ routing:[['How routers decide',['rt-basics']],['Routing protocols',['rt-ospf','r
 'ai-system-design':[['Case studies',['ae-sysrag','ae-sysagent']]],
 aiops:[['Signals',['ao-basics','ao-anomaly']],['From alert to cause',['ao-correlate','ao-rca']],['Acting on it',['ao-auto']]],
 mlops:[['Foundations',['ml-lifecycle','ml-data','ml-track']],['Delivery',['ml-cicd','ml-serve']],['Running models',['ml-monitor','ml-llmops']]],
-'dsa-basics':[['Before you code',['al-approach','ir-complexity','al-complexity']],['Tools',['al-structures','al-recursion','ir-patterns']]],
+'dsa-basics':[['Before you code',['al-approach','ir-complexity','al-complexity']],['Tools',['al-structures','al-recursion','al-backtrack','ir-patterns']]],
 arrays:[['Patterns',['al-hash','al-twoptr','al-window','al-prefix']],['In place and strings',['al-inplace','al-strings']]],
 'search-sort':[['Searching',['al-bsearch','al-bsanswer']],['Sorting',['al-merge','al-quick','al-sorting']]],
 'linked-lists':[['Pointers',['ll-basics','ll-fastslow']],['Merging and design',['ll-merge']]],

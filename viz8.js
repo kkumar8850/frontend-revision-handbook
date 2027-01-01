@@ -30,6 +30,16 @@ VIZ.recursion=el=>{
   const v=go(0);add(`All calls are done and the stack is empty. The answer is <b>${v}</b>. The stack was ${a.length+1} calls deep, so the space is O(n).`,a.length);
   rowsViz(el,'Animated: the call stack','Calls pile up until the base case. Then the answers come back in reverse order.',st);
 };
+VIZ.backtrack=el=>{
+  const a=[1,2,3],path=[],out=[],st=[];
+  const add=(cap,cur,look)=>st.push({rows:[{l:'nums',c:a.map((v,i)=>[v,i===cur?'cur':path.includes(v)?'on':'']),p:cur!=null?{[cur]:'i'}:{}},{l:'path',c:path.length?path.map((v,i)=>[v,look&&i===path.length-1?look:'on']):[['empty','dim']]},{l:'Saved so far',c:out.map((s,i)=>[s,i===out.length-1&&look==='ok'?'ok':''])}],cap});
+  const save=()=>out.push(path.length?path.join(''):'[ ]');
+  save();add('We want every subset of 1, 2 and 3. The empty path is the first one, so <b>save a copy</b>.',null,'ok');
+  const go=s=>{for(let i=s;i<a.length;i++){path.push(a[i]);save();add(`<b>Choose</b> ${a[i]} and save [${path.join(', ')}]. Now explore only the items after ${a[i]}.`,i,'ok');go(i+1);
+    path.pop();add(i===a.length-1?`Nothing comes after ${a[i]}. <b>Undo</b>: take ${a[i]} off and go back one level.`:`Everything that starts with [${[...path,a[i]].join(', ')}] is done. <b>Undo</b> ${a[i]}, and try the next item in its place.`,i);}};
+  go(0);add(`All choices are used up. ${out.length} subsets, which is 2³: every number is either in or out.`,null);
+  rowsViz(el,'Animated: choose, explore, undo','One path that grows and shrinks. A copy is saved at every step.',st);
+};
 VIZ.hashcount=el=>{
   const a=[8,3,5,11,6],T=9,seen=[],st=[];const row=(i,f)=>({l:'nums, target = '+T,c:a.map((v,j)=>[v,f&&f.includes(j)?'ok':j===i?'cur':j<i?'on':'']),p:i<a.length?{[i]:'i'}:{}}),map=k=>({l:'Map: value → index',c:seen.length?seen.map(([v,j])=>[v+'→'+j,v===k?'ok':'on']):[['empty','dim']]});
   st.push({rows:[row(-1),map()],cap:`Which two numbers add up to ${T}? The map remembers what we've seen.`});

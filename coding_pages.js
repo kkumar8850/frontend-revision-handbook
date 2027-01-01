@@ -57,6 +57,7 @@ const PR_PATTERNS=[
 ['Binary search trees and ancestors','Use the order of a BST, and find where two paths meet.','bt-bst',['validate-bst','lowest-common-ancestor']],
 ['Graphs and grids','Visit every connected cell or node once.','gr-traverse',['flood-fill','num-islands','count-components','rotting-oranges']],
 ['Ordering and shortest paths','Topological sort, and Dijkstra for weighted edges.','gr-topo',['course-schedule','network-delay']],
+['Backtracking','Choose, explore, undo: every subset, order or path.','al-backtrack',['subsets','permutations','combination-sum','generate-parentheses','word-search']],
 ['Dynamic programming: 1D','Each answer is built from the few before it.','dp-1d',['climb-stairs','house-robber','coin-change','word-break']],
 ['Dynamic programming: tables and subsequences','Grids, two strings, knapsack and increasing runs.','dp-grid',['unique-paths','longest-common-subsequence','partition-equal-subset','longest-increasing-subsequence']]];
 const PR_LIST_TITLE='DSA Problems by Pattern: A Practice List in Order';
