@@ -27,6 +27,11 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.
 
+Code blocks of the Java, Go and Rust lessons say what has to happen with them: `java run` after the fence, with an `out` block below it, `ok` (compiles), `fail E0382` (must not compile), `test`, or `parse` for code that needs a framework. Check them with a JDK 21 or later, Go and Cargo:
+
+    node tools/check_examples.js content/java.md
+    RUST_PROJECT=/path/to/a/cargo/project node tools/check_examples.js content/rust-web.md   # the project needs axum, sqlx, tokio and so on
+
 ## Topic pages
 
 `guides.js` holds the interview guide shown under the lesson list of a topic: what the round tests, what's expected at each level, where to start and a common mistake. A topic without an entry has no guide.
@@ -118,3 +123,6 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
 ### Mock interview pages
 
 `mocks.js` lists the mock interview pages (one for each subject and for the most searched topics), with their text, FAQ and layout. Add an entry there to create a page. `samples_build.js` picks the sample questions from the lessons into `mock_samples.js` during the build.
+
+`content/solutions-java.md` holds one Java solution for each problem, for reading. `node tools/check_java.js` compiles them and runs the test cases.
+
