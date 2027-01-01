@@ -79,7 +79,7 @@ def phone(b):
 def subject_and_lessons(b):
     for w in (1500, 1440, 1305, 1180, 920, 390):
         t = T(b, path='', w=w); p = t.p; p.wait_for_selector('.sjs'); assert p.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0, w
-        if w > 1000: assert p.evaluate("(()=>{const a=[...document.querySelectorAll('.topbar nav a')].filter(x=>x.offsetParent);return new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size})()") <= 2, w
+        if w > 1000: assert p.evaluate("(()=>{const a=[...document.querySelectorAll('.tnav>*')];return new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size})()") == 1, w
         t.shot(f'home-{w}'); t.c.close()
     for path in ['interview-english/', 'spoken-english/', 'en-intro/', 'en-project/', 'en-hr/', 'en-phrases/', 'en-mistakes/', 'en-speaking/', 'questions-spoken-english/', 'quiz-spoken-english/', 'cards-spoken-english/', 'privacy/']:
         for w in (1280, 390):
@@ -88,6 +88,16 @@ def subject_and_lessons(b):
             t.fine()
     t = T(b, path='en-intro/'); p = t.p; p.click('.say .cta'); p.wait_for_selector('#mock [data-who]'); assert p.url.endswith('/english-mock-interview/'); t.fine()
     t = T(b, path='mock-interview/'); p = t.p; p.click('[data-lvl=m]'); assert not p.locator('[data-sub=interview-english]').count(); p.click('[data-every]'); assert not p.locator('#iv-chips').get_by_text('Spoken English').count(); t.fine()
+@test
+def menu_and_homepage(b):
+    t = T(b, path='', w=1440); p = t.p; p.wait_for_selector('.sjs'); m = p.locator('.nv-s ul'); nav = p.locator('.tnav > *'); assert nav.count() == 4; assert not m.is_visible()
+    p.click('.nv-s summary'); assert m.is_visible() and m.locator('a').count() == 8; p.keyboard.press('Escape'); assert not m.is_visible(); assert p.evaluate("document.activeElement.tagName") == 'SUMMARY'
+    p.keyboard.press('Enter'); assert m.is_visible(); p.mouse.click(700, 600); assert not m.is_visible(); p.click('.nv-s summary'); m.get_by_text('Backend').click(); p.wait_for_url('**/backend/'); assert not p.locator('.nv-s ul').is_visible(); assert p.locator('.nv-s[data-on]').count() == 1
+    p.click('.nv-e'); p.wait_for_url('**/interview-english/'); assert p.locator('.nv-e[aria-current]').count() == 1; assert p.locator('.en-m .mp ol a').count() == 6; assert all(x.strip() for x in p.locator('.en-m .mp ol a > span').all_inner_texts()); p.click('.en-sub .cta'); p.wait_for_url('**/english-mock-interview/'); p.wait_for_selector('#mock [data-who]'); assert p.locator('.nv-m[aria-current]').count() == 0
+    p.goto(B); p.click('.h-en .cta.ghost'); p.wait_for_url('**/interview-english/'); t.fine()
+    for w in (1001, 1100, 1301):
+        t = T(b, path='', w=w); p = t.p; p.wait_for_selector('.sjs'); r = p.evaluate("[document.querySelector('.nv-e').getBoundingClientRect().right,document.querySelector('.search-btn').getBoundingClientRect().left,document.documentElement.scrollWidth-innerWidth]"); assert r[0] <= r[1] and r[2] <= 0, (w, r); t.fine()
+    t = T(b, path='', w=390, h=844); p = t.p; p.click('.menu-btn'); p.click('#side .sh-m:has-text("Interview English")'); p.wait_for_url('**/interview-english/'); t.fine()
 if __name__ == '__main__':
     want = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0
     with sync_playwright() as pw:
