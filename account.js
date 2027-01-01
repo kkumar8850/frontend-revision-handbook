@@ -162,7 +162,7 @@ function mountAccount(id){
     else if('del'in d){b.parentElement.innerHTML='<p><b>Delete this interview?</b> Your answers and the feedback are gone for good.</p><div class="ac-row"><button class="btn bad" data-delyes>Delete it</button><button class="btn" data-delno>Keep it</button></div>';box.querySelector('[data-delno]').focus();}
     else if('delno'in d){b.closest('.ac-del').innerHTML='<button class="btn" data-del>Delete this interview</button>';box.querySelector('[data-del]').focus();}
     else if('delyes'in d){b.disabled=true;try{list=(await enCall('remove',{id:cur.id})).list;if(alive()){note='The interview was deleted.';back();}}catch(x){b.disabled=false;b.closest('.ac-del').insertAdjacentHTML('beforeend',`<p role="alert">${AC_ERR}</p>`);}}
-    else if(d.hear!=null&&cur){IV_IO.warm();IV_IO.hush();ivTalk(cur.r.answers[d.hear].better.replace(/\[[^\]]*\]/g,' '),ENP.lang||'en-IN','',IV_IO.turn);}
+    else if(d.hear!=null&&cur)enHear(b,cur,ENP.lang);
     else if('export'in d){b.disabled=true;try{const j=await enCall('export'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));a.download='interview-revision-my-data.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}catch(x){say(AC_ERR,true);}b.disabled=false;}
     else if('signout'in d){acOut();note='You’re signed out.';draw();}
     else if('erase'in d){const z=b.parentElement;z.innerHTML=`<p><b>Delete everything?</b>${ENP.left?` You still have ${ENP.left} ${ENP.left===1?'session':'sessions'}.`:''}</p><button class="btn bad" data-eraseyes>Yes, delete my account</button><button class="btn" data-eraseno>Keep my account</button>`;z.querySelector('[data-eraseno]').focus();}

@@ -6,6 +6,7 @@ import { reviewEnglish } from './english.js';
 import { login, learner, Learner } from './learner.js';
 import { plans, order, verify, webhook } from './pay.js';
 import { isAdmin, users } from './admin.js';
+import { say } from './say.js';
 export { Learner };
 
 const LIMITS = { answer: 4000, asked: 500, body: 20000, english: 60000, all: 16000, keep: 300000 };
@@ -82,6 +83,7 @@ async function account(env, req, path) {
   if (path === 'users') { const { sure, user } = await ask('me'); if (!isAdmin(env, { ...user, sure })) throw new Fail(404, 'not_found'); return users(env, b); }
   if (path === 'order') return order(env, ask, b);
   if (path === 'verify') return verify(env, ask, b);
+  if (path === 'say') { const i = id(); if (!Number.isInteger(b.n) || b.n < 0 || b.n > 20) throw new Fail(400, 'bad_request'); const { text } = await ask('say', { ...i, n: b.n }); await count(env, 'say', 'all', +env.VOICE_DAILY, +env.VOICE_DAILY); return say(env, text); }
   return ask(path, path === 'keep' ? readMock(b) : path === 'profile' ? readProfile(b) : path === 'interview' || path === 'remove' ? id() : {});
 }
 // Counts today's answers, in total and for each visitor. Visitors are a hash that changes every day, never an address.
@@ -108,7 +110,7 @@ async function allow(env, req) {
   await count(env, '', who, +env.DAILY_PER_PERSON, +env.DAILY_TOTAL);
 }
 
-const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify', 'users'].map(p => '/' + p);
+const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify', 'users', 'say'].map(p => '/' + p);
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('origin'), ok = env.ORIGINS.split(',').map(s => s.trim()).includes(origin);
@@ -123,6 +125,7 @@ export default {
       if (path !== '/score') {
         await slow(env, req);
         const j = path === '/login' ? await login(env, (await readBody(req, LIMITS.body) || {}).credential) : path === '/english' ? await english(env, req, ctx) : path === '/plans' ? plans(env) : await account(env, req, path.slice(1));
+        if (j instanceof Response) return new Response(j.body, { headers: { ...h, 'content-type': j.headers.get('content-type') } });
         return Response.json(j, { headers: h });
       }
       const x = await readInput(req), q = await readQuestion(env, x);

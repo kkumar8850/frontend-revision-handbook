@@ -32,6 +32,12 @@ Each person gets one free session, so people sign in with Google. Until this is 
 
 `ENGLISH_FREE` is the number of free sessions for each person, and `ENGLISH_DAILY` the number of free reviews for everybody a day. Paid sessions don't count there. A session counts only when its review is ready.
 
+## The voice
+
+**Listen to it** in an English review reads the better answer with a natural voice, from Cloudflare Workers AI (`say.js`). There's nothing to set up. The text comes from the saved review, and each browser keeps the sound, so hearing it again costs nothing.
+
+Cloudflare gives some of this for free every day. With `aura-1` that's about 10 answers. On the free Workers plan, listeners after that hear the browser's own voice until the next day. On the paid plan it costs about $0.015 for 1,000 characters, and `VOICE_DAILY` is the limit for everybody.
+
 ## Payments
 
 Payments are off until the keys below are set. The page then says that they open soon. `PACKS` in `wrangler.jsonc` decides what is charged, and `PACKS` in `ai_config.js` is what the page shows. A test checks that they're the same.
