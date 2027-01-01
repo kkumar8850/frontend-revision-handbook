@@ -30,7 +30,7 @@ Each person gets one free session, so people sign in with Google. Until this is 
 3. Put the client ID, ending in `.apps.googleusercontent.com`, into `GOOGLE_ID` in `ai_config.js` **and** `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. It isn't a secret. The client secret isn't needed: don't put it anywhere.
 4. Publish both, then do an interview with your own account.
 
-`ENGLISH_FREE` is the number of free sessions for each person, and `ENGLISH_DAILY` the number of free reviews for everybody a day. Paid sessions don't count there. A session counts only when its review is ready.
+`ENGLISH_FREE` is the number of free sessions for each person, and `ENGLISH_DAILY` the number of free reviews for everybody a day. Paid sessions don't count there. A session counts only when its review is ready. The people in `ADMINS` can do any number of test sessions, up to 50 a day.
 
 ## The voice
 
