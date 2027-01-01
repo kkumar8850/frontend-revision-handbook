@@ -35,8 +35,8 @@ VIZ.jvgc=el=>{
   rowsViz(el,'Animated: young and old generation','Most objects die young, and the collector makes use of it.',st);
 };
 VIZ.sbproxy=el=>{
-  const N={c:[14,70,'Caller'],p:[50,70,'Proxy'],s:[86,70,'Bean'],d:[50,170,'DB']},st=[];
-  const add=(cap,look,e,l)=>st.push({n:Object.fromEntries(Object.entries(N).map(([k,v])=>[k,[...v,look[k]||'']])),e:e||[],l:[[50,20,'What you inject is the proxy, not your object'],...(l||[])],cap});
+  const N={c:[14,70,'A'],p:[50,70,'P'],s:[86,70,'B'],d:[50,170,'DB']},st=[];
+  const add=(cap,look,e,l)=>st.push({n:Object.fromEntries(Object.entries(N).map(([k,v])=>[k,[...v,look[k]||'']])),e:e||[],l:[[50,20,'What you inject is the proxy, not your object'],[14,60,'caller'],[50,60,'proxy'],[86,60,'your bean'],...(l||[])],cap});
   add('You annotate a method with <code>@Transactional</code>. Spring puts a <b>proxy</b> in front of your bean and injects the proxy everywhere.',{p:'on'});
   add('Another bean calls <code>transfer()</code>. The call arrives at the proxy.',{c:'cur',p:'cur'},[['c','p','cur arrow']]);
   add('The proxy begins a transaction.',{p:'cur',d:'on'},[['c','p','arrow'],['p','d','cur arrow']],[[50,232,'BEGIN']]);
@@ -71,15 +71,15 @@ VIZ.gochan=el=>{
   rowsViz(el,'Animated: a buffered channel','Full: the sender waits. Empty: the receiver waits. Closed: nobody waits.',st);
 };
 VIZ.gomw=el=>{
-  const N=[['log','Log'],['auth','Auth'],['han','Handler']],X={log:26,auth:54,han:84},st=[];
-  const add=(cap,look,e,l)=>st.push({n:Object.fromEntries(N.map(([k,t])=>[k,[X[k],60,t,look[k]||'']])),e:e||[],l:[[50,26,'logging(auth(handler))'],[50,140,l||'']],cap});
+  const N=[['log','Log'],['auth','Auth'],['han','App']],X={log:26,auth:54,han:84},st=[];
+  const add=(cap,look,e,l)=>st.push({n:Object.fromEntries(N.map(([k,t])=>[k,[X[k],60,t,look[k]||'']])),e:e||[],l:[[50,26,'logging(auth(app))'],[50,140,l||'']],cap});
   add('A middleware takes a handler and returns a new one. So you can wrap one around the other, like coats.',{});
   add('A request arrives. The outermost one, logging, starts a clock and calls <code>next</code>.',{log:'cur'},[['log','auth','cur arrow']],'request');
   add('Auth checks the token. It\'s valid, so it calls <code>next</code> too.',{log:'on',auth:'cur'},[['log','auth','arrow'],['auth','han','cur arrow']],'request with a valid token');
-  add('The handler writes the response.',{log:'on',auth:'on',han:'ok'},[['log','auth','arrow'],['auth','han','arrow']],'200 OK');
+  add('The app itself is the last handler. It writes the response.',{log:'on',auth:'on',han:'ok'},[['log','auth','arrow'],['auth','han','arrow']],'200 OK');
   add('The calls return in reverse order. Logging now knows the duration and writes its line.',{log:'ok',auth:'on',han:'on'},[['han','auth','ok arrow'],['auth','log','ok arrow']],'GET /orders/1 took 3 ms');
   add('Another request, without a token. Auth answers 401 and does <b>not</b> call <code>next</code>.',{log:'on',auth:'cur',han:'dim'},[['log','auth','arrow']],'401 Unauthorized');
-  add('The handler never ran, and the log line is written anyway, because logging is on the outside. <b>The order of the coats matters.</b>',{log:'ok',auth:'on',han:'dim'},[['auth','log','ok arrow']],'GET /orders/1 took 0 ms, 401');
+  add('The app never ran, and the log line is written anyway, because logging is on the outside. <b>The order of the coats matters.</b>',{log:'ok',auth:'on',han:'dim'},[['auth','log','ok arrow']],'GET /orders/1 took 0 ms, 401');
   nodesViz(el,'Animated: a request through middleware','In from the outside, and back out again.',st,156);
 };
 VIZ.rsown=el=>{

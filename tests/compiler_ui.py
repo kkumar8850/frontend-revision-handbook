@@ -103,7 +103,7 @@ def problem_pages_use_the_same_editor(b):
 def several_solutions(b):
     t = T(b, 'practice-js-two-sum/'); p = t.p; done = lambda: p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'", timeout=60000)
     p.click('.cx-sol summary'); assert p.is_visible('.cx-lock') and p.is_hidden('.cx-ways'); t.ta.fill('function twoSum() { return [9, 9]; }'); p.click('[data-a=submit]'); done()
-    assert p.is_visible('.cx-ways') and p.locator('.cx-ways tbody tr').count() == 3 and p.locator('.cx-way').count() == 3; assert p.locator('.cx-way[open]').count() == 1 and 'Hash map' in p.inner_text('.cx-way[open] summary')
+    assert p.is_visible('.cx-ways') and p.locator('.cx-ways tbody tr').count() == 3 and p.locator('.cx-way:not(.cx-java)').count() == 3 and 'int[] twoSum' in p.locator('.cx-java pre').text_content(); assert p.locator('.cx-way[open]').count() == 1 and 'Hash map' in p.inner_text('.cx-way[open] summary')
     assert p.is_hidden('.cx-way[open] [data-sl=py]'); p.click('.cx-way[open] [data-way]'); assert 'new Map()' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum()
     t.ta.focus(); p.keyboard.press('Control+z'); assert '[9, 9]' in t.ta.input_value()
     p.click('.cx-l [data-l=py]'); assert p.is_visible('.cx-way[open] [data-sl=py]') and p.is_hidden('.cx-way[open] [data-sl=js]'); p.click('.cx-way >> nth=1'); p.click('.cx-way >> nth=1 >> [data-way]'); assert 'sorted(range' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum(); t.end()
