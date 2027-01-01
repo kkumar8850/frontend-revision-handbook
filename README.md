@@ -105,6 +105,7 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
     node --test tests/scoring.test.js tests/questions.test.js
     node --test tests/api.test.js                  # the scoring API, with a fake Claude
     python3 tests/interview_ui.py                  # needs pip install playwright
+    python3 tests/english_ui.py                  # needs pip install playwright
 
 `tests/answers.js` has right, partly right and wrong answers to real questions. `tests/reversed.js` has answers that turn a fact around, and right answers with "not" in them. Add to it when a score is wrong, before changing the scoring.
 

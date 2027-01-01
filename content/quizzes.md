@@ -997,3 +997,15 @@ What does an open circuit breaker do? || Retries every call || *Fails calls imme
 Two services share the same tables. What's the main problem? || Slower queries || *Neither can change its schema alone || Too many indexes || No caching :: It's a distributed monolith.
 Two parts in a row are each 99.9% available. Together? || 99.95% || *About 99.8% || 99.99% || 98% :: 0.999 × 0.999 is about 0.998.
 Which redirect lets a URL shortener count each click? || 301 || *302 || 308 || 404 :: Browsers normally ask again after a 302.
+
+@@ spoken-english
+Which sentence is correct? || I am having three years of experience || *I have three years of experience || I am with three years experience || I having three years of experience :: "Have" describes a state here, so it doesn't take "-ing".
+What's the best first sentence about your project? || We use React, Redux and MongoDB || *It's a website where small shops manage their orders || It has five modules || It was very difficult :: Say what it does first. Then the technologies make sense.
+You joined in 2022 and still work there. What do you say? || I am working here since 2022 || I work here from 2022 || *I have been working here since 2022 || I was working here since 2022 :: It started in the past and still goes on.
+The interviewer asks something you didn't understand. What's best? || Yes, sure || *Do you mean how I tested it, or how I released it? || What? || I don't know :: Checking the meaning shows that you listened.
+Which answer about a weakness is best? || I have no weakness || I work too hard || *I said yes to too many tasks, so now I ask what's most important || I'm bad at programming :: It's real, and it says what you do about it.
+Which sentence is correct? || We discussed about the release || *We discussed the release || We discussed on the release || We have discuss the release :: "Discuss" doesn't need "about".
+Why are you leaving your job? Which answer is best? || My manager is terrible || I'm bored || *I'd like to work on new features again, and this role offers that || No reason :: It says what you're moving towards.
+What should you do when you need time to think? || Say "basically" until you have an idea || *Say "Let me think for a moment", then be silent || Answer another question || Apologise for your English :: A short silence sounds calm.
+Complete: "Last week I … the bug." || have fixed || am fixing || fix || *fixed :: A finished time such as "last week" needs the simple past.
+What does "I have a doubt" sound like outside India? || That you have a question || *That you don't believe something || That you agree || That you are late :: Say "I have a question".

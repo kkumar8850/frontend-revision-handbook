@@ -69,7 +69,7 @@ const ivAny=a=>a[Math.floor(Math.random()*a.length)];
 function mountMock(page0={}){
   const box=$('#mock');if(!box)return;
   if(MOCKSET){IVP.mods=[MOCKSET];MOCKSET=null;}else if(page0.mods)IVP.mods=page0.mods;
-  let lvl=IVP.lvl||'',mins=IVP.min||30,mods=new Set((IVP.mods||['js','react']).filter(id=>M.some(m=>m.id===id))),voice=IVP.voice!==false&&IV_IO.canHear,lang=IVP.lang||(/Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'en-IN':(IV_ACCENTS.find(a=>a[0]===navigator.language)||IV_ACCENTS[1])[0]),missed=false,vox=IVP.vox||'rec',sumOpen=false;
+  let lvl=IVP.lvl||'',mins=IVP.min||30,mods=new Set((IVP.mods||['js','react']).filter(id=>M.some(m=>m.id===id)&&!trackOf(id).talk)),voice=IVP.voice!==false&&IV_IO.canHear,lang=IVP.lang||(/Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'en-IN':(IV_ACCENTS.find(a=>a[0]===navigator.language)||IV_ACCENTS[1])[0]),missed=false,vox=IVP.vox||'rec',sumOpen=false;
   let S=null;   // the running interview
   // The sound wave behind the glass panels. It moves with the interviewer's voice, then with yours.
   const sky=document.createElement('div');sky.className='iv-sky';sky.innerHTML=waveHTML(homeX());$('#main').prepend(sky);
@@ -94,8 +94,8 @@ function mountMock(page0={}){
     <p class="lbl" id="iv-test" role="status">${!IV_IO.canHear?'This browser can’t turn speech into text. Use Chrome, Edge or Safari to answer by voice. The questions are still read aloud.':voice?'Use headphones if you can.':'Voice feedback needs spoken answers.'}</p>
     <div class="iv-acr">${canTest?'<button class="btn" data-test>Test microphone</button>':''}${voice?`<label class="iv-ac">Your accent <select id="iv-lang">${IV_ACCENTS.map(([k,t])=>`<option value="${k}"${k===lang?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>
     <div class="iv-acr iv-vx"><label class="iv-ac">Interviewer’s voice <select id="iv-vox"><option value="rec"${vox==='rec'?' selected':''}>Natural (recommended)</option>${ivVoices(lang).slice(0,8).map(v=>`<option value="${esc(v.name)}"${vox===v.name?' selected':''}>${esc(v.name.replace(/ \(.*\)$/,''))}</option>`).join('')}<option value="off"${vox==='off'?' selected':''}>No voice, I’ll read</option></select></label><button class="btn" data-sample${vox==='off'?' disabled':''}>Listen</button></div></section>
-    <section class="gl iv-tps"><div class="iv-tph"><h2>Topics <span class="iv-cnt">${mods.size} selected</span></h2><span><button class="lk" data-every${mods.size===M.length?' disabled':''}>Select all</button><button class="lk" data-none${mods.size?'':' disabled'}>Clear all</button></span></div>
-    <p class="lbl iv-look" id="iv-look">Look through the subjects, and tick the topics you want.</p><div class="iv-subs" role="group" aria-labelledby="iv-look">${TRACKS.map(t=>{const n=ids(t).filter(id=>mods.has(id)).length;return `<button data-sub="${t.id}" aria-pressed="${t.id===sub}">${esc(t.title)}${n?`<i aria-label="${n} selected">${n}</i>`:''}</button>`;}).join('')}</div>
+    <section class="gl iv-tps"><div class="iv-tph"><h2>Topics <span class="iv-cnt">${mods.size} selected</span></h2><span><button class="lk" data-every${mods.size===M.filter(m=>!trackOf(m.id).talk).length?' disabled':''}>Select all</button><button class="lk" data-none${mods.size?'':' disabled'}>Clear all</button></span></div>
+    <p class="lbl iv-look" id="iv-look">Look through the subjects, and tick the topics you want.</p><div class="iv-subs" role="group" aria-labelledby="iv-look">${TRACKS.filter(t=>!t.talk).map(t=>{const n=ids(t).filter(id=>mods.has(id)).length;return `<button data-sub="${t.id}" aria-pressed="${t.id===sub}">${esc(t.title)}${n?`<i aria-label="${n} selected">${n}</i>`:''}</button>`;}).join('')}</div>
     <p class="iv-seen">Showing ${esc(T.title)}: ${ids(T).filter(id=>mods.has(id)).length} of ${ids(T).length} selected</p>
     <div class="mk-mods" role="group" aria-label="${esc(T.title)} topics">${ids(T).map(id=>M.find(m=>m.id===id)).map(m=>`<button data-m="${m.id}" aria-pressed="${mods.has(m.id)}" style="--mc:${MC(m.id)}">${esc(m.title)}</button>`).join('')}</div>
     ${!missed&&mods.size&&(lvl==='l'||lvl==='a')?`<p class="iv-note">We aim for ${Math.round(need()*mix[lvl])} ${LEVELS[lvl]} questions and ${need()-Math.round(need()*mix[lvl])} Senior questions.${few?` Your selection has ${own} ${LEVELS[lvl]} ${own===1?'question':'questions'}. Add topics to avoid a shorter interview or extra Senior and Mid-level questions.`:''}</p>` : few&&mods.size?`<p class="iv-note">These topics have only ${own} ${LEVELS[lvl].toLowerCase()} ${own===1?'question':'questions'}. Other levels will fill the remaining slots. Add topics for more questions at your level.</p>`:''}
@@ -302,7 +302,7 @@ function mountMock(page0={}){
     if(d.lvl){const was=lvl;lvl=d.lvl;setup(`[data-lvl="${d.lvl}"]`);}
     else if(d.min){mins=+d.min;setup(`[data-min="${d.min}"]`);}
     else if(d.m){mods.has(d.m)?mods.delete(d.m):mods.add(d.m);setup(`[data-m="${d.m}"]`);}
-    else if(h('every')){mods=new Set(M.map(m=>m.id));setup('[data-none]');}else if(h('none')){mods=new Set();setup('[data-every]');}
+    else if(h('every')){mods=new Set(M.filter(m=>!trackOf(m.id).talk).map(m=>m.id));setup('[data-none]');}else if(h('none')){mods=new Set();setup('[data-every]');}
     else if(h('more')){sumOpen=!sumOpen;setup('[data-more]');}else if(d.drop){mods.delete(d.drop);setup(mods.size?'[data-drop]':'[data-every]');}
     else if(h('sample')){IV_IO.warm();IV_IO.say(IV_LINES.test,lang,vox);}
     else if(h('voice')){voice=d.voice==='1';setup(`[data-voice="${d.voice}"]`);}

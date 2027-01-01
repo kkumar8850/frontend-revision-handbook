@@ -236,6 +236,13 @@ m:`Set server timeouts, write a transaction that can’t leak, and structure a s
 s:`Plan deadlines, retries and load balancing between services, and run them within the limits of a container.`,
 path:[['gw-http','the base of every Go service'],['gw-db','pool and transaction mistakes cause real outages'],['gw-prod','graceful shutdown is asked very often']],
 slip:`Using <code>http.ListenAndServe</code> or the default client in production code. Neither has a timeout.`},
+'spoken-english':{name:'the English part of an interview',
+ask:`There’s rarely a separate English test. Your English is judged while you introduce yourself, explain a project and talk to HR. People want to be able to follow you and to work with you. They don’t expect perfect grammar.`,
+j:`Introduce yourself, describe one project and ask for a question to be repeated, in short and clear sentences.`,
+m:`Tell a complete story about a problem you solved, and say what you did and what the team did.`,
+s:`Explain a decision and its trade-offs, disagree politely, and adapt to people who aren’t engineers.`,
+path:[['en-intro','it’s the first question in almost every interview'],['en-project','it takes the most time'],['en-phrases','for the moments you can’t prepare']],
+slip:`Speaking fast to sound fluent. Short sentences and silent pauses make the same English sound much better.`},
 rust:{
 ask:`Rust interviews spend most of their time on ownership, and they do it with code: does this compile, and if not, why? After that come traits, error handling and shared state between threads. Roles with services add async and Tokio, and system roles add unsafe.`,
 j:`Explain moves, borrowing, Option and Result, and write small functions with iterators.`,

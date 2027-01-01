@@ -491,6 +491,12 @@ pt-param jmjmmjm
 pt-mock mmjjmmjm
 pt-integration msmjmjm
 pt-suite smjjsmmla
+en-intro mjjjm
+en-project jjjjma
+en-hr jjmmjm
+en-phrases jjjjmml
+en-mistakes jjjjmm
+en-speaking mjjjj
 jv-basics jjjmjj
 jv-oop jjmmmj
 jv-generics mmmsmj
