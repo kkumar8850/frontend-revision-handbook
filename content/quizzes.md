@@ -593,6 +593,56 @@ Which runs one test with several inputs? || fixture || *pytest.mark.parametrize 
 With pytest -n 4, a session fixture runs… || once || *once per worker || once per test || never :: Each worker is a separate process.
 100% line coverage means… || No bugs || *Every line ran in some test || Every branch ran || All results were checked :: Running a line isn't checking it.
 Which built-in fixture changes environment variables for one test? || tmp_path || capsys || *monkeypatch || caplog :: Changes are undone afterwards.
+@@ java
+Which comparison is right for the content of two strings? || a == b || *a.equals(b) || a = b || a.compare(b) :: == compares references. It can be true by accident, because of the string pool.
+Which collection keeps the insertion order and gives O(1) access by key? || HashMap || TreeMap || *LinkedHashMap || ArrayList :: It's a HashMap with a linked list through its entries.
+What does a class need so that its objects work as keys in a HashMap? || Only toString || *equals and hashCode that fit together || Comparable || A no-argument constructor :: hashCode finds the bucket, and equals finds the key in it. A record has both.
+Which stream step starts the work? || filter || map || sorted || *collect :: The others are intermediate and only describe what should happen.
+A static Map collects an entry for every request and never removes one. What is it? || A race condition || *A memory leak || A deadlock || Normal caching :: The map is reachable from a static field, so nothing in it can be collected.
+Which one makes counter++ safe with several threads? || volatile int || *AtomicInteger.incrementAndGet() || final int || Integer :: volatile gives visibility only. The increment is still three steps.
+What is the best number of threads for a pool of pure calculations? || 200 || 1 || *About the number of CPU cores || As many as tasks :: More threads only take the cores away from each other.
+Which Java version introduced virtual threads as a final feature? || 8 || 11 || 17 || *21 :: They were previewed in 19 and 20, and final in 21.
+@@ spring
+Which kind of injection lets you make the field final and test without Spring? || Field injection || Setter injection || *Constructor injection || Static injection :: The test simply calls the constructor with fakes.
+A bean has state for the current request in a field. What's wrong? || Nothing || *Beans are singletons, so requests share the field || Fields must be public || It needs @Autowired :: Keep request data in parameters or local variables.
+Which annotation handles exceptions of all controllers in one place? || @Controller || *@RestControllerAdvice || @Service || @Valid :: Its @ExceptionHandler methods turn exceptions into responses.
+One query loads 50 orders, and 50 more load the customers. What is that called? || A deadlock || *The N+1 problem || Dirty checking || Paging :: Use a join fetch, an entity graph or a projection.
+For which exception does @Transactional roll back by default? || IOException || *IllegalStateException || SQLException || Any exception :: Only unchecked exceptions and errors, unless you set rollbackFor.
+A request has a valid login, but the role is missing. Which status? || 401 || *403 || 404 || 500 :: 401 is for a missing or invalid login.
+Which test checks a JPQL query with the least start-up? || @SpringBootTest || @WebMvcTest || *@DataJpaTest || A plain unit test with a mock :: It starts only the database part. A mock wouldn't run the query.
+What should the liveness probe not check? || Whether the process answers || *Whether the database is reachable || Whether the main loop runs || Anything with HTTP :: Otherwise a database problem restarts all instances, which doesn't help.
+@@ golang
+What does reading a missing key from a map give? || A panic || nil, always || *The zero value of the value type || An error :: Use v, ok := m[k] to see whether it was there.
+s := []int{1,2,3}; t := s[:2]; t[0] = 9. What is s[0]? || 1 || *9 || 0 || It doesn't compile :: Both slices share the same array.
+Sending on a closed channel… || Is ignored || Waits || Returns false || *Panics :: That's why only the sender closes.
+Which call finds sql.ErrNoRows in a wrapped error? || err == sql.ErrNoRows || *errors.Is(err, sql.ErrNoRows) || err.Error() == "no rows" || errors.New(err) :: Is looks through the whole chain.
+When does a deferred call run? || At the end of the block || *When the function returns || At the end of the program || In a new goroutine :: Also when the function ends with a panic.
+What's the right place for ctx context.Context? || A struct field || A global variable || *The first parameter || The last return value :: So each call carries its own context.
+How many goroutines can run Go code at exactly the same time? || As many as exist || *GOMAXPROCS || Always one || 1,000 :: Each needs a P, and there are GOMAXPROCS of them.
+Which command reports data races in your tests? || go vet || *go test -race || go fmt || go build -v :: It reports races that really happen during the run.
+@@ go-web
+Which pattern matches GET requests for one order in the standard router? || "/orders/:id" || *"GET /orders/{id}" || "GET /orders/<id>" || "/orders/id GET" :: Methods and wildcards work since Go 1.22.
+What is missing in http.ListenAndServe(":8080", h) for production? || TLS only || *Timeouts || A router || A database :: Create an http.Server with at least ReadHeaderTimeout.
+What does defer rows.Close() protect from? || SQL injection || *Losing connections from the pool || NULL values || Slow queries :: An open result holds its connection.
+Which value identifies a field in a protobuf message? || Its name || Its position in the file || *Its number || Its type :: So never reuse a number.
+Kubernetes stops a pod. Which signal does your Go program get first? || SIGKILL || *SIGTERM || SIGHUP || SIGSEGV :: It has 30 seconds by default, and then SIGKILL follows.
+Why are user ids a bad label for a Prometheus metric? || They're private only || *Every value creates its own time series || Labels must be numbers || They're too long :: Use the route pattern and the status code.
+@@ rust
+let a = vec![1]; let b = a; Which statement is true? || Both can be used || *Only b can be used || Neither can be used || b is a deep copy :: The ownership moved to b.
+How many mutable references to a value may exist at the same time? || Any number || Two || *One || One for each thread :: And no shared references at that time.
+What does ? do with an Err? || It panics || It ignores it || *It returns it from the function || It prints it :: After converting it with From.
+Which type stands for "maybe a value"? || Result || *Option || Box || Cell :: Option is Some or None. Result is Ok or Err.
+You need a list with different types that share a trait. Which element type? || impl Trait || *Box<dyn Trait> || T: Trait || &str :: Generics give one type for each list.
+Which pair gives several threads shared data they can change? || Rc and RefCell || *Arc and Mutex || Box and Cell || Vec and clone :: Rc and RefCell only work within one thread.
+When does an async function start to run? || When it's called || *When its future is polled, for example with .await || At the end of main || When it's spawned in a thread :: Futures are lazy.
+What does unsafe switch off? || The borrow checker || Type checking || All checks || *None of these, it only allows a few extra operations :: You're responsible for the rules of those operations.
+@@ rust-web
+Which extractor has to be the last parameter of an axum handler? || Path || State || *Json || Query :: It reads the body, which can be read only once.
+What does a client get when Json<NewOrder> lacks a required field? || 200 || 404 || *422 || 500 :: The JSON is valid, but it doesn't fit the type.
+A SQLx transaction goes out of scope without commit. What happens? || It's committed || *It's rolled back || It stays open || It panics :: Dropping it means rollback, so every early return is safe.
+Several .layer() calls on a Router. Which one sees the request first? || The first one added || *The last one added || They run at the same time || It's random :: Each new layer is wrapped around the rest.
+Which channel gives you backpressure? || unbounded_channel || *channel(64) || watch || None :: A bounded channel makes the sender wait when it's full.
+Where does a long, blocking calculation belong in a Tokio service? || In the handler || *In spawn_blocking or a separate thread pool || In a select! branch || Behind a Mutex :: Otherwise it blocks a worker thread.
 @@ celery
 What holds Celery messages until a worker takes them? || The result backend || *The broker || Beat || Flower :: Usually Redis or RabbitMQ.
 What should you pass to a task? || A model object || *An id || A database session || A request object :: Load fresh data inside the task.

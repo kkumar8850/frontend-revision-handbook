@@ -1,6 +1,6 @@
 # Interview Revision
 
-A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA (arrays, searching and sorting, linked lists, stacks and queues, trees, graphs and dynamic programming), and AI engineering with LLMs, RAG and agents, and network engineering (subnetting, VLANs, Spanning Tree, OSPF, BGP, firewalls, VPNs, Wi-Fi and network design): 86 modules, 629 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
+A free, visual course for revising frontend, backend, DevOps, software testing and AI engineering, from HTML to React, Next.js, Angular, Vue, frontend system design and interview rounds, plus Node.js and Python with Express, NestJS, Django, FastAPI and Flask, Java with Spring Boot, Go and Rust, and Linux, Git, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible, monitoring, DevSecOps, AIOps and MLOps, and manual testing, SQL, API testing, Selenium, Playwright, performance and mobile testing, and DSA (arrays, searching and sorting, linked lists, stacks and queues, trees, graphs and dynamic programming), and AI engineering with LLMs, RAG and agents, and network engineering (subnetting, VLANs, Spanning Tree, OSPF, BGP, firewalls, VPNs, Wi-Fi and network design): 92 modules, 690 lessons, animated D3 visuals, live code playgrounds (JavaScript and Python), interview questions, flashcards and quizzes.
 
 ## How it's built
 
@@ -26,6 +26,11 @@ The TypeScript, Angular, Vue, Testing, Tooling and Coding/Behavioural modules, a
 - In `#check` and `content/quizzes.md`, write `question || option || *correct option :: explanation`.
 - More interview questions for any lesson go in `content/questions/*.md`: a line `@@ lesson-id`, then one `Question :: Answer` per line.
 - Add the id to `GROUPS` in `engine.js` to place it in the menu.
+
+Code blocks of the Java, Go and Rust lessons say what has to happen with them: `java run` after the fence, with an `out` block below it, `ok` (compiles), `fail E0382` (must not compile), `test`, or `parse` for code that needs a framework. Check them with a JDK 21 or later, Go and Cargo:
+
+    node tools/check_examples.js content/java.md
+    RUST_PROJECT=/path/to/a/cargo/project node tools/check_examples.js content/rust-web.md   # the project needs axum, sqlx, tokio and so on
 
 ## Topic pages
 
@@ -118,3 +123,6 @@ The questions are recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apa
 ### Mock interview pages
 
 `mocks.js` lists the mock interview pages (one for each subject and for the most searched topics), with their text, FAQ and layout. Add an entry there to create a page. `samples_build.js` picks the sample questions from the lessons into `mock_samples.js` during the build.
+
+`content/solutions-java.md` holds one Java solution for each problem, for reading. `node tools/check_java.js` compiles them and runs the test cases.
+
