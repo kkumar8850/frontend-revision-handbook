@@ -572,15 +572,15 @@ int evalRPN(String[] tokens) {
     return stack.pop();
 }
 ## largest-rectangle
-int largestRectangleArea(int[] heights) {
+long largestRectangleArea(int[] heights) {
     Deque<Integer> stack = new ArrayDeque<>();        // indexes with rising heights
-    int best = 0;
+    long best = 0;                                    // an area can be larger than an int
     for (int i = 0; i <= heights.length; i++) {
         int h = i == heights.length ? 0 : heights[i];      // a 0 at the end empties the stack
         while (!stack.isEmpty() && heights[stack.peek()] >= h) {
             int height = heights[stack.pop()];
             int left = stack.isEmpty() ? -1 : stack.peek();
-            best = Math.max(best, height * (i - left - 1));
+            best = Math.max(best, (long) height * (i - left - 1));
         }
         stack.push(i);
     }

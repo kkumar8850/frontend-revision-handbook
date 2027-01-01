@@ -151,6 +151,96 @@ orders = pd.DataFrame({
 
 print(orders.groupby("city")["total"].agg(["count", "sum", "mean"]))
 `]],
+java:[['Start here',`// A whole program: a class with a main method. Press Run (Ctrl+Enter).
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> nums = new ArrayList<>(List.of(5, 3, 8, 1));
+        Collections.sort(nums);
+        System.out.println("sorted: " + nums);
+
+        Map<String, Integer> count = new TreeMap<>();
+        for (String word : "the cat and the dog and the bird".split(" ")) {
+            count.merge(word, 1, Integer::sum);
+        }
+        System.out.println(count);
+    }
+}
+`],['Read input',`// Scanner reads the Input box below the code.
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long sum = 0;
+        for (int i = 0; i < n; i++) {
+            sum += in.nextInt();
+        }
+        System.out.println("The sum of " + n + " numbers is " + sum);
+    }
+}
+`,'4\n10 20 30 40'],['Records and streams',`import java.util.*;
+import java.util.stream.*;
+
+public class Main {
+    record Employee(String name, String team, int salary) {}
+
+    public static void main(String[] args) {
+        List<Employee> staff = List.of(
+            new Employee("Asha", "Web", 90),
+            new Employee("Ravi", "Data", 80),
+            new Employee("Meera", "Web", 120),
+            new Employee("Kabir", "Data", 95));
+
+        Map<String, List<String>> byTeam = staff.stream()
+            .sorted(Comparator.comparingInt(Employee::salary).reversed())
+            .collect(Collectors.groupingBy(Employee::team, TreeMap::new,
+                Collectors.mapping(Employee::name, Collectors.toList())));
+        System.out.println(byTeam);
+
+        double average = staff.stream().mapToInt(Employee::salary).average().orElse(0);
+        System.out.printf("Average: %.2f%n", average);
+    }
+}
+`],['Sealed types',`public class Main {
+    sealed interface Shape permits Circle, Box {}
+    record Circle(double r) implements Shape {}
+    record Box(double w, double h) implements Shape {}
+
+    // No default is needed: the compiler knows every Shape.
+    static double area(Shape s) {
+        return switch (s) {
+            case Circle(double r) -> Math.PI * r * r;
+            case Box(double w, double h) -> w * h;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%.1f%n", area(new Circle(2)));
+        System.out.printf("%.1f%n", area(new Box(3, 4)));
+    }
+}
+`],['Threads',`// Remove synchronized and the program may lose updates on a real computer.
+public class Main {
+    static int count = 0;
+
+    static synchronized void add() { count++; }
+
+    public static void main(String[] args) throws InterruptedException {
+        Runnable work = () -> {
+            for (int i = 0; i < 1000; i++) add();
+        };
+        Thread a = new Thread(work), b = new Thread(work);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(count);
+    }
+}
+`]],
 sql:[['Start here',`-- The sample database has departments, employees, customers,
 -- products, orders and order_items. Click a table below to see it.
 SELECT d.name AS department,

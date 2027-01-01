@@ -1,4 +1,4 @@
-// Coding practice: runs the reader's code in the browser and checks it against tests.
+// Coding practice: runs the reader's code in the browser and checks it against tests. Java is in java_run.js.
 // JavaScript runs in a Web Worker, so an endless loop can be stopped. TypeScript is checked by the real compiler
 // (typescript 6, loaded once in its own worker) and then runs as JavaScript. Python uses the Pyodide worker from
 // engine2.js. SQL runs on SQLite (sql.js) in a worker. Nothing is sent to a server.
@@ -142,7 +142,7 @@ function cxRpc(k,f){
   return{call(msg){if(!w)start();const id=++n;return new Promise(ok=>{wait[id]={ok};w.postMessage(Object.assign({id},msg));});},
     stop(){if(w){w.terminate();w=null;}for(const i in wait){wait[i].ok({stopped:true});delete wait[i];}}};
 }
-const CXTS=cxRpc('ts',cxTsWorker),CXSQL=cxRpc('sql',cxSqlWorker);
+const CXTS=cxRpc('ts',cxTsWorker),CXSQL=cxRpc('sql',cxSqlWorker),CXJV=cxRpc('java',jvCompileWorker);
 const CX_PRELUDE=`type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
 type Expect<T extends true> = T;
 declare var console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; table(...a: any[]): void; [k: string]: (...a: any[]) => any };
@@ -259,7 +259,7 @@ const codeHTML=r=>r.ide?compilerHTML({H,esc}):r.hub?codeHubHTML({H,esc},cxDone()
 const codeTitle=r=>r.ide?PR_IDE_TITLE:r.hub?PR_HUB_TITLE:r.list?PR_LIST_TITLE:prTitle(r.p);
 function mountCode(r){if(r.ide)mountCompiler();else if(r.hub)mountHub();else if(r.list)mountList();else mountProblem(r.p);}
 function mountList(){const c=$('.cx-count');if(!c)return;const d=cxDone(),ids=PR_PATTERNS.flatMap(r=>r[3]),n=ids.filter(id=>d[id]).length;c.textContent=n?`You've solved ${n} of ${ids.length}.`:'';}
-const IDE_FILE={js:'main.js',ts:'main.ts',py:'main.py',sql:'query.sql'};
+const IDE_FILE={js:'main.js',ts:'main.ts',py:'main.py',java:'Main.java',sql:'query.sql'};
 function mountCompiler(){
   const box=$('#ide');if(!box)return;
   if(CXSTOP){CXSTOP();CXSTOP=null;}
@@ -276,7 +276,7 @@ function mountCompiler(){
   const bRun=q('[data-a=run]'),tabs=q('.ide-l'),db=q('.ide-db'),bOut=q('[data-a=cout]'),ed=codeEditor(ta,lang),start=()=>IDE_EX[lang][0][1];
   const idle=()=>{log.textContent=`Press Run, or ${KEY}, to run your code.`;log.dataset.fresh=1;tab.innerHTML='';sum.textContent='';bOut.hidden=true;};
   // The Input box appears when the code reads input, and stays while there is something in it.
-  const asks=()=>{const c=ta.value.replace(lang==='py'?/#.*/g:/\/\/.*/g,'');inBox.hidden=lang==='sql'||!(inp.value||(lang==='py'?/\binput\s*\(|\bsys\.stdin\b/:/\b(prompt|confirm)\s*\(/).test(c));};
+  const asks=()=>{const c=ta.value.replace(lang==='py'?/#.*/g:/\/\/.*/g,'');inBox.hidden=lang==='sql'||!(inp.value||(lang==='py'?/\binput\s*\(|\bsys\.stdin\b/:lang==='java'?/\bSystem\s*\.\s*in\b/:/\b(prompt|confirm)\s*\(/).test(c));};
   const keep=()=>{st.c[lang]=ta.value;st.i[lang]=inp.value;cxSave();};
   const show=()=>{
     tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
@@ -329,6 +329,20 @@ function mountCompiler(){
         else if(t==='noinput'){if(!asked){asked=true;need();}}
         else if(t==='crash')put(a,'error');
         else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. A loop or a timer may still be running.','error');if(a==='stopped')put('Stopped.','error');marks.push(...tsErr);finish(a==='done'?(bad?'Error':tsErr.length?'Type error':''):a==='crash'?'Error':'Stopped',Math.round(performance.now()-t1));}
+      });
+    }else if(lang==='java'){
+      let t2=0,asked=false;
+      CXSTOP=jvRunFree(code,stdin,(t,a)=>{
+        if(!box.isConnected)return;
+        if(t==='status')status(a);
+        else if(t==='go'){status('Running…');t2=performance.now();}
+        else if(t==='log')raw(a);
+        else if(t==='error'){if(log.textContent&&!log.dataset.fresh&&!log.textContent.endsWith('\n'))raw('\n');put(a.replace(/\n$/,''),'error');}
+        else if(t==='diag'){put((a.line?'Line '+a.line+': ':'')+a.m,'error');if(a.line)marks.push(a.line);}
+        else if(t==='hint')put(a,'warn');
+        else if(t==='noinput'){if(!asked){asked=true;need();}}
+        else if(t==='end'){if(a==='timeout')put('Stopped after 10 seconds. Look for a loop that never ends.','error');if(a==='stopped')put('Stopped.','error');
+          finish(a==='done'?'':a==='fail'?'Not run':a==='compile'||a==='failed'?'Error':'Stopped',t2?Math.round(performance.now()-t2):null);}
       });
     }else if(lang==='py'){
       if(PYRUN){pyStop();PYRUN({t:'done'});}
@@ -392,7 +406,8 @@ function mountProblem(po){
   const host=$('#cx-ed');if(!host)return;
   if(CXSTOP){CXSTOP();CXSTOP=null;}
   const st=CXS[po.id]||(CXS[po.id]={});
-  const want=st.l||(typeof CXS.__lang==='string'?CXS.__lang:''),two=!!po.alt,other=two&&want===po.alt.lang,p=other?Object.assign({},po,po.alt):po,ck=other?'c2':'c';
+  const want=st.l||(typeof CXS.__lang==='string'?CXS.__lang:''),two=!!po.alt,java=!!po.jv&&want==='java',other=two&&want===po.alt.lang,p=java?Object.assign({},po,jvLang(po)):other?Object.assign({},po,po.alt):po,ck=java?'c3':other?'c2':'c';
+  document.querySelectorAll('.cx-sol [data-nojava]').forEach(e=>{e.hidden=java;});
   document.querySelectorAll('.cx-sol [data-sl]').forEach(e=>{e.hidden=e.dataset.sl!==p.lang;});
   const lock=$('.cx-sol'),lockNote=$('.cx-lock');
   // The solution opens after the first Submit. Before that, opening it shows a short note instead.
@@ -427,7 +442,7 @@ function mountProblem(po){
     mode=m;const all=m==='submit';res.innerHTML='';tab.innerHTML='';sum.textContent='';sum.className='cx-sum';status('Running…');
     bRun.disabled=bSub.disabled=true;(all?bSub:bRun).disabled=false;(all?bSub:bRun).textContent='Stop';
     const code=ta.value;st[ck]=code;cxSave();
-    const results=[];let stopped=false;
+    const results=[],marks=[];let stopped=false;
     busy=()=>{stopped=true;if(CXSTOP)CXSTOP();else{CXTS.stop();CXSQL.stop();put('Stopped.','error');finish(results,true);}};
     if(p.lang==='js'||p.lang==='ts'){
       let js=code,tests=cxPick(p.tests,all);
@@ -451,6 +466,21 @@ function mountProblem(po){
         else if(t==='test'){const tt=tests[a.i];results.push({ok:a.ok});row(tt.n,a.ok,a.m);}
         else if(t==='crash'){put(a,'error');tests.forEach(tt=>{results.push({ok:false});row(tt.n,false,'Your code did not run');});}
         else if(t==='end'){if(a==='timeout'){put('Stopped: the code took too long. Look for a loop that never ends.','error');}if(a==='stopped')put('Stopped.','error');for(let i=results.length-base;i<tests.length;i++){results.push({ok:false});row(tests[i].n,false,a==='done'?'':'Did not finish');}finish(results,a!=='done');}
+      });
+    }else if(java){
+      let names=[];
+      CXSTOP=jvCheck(po,code,all,(t,a)=>{
+        if(!host.isConnected)return;
+        if(t==='status')status(a);
+        else if(t==='go')status('Running…');
+        else if(t==='tests')names=a;
+        else if(t==='log'){if(log.dataset.fresh){log.textContent='';delete log.dataset.fresh;}log.append(a);}
+        else if(t==='error')put(a.replace(/\n$/,''),'error');
+        else if(t==='diag'){put((a.line?'Line '+a.line+': ':'')+a.m,'error');if(a.line)marks.push(a.line);}
+        else if(t==='hint')put(a,'warn');
+        else if(t==='test'){results.push({ok:a.ok});row(names[a.i],a.ok,a.m);}
+        else if(t==='end'){if(a==='timeout')put('Stopped: the code took too long. Look for a loop that never ends, or a way with fewer steps.','error');if(a==='stopped')put('Stopped.','error');
+          if(a!=='fail')for(let i=results.length;i<names.length;i++){results.push({ok:false});row(names[i],false,a==='compile'?'Your code did not run':'Did not finish');}ed.mark(marks);finish(results,a!=='done');}
       });
     }else if(p.lang==='py'){
       const tests=cxPick(p.tests,all);
@@ -481,7 +511,7 @@ function mountProblem(po){
   };
   bRun.onclick=()=>run('run');bSub.onclick=()=>run('submit');
   // Loads one of the solutions, to run it, change it or see where it's too slow. Ctrl+Z brings the reader's code back.
-  if(lock)lock.onclick=e=>{const b=e.target.closest('[data-way]');if(!b||busy)return;const w=po.ways[+b.dataset.way];edReplaceAll(ta,w.main?p.sol:w[p.lang]);host.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});status('The solution is in the editor. Press Submit to run every test on it, or Ctrl+Z to get your code back.');};
+  if(lock)lock.onclick=e=>{const b=e.target.closest('[data-way]');if(!b||busy)return;const w=po.ways[+b.dataset.way];edReplaceAll(ta,java||w.main?p.sol:w[p.lang]);host.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});status('The solution is in the editor. Press Submit to run every test on it, or Ctrl+Z to get your code back.');};
   bReset.onclick=()=>{if(!busy&&ta.value!==p.start)edReplaceAll(ta,p.start);};   // Ctrl+Z brings the code back
   edKeys(ta,p.lang,sub=>{if(!busy)run(sub?'submit':'run');});
 }

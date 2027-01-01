@@ -11,7 +11,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js', 'guides.js'];
-const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'english.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js', 'viz12.js'];
+const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'java_run.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'english.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js', 'viz12.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -64,7 +64,7 @@ module.exports = function buildSplit(D, OUT) {
   const probSrc = fs.readFileSync(D + 'problems.js', 'utf8');
   const waySrc = fs.readFileSync(D + 'solutions.js', 'utf8');
   const PROBS = new Function(probSrc + '\n' + waySrc + '\nreturn PROBS;')();
-  const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord', 'slug', 'al'];
+  const LIGHT = ['id', 'lang', 'g', 'lv', 'les', 't', 'fn', 'ord', 'slug', 'al', 'jv'];
   const probJson = JSON.stringify(Object.fromEntries(PROBS.map(p => [p.id, Object.fromEntries(Object.entries(p).filter(([k]) => !LIGHT.includes(k)))])));
   fs.writeFileSync(OUT + 'data/practice.json', probJson);
   const probLight = PROBS.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => LIGHT.includes(k))));
@@ -76,6 +76,8 @@ module.exports = function buildSplit(D, OUT) {
   code = patch(code,
     "document.querySelectorAll('[data-viz]').forEach(el=>{const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class=\"viz-s\">This visual could not load.</p>';console.error(err)}});",
     "const __vz=[...document.querySelectorAll('[data-viz]')];if(__vz.length)__d3().then(()=>__vz.forEach(el=>{if(!el.isConnected)return;const f=VIZ[el.dataset.viz];if(!f)return;try{f(el)}catch(err){el.innerHTML='<p class=\"viz-s\">This visual could not load.</p>';console.error(err)}}),()=>__vz.forEach(el=>{el.innerHTML='<p class=\"viz-s\">This visual could not load. Check your connection and reload the page.</p>';}));");
+
+  code = patch(code, '__JAVA_V__', hash(fs.readdirSync(D + 'javac').sort().map(f => hash(fs.readFileSync(D + 'javac/' + f))).join()));   // a new compiler gets a new address
 
   const loader = `
 const DV=${JSON.stringify(ver)};const __got={},__wait={};

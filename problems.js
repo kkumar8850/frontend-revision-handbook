@@ -4,7 +4,7 @@
 // TS type tests (types) are checked by the compiler; each must compile without errors.
 // Python tests are statements, usually assert. SQL problems compare the reader's result with the solution's
 // on the sample data (db) and on a hidden second data set (db2).
-const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',sql:'SQL'};
+const PR_LANG={js:'JavaScript',ts:'TypeScript',py:'Python',java:'Java',sql:'SQL'};
 const PR_LV={e:'Easy',m:'Medium',h:'Hard'};
 const PR_GROUPS=[['dsa','DSA: arrays and strings','Hash maps, two pointers, sliding windows, prefix sums and stacks.'],['dsa-s','DSA: searching, sorting and recursion','Binary search, merge sort, quickselect, intervals and memoization.'],['dsa-l','DSA: linked lists, stacks and queues','Reversal, fast and slow pointers, monotonic stacks and deques.'],['dsa-t','DSA: trees, tries and graphs','Traversals, BSTs, prefix trees, islands, shortest paths and topological sort.'],['dsa-h','DSA: greedy, heaps and bits','One safe choice at a time, the smallest item on top, and XOR.'],['dsa-b','DSA: backtracking','Every subset, permutation, combination and path, with one template.'],['dsa-d','DSA: dynamic programming','From a recursion to a table: 1D, grids, knapsack and subsequences.'],['fe','Frontend classics','The utilities interviewers ask you to write from scratch.'],['ts','TypeScript','Generics, mapped types and conditional types, checked by the real compiler.'],['py','Python','Text, nested data, generators and decorators.'],['sql','SQL','Joins, grouping and window functions on small tables.']];
 const PROBS=[
@@ -1589,7 +1589,7 @@ const PR_HEAD={tree:['// class TreeNode { constructor(val, left = null, right = 
   list:['// class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }\n','# class ListNode:\n#     def __init__(self, val=0, next=None): self.val, self.next = val, next\n']};
 const prHead=io=>{if(!io)return['',''];const k=[...(io.a||[]),io.r].some(x=>x==='tree')?'tree':'list';return PR_HEAD[k];};
 const prDsa=o=>{const [fn]=o.js.split('('),[pf]=o.py.split('('),[a,b]=prCases(fn,pf,o.cases,o.cmp,o.more,o.io),[s0,t0]=o.start||prStub(o.js,o.py),[hj,hp]=prHead(o.io),s=hj+s0,t=hp+t0;
-  PROBS.push({id:o.id,slug:'practice-dsa-'+o.id,lang:'js',g:o.g||'dsa',lv:o.lv,les:o.les,t:o.t,fn,d:o.d,q:o.q,start:s,tests:a,hints:o.hints,sol:o.sol,why:o.why,alt:{lang:'py',fn:pf,start:t,tests:b,sol:o.psol}});};
+  PROBS.push({id:o.id,slug:'practice-dsa-'+o.id,lang:'js',g:o.g||'dsa',lv:o.lv,les:o.les,t:o.t,fn,d:o.d,q:o.q,start:s,tests:a,hints:o.hints,sol:o.sol,why:o.why,raw:{cases:o.cases,cmp:o.cmp,io:o.io},alt:{lang:'py',fn:pf,start:t,tests:b,sol:o.psol}});};
 
 prDsa({id:'contains-duplicate',lv:'e',les:['al-approach','al-hash'],t:'Contains duplicate',js:'hasDuplicate(nums)',py:'has_duplicate(nums)',
 d:'Check whether an array contains a duplicate in O(n) with a set. Solve it in JavaScript or Python and run the tests in your browser.',
@@ -4861,7 +4861,7 @@ sol:`function mergeSorted(a, b) {
 `}};
 for(const id in PR_ALT){const a=PR_ALT[id],p=PROBS.find(x=>x.id===id),L=a.js?'js':'py',sig=a.js||a.py,fn=sig.split('(')[0];
   const t=prCases(fn,fn,a.cases,a.cmp,a.more)[L==='js'?0:1],st=a.start||prStub(sig,sig)[L==='js'?0:1];
-  if(a.g)p.g=a.g;p.les=a.les.concat(p.les.filter(l=>/^py-/.test(l)));p.alt={lang:L,fn,start:st,tests:t,sol:a.sol};}
+  if(a.g)p.g=a.g;p.les=a.les.concat(p.les.filter(l=>/^py-/.test(l)));p.alt={lang:L,fn,start:st,tests:t,sol:a.sol};p.raw={cases:a.cases,cmp:a.cmp};}
 PROBS.forEach(p=>{if(p.alt)p.al=p.alt.lang;});
 // Problems are listed group by group, and Previous and Next follow the same order.
 PROBS.sort((a,b)=>PR_GROUPS.findIndex(g=>g[0]===a.g)-PR_GROUPS.findIndex(g=>g[0]===b.g));

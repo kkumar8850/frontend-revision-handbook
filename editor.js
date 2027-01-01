@@ -3,13 +3,14 @@
 const ED_KW={
 js:'as async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield',
 ts:' abstract any boolean declare enum implements infer interface is keyof namespace never number object private protected public readonly satisfies string symbol type unknown',
+java:'abstract assert boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package permits private protected public record return sealed short static strictfp super switch synchronized this throw throws transient try var void volatile when while yield',
 py:'and as assert async await break case class continue def del elif else except finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield self',
 sql:'add all alter and as asc between by case cast check constraint create cross default delete desc distinct drop else end except exists foreign from full group having if in index inner insert intersect into is join key left like limit not null offset on or order outer over partition primary recursive references right rows select set table then union unique update using values view when where window with'};
 ED_KW.ts=ED_KW.js+ED_KW.ts;
-const ED_LIT={js:'true false null undefined NaN Infinity',py:'True False None',sql:''};ED_LIT.ts=ED_LIT.js;
+const ED_LIT={js:'true false null undefined NaN Infinity',py:'True False None',java:'true false null',sql:''};ED_LIT.ts=ED_LIT.js;
 const ED_RE=(()=>{const num='\\b(?:0[xXbBoO][\\da-fA-F_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)n?\\b',str='"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?',
   js=new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$))|(`(?:\\\\[\\s\\S]|[^`\\\\])*`?|'+str+'|(?<=(?:^|[=(,:[!&|?{};\\n]|return)\\s*)\\/(?![*\\/\\s])(?:\\\\.|\\[(?:\\\\.|[^\\]\\n])*\\]|[^\\/\\n\\\\[])+\\/[a-z]*)|('+num+')|([A-Za-z_$][\\w$]*)','g');
-  return{js,ts:js,py:new RegExp('(#[^\\n]*)|((?:\\b[rRbBfFuU]{1,2})?(?:"""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|'+str+'))|('+num+')|(@?[A-Za-z_]\\w*)','g'),
+  return{js,ts:js,java:new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$))|("""[\\s\\S]*?(?:"""|$)|'+str+')|('+num+'[LlFfDd]?)|(@?[A-Za-z_$][\\w$]*)','g'),py:new RegExp('(#[^\\n]*)|((?:\\b[rRbBfFuU]{1,2})?(?:"""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|'+str+'))|('+num+')|(@?[A-Za-z_]\\w*)','g'),
   sql:new RegExp('(--[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$))|(\'(?:\'\'|[^\'])*\'?)|('+num+')|([A-Za-z_]\\w*|"[^"\\n]*"?)','g')};})();
 const ED_SET={};for(const l in ED_KW)ED_SET[l]=[new Set(ED_KW[l].trim().split(/\s+/)),new Set(ED_LIT[l].split(' '))];
 const edEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -32,7 +33,7 @@ function edInsert(ta,text){
   if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
 }
 function edReplaceAll(ta,text){ta.focus({preventScroll:true});ta.select();edInsert(ta,text);ta.setSelectionRange(0,0);ta.scrollTop=0;}
-const edLang={js:['  ','// '],ts:['  ','// '],py:['    ','# '],sql:['  ','-- ']};
+const edLang={js:['  ','// '],ts:['  ','// '],py:['    ','# '],java:['    ','// '],sql:['  ','-- ']};
 // Wraps the textarea. Returns lang(l) to change the language and mark(lines) to point at lines with an error.
 function codeEditor(ta,lang){
   const box=document.createElement('div');box.className='ce';box.innerHTML='<div class="ce-n" aria-hidden="true"><div></div></div><div class="ce-w"><pre class="ce-h nocopy" aria-hidden="true"><code></code></pre></div>';

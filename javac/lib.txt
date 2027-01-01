@@ -1,0 +1,148 @@
+//// ir/In.java
+package ir;
+/** System.in of the page (the Input box), and what the page needs to know when the program ends. */
+public final class In extends java.io.InputStream {
+  public static final In in = new In();
+  private byte[] data = new byte[0]; private int at;
+  public static void set(String s) { try { in.data = s.getBytes("UTF-8"); } catch (java.io.UnsupportedEncodingException e) { in.data = s.getBytes(); } in.at = 0; }
+  @Override public int read() { return at < data.length ? data[at++] & 255 : -1; }
+  @Override public int read(byte[] b, int off, int n) { if (n == 0) return 0; if (at >= data.length) return -1; int k = Math.min(n, data.length - at); System.arraycopy(data, at, b, off, k); at += k; return k; }
+  @Override public int available() { return data.length - at; }
+  public static void tell(String s) { System.out.flush(); System.err.print("\u0001" + s + "\n"); System.err.flush(); }
+  public static void fail(Throwable t) {
+    System.out.flush(); System.err.println("Exception in thread \"main\" " + t);
+    for (Throwable c = t.getCause(); c != null && c != c.getCause(); c = c.getCause()) System.err.println("Caused by: " + c);
+    tell("X");
+  }
+}
+//// ir/StringJoiner.java
+package ir;
+public final class StringJoiner {
+  private final String sep, pre, post; private StringBuilder b; private String empty;
+  public StringJoiner(CharSequence sep) { this(sep, "", ""); }
+  public StringJoiner(CharSequence sep, CharSequence pre, CharSequence post) { this.sep = sep.toString(); this.pre = pre.toString(); this.post = post.toString(); }
+  public StringJoiner add(CharSequence s) { if (b == null) b = new StringBuilder(); else b.append(sep); b.append(s); return this; }
+  public StringJoiner setEmptyValue(CharSequence s) { empty = s.toString(); return this; }
+  public StringJoiner merge(StringJoiner o) { if (o.b != null) add(o.b.toString()); return this; }
+  public int length() { return toString().length(); }
+  @Override public String toString() { return b == null ? (empty != null ? empty : pre + post) : pre + b + post; }
+}
+//// ir/InputMismatchException.java
+package ir;
+public class InputMismatchException extends java.util.NoSuchElementException {
+  public InputMismatchException() {}
+  public InputMismatchException(String m) { super(m); }
+  @Override public String toString() { return "java.util.InputMismatchException" + (getMessage() == null ? "" : ": " + getMessage()); }
+}
+//// ir/Scanner.java
+package ir;
+import java.io.*;
+import java.util.*;
+/** The part of java.util.Scanner that programs use to read input: words, lines and numbers. */
+public final class Scanner implements Iterator<String>, AutoCloseable {
+  private final Reader r; private final StringBuilder b = new StringBuilder(); private boolean end; private final boolean page;
+  public Scanner(InputStream in) { r = new InputStreamReader(in); page = in == In.in; }
+  public Scanner(String s) { r = new StringReader(s); page = false; }
+  public Scanner(Reader in) { r = in; page = false; }
+  private boolean more() { if (end) return false; try { int c = r.read(); if (c < 0) { end = true; return false; } b.append((char) c); return true; } catch (IOException e) { end = true; return false; } }
+  private NoSuchElementException none(String m) { if (page) In.tell("N"); return m == null ? new NoSuchElementException() : new NoSuchElementException(m); }
+  /** Where the next word starts and ends in b, or null. */
+  private int[] word() {
+    int i = 0; while (true) { if (i == b.length() && !more()) return null; if (!Character.isWhitespace(b.charAt(i))) break; i++; }
+    int j = i; while ((j < b.length() || more()) && !Character.isWhitespace(b.charAt(j))) j++;
+    return new int[] {i, j};
+  }
+  private String peek() { int[] w = word(); return w == null ? null : b.substring(w[0], w[1]); }
+  public boolean hasNext() { return word() != null; }
+  public String next() { int[] w = word(); if (w == null) throw none(null); String s = b.substring(w[0], w[1]); b.delete(0, w[1]); return s; }
+  public boolean hasNextLine() { return b.length() > 0 || more(); }
+  public String nextLine() {
+    if (!hasNextLine()) throw none("No line found");
+    int i = 0; while ((i < b.length() || more()) && b.charAt(i) != '\n') i++;
+    String s = b.substring(0, i); b.delete(0, Math.min(i + 1, b.length())); return s.endsWith("\r") ? s.substring(0, s.length() - 1) : s;
+  }
+  private interface To<T> { T of(String s); }
+  private <T> T get(To<T> f) { String s = peek(); if (s == null) throw none(null); T v; try { v = f.of(s); } catch (NumberFormatException e) { throw new InputMismatchException("For input string: \"" + s + "\""); } next(); return v; }
+  private boolean can(To<?> f) { String s = peek(); if (s == null) return false; try { f.of(s); return true; } catch (NumberFormatException e) { return false; } }
+  private static Boolean bool(String s) { if (s.equalsIgnoreCase("true")) return true; if (s.equalsIgnoreCase("false")) return false; throw new NumberFormatException(s); }
+  public int nextInt() { return get(Integer::parseInt); }
+  public long nextLong() { return get(Long::parseLong); }
+  public double nextDouble() { return get(Double::parseDouble); }
+  public float nextFloat() { return get(Float::parseFloat); }
+  public short nextShort() { return get(Short::parseShort); }
+  public byte nextByte() { return get(Byte::parseByte); }
+  public boolean nextBoolean() { return get(Scanner::bool); }
+  public java.math.BigInteger nextBigInteger() { return get(java.math.BigInteger::new); }
+  public boolean hasNextInt() { return can(Integer::parseInt); }
+  public boolean hasNextLong() { return can(Long::parseLong); }
+  public boolean hasNextDouble() { return can(Double::parseDouble); }
+  public boolean hasNextBoolean() { return can(Scanner::bool); }
+  @Override public void remove() { throw new UnsupportedOperationException(); }
+  @Override public void close() {}
+}
+//// ListNode.java
+public class ListNode { public int val; public ListNode next; public ListNode() {} public ListNode(int val) { this.val = val; } public ListNode(int val, ListNode next) { this.val = val; this.next = next; } }
+//// TreeNode.java
+public class TreeNode { public int val; public TreeNode left, right; public TreeNode() {} public TreeNode(int val) { this.val = val; } public TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; } }
+//// Kit__.java
+import java.util.*;
+/** Turns the JSON of the test cases into Java values, and results back into JSON. */
+final class Kit__ {
+  private static String s; private static int i;
+  @SuppressWarnings("unchecked") static List<Object> json(String t) { s = t; i = 0; return (List<Object>) value(); }
+  private static Object value() {
+    char c = s.charAt(i);
+    if (c == '[') { List<Object> l = new ArrayList<>(); i++; while (s.charAt(i) != ']') { l.add(value()); if (s.charAt(i) == ',') i++; } i++; return l; }
+    if (c == '"') {
+      StringBuilder b = new StringBuilder(); i++;
+      while (s.charAt(i) != '"') { char x = s.charAt(i++); if (x == '\\') { x = s.charAt(i++); if (x == 'u') { x = (char) Integer.parseInt(s.substring(i, i + 4), 16); i += 4; } else if (x == 'n') x = '\n'; else if (x == 't') x = '\t'; } b.append(x); }
+      i++; return b.toString();
+    }
+    int from = i; boolean whole = true; while (i < s.length() && (c = s.charAt(i)) != ',' && c != ']') { if (c == '.' || c == 'e' || c == 'E') whole = false; i++; }
+    String w = s.substring(from, i);
+    return switch (w) { case "null" -> null; case "true" -> true; case "false" -> false; default -> whole ? (Object) Long.parseLong(w) : (Object) Double.parseDouble(w); };
+  }
+  static List<?> l(Object v) { return (List<?>) v; }
+  static int toInt(Object v) { return ((Number) v).intValue(); }
+  static long toLong(Object v) { return ((Number) v).longValue(); }
+  static double toDouble(Object v) { return ((Number) v).doubleValue(); }
+  static char toChar(Object v) { return ((String) v).charAt(0); }
+  static int[] ints(Object v) { List<?> l = l(v); int[] a = new int[l.size()]; for (int k = 0; k < a.length; k++) a[k] = toInt(l.get(k)); return a; }
+  static int[][] ints2(Object v) { List<?> l = l(v); int[][] a = new int[l.size()][]; for (int k = 0; k < a.length; k++) a[k] = ints(l.get(k)); return a; }
+  static String[] strs(Object v) { List<?> l = l(v); String[] a = new String[l.size()]; for (int k = 0; k < a.length; k++) a[k] = (String) l.get(k); return a; }
+  static char[][] chars2(Object v) { List<?> l = l(v); char[][] a = new char[l.size()][]; for (int k = 0; k < a.length; k++) { List<?> r = l(l.get(k)); a[k] = new char[r.size()]; for (int j = 0; j < r.size(); j++) a[k][j] = toChar(r.get(j)); } return a; }
+  static List<String> strList(Object v) { return new ArrayList<>(Arrays.asList(strs(v))); }
+  static ListNode list(Object v) { List<?> l = l(v); ListNode h = null; for (int k = l.size() - 1; k >= 0; k--) h = new ListNode(toInt(l.get(k)), h); return h; }
+  static ListNode[] lists(Object v) { List<?> l = l(v); ListNode[] a = new ListNode[l.size()]; for (int k = 0; k < a.length; k++) a[k] = list(l.get(k)); return a; }
+  static ListNode cycle(Object v) {
+    List<?> p = l(v); ListNode h = list(p.get(0)); int pos = toInt(p.get(1)); if (pos < 0 || h == null) return h;
+    ListNode at = h, end = h; for (int k = 0; k < pos; k++) at = at.next; while (end.next != null) end = end.next; end.next = at; return h;
+  }
+  static TreeNode tree(Object v) {
+    List<?> l = l(v); if (l.isEmpty() || l.get(0) == null) return null;
+    TreeNode r = new TreeNode(toInt(l.get(0))); Deque<TreeNode> q = new ArrayDeque<>(); q.add(r);
+    for (int k = 1; k < l.size();) { TreeNode n = q.poll(); if (l.get(k) != null) q.add(n.left = new TreeNode(toInt(l.get(k)))); k++; if (k < l.size() && l.get(k) != null) q.add(n.right = new TreeNode(toInt(l.get(k)))); k++; }
+    return r;
+  }
+  static String out(Object v) { StringBuilder b = new StringBuilder(); put(b, v); return b.toString(); }
+  private static void text(StringBuilder b, String t) { b.append('"'); for (int k = 0; k < t.length(); k++) { char c = t.charAt(k); if (c == '"' || c == '\\') b.append('\\').append(c); else if (c < 32) b.append("\\u00").append(Character.forDigit(c >> 4, 16)).append(Character.forDigit(c & 15, 16)); else b.append(c); } b.append('"'); }
+  private static void put(StringBuilder b, Object v) {
+    if (v == null) b.append("null");
+    else if (v instanceof Double d && (d.isNaN() || d.isInfinite())) text(b, v.toString());
+    else if (v instanceof Number || v instanceof Boolean) b.append(v);
+    else if (v instanceof int[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); b.append(a[k]); } b.append(']'); }
+    else if (v instanceof long[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); b.append(a[k]); } b.append(']'); }
+    else if (v instanceof double[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); b.append(a[k]); } b.append(']'); }
+    else if (v instanceof boolean[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); b.append(a[k]); } b.append(']'); }
+    else if (v instanceof char[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); text(b, String.valueOf(a[k])); } b.append(']'); }
+    else if (v instanceof Object[] a) { b.append('['); for (int k = 0; k < a.length; k++) { if (k > 0) b.append(','); put(b, a[k]); } b.append(']'); }
+    else if (v instanceof Collection<?> c) { b.append('['); boolean first = true; for (Object x : c) { if (!first) b.append(','); first = false; put(b, x); } b.append(']'); }
+    else if (v instanceof ListNode n) { b.append('['); int k = 0; for (; n != null; n = n.next) { if (k++ > 0) b.append(','); if (k > 1000000) { b.append("\"the list never ends: is there a cycle?\""); break; } b.append(n.val); } b.append(']'); }
+    else if (v instanceof TreeNode r) {
+      List<TreeNode> q = new ArrayList<>(); q.add(r); int last = 0;
+      for (int k = 0; k < q.size() && k < 2000000; k++) { TreeNode n = q.get(k); if (n != null) { last = k; q.add(n.left); q.add(n.right); } }
+      b.append('['); for (int k = 0; k <= last; k++) { if (k > 0) b.append(','); TreeNode n = q.get(k); if (n == null) b.append("null"); else b.append(n.val); } b.append(']');
+    }
+    else text(b, v.toString());
+  }
+}

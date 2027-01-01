@@ -17,6 +17,6 @@ for (const [id, w] of Object.entries(out)) {
   for (const x of w) if (!x.main && !(x.js && x.py && x.w)) throw new Error(`solutions.md: ${id}, ${x.n}: needs a text, js and py`);
   if (!w.some(x => x.best)) w.find(x => x.main).best = 1;
 }
-// One Java version of the recommended solution for each problem. tools/check_java.js runs them.
+// One Java version of the recommended solution for each problem. tools/check_java.js runs them, and the editor runs Java for these problems.
 const java = {}; fs.readFileSync(path.join(__dirname, 'content/solutions-java.md'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '').split(/^## /m).slice(1).forEach(b => { const i = b.indexOf('\n'), k = b.slice(0, i).trim(); if (!out[k] || java[k]) throw new Error('solutions-java.md: unknown or repeated ' + k); java[k] = b.slice(i + 1).trimEnd() + '\n'; });
-fs.writeFileSync(path.join(__dirname, 'solutions.js'), '// Made from content/solutions.md by solutions_build.js.\nconst PR_WAYS=' + JSON.stringify(out) + ';\nconst PR_JAVA=' + JSON.stringify(java) + ';\nPROBS.forEach(p=>{if(PR_WAYS[p.id])p.ways=PR_WAYS[p.id];if(PR_JAVA[p.id])p.java=PR_JAVA[p.id];});\n');
+fs.writeFileSync(path.join(__dirname, 'solutions.js'), '// Made from content/solutions.md by solutions_build.js.\nconst PR_WAYS=' + JSON.stringify(out) + ';\nconst PR_JAVA=' + JSON.stringify(java) + ';\nPROBS.forEach(p=>{if(PR_WAYS[p.id])p.ways=PR_WAYS[p.id];if(PR_JAVA[p.id]){p.java=PR_JAVA[p.id];p.jv=1;}});\n');

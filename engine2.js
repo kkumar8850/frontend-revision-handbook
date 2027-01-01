@@ -165,6 +165,7 @@ function onThisPage(x){
   return `<nav class="toc otp" aria-label="On this page">${L.map(r=>`<a href="#${r[0]}" data-go="${r[0]}">${r[1]}</a>`).join('')}</nav>`;
 }
 function mountLesson(){
+  jvLessons(document);
   document.querySelectorAll('[data-play]').forEach(h=>{const x=LES[h.dataset.play];if(x&&x.play)try{playground(h,x.play)}catch(e){console.error(e)}});
   document.querySelectorAll('[data-check]').forEach(h=>{const x=LES[h.dataset.check];if(x&&x.check)checks(h,x.check)});
 }
@@ -249,7 +250,7 @@ function sIndex(){
   SIDX.push({id:'mock-interview',t:'Mock interview',meta:'Answer by voice or typing',mod:{id:''},boost:60,tx:'mock interview practice interview simulator voice speak aloud speaking rehearse test yourself questions timer score',raw:'Hear each question, answer by voice or typing, and see your score at the end. Free, with no sign-up.'});
   SIDX.push({id:'practice-problems',t:'DSA and coding problems',meta:PROBS.length+' problems',mod:{id:''},tx:'dsa dsa dsa dsa dsa algorithm algorithms practice leetcode solve code javascript python typescript sql',raw:'Solve problems in your browser and run the tests.'});
   SIDX.push({id:'dsa-problem-list',t:'DSA problems by pattern',meta:PR_PATTERNS.reduce((t,r)=>t+r[3].length,0)+' problems in order',mod:{id:''},tx:'dsa dsa dsa list sheet roadmap pattern patterns order practice problems',raw:'The DSA problems in study order, one pattern at a time.'});
-  SIDX.push({id:'practice',t:'Online compiler',meta:'JavaScript, TypeScript, Python, SQL',mod:{id:''},tx:'run code editor practice playground javascript typescript python sql',raw:'Write and run code in your browser.'});
+  SIDX.push({id:'practice',t:'Online compiler',meta:'JavaScript, TypeScript, Python, Java, SQL',mod:{id:''},tx:'run code editor practice playground javascript typescript python java sql',raw:'Write and run code in your browser.'});
   PROBS.forEach(p=>{const g=PR_GROUPS.find(g=>g[0]===p.g),raw=(prIsDsa(p)?'DSA problem':'Coding problem')+' in '+prLangName(p)+'. '+g[1]+'.';SIDX.push({id:prRoute(p),t:p.t,meta:'Problem, '+PR_LV[p.lv].toLowerCase(),mod:{id:''},tx:(raw+' practice solve '+g[2]+(prIsDsa(p)?' algorithm':'')).toLowerCase(),raw});});
   return SIDX;
 }
