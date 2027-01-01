@@ -10,7 +10,7 @@ const SEO = new Function(fs.readFileSync(D + 'seo.js', 'utf8') + '\nreturn Objec
 // Use the shorter title when the full one would be cut off in search results (over 60 characters).
 const fit = (full, short) => full.length > 60 ? short : full;
 const DESC = new Function(fs.readFileSync(D + 'descriptions.js', 'utf8') + '\nreturn DESC;')();
-const { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
+const { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML } = new Function(['ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'problems.js', 'solutions.js', 'sample_db.js', 'java_run.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n') + '\nreturn { ROLES, PAGES, PLANS, TRACKS, homeHTML, subjectHTML, trackOf, trackStats, navHTML, moduleHTML, kindOf, bandHTML, hueOf, footer, mockPageHTML, talkPageHTML, sayHTML, MOCK_FAQ, PROBS, PR_LANG, prRoute, prTitle, PR_HUB_TITLE, prHubDesc, codeHubHTML, codePageHTML, prRelHTML, compilerHTML, PR_IDE_TITLE, PR_IDE_DESC, PR_PATTERNS, PR_LIST_TITLE, prListDesc, dsaListHTML };')();
 
 // 1. Split the artifact build into shared assets
 const sStart = html.indexOf('<script>\n{'), sEnd = html.indexOf('</script>', sStart);
@@ -172,7 +172,7 @@ for (const t of TRACKS) {
     for (const l of p.les) if (!known.has(l)) throw new Error('problems.js: ' + p.id + ' links to the unknown lesson ' + l);
   }
   write('practice', page({ id: 'practice', title: PR_IDE_TITLE, desc: PR_IDE_DESC, depth: 1, body: compilerHTML(X),
-    ld: [crumbsLd([['Home', ''], ['Online compiler', 'practice/']]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Interview Revision online compiler', url: '__SITE_URL__practice/', description: PR_IDE_DESC, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript.', isAccessibleForFree: true, inLanguage: 'en', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, featureList: ['JavaScript', 'TypeScript with type checking', 'Python', 'SQL with a sample database'], publisher: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } }] }));
+    ld: [crumbsLd([['Home', ''], ['Online compiler', 'practice/']]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Interview Revision online compiler', url: '__SITE_URL__practice/', description: PR_IDE_DESC, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript.', isAccessibleForFree: true, inLanguage: 'en', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, featureList: ['JavaScript', 'TypeScript with type checking', 'Python', 'Java', 'SQL with a sample database'], publisher: { '@type': 'Organization', name: SITE, url: '__SITE_URL__' } }] }));
   routes.push('practice');
   write('practice-problems', page({ id: 'practice-problems', title: PR_HUB_TITLE, desc: prHubDesc(), depth: 1, body: codeHubHTML(X, {}),
     ld: [crumbsLd([['Home', ''], ['DSA and coding problems', 'practice-problems/']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Coding interview practice problems', itemListElement: PROBS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.t, url: '__SITE_URL__' + prRoute(p) + '/' })) }] }));
@@ -184,7 +184,7 @@ for (const t of TRACKS) {
   for (const p of PROBS) {
     const id = prRoute(p), title = prTitle(p);
     write(id, page({ id, title, desc: p.d, depth: 1, body: codePageHTML(X, p, M),
-      ld: [crumbsLd([['Home', ''], ['DSA and coding problems', 'practice-problems/'], [p.t, id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: p.t + (p.alt ? '' : ' (' + PR_LANG[p.lang] + ')'), description: p.d, learningResourceType: 'Practice problem', programmingLanguage: p.alt ? [PR_LANG[p.lang], PR_LANG[p.alt.lang]] : PR_LANG[p.lang], inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + id + '/' }] }));
+      ld: [crumbsLd([['Home', ''], ['DSA and coding problems', 'practice-problems/'], [p.t, id + '/']]), { '@context': 'https://schema.org', '@type': 'LearningResource', name: p.t + (p.alt ? '' : ' (' + PR_LANG[p.lang] + ')'), description: p.d, learningResourceType: 'Practice problem', programmingLanguage: p.alt ? [PR_LANG[p.lang], PR_LANG[p.alt.lang], ...(p.jv ? [PR_LANG.java] : [])] : PR_LANG[p.lang], inLanguage: 'en', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: SITE, url: '__SITE_URL__' }, url: '__SITE_URL__' + id + '/' }] }));
     routes.push(id);
   }
 }
@@ -256,6 +256,8 @@ if (fs.existsSync(D + 'voice')) {
   let miss = 0; for (const f of need) if (fs.existsSync(D + 'voice/' + f)) fs.copyFileSync(D + 'voice/' + f, OUT + 'voice/' + f); else miss++;
   console.log('voice:', need.size - miss, 'recordings' + (miss ? ', ' + miss + ' missing (see tools/voice_build.py)' : ''));
 }
+fs.mkdirSync(OUT + 'javac', { recursive: true });
+for (const f of fs.readdirSync(D + 'javac')) fs.copyFileSync(D + 'javac/' + f, OUT + 'javac/' + f);   // the Java compiler (java_run.js)
 fs.mkdirSync(OUT + 'fonts', { recursive: true });
 for (const f of fs.readdirSync(D + 'fonts')) if (f !== 'fonts.css') fs.copyFileSync(D + 'fonts/' + f, OUT + 'fonts/' + f);
 fs.writeFileSync(OUT + 'fonts/fonts.css', fontCss.replace(/url\(fonts\//g, 'url(') + '\n');   // for the 404 page, which has no app.css   // favicons and manifest live at the site root

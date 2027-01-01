@@ -103,11 +103,59 @@ def problem_pages_use_the_same_editor(b):
 def several_solutions(b):
     t = T(b, 'practice-js-two-sum/'); p = t.p; done = lambda: p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'", timeout=60000)
     p.click('.cx-sol summary'); assert p.is_visible('.cx-lock') and p.is_hidden('.cx-ways'); t.ta.fill('function twoSum() { return [9, 9]; }'); p.click('[data-a=submit]'); done()
-    assert p.is_visible('.cx-ways') and p.locator('.cx-ways tbody tr').count() == 3 and p.locator('.cx-way:not(.cx-java)').count() == 3 and 'int[] twoSum' in p.locator('.cx-java pre').text_content(); assert p.locator('.cx-way[open]').count() == 1 and 'Hash map' in p.inner_text('.cx-way[open] summary')
+    assert p.is_visible('.cx-ways') and p.locator('.cx-ways tbody tr').count() == 3 and p.locator('.cx-way').count() == 3; assert p.locator('.cx-way[open]').count() == 1 and 'Hash map' in p.inner_text('.cx-way[open] summary')
     assert p.is_hidden('.cx-way[open] [data-sl=py]'); p.click('.cx-way[open] [data-way]'); assert 'new Map()' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum()
     t.ta.focus(); p.keyboard.press('Control+z'); assert '[9, 9]' in t.ta.input_value()
     p.click('.cx-l [data-l=py]'); assert p.is_visible('.cx-way[open] [data-sl=py]') and p.is_hidden('.cx-way[open] [data-sl=js]'); p.click('.cx-way >> nth=1'); p.click('.cx-way >> nth=1 >> [data-way]'); assert 'sorted(range' in t.ta.input_value(); p.click('[data-a=submit]'); done(); assert 'All 5 tests passed' in t.sum(), t.sum(); t.end()
     t = T(b, 'practice-js-two-sum/', w=360); assert t.p.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0; t.p.click('[data-a=submit]'); t.p.wait_for_timeout(1500); t.p.click('.cx-sol summary'); assert t.p.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0; t.end()
+@test
+def java(b):
+    t = T(b); t.lang('java'); assert t.run().strip().endswith('{and=2, bird=1, cat=1, dog=1, the=3}'), t.p.inner_text('.pg-log')
+    for i, want in ((1, 'is 100'), (2, 'Average: 96.25'), (3, '12.0'), (4, '2000')): t.p.select_option('.ide-ex select', str(i)); o = t.run(); assert o.strip().endswith(want) and t.sum().startswith('Finished'), o
+    M = lambda c, more='': 'import java.util.*;\npublic class Main {\n  public static void main(String[] args) throws Exception {\n' + c + '\n  }\n' + more + '}'
+    o = t.run(M('int x = "a";\nfoo();')); assert 'Line 4: incompatible types' in o and t.marks() == [4, 5] and t.sum() == 'Error', o
+    o = t.run(M('String s = null;\nSystem.out.println("before");\ns.length();')); assert 'before' in o and 'Exception in thread "main" java.lang.NullPointerException' in o and t.sum() == 'Error'
+    assert 'no main method' in t.run('System.out.println(1);'); assert 'StackOverflowError' in t.run(M('f(1);', 'static int f(int n) { return f(n + 1) + 1; }')); assert 'Thread pools' in t.run('import java.util.concurrent.*;\n' + M('Executors.newFixedThreadPool(2);'))
+    assert 'never happens' in t.run(M('Object o = new Object();\nsynchronized (o) { o.wait(); }')); o = t.run(M('new Thread(() -> { try { Thread.sleep(200); } catch (Exception e) {} System.out.println("late"); }).start();\nSystem.out.println("main");')); assert o.strip() == 'main\nlate', o
+    assert 'नमस्ते 😀' in t.run(M('System.out.println("नमस्ते 😀");')); assert 'pkg' in t.run('package com.demo;\n' + M('System.out.println("pkg");')); assert 'rest is hidden' in t.run(M('for (int i = 0; i < 99999; i++) System.out.println(i);'))
+    t.ta.fill(M('while (true) {}')); t.p.click('[data-a=run]'); t.p.wait_for_timeout(1000); t.p.click('[data-a=run]'); expect(t.p.locator('.cx-sum')).to_have_text('Stopped'); assert '5' in t.run(M('System.out.println(5);')); t.end()
+@test
+def java_input(b):
+    t = T(b); t.lang('java'); assert t.p.is_hidden('.ide-in'); M = lambda c: 'import java.util.*;\nimport java.io.*;\nclass App {\n  public static void main(String[] args) throws IOException {\n' + c + '\n  }\n}'
+    o = t.run(M('Scanner in = new Scanner(System.in);\nString n = in.nextLine();\nint a = in.nextInt();\ndouble d = in.nextDouble();\nSystem.out.println(n + " " + (a + d));\nwhile (in.hasNextInt()) System.out.print(in.nextInt() + ";");'), 'Asha Rao\n4 2.5\n7 8'); assert o.strip() == 'Asha Rao 6.5\n7;8;', o
+    o = t.run(M('BufferedReader r = new BufferedReader(new InputStreamReader(System.in));\nString l; int n = 0;\nwhile ((l = r.readLine()) != null) n += Integer.parseInt(l);\nSystem.out.println(n);'), '1\n2\n3'); assert o.strip() == '6', o
+    o = t.run(M('Scanner in = new Scanner(System.in);\nin.nextInt();\nin.nextInt();'), '1'); assert 'asked for more input' in o and 'NoSuchElementException' in o, o; t.end()
+@test
+def java_problems(b):
+    t = T(b, 'practice-js-two-sum/'); p = t.p; done = lambda: p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'&&!document.querySelector('[data-a=submit]').disabled", timeout=90000); sub = lambda c: (t.ta.fill(c), p.click('[data-a=submit]'), done())
+    p.click('.cx-l [data-l=java]'); start = t.ta.input_value(); assert 'int[] twoSum(int[] nums, int target)' in start; p.click('[data-a=run]'); done(); assert '0 of 2 examples' in t.sum()
+    sub(start.replace('return null;', 'return 1;')); assert 'Line 4: incompatible types' in p.inner_text('.pg-log') and t.marks() == [4] and '0 of' in t.sum()
+    sub(start.replace('twoSum', 'other')); assert 'Keep the names and the types' in p.inner_text('.pg-log'); sub('class Nope {}'); assert 'class named Solution' in p.inner_text('.pg-log')
+    sub('class Solution {\n  int[] twoSum(int[] nums, int target) { return nums[9] > 0 ? nums : null; }\n}'); assert 'IndexOutOfBounds' in p.inner_text('.cx-res')
+    sub('class Solution {\n  int[] twoSum(int[] a, int t) { while (true) { a[0]++; } }\n}'); assert 'Took too long' in p.inner_text('.cx-res') and 'too long' in p.inner_text('.pg-log')
+    p.evaluate("document.querySelector('.cx-sol').open=true"); assert p.is_visible('.cx-way[open] [data-sl=java]') and p.is_hidden('.cx-way[open] [data-sl=js]'); p.click('.cx-way[open] [data-way]'); assert 'class Solution' in t.ta.input_value() and 'HashMap' in t.ta.input_value()
+    p.click('[data-a=submit]'); done(); assert t.sum().startswith('All 7'), t.sum(); p.reload(); t.ta.wait_for(); assert 'HashMap' in t.ta.input_value(), 'the language and the code are kept'; t.end()
+@test
+def java_solutions(b):
+    """Every Java solution, in the browser, against every test, the large ones too."""
+    import glob, html
+    t = T(b, 'practice-js-two-sum/'); n = total = 0
+    for f in sorted(glob.glob(os.path.join(SITE, 'practice-*/index.html'))):
+        if 'data-sl="java"' not in open(f).read(): continue
+        p = t.p; p.goto(B + os.path.basename(os.path.dirname(f)) + '/'); p.click('.cx-l [data-l=java]'); p.evaluate("document.querySelector('.cx-sol').open=true"); p.evaluate("document.querySelector('.cx-way[open] [data-way]').click()"); p.click('[data-a=submit]')
+        p.wait_for_function("document.querySelector('[data-a=submit]').textContent==='Submit'", timeout=60000); m = re.match(r'All (\d+) tests', t.sum()); assert m, (f, t.sum(), p.inner_text('.cx-res'), p.inner_text('.pg-log')); n += 1; total += int(m[1])
+    print(f'     {n} solutions, {total} tests'); assert n == 79; t.end()
+@test
+def java_lessons(b):
+    """Edit and run prints what the lesson says."""
+    import glob
+    c = b.new_context(); c.route(re.compile('googletag|google-anal|cdnjs'), lambda r: r.abort()); p = c.new_page(); n = 0; clean = lambda s: '\n'.join(l.rstrip() for l in s.strip().split('\n'))
+    for d in sorted(glob.glob(os.path.join(SITE, 'jv-*'))):
+        if 'data-jv' not in open(os.path.join(d, 'index.html')).read(): continue
+        p.goto(B + os.path.basename(d) + '/'); p.locator('.jv-b').first.wait_for()
+        for _ in range(p.locator('.jv-b').count()): p.locator('.jv-b').first.click(); p.wait_for_function("[...document.querySelectorAll('.jv-run [data-a=run]')].every(b=>b.textContent==='Run')", timeout=60000)
+        for got, want in p.evaluate("[...document.querySelectorAll('.jv-run')].map(x=>[x.querySelector('.pg-log').textContent,x.nextElementSibling.querySelector('code').textContent])"): n += 1; assert clean(got) == clean(want), (d, got, want)
+    print(f'     {n} examples'); assert n >= 30; c.close()
 @test
 def long_lists_in_python(b):
     # Freeing a very long list used to crash Python in the browser, and right answers got 0 of 9.

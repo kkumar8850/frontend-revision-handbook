@@ -1,0 +1,42 @@
+# Builds the browser Java compiler (teavm-javac) from its official source, at one fixed commit.
+# It publishes nothing: the result is a download on the run's page, with checksums.
+name: Build the Java compiler
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COMMIT: b89345ad7448692ca06fc5e77dfef96eccdbea88
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Get the official source
+        run: |
+          git init -q src && cd src
+          git remote add origin https://github.com/konsoletyper/teavm-javac
+          git fetch -q --depth 1 origin "$COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Build
+        working-directory: src
+        run: bash ./gradlew :compiler:createDist --no-daemon --console=plain
+      - name: Checksums
+        run: |
+          mkdir out
+          unzip -q src/compiler/build/distributions/dist*.zip -d out
+          cd out && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: java-compiler
+          path: out
+          if-no-files-found: error

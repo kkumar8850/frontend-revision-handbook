@@ -12,7 +12,10 @@ function md(lines) {
   while (i < lines.length) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
-    if (l.startsWith('```')) { const c = [], cls = l === '```out' ? ' class="out"' : ''; i++; while (!lines[i].startsWith('```')) c.push(lines[i++]); i++; o.push(`<pre${cls}><code>${esc(c.join('\n'))}</code></pre>`); continue; }
+    if (l.startsWith('```')) { const c = []; i++; while (!lines[i].startsWith('```')) c.push(lines[i++]); i++;
+      // data-jv: a Java example that also runs in the browser, which has no thread pools (java_run.js adds the button).
+      const cls = l === '```out' ? ' class="out"' : l === '```java run' && !/Executor|CompletableFuture/.test(c.join()) ? ' data-jv' : '';
+       o.push(`<pre${cls}><code>${esc(c.join('\n'))}</code></pre>`); continue; }
     if (l.startsWith('### ')) { o.push(`<h3>${inline(l.slice(4))}</h3>`); i++; continue; }
     if (l.startsWith('|')) { const r = []; while (i < lines.length && lines[i].startsWith('|')) r.push(cells(lines[i++])); o.push(`<div class="tbl"><table><thead><tr>${r[0].map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(2).map(x => `<tr>${x.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); continue; }
     const li = /^(-|\d+\.) /;

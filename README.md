@@ -47,6 +47,7 @@ Quiz and flashcard pages, and the Feedback page, carry `noindex` and are left ou
 `problems.js` holds the problems, `coding_pages.js` their pages and `coding.js` the editor and the test runner.
 
 - DSA problems are written with `prDsa({...})`, in JavaScript and Python. `cases` are `[name, example?, arguments, expected]` and become tests in both languages. `more` adds tests written by hand for each language.
+- Java runs in the browser too (`java_run.js`, `javac/README.md`). Each DSA problem with a solution in `content/solutions-java.md` can be solved in Java. Its signature gives the starter code, the same `cases` test it, and the tests in `more` are replayed from the JavaScript solution. In the Java lessons, ```` ```java run ```` examples get an "Edit and run" button.
 - `PR_ALT` gives an older problem its second language. The address of a problem never changes when a language is added.
 - Every problem has an animation with the same id in `pscenes.js`. `pfWalk` is the short form for walkers on an array.
 - The visuals in the DSA lessons are in `viz8.js`. The Network Engineering visuals are in `viz9.js`: topologies use `nodesViz`, and `tagsViz` draws rows of labelled boxes of any width (headers, routing tables). The Databases visuals are in `viz10.js` and reuse both. The Python visuals are in `viz11.js`: they use `flowViz` (boxes and arrows) and `lanesViz` (work on a time axis) from `viz7.js`.
