@@ -11,7 +11,7 @@
     "MODEL": "claude-haiku-5-5",
     "DAILY_PER_PERSON": "60",   // answers for one visitor a day, about three long interviews
     "DAILY_TOTAL": "2000",      // answers for everybody a day: the ceiling for your costs
-    "GOOGLE_CLIENT_ID": "",     // for the English interview, see README.md. Not a secret. Keep it the same as GOOGLE_ID in ai_config.js
+    "GOOGLE_CLIENT_ID": "546135692491-939ovi0906dkbq6qc29laulk2rl46mfr.apps.googleusercontent.com", // for the English interview, see README.md. Not a secret. Keep it the same as GOOGLE_ID in ai_config.js
     "ENGLISH_FREE": "1",        // free English sessions for each person
     "ENGLISH_DAILY": "200"      // English reviews for everybody a day
   },

@@ -201,7 +201,7 @@ const PAGES={
 'mock-interview':{h:'Mock interview',title:'Free Mock Interview with Voice: Junior to Architect',desc:'A timed mock interview in your browser: pick your level and topics, hear each question, answer by voice, and see how close you were and how you spoke.',html:`
 <p>Spoken questions, spoken answers, and your results at the end: how close each answer was to ours, and how you sounded.</p>`},
 about:{h:'About Interview Revision',title:'About Interview Revision',desc:'What Interview Revision is, why it exists, and how its lessons are written and checked.',html:`
-<p>Interview Revision is a free site for revising frontend, backend, DevOps, software testing, DSA and AI engineering before an interview, or for filling the gaps in what you already know. There’s no sign-up and there are no ads.</p>
+<p>Interview Revision is a free site for revising frontend, backend, DevOps, software testing, DSA and AI engineering before an interview, or for filling the gaps in what you already know. There are no ads, and no sign-up for the lessons and tools. ${AI_URL&&GOOGLE_ID?'Only the AI review of the <a href="../english-mock-interview/">English mock interview</a> needs a Google sign-in.':''}</p>
 <h3>Why it exists</h3>
 <p>Revising for an interview usually means jumping between documentation, videos and long lists of questions. This site puts it in one place: each lesson explains how something works, lets you see it happen, and then asks what an interviewer would ask.</p>
 <h3>How the lessons are made</h3>
@@ -220,7 +220,7 @@ feedback:{h:'Send feedback',title:'Feedback · Interview Revision',desc:'Found a
 </form>
 <p class="fb-note">Your message is sent by email to the person who runs this site. Your name and email are used only to reply to you. See the <a href="../privacy/">privacy page</a>.</p>`},
 privacy:{h:'Privacy',title:'Privacy · Interview Revision',desc:'What Interview Revision stores in your browser, what Google Analytics collects, and how to opt out.',html:`
-<p>You can use this site without an account. It asks for your name or email only on the feedback form, and only if you want a reply. Last updated on 30 December 2026.</p>
+<p>You can use the lessons and tools without an account.${AI_URL&&GOOGLE_ID?' Only the AI review of the English interview needs a Google sign-in.':''} The site asks for your name or email only on the feedback form, and only if you want a reply. Last updated on 1 January 2027.</p>
 <h3>What stays in your browser</h3>
 <p>Your quiz scores, flashcard marks, theme, chosen plan, preparation preferences, completed tasks, the lessons you’ve opened and the mock interview questions you want to review are saved in your browser’s local storage. They aren’t sent anywhere. Clearing the site’s data in your browser removes them.</p>
 <h3>Your voice in the mock interview</h3>

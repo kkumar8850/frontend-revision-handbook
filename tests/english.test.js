@@ -58,3 +58,6 @@ test('the question bank has enough questions, with hints and real lessons', () =
   const ids = new Set(fs.readFileSync(path.join(__dirname, '../content/spoken-english.md'), 'utf8').match(/^@@ \S+/gm).map(x => x.slice(3))); assert.equal(new Set(EN_Q.map(q => q.id)).size, EN_Q.length);
   for (const q of EN_Q) { assert.ok(q.q && q.h && (q.f || q.e), q.id); assert.ok(ids.has(q.l), q.id); } for (const w of ['f', 'e']) assert.ok(EN_Q.filter(q => q[w]).length >= 10, w);
 });
+test('the site and the server use the same Google client', () => {
+  const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), a = /^const GOOGLE_ID='([^']*)'/m.exec(R('ai_config.js'))[1], b = /"GOOGLE_CLIENT_ID": "([^"]*)"/.exec(R('api/wrangler.jsonc'))[1]; assert.equal(a, b); assert.match(a, /^$|\.apps\.googleusercontent\.com$/);
+});
