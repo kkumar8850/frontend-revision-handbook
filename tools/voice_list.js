@@ -5,6 +5,7 @@ const { M, ivAsk, ivSpeak, ivClip, IV_LINES } = new Function(DATA.concat('interv
 const out = {}, add = (t, k) => { const s = ivSpeak(t); out[ivClip(s)] = out[ivClip(s)] || { s, k }; };
 Object.values(IV_LINES).flat().forEach(t => add(t, 'line'));
 M.forEach(m => m.secs.forEach(s => (s.iq || []).forEach(q => add(ivAsk({ m, s, q }).say, m.id))));
+new Function(R('english_bank.js') + '\nreturn EN_Q;')().forEach(q => add(q.q, 'english'));
 fs.writeFileSync(path.join(__dirname, 'voice_list.json'), JSON.stringify(out));
 const have = fs.existsSync(D + 'voice') ? new Set(fs.readdirSync(D + 'voice').map(f => f.replace('.mp3', ''))) : new Set(), ids = Object.keys(out);
 console.log(ids.length + ' recordings needed, ' + ids.filter(i => !have.has(i)).length + ' missing, ' + [...have].filter(i => !out[i]).length + ' no longer used');

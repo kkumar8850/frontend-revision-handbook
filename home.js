@@ -39,4 +39,4 @@ function mountSubject(t){
   const pt=$('#pltabs');if(!pt)return;
   pt.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=planFor(t,b.dataset.plan);VIS.plan=p.id;saveVIS();pt.innerHTML=planTabs(t,p);$('#planbox').innerHTML=planHTML(homeX(),p);pt.querySelector(`[data-plan="${p.id}"]`).focus();};
 }
-const infoPage=k=>PAGES[k].mock?mockPageHTML(homeX(),k):`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div></div>${k==='about'?bandHTML(homeX()):''}`;
+const infoPage=k=>PAGES[k].talk?talkPageHTML(homeX()):PAGES[k].mock?mockPageHTML(homeX(),k):`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div></div>${k==='about'?bandHTML(homeX()):''}`;

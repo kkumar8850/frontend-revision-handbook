@@ -11,7 +11,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const DATA_FILES = ['part2.js', 'part3.js', 'part5a.js', 'part5b.js', 'merge.js', 'ext_html.js', 'ext_js1.js', 'ext_js2.js', 'ext_next.js', 'ext_sd.js', 'ext_react.js', 'ext_rest1.js', 'ext_rest2.js', 'ext_new.js', 'answers.js', 'guides.js'];
-const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js', 'viz12.js'];
+const CODE_FILES = ['seo.js', 'ai_config.js', 'pages.js', 'roles.js', 'mock_samples.js', 'mocks.js', 'english_bank.js', 'english_pages.js', 'engine.js', 'preparation.js', 'home.js', 'engine2.js', 'levels.js', 'practice.js', 'problems.js', 'solutions.js', 'sample_db.js', 'coding_pages.js', 'pviz.js', 'pfilm.js', 'pkit.js', 'pscenes.js', 'editor.js', 'compiler_examples.js', 'coding.js', 'interview-score.js', 'interview-bank.js', 'interview.js', 'english.js', 'feedback.js', 'viz1.js', 'viz2.js', 'viz3.js', 'viz4.js', 'viz5.js', 'viz6.js', 'viz7.js', 'viz8.js', 'viz9.js', 'viz10.js', 'viz11.js', 'viz12.js'];
 const HEAVY = ['ans', 'body', 'why', 'model', 'pitfalls', 'iq', 'take', 'check', 'play'];
 const D3 = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -49,6 +49,9 @@ module.exports = function buildSplit(D, OUT) {
     fs.writeFileSync(OUT + 'data/' + m.id + '.json', json);
     return Object.assign({}, m, { secs, guide: undefined });
   });
+
+  // The questions of the English interview, for the server that reviews the answers (api/worker.js).
+  fs.writeFileSync(OUT + 'data/english-interview.json', JSON.stringify(Object.fromEntries(new Function(fs.readFileSync(D + 'english_bank.js', 'utf8') + '\nreturn EN_Q;')().map(q => [q.id, q.q]))));
 
   // 3. The code, with small patches that wait for data and load d3 on demand.
   let code = CODE_FILES.map(f => fs.readFileSync(D + f, 'utf8')).join('').replace(/<\/script/g, '<\\/script').replace(/<\/style/g, '<\\/style');

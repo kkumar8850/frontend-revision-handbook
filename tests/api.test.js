@@ -10,7 +10,7 @@ async function setup({ claude = GOOD, status = 200, stop = 'end_turn', perPerson
     COUNTER: { idFromName: n => n, get: n => { const c = made[n] ||= new Counter({ storage: store() }); return { fetch: (u, i) => c.fetch(new Request(u, i)) }; } } };
   globalThis.fetch = async (u, i) => { if (u.startsWith(SITE)) return u.endsWith('/python.json') ? Response.json({ 'py-gil': { iq: [['What is the <b>GIL</b>?', '<p>A lock in <code>CPython</code>. a &lt; b</p>']] } }) : new Response('', { status: 404 });
     sent.push({ u, h: i.headers, b: JSON.parse(i.body) }); return status === 200 ? Response.json({ stop_reason: stop, content: [{ type: 'text', text: typeof claude === 'string' ? claude : JSON.stringify(claude) }] }) : new Response('{"error":"' + KEY + '"}', { status }); };
-  return { go: async (...a) => { const r = await w.fetch(ask(...a), env), t = await r.text(); assert.ok(!t.includes(KEY), 'the key left the server'); return { s: r.status, h: r.headers, j: t && JSON.parse(t) }; }, sent, made, rest, end: () => { console.error = realError; } };
+  return { go: async (...a) => { const r = await w.fetch(ask(...a), env, { waitUntil() {} }), t = await r.text(); assert.ok(!t.includes(KEY), 'the key left the server'); return { s: r.status, h: r.headers, j: t && JSON.parse(t) }; }, sent, made, rest, end: () => { console.error = realError; } };
 }
 test('marks an answer with the model answer of the site', async () => {
   const f = await setup(), r = await f.go(); assert.equal(r.s, 200); assert.deepEqual(r.j, GOOD); assert.equal(r.h.get('access-control-allow-origin'), SITE);
