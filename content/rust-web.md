@@ -91,7 +91,7 @@ std::sync::RwLock guard across an await :: The future isn't Send any more. Keep 
 Global statics for the database :: Use State, so that tests can pass their own.
 #iq
 What is an extractor in axum? :: A type that knows how to get itself out of a request, such as Path, Query, Json or State. I list them as parameters. If one fails, axum answers with an error before my function runs.
-Why must Json be the last parameter? :: Because it reads the body, and the body is a stream that can be read only once. The other extractors only look at the method, the path and the headers.
+Why must Json be the last parameter of an axum handler? :: Because it reads the body, and the body is a stream that can be read only once. The other extractors only look at the method, the path and the headers.
 How do you share state between handlers? :: With a struct that implements Clone, passed to with_state, and the State extractor. Expensive parts are behind an Arc. Data that changes also needs a lock, or better, it lives in the database.
 What can a handler return? :: Anything that implements IntoResponse: text, JSON, a status code, or a tuple of status, headers and body. With a Result, the error type must also be a response, which is the place for central error handling.
 How do you test an axum application? :: I build the router and call it directly with oneshot from tower, without a network. I send a request and check the status and the body. For the whole system, I start it on a free port.
@@ -330,7 +330,7 @@ No acquire_timeout thought through :: With a full pool, requests wait for 30 sec
 What's special about SQLx? :: It isn't an ORM. I write normal SQL, and the macros check it against a real database while compiling, including the types and NULL. Without the macros, it's an ordinary async library with parameters.
 How do transactions work in SQLx? :: pool begin returns a transaction, and I pass it to the queries. At the end I call commit. If it's dropped earlier, for example because of a question mark, it's rolled back automatically.
 How do you build a project with checked queries in the CI? :: With cargo sqlx prepare, which stores the description of every query in a folder that I commit. In the CI, offline mode is used, and a check makes sure the folder is up to date.
-SQLx or Diesel? :: SQLx if the team likes writing SQL and wants the database to check it. Diesel if I build many queries dynamically and want everything as Rust types. Both are fast, so it's mainly a question of style.
+When would you choose SQLx, and when Diesel? :: SQLx if the team likes writing SQL and wants the database to check it. Diesel if I build many queries dynamically and want everything as Rust types. Both are fast, so it's mainly a question of style.
 How do you prevent SQL injection? :: With parameters that I bind, never by putting text together. For parts that can't be parameters, such as the column to sort by, I choose from a fixed list in the code.
 How large should the connection pool be? :: Small, about 10 to 20 for each instance, and below the limit of the database for all instances together. I set a short timeout for getting a connection, so an overload shows early.
 #take

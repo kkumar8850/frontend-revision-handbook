@@ -901,7 +901,7 @@ Why must you always call the cancel function? :: It releases the timer and the c
 Does cancelling a context stop a goroutine? :: No, it only closes the Done channel. The goroutine has to check it, or call functions that do. A pure calculation has to look at ctx Err from time to time.
 What belongs in context values, and what doesn't? :: Data about the request that passes through many layers, such as the request id, the user or the trace. Dependencies and optional parameters don't belong there, because they'd be invisible in the signature.
 You start a goroutine in an HTTP handler, and its database call fails with context canceled. Why? :: It uses the request's context, which is cancelled when the handler returns. I use context WithoutCancel for background work and give it a timeout, or better, I put the job into a queue.
-What's the difference between context.Background and context.TODO? :: They behave the same. Background is the root in main, in tests and for start-up. TODO marks a place where the right context still has to be passed in.
+What's the difference between context.Background and context.TODO? :: They behave the same. Background is the root in main, in tests and for start-up. The other one tells the reader that the right context isn't available at this place yet and has to be passed in later.
 #take
 - First parameter, never in a struct.
 - defer cancel() in the next line.

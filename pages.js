@@ -8,10 +8,13 @@ const TRACKS=[
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs','angular','vue']],
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]},
-{id:'backend',title:'Backend',seo:'Backend Interview Preparation: Node.js, Python, Design',desc:'Backend interview prep: {n} lessons and {q} questions on Node.js, Express, NestJS, Python, Django, FastAPI, Flask, Celery and backend system design.',lead:'Node.js and Python, from how they run your code to the frameworks teams use, and the system design round.',groups:[
+{id:'backend',title:'Backend',seo:'Backend Interview Prep: Java, Node.js, Python, Go, Rust',desc:'Backend interview prep: {n} lessons and {q} questions on Java, Spring Boot, Node.js, Python, Go, Rust and backend system design, with study plans.',lead:'Java, Node.js, Python, Go and Rust: how each one runs your code, the frameworks teams use, and the system design round.',groups:[
 ['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
 ['Python','The language and its frameworks',['python','django','fastapi','flask']],
 ['Python in practice','Testing, background jobs, data and the coding round',['pytest','celery','pandas','python-rounds']],
+['Java','The language and Spring Boot',['java','spring']],
+['Go','The language and building services',['golang','go-web']],
+['Rust','The language and building services',['rust','rust-web']],
 ['System design','The design round, for any language',['backend-design']]]},
 {id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible and more.',lead:'How code gets to production, and how it keeps running there.',groups:[
 ['Foundations','Asked in every DevOps round',['linux','git','docker']],
@@ -80,6 +83,18 @@ const PLANS=[
  ['The language',['py-basics','py-collections','py-functions','py-decorators','py-iter','py-output']],
  ['How it runs',['py-oop','py-memory','py-gil','py-async']],
  ['Backend and coding',['py-web','dj-orm','fa-depends','py-db','py-testing','py-prod','py-machine']]]},
+{id:'java3',track:'backend',tab:'Java in 3 days',note:'The topics that come up most in Java and Spring rounds. Cover the output of each example before you read it.',days:[
+ ['The language',['jv-basics','jv-collections','jv-hashmap','jv-streams','jv-modern','jv-output']],
+ ['How it runs',['jv-memory','jv-threads','jv-concurrent','jv-virtual']],
+ ['Spring Boot and coding',['sb-di','sb-web','sb-data','sb-tx','sb-security','jv-coding']]]},
+{id:'go3',track:'backend',tab:'Go in 3 days',note:'The topics that come up most in Go rounds. Cover the output of each example before you read it.',days:[
+ ['The language',['go-basics','go-slices','go-structs','go-errors','go-output']],
+ ['Concurrency',['go-goroutines','go-channels','go-sync','go-context']],
+ ['Services and coding',['gw-http','gw-db','gw-prod','go-runtime','go-testing','go-coding']]]},
+{id:'rust3',track:'backend',tab:'Rust in 3 days',note:'The topics that come up most in Rust rounds. For each example, decide first whether it compiles.',days:[
+ ['Ownership and types',['rs-ownership','rs-borrow','rs-lifetimes','rs-types','rs-errors','rs-output']],
+ ['Going deeper',['rs-traits','rs-collections','rs-smart','rs-threads','rs-async']],
+ ['Services and coding',['rw-axum','rw-errors','rw-sqlx','rw-projects','rs-coding']]]},
 {id:'qa3',track:'software-testing',tab:'Manual in 3 days',note:'For manual testing roles. Answer each situation aloud before you open it.',days:[
  ['The basics',['mt-basics','mt-design','mt-cases','mt-bugs']],
  ['SQL and APIs',['sq-select','sq-joins','ap-basics','ap-postman']],

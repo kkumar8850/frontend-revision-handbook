@@ -236,7 +236,7 @@ What is a sql.DB? :: A pool of connections, not one connection. It's safe for ma
 How do you write a transaction safely? :: I begin it, defer the rollback right away, do all the work on the tx, and commit at the end. After a successful commit, the rollback does nothing. So every early return and every panic is covered.
 What happens if you forget to close rows? :: The connection isn't returned to the pool. When all connections are taken, every further query waits. Reading to the end closes them automatically, but an early return doesn't, so I always defer the close.
 How do you handle NULL values? :: With a pointer or with the types sql NullString or the generic sql Null. Scanning NULL into a plain string returns an error.
-ORM or SQL in Go? :: I prefer SQL with sqlc: I see each query, and the generated code is type-safe. An ORM like GORM saves time for simple create and read operations, but hides queries and makes N plus 1 easy.
+Do you prefer an ORM or plain SQL in Go? :: I prefer SQL with sqlc: I see each query, and the generated code is type-safe. An ORM like GORM saves time for simple create and read operations, but hides queries and makes N plus 1 easy.
 How do you test database code? :: Against a real database in a container, with the migrations applied. Each test runs in a transaction that is rolled back, or in its own schema. Mocking SQL strings only tests my typing.
 #take
 - One *sql.DB, with a limit.

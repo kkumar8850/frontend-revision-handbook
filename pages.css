@@ -6,6 +6,7 @@ h1,h2,h3,h4{font-family:var(--disp)}
 /* Code and visuals always sit on navy, in both themes */
 pre,.viz,.code{color-scheme:dark;--bg:#0f172a;--panel:#18213a;--soft:#18213a;--soft2:#26324f;--ink:#e8ecf5;--mute:#aab6cf;--line:#2c3856;--line2:#475577;color:var(--ink)}
 pre{background:#0f172a;border:0;border-radius:18px;padding:20px 22px}.viz pre,.viz .code{background:#0b1122}
+pre.out{margin-top:-10px;background:#0f172a;border-left:4px solid #4ade80;border-radius:6px 18px 18px 6px;padding-top:12px}pre.out::before{content:"Output";display:block;margin-bottom:6px;color:#86efac;font:600 12.5px/1.4 Inter,system-ui,sans-serif}
 .topbar{height:var(--top);padding-inline:var(--gut);background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 .brand{font-family:var(--disp);font-size:20px;letter-spacing:-.022em}.logo{width:32px;height:32px}
 .tnav a{color:var(--mute);text-decoration:none;font-weight:500;font-size:16.5px;padding:10px 12px;white-space:nowrap}.tnav a:hover{color:var(--ink)}.tnav a[aria-current]{color:var(--ink);font-weight:650;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-color:var(--acc)}
