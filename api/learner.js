@@ -88,14 +88,14 @@ export class Learner {
     if (x.op === 'begin') {
       const had = await st.get('i:' + x.id); if (had && had.r) return Response.json({ review: had.r, left: left() });   // the connection was lost after it was ready
       if (d.busy && d.busy.at + WORKING > now) return fail(409, 'working');
-      if (!left()) return fail(402, 'no_sessions');
-      if (!today('tries', TRIES)) return fail(429, 'daily_limit');
+      if (!left() && !x.owner) return fail(402, 'no_sessions');
+      if (!today('tries', x.owner ? 50 : TRIES)) return fail(429, 'daily_limit');
       d.busy = { id: x.id, at: now }; await save(); return Response.json({ go: true, bought: d.used >= x.free });
     }
     // A session counts only when its review is ready.
     if (x.op === 'done') {
       if (d.busy && d.busy.id === x.id) d.busy = null;
-      if (!d.list.some(y => y.id === x.id)) { d.used++; await put({ id: x.id, k: 'english', d: now, s: x.score, n: x.answers.length, w: x.w }, { id: x.id, k: 'english', d: now, s: x.score, w: x.w, a: x.answers, r: x.review }); }
+      if (!d.list.some(y => y.id === x.id)) { if (!x.owner) d.used++; await put({ id: x.id, k: 'english', d: now, s: x.score, n: x.answers.length, w: x.w }, { id: x.id, k: 'english', d: now, s: x.score, w: x.w, a: x.answers, r: x.review }); }
       await save(); tell(); return Response.json({ left: left() });
     }
     if (x.op === 'failed') { if (d.busy && d.busy.id === x.id) d.busy = null; await save(); return Response.json({ left: left() }); }

@@ -39,10 +39,10 @@ const enQ=id=>EN_Q.find(q=>q.id===id)||{q:'',l:'en-intro'};
 function enResultHTML(r,a,title,end=''){const avg=Math.round(EN_AREAS.reduce((t,[k])=>t+r.scores[k],0)/4);
   return `<div class="en-c"><section class="gl en-top"><p class="en-n"><b>${avg}</b><span>out of 100</span></p><div><h2>${title}</h2><p class="iv-sub">${esc(r.summary)}</p></div></section>
     <section class="gl"><h3>Your scores</h3><ul class="en-s">${EN_AREAS.map(([k,t,d])=>`<li><b>${t}</b><span>${d}</span><i aria-hidden="true"><em style="width:${r.scores[k]}%"></em></i><strong>${r.scores[k]}</strong></li>`).join('')}</ul></section>
-    <section class="gl"><h3>Practice these next</h3><ol class="en-x">${r.next.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>
+    <section class="gl"><h3>Practice these next</h3><ol class="en-x">${r.next.map(t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>${esc(t.t)}${t.better?`<p class="en-nx"><span class="vh">You said: </span><del>${esc(t.said)}</del> <span class="vh">Better: </span><ins>${esc(t.better)}</ins></p>`:''}</li>`).join('')}</ol></section>
     <section class="gl iv-ans"><h3>Answer by answer</h3>${r.answers.map((x,i)=>`<details class="iq"${i?'':' open'}><summary><span>${esc(enQ(x.id).q)}<small class="en-k">${x.fixes.length?x.fixes.length+(x.fixes.length===1?' correction':' corrections'):'No corrections'}</small></span></summary><div class="en-d">
       ${x.good?`<p class="en-ok">${esc(x.good)}</p>`:''}${x.fixes.length?`<h4>Corrections</h4><ul class="en-f">${x.fixes.map(f=>`<li><p><span class="vh">You said: </span><del>${esc(f.said)}</del></p><p><span class="vh">Better: </span><ins>${esc(f.better)}</ins></p><small>${esc(f.why)}</small></li>`).join('')}</ul>`:''}
-      <h4>A better version</h4><p class="en-b">${esc(x.better)}</p><button class="btn" data-hear="${i}">Listen to it</button><h4>What you said</h4><p class="en-y">${esc((a.find(y=>y.id===x.id)||{}).t||'')}</p><p class="iv-ln2"><a href="${H(enQ(x.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></div></details>`).join('')}</section>
+      ${x.better?`<h4>A better version</h4><p class="en-b">${esc(x.better)}</p><button class="btn" data-hear="${i}">Listen to it</button>`:''}${x.ask?`<h4>An interviewer would ask next</h4><p class="en-b">${esc(x.ask)}</p><p class="en-y">${x.better?'Add this to your answer.':'Your answer was too short to improve. Answer this question first.'}</p>`:''}<h4>What you said</h4><p class="en-y">${esc((a.find(y=>y.id===x.id)||{}).t||'')}</p><p class="iv-ln2"><a href="${H(enQ(x.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></div></details>`).join('')}</section>
     ${end}</div>`;
 }
 
@@ -61,7 +61,7 @@ function mountEnglish(){
   function setup(focus){
     close();S={at:'setup'};page(true);look('setup');Object.assign(ENP,{who,n,voice,lang});enSave();
     if(!who){box.innerHTML=enFirst()+(ENP.draft||ENP.last?`<div class="en-old">${oldHTML()}</div>`:'');return;}
-    const out=EN_ON&&ENP.token&&ENP.left===0,ready=!EN_ON||ENP.token&&!out;
+    const out=EN_ON&&ENP.token&&ENP.left===0&&!ENP.admin,ready=!EN_ON||ENP.token&&!out;
     box.innerHTML=`<div class="iv-set"><div class="iv-ps"><section class="gl iv-lvp"><h2>You are</h2><div class="iv-lv" role="group" aria-label="Your experience">${EN_WHO.map(([k,t,d])=>`<button data-who="${k}" aria-pressed="${k===who}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></section>
     <section class="gl"><h2>Length</h2><div class="iv-opt" role="group" aria-label="Length">${[[5,'5 questions'],[8,'8 questions']].map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===n}">${t}</button>`).join('')}</div><p class="lbl">About ${n===5?'10':'15'} minutes. There’s no time limit.</p></section>
     <section class="gl"><h2>How you answer</h2><div class="iv-opt" role="group" aria-label="How to answer"><button data-voice="1" aria-pressed="${voice}"${IV_IO.canHear?'':' disabled'}>Speaking</button><button data-voice="0" aria-pressed="${!voice}">Typing</button></div><p class="lbl">${!IV_IO.canHear?'This browser can’t turn speech into text. Use Chrome, Edge or Safari to answer by voice.':voice?'Speaking is the better practice. Use headphones if you can.':'Type it the way you would say it.'}</p>
@@ -77,7 +77,7 @@ function mountEnglish(){
   async function start(){
     const b=box.querySelector('[data-start]');if(b){b.disabled=true;b.textContent='Getting ready…';}
     IV_IO.warm();let meter=null,warn='';
-    if(EN_ON)try{const j=await enCall('me');if(!j.left){setup();return;}}catch(e){if(alive()){note=EN_MSG[e.message]||'The server can’t be reached. Check your connection and try again.';setup();}return;}
+    if(EN_ON)try{const j=await enCall('me');if(!j.left&&!j.admin){setup();return;}}catch(e){if(alive()){note=EN_MSG[e.message]||'The server can’t be reached. Check your connection and try again.';setup();}return;}
     if(voice&&!IV_PHONE&&!window.IV_NOMIC&&navigator.mediaDevices?.getUserMedia)
       try{meter=ivMeter(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}),v=>{if(S&&S.ph==='listen'){sky.style.setProperty('--v',Math.min(1,Math.sqrt(v)*2.2).toFixed(2));if(v>.02)S.heardAt=performance.now();}});}
       catch(e){warn=(e.name==='NotFoundError'?'No microphone was found':'The microphone isn’t allowed')+', so you can type your answers.';}
@@ -89,7 +89,7 @@ function mountEnglish(){
   const stage=ph=>{S.ph=ph;const el=box.querySelector('.iv-stage');if(el)el.dataset.ph=ph;sky.dataset.ph=ph;if(ph!=='listen')sky.style.setProperty('--v',0);act();};
   const say=t=>{const o=box.querySelector('.iv-over');if(o){o.hidden=!t;o.textContent=t;}};
   async function ask(first){
-    const q=S.list[S.i],s=S,i=S.i;Object.assign(S,{text:'',t0:0,heardAt:0,ph:'ask'});
+    const q=S.list[S.i],s=S,i=S.i;Object.assign(S,{text:'',spoke:0,t0:0,heardAt:0,ph:'ask'});
     box.innerHTML=`<section class="iv-stage${S.meter?'':' iv-nom'}" data-ph="ask"><div class="gl iv-qp"><div class="iv-top"><span class="iv-no">Question ${i+1} of ${S.list.length}</span></div><div class="iv-bar" aria-hidden="true">${S.list.map((_,k)=>`<i class="${k<i?(S.log[k].t?'on':'sk'):k===i?'now':''}"></i>`).join('')}</div>
     <h2${q.q.length>90?' class="long"':''}>${esc(q.q)}</h2><details class="en-h"><summary>Need a hint?</summary><p>${esc(q.h)}</p></details>${S.warn?`<p class="iv-note" role="status">${S.warn}</p>`:''}<p class="iv-note iv-over" role="status" hidden></p></div>
     <div class="iv-duo"><div class="gl iv-p iv-int"><span class="iv-mic" aria-hidden="true">${IV_SPK}</span><div><h3>Interviewer</h3><p class="iv-it"></p></div></div><div class="gl iv-p iv-you"><div class="iv-yh"><div class="iv-mw"></div><div class="iv-turn"></div></div><div class="iv-said"></div></div></div>
@@ -115,7 +115,7 @@ function mountEnglish(){
       S.voice=false;type();say(/not-allowed/.test(why)?'The microphone isn’t allowed. You can type your answer.':'Speech recognition stopped. You can type your answer.');}});}
     catch(e){if(auto)return stage('ready');S.voice=false;type();}
   }
-  async function type(){const s=S;let t=S.text||'';IV_IO.hush();S.ph='type';if(S.rec){const r=S.rec;S.rec=null;if(S.meter)S.meter.stop();t=await r.stop();if(S!==s)return;}
+  async function type(){const s=S;let t=S.text||'';if(t)S.spoke=1;IV_IO.hush();S.ph='type';if(S.rec){const r=S.rec;S.rec=null;if(S.meter)S.meter.stop();t=await r.stop();if(S!==s)return;}
     S.t0=S.t0||performance.now();stage('type');box.querySelector('.iv-said').innerHTML='<label class="vh" for="iv-in">Your answer</label><textarea id="iv-in" rows="6" maxlength="4000" placeholder="Write it the way you would say it."></textarea>';const i=$('#iv-in');i.value=[S.pre,t].filter(Boolean).join(' ');S.pre='';i.focus();}
   async function again(){if(S.ph==='saved')return;const s=S,i=S.i,q=S.list[i].q,t=$('#iv-in')?.value||S.text;
     if(t||S.ph==='type'){if(S.ph!=='type')await type();if(S===s&&S.i===i)IV_IO.say([q],lang,'rec');return;}   // keep what was said, and go on in the text box
@@ -125,7 +125,7 @@ function mountEnglish(){
     if(p==='listen'){const b=box.querySelector('[data-submit]');b.disabled=true;b.textContent='Saving your answer…';if(S.meter)frames=S.meter.stop();const r=S.rec;S.rec=null;t=(r?await r.stop():'')||S.text;if(S!==s)return;if(t)v=ivVoice(frames,t,secs);t=[S.pre,t].filter(Boolean).join(' ');S.pre='';
       if(!t){stage('ready');say('I didn’t hear an answer. Check that the right microphone is on, then try again, or type it.');return;}}
     else{t=$('#iv-in').value.trim();if(!t){say('Write an answer first, or skip the question.');$('#iv-in').focus();return;}}
-    put({id:q.id,t:t.slice(0,4000),v});
+    put({id:q.id,t:t.slice(0,4000),v,...((p==='listen'||S.spoke)&&{sp:1})});
   }
   function put(r){const s=S;S.log.push(r);IV_IO.hush();if(S.rec){S.rec.stop();S.rec=null;if(S.meter)S.meter.stop();}keep();const go=()=>{if(S!==s)return;S.i++;S.i<S.list.length?ask():check();};if(r.t){stage('saved');setTimeout(go,700);}else go();}
   // Answers stay in this browser until their review is ready, so a closed tab or a bad connection loses nothing.
@@ -135,8 +135,8 @@ function mountEnglish(){
 
   function check(msg){
     close();S.at='check';S.log=S.log.filter(r=>r.t);S.ph='done';look('done');page(false);if(!S.log.length){setup();return;}
-    const can=S.log.filter(r=>enWords(r.t)>=5).length>=3,vs=voiceSum(),none=EN_ON&&ENP.token&&ENP.left===0;
-    box.innerHTML=`<div class="en-c"><section class="gl"><h2>${EN_ON?'Check what we heard':'Well done. That was your interview'}</h2><p class="iv-sub">${EN_ON?'Correct words that were heard wrongly. Leave your grammar as you said it, because that’s what gets reviewed.':'Read your answers again. Would you say them the same way? The AI review of your English opens soon.'}</p></section>${vs}
+    const can=S.log.filter(r=>enWords(r.t)>=5).length>=3,vs=voiceSum(),none=EN_ON&&ENP.token&&ENP.left===0&&!ENP.admin,sp=S.log.some(r=>r.sp);
+    box.innerHTML=`<div class="en-c"><section class="gl"><h2>${EN_ON?sp?'Check what we heard':'Review your answers':'Well done. That was your interview'}</h2><p class="iv-sub">${EN_ON?sp?'Correct words that were heard wrongly. Leave your grammar as you said it, because that’s what gets reviewed.':'Correct typing mistakes if you like. Leave your grammar as it is, because that’s what gets reviewed.':'Read your answers again. Would you say them the same way? The AI review of your English opens soon.'}</p></section>${vs}
     ${S.log.map((r,i)=>`<section class="gl en-a"><h3><label for="en-t${i}">${esc(Q(r.id).q)}</label></h3><textarea id="en-t${i}" data-t="${i}" rows="4" maxlength="4000">${esc(r.t)}</textarea><p class="iv-ln2"><a href="${H(Q(r.id).l)}" target="_blank" rel="noopener">See how to answer this</a></p></section>`).join('')}
     <section class="gl iv-aic"><h3>${EN_ON?'Get your review':'Practice again'}</h3>${EN_ON?`<p class="iv-sub">This sends the text of your answers to our server and to Anthropic, whose AI reviews them. Your answers and the review are saved in your account. The AI can be wrong. <a href="${H('privacy')}" target="_blank" rel="noopener">Privacy</a></p>${can?'':`<p class="iv-note">${EN_MSG.too_short}</p>`}${none?`<p class="iv-note">${EN_MSG.no_sessions}</p>`:''}${ENP.token?'':signHTML()}`:''}
     <div class="hero-actions">${EN_ON&&ENP.token?`<button class="cta" data-getreview${can&&!none?'':' disabled'}>Review my English</button>`:''}<button class="cta ghost" data-new>${EN_ON?'Later':'Start again'}</button></div><p class="lbl iv-ais" role="status">${msg||note||''}</p></section></div>`;note='';google();focusH();
@@ -154,7 +154,7 @@ function mountEnglish(){
     close();S={at:'result'};page(false);look('done');const {r,a}=ENP.last;
     box.innerHTML=enResultHTML(r,a,'Your English in this interview',`<section class="gl iv-aic"><p class="iv-sub">The AI can be wrong. Words in [square brackets] are for you to fill in. This review is saved in <a href="${H('interview-history')}">your account</a>.</p><div class="hero-actions"><button class="cta" data-new>${ENP.left?'Start another session':'Back to the start'}</button></div>${ENP.left?'':`<p class="lbl">${EN_MSG.no_sessions} You can read this review as often as you like.</p>`}</section>`);focusH();
   }
-  box.oninput=e=>{const t=e.target.dataset.t;if(t!=null&&S&&S.at==='check'){S.log[t].t=e.target.value;ENP.draft={id:S.id,d:ENP.draft?.d||Date.now(),a:S.log.filter(r=>r.t.trim())};enSave();const b=box.querySelector('[data-getreview]');if(b)b.disabled=ENP.left===0||S.log.filter(r=>enWords(r.t)>=5).length<3;}};
+  box.oninput=e=>{const t=e.target.dataset.t;if(t!=null&&S&&S.at==='check'){S.log[t].t=e.target.value;ENP.draft={id:S.id,d:ENP.draft?.d||Date.now(),a:S.log.filter(r=>r.t.trim())};enSave();const b=box.querySelector('[data-getreview]');if(b)b.disabled=ENP.left===0&&!ENP.admin||S.log.filter(r=>enWords(r.t)>=5).length<3;}};
   box.onchange=e=>{if(e.target.id==='iv-lang'){lang=e.target.value;ENP.lang=lang;enSave();}};
   box.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='iv-in'){e.preventDefault();submit();}};
   box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;

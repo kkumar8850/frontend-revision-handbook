@@ -26,8 +26,8 @@ class T:
         if s.out: return ok({'error': 'signed_out'}, 401)
         if path == 'english':
             if s.fail: e, s.fail = s.fail, None; return ok({'error': e}, 409 if e == 'working' else 502)
-            s.left = 0; return ok({'left': 0, 'review': {'scores': {'grammar': 62, 'clarity': 75, 'structure': 58, 'tone': 81}, 'summary': 'You explain your work clearly. Work on "for" and "since" first.', 'next': ['Say "for three years".', 'Finish with a result.', 'Use short sentences.'],
-                'answers': [{'id': a['id'], 'good': 'You gave a real example.', 'fixes': [{'said': a['t'][:20], 'better': 'I have been <b>working</b>', 'why': 'It still goes on.'}] if i == 0 else [], 'better': 'I have been working here for [how many] years.'} for i, a in enumerate(d['answers'])]}})
+            s.left = 0; return ok({'left': 0, 'review': {'scores': {'grammar': 62, 'clarity': 75, 'structure': 58, 'tone': 81}, 'summary': 'You explain your work clearly. Work on "for" and "since" first.', 'next': [{'t': 'Use the right tense for work that still goes on.', 'said': 'I am working here since', 'better': 'I have been working here for'}, 'Finish with a result.', {'t': 'Use short sentences.'}],
+                'answers': [{'id': a['id'], 'good': 'You gave a real example.', 'fixes': [{'said': a['t'][:20], 'better': 'I have been <b>working</b>', 'why': 'It still goes on.'}] if i == 0 else [], 'better': '' if i == 3 else 'I have been working here for [how many] years.', **({'ask': 'Can you give me an example?'} if i == 3 else {})} for i, a in enumerate(d['answers'])]}})
         return ok({'left': s.left})
     def shot(s, n):
         if SHOTS: s.p.screenshot(path=os.path.join(SHOTS, n + '.png'), full_page=True)
@@ -46,13 +46,13 @@ def run(t, voice=False):
 def whole_session(b):
     t = T(b); p = t.p; t.shot('1-first'); p.click('[data-who=e]'); p.click('[data-voice="0"]'); assert not p.locator('[data-start]').count(), 'start without a sign-in'; expect(p.locator('.iv-sum')).to_contain_text('Sign in to start your free session'); t.shot('2-signin')
     p.click('.gb'); p.wait_for_selector('[data-start]'); assert t.calls[0][0] == 'login' and t.calls[0][1] == {'credential': 'fake.jwt.x'}; expect(p.locator('.iv-sum')).to_contain_text('1 session left'); t.shot('3-ready')
-    run(t); t.shot('5-check'); assert p.locator('[data-t]').count() == 5; p.fill('[data-t="0"]', SAY[0] + ' in Pune'); p.click('[data-getreview]'); p.wait_for_selector('.en-top'); t.shot('6-result')
+    run(t); t.shot('5-check'); expect(p.locator('.en-c h2')).to_have_text('Review your answers'); assert p.locator('[data-t]').count() == 5; p.fill('[data-t="0"]', SAY[0] + ' in Pune'); p.click('[data-getreview]'); p.wait_for_selector('.en-top'); t.shot('6-result')
     c = [x for x in t.calls if x[0] == 'english']; assert len(c) == 1 and c[0][2] == 'Bearer a.b'; a = c[0][1]['answers']; assert a[0] == {'id': 'intro', 't': SAY[0] + ' in Pune'} and a[-1]['id'] == 'questions' and re.match(r'^[a-z0-9-]{20,40}$', c[0][1]['id'])
-    expect(p.locator('.en-n b')).to_have_text('69'); expect(p.locator('.en-f ins').first).to_have_text('I have been <b>working</b>'); p.click('[data-hear="0"]'); p.wait_for_function("window.spoken.some(x=>/been working here for/.test(x))")
+    expect(p.locator('.en-n b')).to_have_text('69'); expect(p.locator('.en-x li')).to_have_count(3); expect(p.locator('.en-x li').first).to_contain_text('I have been working here for'); assert p.locator('[data-hear]').count() == 4; p.click('.iv-ans summary >> nth=3'); expect(p.locator('.en-d').nth(3)).to_contain_text('An interviewer would ask next'); p.click('.iv-ans summary >> nth=3'); expect(p.locator('.en-f ins').first).to_have_text('I have been <b>working</b>'); p.click('[data-hear="0"]'); p.wait_for_function("window.spoken.some(x=>/been working here for/.test(x))")
     p.click('[data-new]'); expect(p.locator('.iv-sum')).to_contain_text('no English sessions left'); assert p.is_disabled('[data-start]'); p.reload(); p.click('[data-last]'); p.wait_for_selector('.en-top'); t.fine()
 @test
 def speaking(b):
-    t = T(b); p = t.p; p.click('[data-who=f]'); p.click('.gb'); p.wait_for_selector('[data-start]'); run(t, True); expect(p.locator('.iv-v')).to_contain_text('words a minute'); assert p.input_value('[data-t="1"]') == SAY[1]; t.fine()
+    t = T(b); p = t.p; p.click('[data-who=f]'); p.click('.gb'); p.wait_for_selector('[data-start]'); run(t, True); expect(p.locator('.en-c h2')).to_have_text('Check what we heard'); expect(p.locator('.iv-v')).to_contain_text('words a minute'); assert p.input_value('[data-t="1"]') == SAY[1]; t.fine()
 @test
 def failures_lose_nothing(b):
     t = T(b); p = t.p; p.click('[data-who=e]'); p.click('[data-voice="0"]'); p.click('.gb'); run(t)

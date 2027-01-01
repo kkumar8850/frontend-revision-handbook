@@ -47,13 +47,13 @@ async function readEnglish(env, req) {
   return { id: b.id, items, w: b.w === 'f' ? 'f' : 'e' };
 }
 async function english(env, req, ctx) {
-  const ask = await learner(env, req), { id, items, w } = await readEnglish(env, req), b = await ask('begin', { id });
+  const ask = await learner(env, req), { id, items, w } = await readEnglish(env, req), me = await ask('me'), owner = isAdmin(env, { ...me.user, sure: me.sure }), b = await ask('begin', { id, owner });   // the owner can test without using up sessions
   if (b.review) return { review: b.review, left: b.left };
   const work = (async () => {
     try {
       if (!b.bought) await count(env, 'english', 'all', +env.ENGLISH_DAILY, +env.ENGLISH_DAILY);   // the daily limit is for free sessions. Nobody waits for one they paid for
       const review = await reviewEnglish(env, items), v = Object.values(review.scores), score = Math.round(v.reduce((a, y) => a + y, 0) / v.length);
-      return { review, left: (await ask('done', { id, review, score, w, answers: items })).left };
+      return { review, left: (await ask('done', { id, owner, review, score, w, answers: items })).left };
     }
     catch (e) { await ask('failed', { id }); throw e; }
   })();
@@ -79,7 +79,7 @@ function readProfile(b) {
 // What a signed-in person can ask for. Everything else is refused before it reaches the record.
 async function account(env, req, path) {
   const ask = await learner(env, req), b = path === 'keep' ? await readBody(req, LIMITS.keep) : await readBody(req, LIMITS.body), id = () => { if (!/^[a-z0-9-]{20,40}$/.test(b && b.id)) throw new Fail(400, 'bad_request'); return { id: b.id }; };
-  if (path === 'me') { const { sure, ...j } = await ask('me'); return { ...j, plans: plans(env, j.user.email), admin: isAdmin(env, { ...j.user, sure }) }; }
+  if (path === 'me') { const { sure, ...j } = await ask('me'); const admin = isAdmin(env, { ...j.user, sure }); return { ...j, plans: plans(env, j.user.email), admin }; }
   if (path === 'users') { const { sure, user } = await ask('me'); if (!isAdmin(env, { ...user, sure })) throw new Fail(404, 'not_found'); return users(env, b); }
   if (path === 'order') return order(env, ask, b);
   if (path === 'verify') return verify(env, ask, b);
