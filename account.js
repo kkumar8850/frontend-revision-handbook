@@ -6,7 +6,7 @@ const AC_ERR='Your account can’t be reached. Check your connection and try aga
 const PERSON='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.5c1.2-4 4-5.5 7.500-5.500s6.300 1.500 7.500 5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function acHead(){const b=$('#ac-btn');if(!b)return;if(!EN_ON){b.hidden=true;return;}const on=!!ENP.token,n=acName();b.href=H('dashboard');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Your dashboard':'Sign in');
   b.innerHTML=on?(n?`<b>${esc([...n][0].toUpperCase())}</b>`:PERSON):PERSON+'<span>Sign in</span>';if(PAGES[curId()]&&PAGES[curId()].acc&&curId()!=='pricing')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
-function acOut(){enCall('logout').catch(()=>{});for(const k of ['token','left','user','plans','last'])delete ENP[k];enSave();acHead();}
+function acOut(){enCall('logout').catch(()=>{});for(const k of ['token','left','user','plans','admin','last'])delete ENP[k];enSave();acHead();}
 // Google's own button. cb gets nothing when it worked, or a message.
 async function acGoogle(el,cb){
   let busy=false;const fail=()=>{if(el.isConnected){el.innerHTML='<p class="iv-note" role="alert">The Google sign-in could not load. Check your connection or your ad blocker, then <button class="lk">try again</button>.</p>';el.querySelector('button').onclick=e=>{e.stopPropagation();enGoogle=null;el.innerHTML='';acGoogle(el,cb);};}};
@@ -29,7 +29,8 @@ function mountAccount(id){
   const say=(t,bad)=>{const s=box.querySelector('.ac-note');if(s){s.textContent=t;s.classList.toggle('bad',!!bad);}};
   const noteHTML=()=>{const t=note;note='';return `<p class="ac-note" role="status">${t}</p>`;};
   const fail=()=>{if(!alive())return;box.innerHTML=`<div class="ac-p"><p role="alert">${AC_ERR}</p><button class="btn" data-again>Try again</button></div>`;};
-  const draw=()=>{acHead();id==='pricing'?pricing():ENP.token?({dashboard:dash,'interview-history':history_,profile}[id])():signIn();};
+  const tabs=()=>{const t=document.querySelector('.ac-tabs');if(t&&!ENP.admin)t.querySelector('[data-adm]')?.remove();else if(t&&!t.querySelector('[data-adm]'))t.insertAdjacentHTML('beforeend',`<a href="${H('admin')}" data-adm${id==='admin'?' aria-current="page"':''}>Users</a>`);};
+  const draw=()=>{tabs();acHead();id==='pricing'?pricing():ENP.token?({dashboard:dash,'interview-history':history_,profile,admin}[id])():signIn();};
   const wait=()=>{box.innerHTML='<p class="ac-wait" role="status">Loading…</p>';};
 
   function signIn(){
@@ -42,7 +43,7 @@ function mountAccount(id){
     return `<section class="ac-p ac-loc"><h2>Studied in this browser</h2><dl><div><dt>Lessons reviewed</dt><dd>${a}</dd></div><div><dt>Coding problems solved</dt><dd>${b}</dd></div><div><dt>Quizzes taken</dt><dd>${c}</dd></div></dl>${a+b+c?'':`<p class="ac-small">Nothing yet. <a href="${H('home')}">Pick a subject</a>, or <a href="${H('practice-problems')}">solve a problem</a>.</p>`}</section>`;}
   async function load(){
     const mine=(IVP.pend||[]).filter(p=>p.own);for(const p of mine)await acKeep(p);
-    const [,h]=await Promise.all([enCall('me'),enCall('history')]);list=h.list;
+    const [,h]=await Promise.all([enCall('me'),enCall('history')]);list=h.list;tabs();
   }
   const pendHTML=()=>{const p=(IVP.pend||[]).filter(p=>!p.own);return p.length?`<section class="ac-p ac-pend"><p><b>${p.length===1?'One interview':p.length+' interviews'} in this browser ${p.length===1?'isn’t':'aren’t'} in your account yet.</b> Add ${p.length===1?'it':'them'} only if you did ${p.length===1?'it':'them'} yourself.</p><div class="ac-row"><button class="btn pri" data-add>Add to my account</button><button class="btn" data-dropp>Delete from this browser</button></div></section>`:'';};
   const levelName=l=>({j:'0 to 2 years',m:'2 to 5 years',s:'5 years or more',l:'Team delivery',a:'System design'})[l]||'';
@@ -112,8 +113,25 @@ function mountAccount(id){
     <section class="ac-p"><h2>Your data</h2><p>Download your profile, your interviews with all answers, and your payments as one file.</p><div class="ac-row"><button class="btn" data-export>Download my data</button><button class="btn" data-signout>Sign out</button></div></section>
     <section class="ac-p ac-zone"><h2>Delete your account</h2><p>This deletes your name, email, answers and reviews from our server. It can’t be undone. We keep only the number of sessions used, and your payment records, for our accounts.</p><div class="ac-row" data-zone><button class="btn" data-erase>Delete my account</button></div></section>`;
   }
-  box.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f));if(!v.name.trim()){say('Write your name first.',true);f.name.focus();return;}b.disabled=true;say('Saving…');
+  box.addEventListener('submit',async e=>{e.preventDefault();if(id==='admin')return;const f=e.target,b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f));if(!v.name.trim()){say('Write your name first.',true);f.name.focus();return;}b.disabled=true;say('Saving…');
     try{await enCall('profile',v);acHead();say('Saved.');}catch(x){say(ENP.token?AC_ERR:EN_MSG.signed_out_short,true);}b.disabled=false;});
+
+  // ---- The owner's list of users and sales ----
+  const A={q:'',sort:'seen',from:0};
+  async function admin(){
+    if(!box.querySelector('.ac-ut'))wait();let j;const ask=JSON.stringify(A);
+    try{j=await enCall('users',A);}catch(e){if(!alive())return;if(!ENP.token){note=EN_MSG.signed_out_short;draw();}else if(e.message==='not_found'){box.innerHTML='<div class="ac-p"><h2>This page is for the owner of the site</h2><p>Your own interviews and sessions are on your dashboard.</p><div class="ac-row"><a class="cta" href="'+H('dashboard')+'">Open my dashboard</a></div></div>';}
+      else if(e.message==='no_database')box.innerHTML='<div class="ac-p"><h2>The database isn’t connected yet</h2><p>Create it in Cloudflare and put its ID into api/wrangler.jsonc. The steps are in api/README.md, under “The list of users”.</p></div>';else fail();return;}
+    if(!alive()||ask!==JSON.stringify(A))return;const s=j.stats,inr=n=>'₹'+Number(n).toLocaleString('en-IN'),had=document.activeElement&&document.activeElement.name==='q',num=n=>Number(n).toLocaleString('en-IN');
+    const lv=l=>({j:'0 to 2 years',m:'2 to 5 years',s:'5 years or more'})[l]||'';
+    box.innerHTML=`<dl class="ac-n"><div><dt>Users</dt><dd>${num(s.total)}</dd><small>${num(s.fresh)} new and ${num(s.active)} active in the last 7 days</small></div><div><dt>Interviews saved</dt><dd>${num(s.mocks+s.english)}</dd><small>${num(s.mocks)} technical, ${num(s.english)} English</small></div><div><dt>Sales</dt><dd>${inr(s.sales.rs)}</dd><small>${num(s.sales.n)} ${s.sales.n===1?'pack':'packs'} from ${num(s.sales.people)} ${s.sales.people===1?'person':'people'}, ${inr(s.sales.month)} in the last 30 days</small></div></dl>
+    <section class="ac-p ac-ut"><div class="ac-hd"><h2>Users</h2></div><form class="ac-uf" role="search"><label><span class="vh">Search users</span><input name="q" type="search" maxlength="80" placeholder="Name, email or role" value="${esc(A.q)}"></label><label><span class="vh">Sort by</span><select name="sort">${[['seen','Last active'],['since','Newest first'],['work','Most interviews'],['bought','Most sessions bought']].map(([k,t])=>`<option value="${k}"${k===A.sort?' selected':''}>${t}</option>`).join('')}</select></label></form>
+    ${j.users.length?`<div class="ac-tw"><table><thead><tr><th>User</th><th>Preparing for</th><th>Joined</th><th>Last active</th><th class="r">Technical</th><th class="r">English</th><th class="r">Bought</th><th class="r">Left</th></tr></thead><tbody>${j.users.map(u=>`<tr><td><b>${esc(u.name||'No name')}</b><small>${esc(u.email||'')}</small></td><td>${esc(u.goal||'')}<small>${[lv(u.level),u.date?'interview '+acDay(u.date+'T00:00',true):''].filter(Boolean).join(', ')}</small></td><td>${acDay(u.since,true)}</td><td>${acDay(u.seen,true)}</td><td class="r">${u.mocks}</td><td class="r">${u.english}</td><td class="r">${u.bought}</td><td class="r">${u.left}</td></tr>`).join('')}</tbody></table></div><div class="ac-row"><span class="ac-small" role="status">${j.from+1} to ${j.from+j.users.length} of ${num(j.found)}</span>${j.from?'<button class="btn" data-pg="-1">Previous</button>':''}${j.from+j.users.length<j.found?'<button class="btn" data-pg="1">Next</button>':''}</div>`:`<p role="status">${A.q?'Nobody matches that search.':'Nobody is here yet. People appear the next time they sign in, or finish an interview.'}</p>`}</section>
+    <section class="ac-p ac-pay"><h2>Latest payments</h2>${j.payments.length?`<div class="ac-tw"><table><thead><tr><th>Date</th><th>User</th><th>Sessions</th><th>Amount</th><th>Payment ID</th></tr></thead><tbody>${j.payments.map(p=>`<tr><td>${acDay(p.at,true)}</td><td>${esc(p.email||p.name||'Deleted account')}</td><td>${p.n}</td><td>${inr(p.rs)}${p.back?' (refunded)':''}</td><td><code>${esc(p.pay)}</code></td></tr>`).join('')}</tbody></table></div>`:'<p>No payments yet.</p>'}</section>`;
+    const q=box.querySelector('[name=q]');if(had){q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+  }
+  let admT=0;box.addEventListener('input',e=>{if(e.target.name==='q'&&id==='admin'){clearTimeout(admT);admT=setTimeout(()=>{A.q=e.target.value.trim();A.from=0;admin();},350);}});
+  box.addEventListener('change',e=>{if(e.target.name==='sort'&&id==='admin'){A.sort=e.target.value;A.from=0;admin();}});
 
   // ---- Payment ----
   async function pricing(){
@@ -137,7 +155,7 @@ function mountAccount(id){
     r.on&&r.on('payment.failed',()=>say('That payment didn’t go through. You can try again or choose another way to pay.',true));r.open();
   }
   box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||!box.contains(b))return;const d=b.dataset;
-    if('again'in d){list=null;draw();}else if(d.open){e.preventDefault();open_(d.open,true);}else if('back'in d)back();
+    if('again'in d){list=null;draw();}else if(d.pg){A.from=Math.max(0,A.from+50*d.pg);admin();}else if(d.open){e.preventDefault();open_(d.open,true);}else if('back'in d)back();
     else if('kind'in d){kind=d.kind;shown=20;listing();box.querySelector(`[data-kind="${kind}"]`).focus();}else if('more'in d){shown+=20;listing();}
     else if('add'in d){b.disabled=true;let bad=0;for(const p of (IVP.pend||[]).filter(p=>!p.own))if(await acKeep(p)==='later')bad++;if(!alive())return;note=bad?'Some interviews could not be added yet. We try again the next time you open this page.':'Added to your account.';list=null;draw();}
     else if('dropp'in d){IVP.pend=(IVP.pend||[]).filter(p=>p.own);ivSave();b.closest('.ac-pend').remove();}
@@ -149,7 +167,7 @@ function mountAccount(id){
     else if('signout'in d){acOut();note='You’re signed out.';draw();}
     else if('erase'in d){const z=b.parentElement;z.innerHTML=`<p><b>Delete everything?</b>${ENP.left?` You still have ${ENP.left} ${ENP.left===1?'session':'sessions'}.`:''}</p><button class="btn bad" data-eraseyes>Yes, delete my account</button><button class="btn" data-eraseno>Keep my account</button>`;z.querySelector('[data-eraseno]').focus();}
     else if('eraseno'in d){b.parentElement.innerHTML='<button class="btn" data-erase>Delete my account</button>';box.querySelector('[data-erase]').focus();}
-    else if('eraseyes'in d){b.disabled=true;try{await enCall('erase');for(const k of ['token','left','user','plans','last','draft'])delete ENP[k];enSave();delete IVP.pend;ivSave();note='Your account was deleted.';draw();}catch(x){b.disabled=false;b.parentElement.insertAdjacentHTML('beforeend',`<p role="alert">${AC_ERR}</p>`);}}
+    else if('eraseyes'in d){b.disabled=true;try{await enCall('erase');for(const k of ['token','left','user','plans','admin','last','draft'])delete ENP[k];enSave();delete IVP.pend;ivSave();note='Your account was deleted.';draw();}catch(x){b.disabled=false;b.parentElement.insertAdjacentHTML('beforeend',`<p role="alert">${AC_ERR}</p>`);}}
     else if('buy'in d)buy(b);});
   draw();
 }

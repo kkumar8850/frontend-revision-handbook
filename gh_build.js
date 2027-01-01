@@ -54,7 +54,7 @@ const OG = ['og-image.png?v=4', SITE + ': lessons and a voice mock interview for
 // Quizzes and flashcards are practice tools with little text of their own, and lessons and questions pages cover the same ground.
 // They stay on the site but out of search results and the sitemap, so search engines spend their time on the pages that answer something.
 // The feedback page is a form, and the account pages are empty without a sign-in, so they stay out of search results too.
-const noindex = id => /^(quiz|cards)-/.test(id) || ['feedback', 'dashboard', 'interview-history', 'profile'].includes(id);
+const noindex = id => /^(quiz|cards)-/.test(id) || ['feedback', 'dashboard', 'interview-history', 'profile', 'admin'].includes(id);
 function page({ id, title, desc, body, depth, ld, cur, og = OG }) {
   desc = DESC[id] ? fillN(id, DESC[id]) : desc;
   const R = depth ? '../' : './';
