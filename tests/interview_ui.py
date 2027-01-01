@@ -21,9 +21,9 @@ class T:
         s.c = browser.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce', permissions=['microphone'], has_touch=mobile, accept_downloads=True)
         s.c.route(re.compile('googletagmanager|google-analytics'), lambda r: r.abort())
         if not voices: s.c.route('**/voice/*.mp3', lambda r: r.fulfill(status=404))
-        if ai:   # switch the AI check on, with a fake server
-            s.c.route(re.compile(r'/app\.js'), lambda r: r.fulfill(body=open(os.path.join(SITE, 'app.js')).read().replace("const AI_URL=''", "const AI_URL='https://api.test/score'"), content_type='text/javascript'))
-            s.c.route('https://api.test/score', ai)
+        # never the real server: a fake one for the AI check, and off everywhere else
+        s.c.route(re.compile(r'/app\.js'), lambda r: r.fulfill(body=re.sub(r"const AI_URL='[^']*'", "const AI_URL='%s'" % ('https://api.test/score' if ai else ''), open(os.path.join(SITE, 'app.js')).read()), content_type='text/javascript'))
+        if ai: s.c.route('https://api.test/score', ai)
         s.c.add_init_script(FAKE); s.p = s.c.new_page(); s.err = []; s.p.on('pageerror', lambda e: s.err.append(str(e)))
         if clock: s.p.clock.install()
         s.p.goto(B + path); s.p.wait_for_function("document.querySelector('[data-lvl]')&&document.querySelector('.iv-sky')")

@@ -2,7 +2,9 @@
 
 Marks a mock interview answer with Claude. The site works without it: while `AI_URL` in `ai_config.js` is empty, nothing about it is shown.
 
-## Set it up
+**It's running** as `interview-revision-api` on Cloudflare. Cloudflare publishes this folder from GitHub whenever `main` changes. The key is the secret `ANTHROPIC_API_KEY` under Settings, and editing it there is how to change it.
+
+## Set it up from scratch
 
 You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and an API key from the [Claude Console](https://platform.claude.com/).
 
