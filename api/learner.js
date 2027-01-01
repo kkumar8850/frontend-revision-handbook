@@ -47,7 +47,7 @@ export class Learner {
     const fail = (status, error) => Response.json({ status, error }), left = () => Math.max(0, x.free + d.paid - d.used), save = () => st.put('d', d);
     // The owner's list of users (admin.js) gets the new numbers, without making anybody wait for it.
     const tell = () => { if (this.env && this.env.DB) this.state.waitUntil(copy(this.env.DB, x.who, d, x.free, now).catch(e => console.error('admin copy', String(e)))); };
-    const me = () => ({ left: left(), user: { name: d.name || '', email: d.email || '', goal: d.goal || '', level: d.level || '', date: d.date || '', since: d.since || 0 }, ...(x.op === 'me' && d.sure && { sure: true }) });
+    const me = () => ({ left: left(), user: { name: d.name || '', email: d.email || '', goal: d.goal || '', level: d.level || '', date: d.date || '', since: d.since || 0 }, want: !!d.want, ...(x.op === 'me' && d.sure && { sure: true }) });
     const today = (what, max) => { const day = new Date(now).toISOString().slice(0, 10); if (d.day !== day) { d.day = day; d.tries = 0; d.asked = 0; d.kept = 0; d.said = 0; } if ((d[what] || 0) >= max) return false; d[what] = (d[what] || 0) + 1; return true; };
     const put = async (it, full) => {
       d.list = [it, ...d.list.filter(y => y.id !== it.id)].sort((a, b) => b.d - a.d); await st.put('i:' + it.id, full);
@@ -70,6 +70,7 @@ export class Learner {
     if (!d.keys[x.key]) return fail(401, 'signed_out');
     if (x.op === 'logout') { delete d.keys[x.key]; await save(); return Response.json({ ok: true }); }
     if (x.op === 'profile') { Object.assign(d, x.set); await save(); tell(); return Response.json(me()); }
+    if (x.op === 'want') { if (!d.want) { d.want = now; await save(); tell(); } return Response.json(me()); }   // would like more sessions, while they can't be bought yet
     if (x.op === 'history') return Response.json({ list: d.list, left: left() });
     if (x.op === 'interview') { const it = await st.get('i:' + x.id); return it ? Response.json({ it }) : fail(404, 'unknown_interview'); }
     if (x.op === 'say') {

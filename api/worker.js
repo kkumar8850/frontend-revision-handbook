@@ -110,7 +110,7 @@ async function allow(env, req) {
   await count(env, '', who, +env.DAILY_PER_PERSON, +env.DAILY_TOTAL);
 }
 
-const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify', 'users', 'say'].map(p => '/' + p);
+const ACCOUNT = ['me', 'logout', 'profile', 'history', 'interview', 'keep', 'remove', 'export', 'erase', 'payments', 'order', 'verify', 'users', 'say', 'want'].map(p => '/' + p);
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('origin'), ok = env.ORIGINS.split(',').map(s => s.trim()).includes(origin);
