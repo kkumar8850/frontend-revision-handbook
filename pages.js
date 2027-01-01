@@ -3,12 +3,12 @@
 // Subjects. Each one gets a row on the homepage, a link in the top bar and its own page at /<id>/ with its topics and plans.
 // To add one: create its modules, then add an entry here. nav is an optional shorter name for the top bar. The id must not be the id of a module or a lesson ("testing" is a Frontend module).
 const TRACKS=[
-{id:'frontend',title:'Frontend',seo:'Frontend Interview Preparation: Topics and Study Plans',desc:'Frontend interview prep: {m} topics from HTML, CSS and JavaScript to React, Next.js and system design, {q} questions, and 3-day and 2-week plans.',lead:'From the first HTML tag to system design, in the order interviews tend to go deeper.',groups:[
+{id:'frontend',title:'Frontend',nd:'JavaScript, React, Angular, CSS',seo:'Frontend Interview Preparation: Topics and Study Plans',desc:'Frontend interview prep: {m} topics from HTML, CSS and JavaScript to React, Next.js and system design, {q} questions, and 3-day and 2-week plans.',lead:'From the first HTML tag to system design, in the order interviews tend to go deeper.',groups:[
 ['Core web','What every round starts with',['html','css','js','browser']],
 ['Security and data','Where senior candidates stand out',['security','storage','caching']],
 ['Frameworks and language','What you use every day',['typescript','react','nextjs','angular','vue']],
 ['Engineering and interviews','The rest of the loop',['testing','tooling','sysdesign','rounds','scenarios']]]},
-{id:'backend',title:'Backend',seo:'Backend Interview Prep: Java, Node.js, Python, Go, Rust',desc:'Backend interview prep: {n} lessons and {q} questions on Java, Spring Boot, Node.js, Python, Go, Rust and backend system design, with study plans.',lead:'Java, Node.js, Python, Go and Rust: how each one runs your code, the frameworks teams use, and the system design round.',groups:[
+{id:'backend',title:'Backend',nd:'Node.js, Python, Java, Go, Rust',seo:'Backend Interview Prep: Java, Node.js, Python, Go, Rust',desc:'Backend interview prep: {n} lessons and {q} questions on Java, Spring Boot, Node.js, Python, Go, Rust and backend system design, with study plans.',lead:'Java, Node.js, Python, Go and Rust: how each one runs your code, the frameworks teams use, and the system design round.',groups:[
 ['Node.js','The runtime and its frameworks',['nodejs','express','nestjs']],
 ['Python','The language and its frameworks',['python','django','fastapi','flask']],
 ['Python in practice','Testing, background jobs, data and the coding round',['pytest','celery','pandas','python-rounds']],
@@ -16,35 +16,35 @@ const TRACKS=[
 ['Go','The language and building services',['golang','go-web']],
 ['Rust','The language and building services',['rust','rust-web']],
 ['System design','The design round, for any language',['backend-design']]]},
-{id:'devops',title:'DevOps',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible and more.',lead:'How code gets to production, and how it keeps running there.',groups:[
+{id:'devops',title:'DevOps',nd:'Docker, Kubernetes, AWS, CI/CD',seo:'DevOps Interview Preparation: Docker, Kubernetes, AWS',desc:'Prepare for a DevOps interview with {n} lessons and {q} questions on Linux, Docker, Kubernetes, CI/CD, AWS, Azure, Terraform, Ansible and more.',lead:'How code gets to production, and how it keeps running there.',groups:[
 ['Foundations','Asked in every DevOps round',['linux','git','docker']],
 ['Delivery','From a commit to a running system',['cicd','kubernetes']],
 ['Cloud and infrastructure','Servers, networks and how to create them',['aws','azure','terraform','ansible']],
 ['Running it safely','Keeping an eye on it, and keeping attackers out',['monitoring','devsecops']],
 ['AI and ML in operations','Running ML models, and using AI to run systems',['mlops','aiops']],
 ['The interview','Scenarios, design, scripting and your stories',['devops-rounds']]]},
-{id:'software-testing',title:'Testing',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, ISTQB, SQL, APIs, Selenium, Playwright, Cypress, security and ETL.',lead:'From the first test case to automation that a team can trust.',groups:[
+{id:'software-testing',title:'Testing',nd:'Manual, Selenium, Playwright, API',seo:'Software Testing Interview Preparation: Manual and QA',desc:'Prepare for a QA or SDET interview with {n} lessons and {q} questions on manual testing, ISTQB, SQL, APIs, Selenium, Playwright, Cypress, security and ETL.',lead:'From the first test case to automation that a team can trust.',groups:[
 ['Foundations','Asked in every testing round',['manual-testing','istqb','sql-testing','api-testing']],
 ['Automation','Tools, and how to build with them',['selenium','playwright','cypress','test-frameworks']],
 ['Special areas','Speed, phones, security and data',['performance-testing','mobile-testing','security-testing','etl-testing']],
 ['The interview','Situations, coding, strategy and your stories',['qa-rounds']]]},
-{id:'dsa',title:'DSA',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, trees, graphs, dynamic programming and more.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
+{id:'dsa',title:'DSA',nd:'Arrays, trees, graphs, DP',seo:'DSA Interview Preparation: Patterns and Problems',desc:'Prepare for the DSA round with {n} lessons, {q} questions and problems you solve in the browser: arrays, trees, graphs, dynamic programming and more.',lead:'A coding round can come up for any role. Learn the patterns, then solve the problems in your browser.',groups:[
 ['Start here','What every coding round builds on',['dsa-basics']],
 ['Patterns','The questions that come up most',['arrays','search-sort']],
 ['Linear structures','Pointers, stacks and queues',['linked-lists','stacks-queues']],
 ['Trees and graphs','Recursion, BFS and DFS on connected data',['trees','graphs']],
 ['Dynamic programming','Turn a recursion into a table',['dp']]]},
-{id:'ai',title:'AI Engineering',nav:'AI',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
+{id:'ai',title:'AI Engineering',nd:'LLMs, RAG, agents, evaluation',nav:'AI',seo:'AI Engineer Interview Preparation: LLMs, RAG, Agents',desc:'Prepare for an AI engineer interview with {n} lessons and {q} questions on LLMs, prompts, embeddings, RAG, agents, MCP, evals, fine-tuning and safety.',lead:'Building real products on top of large language models, from the first prompt to a safe, tested feature in production.',groups:[
 ['Foundations','How LLMs work and how to instruct them',['llm-foundations','prompt-engineering']],
 ['Building AI features','Retrieval, agents and multimodal apps',['rag','ai-agents','multimodal-ai']],
 ['Quality and models','Testing, tuning and serving models',['llm-evals','fine-tuning','llm-inference']],
 ['Production and the interview','Safety, and designing whole systems',['ai-safety','ai-system-design']]]},
-{id:'network-engineering',title:'Network Engineering',nav:'Networking',seo:'Network Engineer Interview Preparation: CCNA to Design',desc:'Prepare for a network engineer interview with {n} lessons and {q} questions on subnetting, VLANs, STP, OSPF, BGP, firewalls, VPNs, Wi-Fi and design.',lead:'For the people who build the network itself: switching, routing, security and Wi-Fi, up to designing a campus, an airport or a data center.',groups:[
+{id:'network-engineering',title:'Network Engineering',nd:'Routing, switching, security',nav:'Networking',seo:'Network Engineer Interview Preparation: CCNA to Design',desc:'Prepare for a network engineer interview with {n} lessons and {q} questions on subnetting, VLANs, STP, OSPF, BGP, firewalls, VPNs, Wi-Fi and design.',lead:'For the people who build the network itself: switching, routing, security and Wi-Fi, up to designing a campus, an airport or a data center.',groups:[
 ['Foundations','Models, addressing and core services',['net-basics']],
 ['Switching and routing','How traffic moves through the network',['switching','routing']],
 ['Security, WAN and wireless','Protecting and connecting sites',['net-security']],
 ['Design and operations','Whole networks, and keeping them running',['net-design','net-ops']]]},
-{id:'databases',title:'Databases',nav:'Databases',seo:'Database Interview Preparation: SQL, NoSQL and Design',desc:'Prepare for database interview rounds with {n} lessons and {q} questions on SQL, indexes, transactions, PostgreSQL, MongoDB, Redis, Cassandra and design.',lead:'For anyone whose interview has a database round: SQL written live, how indexes and transactions work, PostgreSQL and MySQL in production, NoSQL, graph and vector stores, and designing schemas that scale.',groups:[
+{id:'databases',title:'Databases',nd:'SQL, PostgreSQL, NoSQL, design',nav:'Databases',seo:'Database Interview Preparation: SQL, NoSQL and Design',desc:'Prepare for database interview rounds with {n} lessons and {q} questions on SQL, indexes, transactions, PostgreSQL, MongoDB, Redis, Cassandra and design.',lead:'For anyone whose interview has a database round: SQL written live, how indexes and transactions work, PostgreSQL and MySQL in production, NoSQL, graph and vector stores, and designing schemas that scale.',groups:[
 ['Foundations','Data modelling, transactions and indexes',['db-basics']],
 ['SQL','The queries interviewers ask you to write',['sql']],
 ['Relational databases in production','PostgreSQL and MySQL internals and operations',['relational-db']],
@@ -249,7 +249,11 @@ function planHTML(x,p){
 const trackStats=(x,t)=>{const ms=t.groups.flatMap(g=>g[2]).map(id=>x.M.find(m=>m.id===id));return{ms,n:ms.reduce((a,m)=>a+m.secs.length,0),q:ms.reduce((a,m)=>a+hCount(m),0),o:ms.reduce((a,m)=>a+m.secs.filter(s=>doneIn(x,s.id)).length,0)};};
 const nf=n=>n.toLocaleString('en-IN');
 // Links in the top bar. cur is the subject you're in.
-const navHTML=(H,cur)=>TRACKS.map(t=>`<a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}>${t.nav||t.title}</a>`).join('')+`<a class="nv-c" href="${H('practice-problems')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a>`;
+// The top bar: one menu for all subjects, then the three ways to practice. English has its own link, because people look for it by name.
+const TALKSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5h-8.5L7 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.3h8M8 12.3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MAINT=TRACKS.filter(t=>!t.talk),TALKT=TRACKS.find(t=>t.talk);
+const navHTML=(H,cur)=>{const on=MAINT.some(t=>t.id===cur),en=cur===TALKT.id||cur===TALKT.talk;
+  return `<details class="nv-s"${on?' data-on':''}><summary>Subjects<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><ul>${MAINT.map(t=>`<li><a href="${H(t.id)}"${t.id===cur?' aria-current="true"':''}><b>${t.title}</b><span>${t.nd}</span></a></li>`).join('')}</ul></details><a class="nv-c" href="${H('practice-problems')}"${/^practice/.test(cur)?' aria-current="page"':''}>${CODESVG}Practice</a><a class="nv-m" href="${H('mock-interview')}"${!en&&/mock-interview$/.test(cur)?' aria-current="page"':''}>${MICSVG}Mock interview</a><a class="nv-e" href="${H(TALKT.id)}"${en?' aria-current="true"':''}>${TALKSVG}Interview English</a>`;};
 // Homepage: one row per subject, with every topic one click away.
 const tpLink=(x,id,t)=>`<li><a href="${x.H(id)}" style="--mc:${x.MC(id)}">${x.esc(t)}</a></li>`;
 const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -287,13 +291,30 @@ function dsaHTML(x){const ps=PROBS.filter(prIsDsa),n=ps.length;
   <div class="hero-actions"><a class="cta" href="${x.H('practice-problems')}">See all ${n} DSA problems</a><a class="cta ghost" href="${x.H('dsa')}">Learn the patterns</a></div></section>`;}
 // A line on the other subjects' pages, because their interviews can have a DSA round as well.
 const dsaNote=(x,t)=>t.id==='dsa'?`<p class="hd-n"><b>${PROBS.filter(prIsDsa).length} problems to solve.</b> Write them in JavaScript or Python and run the tests in your browser. <a href="${x.H('dsa-problem-list')}">See them by pattern, in order</a></p>`:`<p class="hd-n"><b>Is there a DSA round as well?</b> Many companies add one, whatever the role. <a href="${x.H('dsa')}">Prepare for the DSA round</a></p>`;
+// Interview English on the homepage: what it is, what a correction looks like, and the lessons by the question they answer.
+const enFixHTML=(x,n)=>`<ul class="en-f">${EN_SAMPLE.slice(0,n).map(([a,b,c])=>`<li><p><span class="vh">Instead of: </span><del>${x.esc(a)}</del></p><p><span class="vh">Say: </span><ins>${x.esc(b)}</ins></p><small>${x.esc(c)}</small></li>`).join('')}</ul>`;
+const enMod=x=>x.M.find(m=>m.id==='spoken-english');
+// Each lesson: the title on the homepage, and one line for the page of the subject (the lesson text itself loads later).
+const EN_HOME=[['en-intro','Tell me about yourself','The first question in almost every interview. Three parts, about a minute.'],['en-project','Explain your project','What to say first, how to describe a bug, and when to say “I” or “we”.'],['en-hr','Salary, weakness, leaving a job','Honest answers to sensitive questions that still sound positive.'],['en-phrases','When you don’t understand','Ask again, get time to think, or say that you don’t know.'],['en-mistakes','Common mistakes to fix first','“Since” or “for”, “I am having”, “discuss about”, and what to say instead.'],['en-speaking','Sound clear and confident','Short sentences, fewer fillers, and a 15-minute plan for every day.']];
+const enHomeHTML=x=>`<section class="h-en" id="english" aria-labelledby="h-en-t"><div class="h-en-i"><div><p class="h-en-k">${TALKSVG}Interview English</p><h2 id="h-en-t">You know the answer. Can you say it in English?</h2><p>Learn what to say in simple words. Then speak with our interviewer${EN_ON?' and get your own sentences corrected. Your first session is free.':' and hear how you sound.'}</p>
+  <div class="hero-actions"><a class="cta" href="${x.H(TALKT.talk)}">${MICSVG}Practice speaking</a><a class="cta ghost" href="${x.H(TALKT.id)}">See the lessons</a></div></div>
+  <div class="h-en-c"><h3>Do you say any of these?</h3>${enFixHTML(x,3)}</div></div>
+  <ul class="h-en-l">${EN_HOME.map(([id,t])=>`<li><a href="${x.H(id)}"><span>${t}</span>${ARR}</a></li>`).join('')}</ul></section>`;
+// The page of Interview English. It has one topic, so it shows the lessons themselves.
+function talkSubjectHTML(x,t){const e=x.esc,m=enMod(x),{n,o}=trackStats(x,t),last=x.last&&hFind(x,x.last),go=last&&last.m===m?last.s:m.secs[0];
+  return `<header class="sub-h en-sub"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><div class="sub-i"><div><h1 class="long">${e(t.title)}</h1><p class="lead">${e(t.lead)}</p>
+  <div class="hero-actions"><a class="cta" href="${x.H(t.talk)}">${MICSVG}Practice speaking</a><a class="cta ghost" href="${x.H(go.id)}">${go===m.secs[0]?'Start':'Continue'} with the lessons</a></div>${EN_ON?'<p class="tk-n">The lessons are free. So is your first speaking session with a review.</p>':''}</div>
+  <div class="h-en-c"><h2>Do you say any of these?</h2>${enFixHTML(x,3)}</div></div></header>
+  <div class="mparts en-m" style="--mc:${x.MC(m.id)}"><div class="mp-h">${cellsHTML(x,m)}<p>${o?`${o} of ${n} lessons reviewed`:`${n} lessons, about 5 minutes each`}</p></div>${m.groups.map(([g,ls])=>partHTML(x,m,g,ls,y=>EN_HOME.find(l=>l[0]===y.id)[2])).join('')}
+  <section class="mp en-w"><h2>Practice what you learned</h2><ul><li><h3><a href="${x.H(t.talk)}">English mock interview</a></h3><p>Answer 5 or 8 questions out loud${EN_ON?', and get every answer corrected':''}.</p></li><li><h3><a href="${x.H('questions-'+m.id)}">${hCount(m)} questions and answers</a></h3><p>What to say, in short model answers.</p></li><li><h3><a href="${x.H('quiz-'+m.id)}">Quiz</a></h3><p>${m.quiz.length} questions about grammar and polite phrases.</p></li><li><h3><a href="${x.H('cards-'+m.id)}">${m.cards.length} flashcards</a></h3><p>Corrected sentences and useful phrases.</p></li></ul></section></div>`;}
 function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.reduce((t,m)=>t+hCount(m),0),last=x.last&&hFind(x,x.last);
   return `<section class="hero"><div class="hero-in"><div class="h-text"><h1>Revise for your next interview</h1>
-  <p class="lead">${total} lessons and ${nf(qs)} interview questions with answers for ${listAnd(TRACKS.map(t=>/^(DevOps|DSA)$/.test(t.title)?t.title:t.title.toLowerCase().replace(/^ai\b/,'AI')))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
+  <p class="lead">${total} lessons and ${nf(qs)} interview questions with answers for ${listAnd(MAINT.map(t=>/^(DevOps|DSA)$/.test(t.title)?t.title:t.title.toLowerCase().replace(/^ai\b/,'AI')))}. Then practice out loud in a mock interview that listens to you. Free, with no sign-up.</p>
   <div class="hero-actions">${last?`<a class="cta" href="${x.H(last.s.id)}">Continue: ${x.esc(last.s.h)}</a>`:`<a class="cta" href="#subjects" data-go="subjects">Choose your subject</a>`}</div></div>
   <section class="hm" aria-labelledby="hm-t">${waveHTML(x)}<div class="hm-g"><h2 id="hm-t">Mock interview with your voice</h2><p class="hm-q"><span>The interviewer asks</span>Why should a container not run as root?</p><p class="hm-y"><span class="hm-m">${MICSVG}</span><span>Then it’s your turn to speak</span></p><p class="hm-l">Pick your level to start</p><div class="hm-b"><button data-ivl="j">Junior</button><button data-ivl="m">Mid-level</button><button data-ivl="s">Senior</button><button data-ivl="l">Lead</button><button data-ivl="a">Architect</button></div></div></section></div>
   ${specHTML(x,x.M,'All topics')}</section>
-  <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2><ul class="sjs">${TRACKS.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
+  ${enHomeHTML(x)}
+  <section class="h-sec" id="subjects"><h2>What’s your interview about?</h2><ul class="sjs">${MAINT.map(t=>rowHTML(x,t)).join('')}${SOON.map(t=>soonHTML(x,t)).join('')}</ul></section>
   ${dsaHTML(x)}
   <section class="h-mock" id="practice">${waveHTML(x)}<a class="h-mic" href="${x.H('mock-interview')}" aria-label="Open the mock interview">${MICSVG}</a><h2>Say your answers out loud</h2><p>You know more than you can say under pressure. The mock interview asks each question aloud, listens to your answer, and tells you what to work on.</p>
   <div class="hx"><div class="gl hx-s"><p class="hx-e">Example result</p><p class="hx-n">72%</p><p>average match with our answers</p></div><div class="gl"><h3>Every answer, checked</h3><ul class="hx-p"><li>Shares the host’s kernel</li><li>Root inside can become root outside</li><li class="no">Set a user in the Dockerfile</li></ul></div><div class="gl"><h3>How you sounded</h3><dl class="hx-v"><div><dt>Pace</dt><dd>142 words a minute</dd></div><div><dt>Filler words</dt><dd>3</dd></div><div><dt>Longest pause</dt><dd>1.8 s</dd></div></dl></div></div>
@@ -308,11 +329,11 @@ function homeHTML(x){const total=x.M.reduce((t,m)=>t+m.secs.length,0),qs=x.M.red
 const planFor=(t,id)=>{const ps=PLANS.filter(p=>planTrack(p)===t.id);return ps.find(p=>p.id===id)||ps[0];};
 const planTabs=(t,plan)=>PLANS.filter(p=>planTrack(p)===t.id).map(p=>`<button data-plan="${p.id}" aria-pressed="${p===plan}">${p.tab}</button>`).join('');
 const cellsHTML=(x,m)=>`<span class="lcells" aria-hidden="true">${m.secs.map(y=>`<i${doneIn(x,y.id)?' class="on"':x.vis.includes(y.id)?' class="op"':''}></i>`).join('')}</span>`;
-function subjectHTML(x,t){const e=x.esc,{ms,n,q,o}=trackStats(x,t),plan=planFor(t,x.plan),last=x.last&&hFind(x,x.last),go=last&&ms.includes(last.m)?last.s:null;
-  return `<header class="sub-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><div class="sub-i"><h1${t.title.length>8?' class="long"':''}>${e(t.title)}${t.talk?'':' <small>interview preparation</small>'}</h1><div><p class="lead">${e(t.lead)}</p>
+function subjectHTML(x,t){if(t.talk)return talkSubjectHTML(x,t);const e=x.esc,{ms,n,q,o}=trackStats(x,t),plan=planFor(t,x.plan),last=x.last&&hFind(x,x.last),go=last&&ms.includes(last.m)?last.s:null;
+  return `<header class="sub-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="${x.H('home')}">Home</a><span>/</span><span>${e(t.title)}</span></nav><div class="sub-i"><h1${t.title.length>8?' class="long"':''}>${e(t.title)} <small>interview preparation</small></h1><div><p class="lead">${e(t.lead)}</p>
   <p class="tk-n">${o?`You’ve reviewed <b>${o} of ${n}</b> lessons`:`${ms.length} topic${ms.length>1?'s':''}, ${n} lessons, ${nf(q)} questions`}</p>
-  <div class="hero-actions"><a class="cta" href="${x.H((go||ms[0].secs[0]).id)}">${go?'Continue: ':'Start: '}${e((go||ms[0].secs[0]).h)}</a><a class="cta ghost" href="${x.H(t.talk||MOCKS.find(k=>k.track===t.id).id)}">${MICSVG}Mock interview</a>${plan?`<a class="cta ghost" href="#plans" data-go="plans">Follow a plan</a>`:''}</div></div></div>${specHTML(x,ms,t.title+' topics')}</header>
-  <section class="h-sec subj" id="topics"><h2 class="vh">Topics</h2>${t.talk?'':dsaNote(x,t)}
+  <div class="hero-actions"><a class="cta" href="${x.H((go||ms[0].secs[0]).id)}">${go?'Continue: ':'Start: '}${e((go||ms[0].secs[0]).h)}</a><a class="cta ghost" href="${x.H(MOCKS.find(k=>k.track===t.id).id)}">${MICSVG}Mock interview</a>${plan?`<a class="cta ghost" href="#plans" data-go="plans">Follow a plan</a>`:''}</div></div></div>${specHTML(x,ms,t.title+' topics')}</header>
+  <section class="h-sec subj" id="topics"><h2 class="vh">Topics</h2>${dsaNote(x,t)}
   ${t.groups.map(([g,s,ids])=>`<div class="tg"><div class="tg-h"><h3>${g}</h3><p>${s}</p></div><ul>${ids.map(id=>{const m=x.M.find(y=>y.id===id);return `<li style="--mc:${x.MC(id)}"><h4><a href="${x.H(id)}">${e(m.title)}</a></h4><p>${e(m.meta)}</p><div class="tl"><p><a href="${x.H(id)}" aria-label="${e(m.title)}: ${m.secs.length} lessons">${m.secs.length} lessons</a><a href="${x.H('questions-'+id)}" aria-label="${e(m.title)}: ${hCount(m)} questions">${hCount(m)} questions</a>${x.sc[id]!=null?`<span>Quiz best ${x.sc[id]}/${m.quiz.length}</span>`:''}</p>${cellsHTML(x,m)}</div></li>`}).join('')}</ul></div>`).join('')}</section>
   ${plan?`<section class="h-band" id="plans"><div class="h-sec"><div class="pl-h"><h2>Short on time? Follow a plan</h2><div class="pl-tabs" id="pltabs" role="group" aria-label="Revision plan">${planTabs(t,plan)}</div></div><div id="planbox">${planHTML(x,plan)}</div>${(rs=>rs.length?`<p class="pl-own"><b>Know your interview date?</b> Get a plan for your days, with SQL, coding and system design in it: ${rs.map(r=>`<a href="${x.H('home')}" data-prep-role="${r.id}">${e(r.title)}</a>`).join(', ')}.</p>`:'')(ROLES.filter(r=>r.track===t.id))}</div></section>`:''}`;}
 
@@ -325,6 +346,7 @@ const guideHTML=(x,m)=>{const g=m.guide,e=x.esc;if(!g)return '';
   <h3>Short on time? Start with these</h3><ol>${g.path.map(([id,w])=>`<li><a href="${x.H(id)}">${e(m.secs.find(s=>s.id===id).h)}</a>: ${w}.</li>`).join('')}</ol>
   <h3>A common mistake</h3><p>${g.slip}</p></section>
   `;};
+const partHTML=(x,m,g,ls,about=y=>firstSentence(y.why||y.body))=>`<section class="mp"><h2>${x.esc(g)}</h2><ol start="${m.secs.indexOf(ls[0])+1}">${ls.map(s=>`<li${doneIn(x,s.id)?' class="seen"':''}><a href="${x.H(s.id)}"><i aria-hidden="true">${m.secs.indexOf(s)+1}</i><b>${x.esc(s.h)}${doneIn(x,s.id)?'<span class="vh"> (reviewed)</span>':''}</b><span>${x.esc(about(s))}</span></a></li>`).join('')}</ol></section>`;
 function moduleHTML(x,m){
   const e=x.esc,T=trackOf(m.id),{prev,next}=trackMods(x.M,m),seen=m.secs.filter(s=>doneIn(x,s.id)).length,un=s=>!doneIn(x,s.id),lastSeen=m.secs.reduce((a,s,k)=>un(s)?a:k,-1),go=m.secs.slice(lastSeen+1).find(un)||m.secs.find(un)||m.secs[0],sc=x.sc[m.id];
   const w=Math.max(...m.title.split(/[\s-]/).map(y=>y.length),7);
@@ -333,7 +355,7 @@ function moduleHTML(x,m){
   <a class="cta ghost" href="${x.H(mockUrl(m.id))}" data-mock="${m.id}">${MICSVG}Mock interview</a>
   <ul class="mtools"><li><a href="${x.H('questions-'+m.id)}">${hCount(m)} interview questions</a></li><li><a href="${x.H('quiz-'+m.id)}">Quiz${sc!=null?`, best ${sc}/${m.quiz.length}`:''}</a></li>${m.cards&&m.cards.length?`<li><a href="${x.H('cards-'+m.id)}">${m.cards.length} flashcards</a></li>`:''}</ul></div></header>
   <div class="mparts"><div class="mp-h">${cellsHTML(x,m)}<p>${seen?`${seen} of ${m.secs.length} lessons reviewed`:`${m.secs.length} lessons in ${m.groups.length} ${m.groups.length===1?'part':'parts'}`}</p></div>
-  ${m.groups.map(([g,ls])=>`<section class="mp"><h2>${e(g)}</h2><ol start="${m.secs.indexOf(ls[0])+1}">${ls.map(s=>`<li${doneIn(x,s.id)?' class="seen"':''}><a href="${x.H(s.id)}"><i aria-hidden="true">${m.secs.indexOf(s)+1}</i><b>${e(s.h)}${doneIn(x,s.id)?'<span class="vh"> (reviewed)</span>':''}</b><span>${e(firstSentence(s.why||s.body))}</span></a></li>`).join('')}</ol></section>`).join('')}</div>
+  ${m.groups.map(([g,ls])=>partHTML(x,m,g,ls)).join('')}</div>
   ${guideHTML(x,m)}<nav class="pnav" aria-label="Module navigation">${prev?`<a href="${x.H(prev.id)}"><span>Previous topic</span><b>${e(prev.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}${next?`<a href="${x.H(next.id)}"><span>Next topic</span><b>${e(next.title)}</b></a>`:`<a href="${x.H(T.id)}"><span>Back to</span><b>${e(T.title)}</b></a>`}</nav>`;}
 
 // The kind of page an address shows. The design hangs on it: body[data-page].

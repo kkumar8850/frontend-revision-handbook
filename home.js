@@ -40,3 +40,9 @@ function mountSubject(t){
   pt.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=planFor(t,b.dataset.plan);VIS.plan=p.id;saveVIS();pt.innerHTML=planTabs(t,p);$('#planbox').innerHTML=planHTML(homeX(),p);pt.querySelector(`[data-plan="${p.id}"]`).focus();};
 }
 const infoPage=k=>PAGES[k].talk?talkPageHTML(homeX()):PAGES[k].mock?mockPageHTML(homeX(),k):`<header class="lhead"><h1>${PAGES[k].h}</h1></header><div class="sec"><div class="prose">${PAGES[k].html}</div></div>${k==='about'?bandHTML(homeX()):''}`;
+
+// The menu of subjects in the top bar closes like any other menu.
+const navShut=e=>{const d=document.querySelector('.nv-s[open]');if(d&&!(e&&d.contains(e.target))){d.open=false;return d;}};
+document.addEventListener('click',navShut);
+document.addEventListener('focusin',navShut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=navShut();if(d)d.querySelector('summary').focus();}});
