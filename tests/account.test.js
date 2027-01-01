@@ -81,3 +81,12 @@ test('paid sessions work when the free ones of the day are gone', async () => {
 test('the price on the page is the price that is charged', () => {
   const fs = require('fs'), r = f => fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8'), page = new Function(r('ai_config.js') + '\nreturn PACKS;')(), server = JSON.parse(JSON.parse('"' + /"PACKS": "((?:\\.|[^"\\])*)"/.exec(r('api/wrangler.jsonc'))[1] + '"')); assert.deepEqual(page, server);
 });
+test('the better answer is read from the saved review only', async () => {
+  const f = await setup({ env: { VOICE_MODEL: 'm', VOICE: 'v', VOICE_DAILY: '3' } }), t = await f.in('7'), u = await f.in('8'), said = []; await f.go('english', { id: ID, answers: A }, t); const { default: w } = await import('../api/worker.js');
+  const hear = async (b, k = t) => { const r = await w.fetch(new Request('https://api.test/say', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', authorization: 'Bearer ' + k }, body: JSON.stringify(b) }), f.env, { waitUntil() {} }); return [r.status, r.headers.get('content-type'), r.headers.get('access-control-allow-origin'), r.headers.get('content-type') === 'audio/mpeg' ? (await r.arrayBuffer()).byteLength : (await r.json()).error]; };
+  assert.equal((await hear({ id: ID, n: 0 }))[3], 'voice_off'); f.env.AI = { run: async (...a) => { said.push(a); return new Response(new Uint8Array(900)); } };
+  assert.deepEqual(await hear({ id: ID, n: 1, text: 'buy my product' }), [200, 'audio/mpeg', SITE, 900]); assert.deepEqual(said[0], ['m', { text: 'B2', speaker: 'v', encoding: 'mp3' }, { returnRawResponse: true }]);
+  for (const b of [{ id: ID, n: 9 }, { id: B, n: 0 }]) assert.equal((await hear(b))[0], 404); for (const b of [{ id: ID }, { id: ID, n: '0' }, { id: ID, n: -1 }, { n: 0 }]) assert.equal((await hear(b))[0], 400); assert.equal((await hear({ id: ID, n: 0 }, u))[0], 404);
+  f.env.AI.run = async () => { throw new Error('4006: you have used up your daily free allocation'); }; assert.equal((await hear({ id: ID, n: 0 }))[3], 'voice_unavailable'); assert.equal((await hear({ id: ID, n: 0 }))[3], 'busy_today'); assert.equal(said.length, 1); f.end();
+});
+test('hints in brackets and long answers are made ready to read', async () => { const { spoken } = await import('../api/say.js'); assert.equal(spoken('I led a team of [how many] people  and won.'), 'I led a team of … people and won.'); const s = spoken('One sentence here. '.repeat(200)); assert.ok(s.length <= 1900 && s.endsWith('.')); });

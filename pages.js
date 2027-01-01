@@ -235,7 +235,7 @@ ${AI_URL?`<h3>The AI check of your answers</h3>
 <h3>Payments</h3>
 <p>English sessions are paid through Razorpay. Razorpay receives your name and email from us, and your payment details from you, under its <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener">privacy policy</a>. We never see your card, bank or UPI details. We save the order, the payment’s ID, the date and the amount.</p>
 `:''}<h3>The English interview</h3>
-<p>Until the review is ready, your answers are saved in your browser. ${AI_URL&&GOOGLE_ID?'When you press “Review my English”, the text of your answers goes to our server and from there to Anthropic, whose model Claude writes the review. The answers and the review are then saved in your account.':'They aren’t sent anywhere.'}</p>
+<p>Until the review is ready, your answers are saved in your browser. ${AI_URL&&GOOGLE_ID?'When you press “Review my English”, the text of your answers goes to our server and from there to Anthropic, whose model Claude writes the review. The answers and the review are then saved in your account. When you press “Listen to it”, Cloudflare’s AI service turns the better version of your answer into speech.':'They aren’t sent anywhere.'}</p>
 <h3>The feedback form</h3>
 <p>When you send feedback, your message, the page you name and, if you add them, your name and email go by email to the person who runs this site. The form is handled by Google Apps Script, so Google processes it under its privacy policy. Your email is used only to reply to you, and messages aren’t shared with anyone else.</p>
 <h3>Analytics</h3>

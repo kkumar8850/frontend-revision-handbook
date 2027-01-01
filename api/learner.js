@@ -48,7 +48,7 @@ export class Learner {
     // The owner's list of users (admin.js) gets the new numbers, without making anybody wait for it.
     const tell = () => { if (this.env && this.env.DB) this.state.waitUntil(copy(this.env.DB, x.who, d, x.free, now).catch(e => console.error('admin copy', String(e)))); };
     const me = () => ({ left: left(), user: { name: d.name || '', email: d.email || '', goal: d.goal || '', level: d.level || '', date: d.date || '', since: d.since || 0 }, ...(x.op === 'me' && d.sure && { sure: true }) });
-    const today = (what, max) => { const day = new Date(now).toISOString().slice(0, 10); if (d.day !== day) { d.day = day; d.tries = 0; d.asked = 0; d.kept = 0; } if ((d[what] || 0) >= max) return false; d[what] = (d[what] || 0) + 1; return true; };
+    const today = (what, max) => { const day = new Date(now).toISOString().slice(0, 10); if (d.day !== day) { d.day = day; d.tries = 0; d.asked = 0; d.kept = 0; d.said = 0; } if ((d[what] || 0) >= max) return false; d[what] = (d[what] || 0) + 1; return true; };
     const put = async (it, full) => {
       d.list = [it, ...d.list.filter(y => y.id !== it.id)].sort((a, b) => b.d - a.d); await st.put('i:' + it.id, full);
       for (const y of d.list.splice(KEEP)) await st.delete('i:' + y.id);
@@ -72,6 +72,10 @@ export class Learner {
     if (x.op === 'profile') { Object.assign(d, x.set); await save(); tell(); return Response.json(me()); }
     if (x.op === 'history') return Response.json({ list: d.list, left: left() });
     if (x.op === 'interview') { const it = await st.get('i:' + x.id); return it ? Response.json({ it }) : fail(404, 'unknown_interview'); }
+    if (x.op === 'say') {
+      const it = await st.get('i:' + x.id), a = it && it.r && it.r.answers[x.n]; if (!a || !a.better) return fail(404, 'unknown_interview');
+      if (!today('said', 40)) return fail(429, 'daily_limit'); await save(); return Response.json({ text: a.better });
+    }
     if (x.op === 'keep') { const had = d.list.find(y => y.id === x.it.id); if (had && had.k !== 'mock') return fail(400, 'bad_request'); if (!had && !today('kept', 50)) return fail(429, 'daily_limit'); await put(x.sum, x.it); await save(); tell(); return Response.json({ ok: true }); }
     if (x.op === 'remove') { d.list = d.list.filter(y => y.id !== x.id); await st.delete('i:' + x.id); await save(); tell(); return Response.json({ list: d.list }); }
     if (x.op === 'export') { const all = []; for (const y of d.list) all.push(await st.get('i:' + y.id)); return Response.json({ profile: me().user, sessions: { used: d.used, bought: d.paid, left: left() }, payments: pays(d), interviews: all.filter(Boolean) }); }

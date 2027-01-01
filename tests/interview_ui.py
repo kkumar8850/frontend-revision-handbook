@@ -13,7 +13,7 @@ B = f'http://127.0.0.1:{srv.server_port}/'
 FAKE = """if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext(),o=c.createOscillator(),d=c.createMediaStreamDestination();o.connect(d);o.start();return d.stream;};
 window.SpeechRecognition=class{start(){window.rec=this;setTimeout(()=>this.onstart&&this.onstart(),20)}stop(){setTimeout(()=>this.onend&&this.onend(),20)}};
 window.say=t=>{const r=[{transcript:t}];r.isFinal=true;window.rec.onresult({results:[r]});};window.spoken=[];
-if(window.speechSynthesis){speechSynthesis.speak=u=>{if(u.text.trim())window.spoken.push(u.text);setTimeout(()=>u.onend&&u.onend(),30)};speechSynthesis.getVoices=()=>[];}"""
+if(window.speechSynthesis){speechSynthesis.speak=u=>{if(window.MUTE)return setTimeout(()=>u.onend&&u.onend(),1);if(u.text.trim())window.spoken.push(u.text);setTimeout(()=>{u.onstart&&u.onstart();u.onend&&u.onend()},30)};speechSynthesis.getVoices=()=>[];}"""
 TESTS = []
 def test(f): TESTS.append(f); return f
 class T:

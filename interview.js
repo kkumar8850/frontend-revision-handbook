@@ -19,11 +19,13 @@ const ivVoices=lang=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/
 async function ivTalk(s,lang,vox,me){
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
   for(let i=0;i<8&&!speechSynthesis.getVoices().length;i++)await new Promise(r=>setTimeout(r,100));   // some browsers load their voices late
-  const vs=ivVoices(lang),v=vs.find(x=>x.name===vox)||vs[0];
+  const vs=ivVoices(lang);let v=vs.find(x=>x.name===vox)||vs[0],spare=vs.find(x=>x!==v&&x.localService);
   // Sentence by sentence, with a short breath in between, sounds less like a list being read.
   for(const t of s.split(/(?<=[.?!])\s+/)){if(IV_IO.turn!==me)return true;
-    const ok=await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):lang;u.rate=.96;if(v)u.voice=v;let off=false;const end=ok=>{if(off)return;off=true;clearTimeout(tm);res(ok);},tm=setTimeout(()=>end(true),2500+t.length*110);   // some browsers never report the end
-      u.onend=()=>end(true);u.onerror=()=>end(false);setTimeout(()=>{if(IV_IO.turn!==me)return end(true);speechSynthesis.speak(u);},60);});
+    const one=()=>new Promise(res=>{let began=0;const t0=performance.now(),u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):lang;u.rate=.96;if(v)u.voice=v;let off=false;const end=ok=>{if(off)return;off=true;clearTimeout(tm);res(ok);},tm=setTimeout(()=>end(!!began),2500+t.length*110);   // some browsers never report the end
+      u.onstart=u.onboundary=()=>{began=1;};u.onend=()=>end(!!began||performance.now()-t0>600);u.onerror=()=>end(false);   // a voice that doesn't work ends at once, without a start
+      setTimeout(()=>{if(!began&&!off&&!speechSynthesis.speaking)end(false);},2000);setTimeout(()=>{if(IV_IO.turn!==me)return end(true);speechSynthesis.speak(u);},60);});
+    let ok=await one();if(!ok&&spare&&IV_IO.turn===me){v=spare;spare=null;ok=await one();}
     if(!ok)return false;await new Promise(r=>setTimeout(r,140));}
   return true;}
 // Voice in and out. A page that isn't allowed to use the microphone (the private preview) sets IV_NOMIC.

@@ -16,6 +16,24 @@ async function enCall(path,body){const r=await fetch(EN_API(path),{method:'POST'
 let enGoogle=null;
 const enLoadGoogle=()=>enGoogle||(enGoogle=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{enGoogle=null;no(new Error('google'));};document.head.appendChild(s);}));
 
+// Reads the better version of an answer. The voice comes from our server and is kept in this browser, so a second time costs nothing.
+// Without it (an old review, no connection, the limit of the day) the browser's own voice reads.
+async function enVoice(it,n){
+  if(!ENP.token)return null;
+  if(!it.id){const h=(await enCall('history')).list.find(x=>x.k==='english'&&Math.abs(x.d-it.d)<6e5);if(!h)return null;it.id=h.id;enSave();}   // reviews from before the account
+  const key=EN_API('say')+'/'+it.id+'/'+n;let c=null;try{c=await caches.open('en-voice');const r=await c.match(key);if(r)return r.arrayBuffer();}catch(e){c=null;}
+  const r=await fetch(EN_API('say'),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ENP.token},body:JSON.stringify({id:it.id,n}),signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined});
+  if(!r.ok||!/^audio/.test(r.headers.get('content-type')||''))return null;if(c)try{await c.put(key,r.clone());}catch(e){}return r.arrayBuffer();
+}
+async function enHear(b,it,lang){
+  const on=b.dataset.on,n=+b.dataset.hear;IV_IO.hush();document.querySelectorAll('[data-hear][data-on]').forEach(x=>{delete x.dataset.on;x.textContent='Listen to it';});if(on)return;
+  const me=IV_IO.turn;let m=b.nextElementSibling;if(!m||!m.matches('.en-hm')){m=document.createElement('p');m.className='en-hm';m.setAttribute('role','status');b.after(m);}m.textContent='';
+  b.dataset.on=1;b.textContent='Getting the voice…';ivAudio();try{speechSynthesis.getVoices();}catch(e){}
+  let ok=false;try{const a=await enVoice(it,n);if(IV_IO.turn!==me)return;if(a){const s=await new Promise((y,no)=>ivAudio().decodeAudioData(a,y,no));if(IV_IO.turn!==me)return;b.textContent='Stop';ok=await ivPlay(s,me);}}catch(e){console.error(e);}
+  if(IV_IO.turn!==me)return;
+  if(!ok){b.textContent='Stop';ok=await ivTalk(it.r.answers[n].better.replace(/\s*\[[^\]]*\]/g,' …'),lang||'en-IN','',me);}
+  if(IV_IO.turn!==me)return;delete b.dataset.on;b.textContent='Listen to it';if(!ok)m.textContent='The voice couldn’t be played. Check your connection and the sound of your device, then try again.';
+}
 // The review of one session, here and in the account (account.js).
 const enQ=id=>EN_Q.find(q=>q.id===id)||{q:'',l:'en-intro'};
 function enResultHTML(r,a,title,end=''){const avg=Math.round(EN_AREAS.reduce((t,[k])=>t+r.scores[k],0)/4);
@@ -129,7 +147,7 @@ function mountEnglish(){
     const s=S,b=box.querySelector('[data-getreview]'),st=box.querySelector('.iv-ais'),body={id:S.id,w:who,answers:S.log.map(r=>({id:r.id,t:r.t}))};if(!b||b.disabled)return;b.disabled=true;box.querySelectorAll('[data-t]').forEach(t=>{t.readOnly=true;});
     const t0=performance.now();S.wait=setInterval(()=>{if(S!==s||!st.isConnected){clearInterval(s.wait);return;}const t=(performance.now()-t0)/1000;st.textContent=t<12?'Reading your answers…':t<30?'Writing your corrections…':'Almost ready. This can take a minute.';},500);st.textContent='Reading your answers…';
     let j=null,err='';for(let k=0;k<20&&!j;k++){try{j=await enCall('english',body);}catch(e){if(S!==s||!alive())return;if(e.message!=='working'){err=EN_MSG[e.message]||EN_FAIL;break;}await new Promise(r=>setTimeout(r,6000));}}   // working: an earlier try is still running
-    clearInterval(s.wait);if(j&&j.review){ENP.last={d:Date.now(),r:j.review,a:s.log.map(r=>({id:r.id,t:r.t}))};if(ENP.draft&&ENP.draft.id===s.id)delete ENP.draft;enSave();}
+    clearInterval(s.wait);if(j&&j.review){ENP.last={id:s.id,d:Date.now(),r:j.review,a:s.log.map(r=>({id:r.id,t:r.t}))};if(ENP.draft&&ENP.draft.id===s.id)delete ENP.draft;enSave();}
     if(S!==s||!alive())return;if(j&&j.review)result();else check(err||EN_FAIL);
   }
   function result(){
@@ -146,7 +164,7 @@ function mountEnglish(){
     else if('again'in d)again();
     else if('mute'in d){S.off=!S.off;ENP.mute=S.off;enSave();b.textContent=S.off?'Unmute':'Mute';b.setAttribute('aria-pressed',S.off);if(S.off&&S.ph==='ask'){IV_IO.hush();answer();}}
     else if('getreview'in d)review();else if('new'in d)setup();else if('draft'in d)fromDraft();else if('last'in d)result();else if('drop'in d){delete ENP.draft;enSave();setup();}
-    else if('hear'in d){const s=ENP.last.r.answers[d.hear].better.replace(/\[[^\]]*\]/g,' ');IV_IO.warm();IV_IO.hush();ivTalk(s,lang,'',IV_IO.turn);}
+    else if('hear'in d)enHear(b,ENP.last,lang);
     else if('out'in d){acOut();setup();}};
   setup();
   if(EN_ON&&ENP.token){const was=ENP.left;enCall('me').catch(()=>{}).then(()=>{if(alive()&&S&&S.at==='setup'&&(ENP.left!==was||!ENP.token))setup();});}

@@ -14,7 +14,7 @@ def mock(i, s, tp, d): return {'id': f'00000000-0000-4000-8000-{i:012d}', 'k': '
 SOME = [mock(1, 72, {'react': [3, 246], 'js': [3, 186]}, 1), {'id': '00000000-0000-4000-8000-000000000050', 'k': 'english', 'd': NOW - 2 * DAY, 's': 69, 'n': 5, 'w': 'e'}, mock(2, 64, {'react': [4, 300], 'js': [4, 212]}, 4), mock(3, 41, {'sql': [5, 205]}, 9), {'id': '00000000-0000-4000-8000-000000000051', 'k': 'english', 'd': NOW - 12 * DAY, 's': 55, 'n': 5, 'w': 'e'}, mock(4, 38, {'nodejs': [6, 228]}, 15)]
 class T(E.T):
     def __init__(s, b, path='dashboard/', signed=True, left=1, pay=True, list_=None, **k):
-        s.list = list(SOME if list_ is None else list_); s.user = {'name': 'Asha Rao', 'email': 'asha@example.com', 'goal': '', 'level': '', 'date': '', 'since': 1}; s.pay = pay; s.pays = []; s.down = False; s.kept = {}; s.admin = False; s.nodb = False
+        s.list = list(SOME if list_ is None else list_); s.user = {'name': 'Asha Rao', 'email': 'asha@example.com', 'goal': '', 'level': '', 'date': '', 'since': 1}; s.pay = pay; s.pays = []; s.down = False; s.kept = {}; s.admin = False; s.nodb = False; s.voice = False
         super().__init__(b, path=path if not signed else 'terms/', left=left, **k); s.c.route('https://checkout.razorpay.com/**', lambda r: r.fulfill(body=RZP, content_type='text/javascript'))
         if signed: s.p.evaluate("localStorage.setItem('fe-english-v1',JSON.stringify({token:'a.b',left:1}))"); s.p.goto(B + path)
     def api(s, r):
@@ -26,6 +26,7 @@ class T(E.T):
         if path == 'login': return ok({**me, 'token': 'a.b'})
         if s.out: return ok({'error': 'signed_out'}, 401)
         if path == 'me': return ok({**me, 'plans': {'on': s.pay, 'packs': []}, 'admin': s.admin})
+        if path == 'say': return r.fulfill(status=200, headers=h, content_type='audio/mpeg', body=open(os.path.join(E.SITE, 'voice', '102l0goas8d.mp3'), 'rb').read()) if s.voice else ok({'error': 'voice_unavailable'}, 502)
         if path == 'users':
             if not s.admin: return ok({'error': 'not_found'}, 404)
             if s.nodb: return ok({'error': 'no_database'}, 503)
@@ -94,6 +95,13 @@ def the_owners_list(b):
     p.click('[data-pg="1"]'); expect(p.locator('.ac-ut [role=status]')).to_have_text('51 to 60 of 60'); p.fill('[name=q]', 'meera'); expect(p.locator('.ac-ut [role=status]')).to_have_text('1 to 1 of 1'); assert p.evaluate('document.activeElement.name') == 'q'; p.keyboard.press('Enter'); p.fill('[name=q]', 'zzz'); expect(p.locator('.ac-ut')).to_contain_text('Nobody matches'); p.fill('[name=q]', ''); p.wait_for_selector('.ac-ut table'); p.select_option('[name=sort]', 'bought'); p.wait_for_timeout(300); assert [c for c in t.calls if c[0] == 'users'][-1][1] == {'q': '', 'sort': 'bought', 'from': 0}
     t.nodb = True; p.reload(); expect(p.locator('#acc')).to_contain_text('database isn’t connected'); p.goto(B + 'profile/'); p.click('[data-signout]'); p.wait_for_selector('.gb'); assert 'admin' not in store(p, 'fe-english-v1') and not p.locator('[data-adm]').count(); t.fine()
     t = T(b, 'terms/', w=360, h=740); t.admin = True; t.p.goto(B + 'admin/'); t.p.wait_for_selector('.ac-ut table'); t.wide(); t.shot('m-users'); t.fine()
+@test
+def the_better_answer_is_read_aloud(b):
+    t = T(b, 'interview-history/#i=' + SOME[1]['id']); p = t.p; t.voice = True; h = p.locator('[data-hear="0"]'); h.wait_for(); p.evaluate("window.src=0;const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.src=this.buffer.duration;return s.apply(this,a)};0"); says = lambda: [c for c in t.calls if c[0] == 'say']
+    h.click(); expect(h).to_have_text('Stop'); assert p.evaluate('window.src') > .5 and p.evaluate('spoken.length') == 0; assert says()[0][1] == {'id': SOME[1]['id'], 'n': 0} and says()[0][2] == 'Bearer a.b'; h.click(); expect(h).to_have_text('Listen to it')
+    h.click(); expect(h).to_have_text('Stop'); expect(h).to_have_text('Listen to it', timeout=20000); assert p.locator('.en-hm').inner_text() == ''; assert len(says()) == 1, 'the second time comes from the browser'
+    p.evaluate("caches.delete('en-voice')"); t.voice = False; h.click(); p.wait_for_function("window.spoken.some(x=>/been a developer/.test(x))"); expect(h).to_have_text('Listen to it'); p.evaluate('window.MUTE=1'); h.click(); expect(p.locator('.en-hm')).to_contain_text('couldn’t be played'); expect(h).to_have_text('Listen to it'); t.fine()
+    t = T(b, 'terms/'); p = t.p; t.voice = True; p.evaluate("r=>{const a=JSON.parse(localStorage.getItem('fe-english-v1'));a.last=r;a.who='e';localStorage.setItem('fe-english-v1',JSON.stringify(a))}", {'d': NOW - 2 * DAY + 4000, 'r': REV, 'a': []}); p.goto(B + 'english-mock-interview/'); p.click('[data-last]'); p.click('[data-hear="0"]'); expect(p.locator('[data-hear="0"]')).to_have_text('Stop'); assert says()[0][1]['id'] == SOME[1]['id'], 'a review from before the account is found by its time'; t.fine()
 @test
 def problems_with_the_connection(b):
     t = T(b); p = t.p; p.wait_for_selector('.ac-n'); t.down = True; p.reload(); expect(p.locator('#acc')).to_contain_text('can’t be reached'); t.down = False; p.click('[data-again]'); p.wait_for_selector('.ac-n'); t.out = True; p.reload(); expect(p.locator('#acc')).to_contain_text('signed out'); p.wait_for_selector('.gb'); t.fine()
